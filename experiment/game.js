@@ -79,7 +79,9 @@ let sum=p.g.reduce((a,b)=>a+b,0),growth=p.g.map((x,i)=>[['HP','MP','魔力'][i],
 let h=panel('<h2>開発者情報（MVP専用）</h2><p>本番では非公開となる内部数値です。閲覧専用。</p>'+btn('ホームへ',"go('home')")+'<p>Lv.'+p.level+' / HP '+p.hp+' / MP '+p.mp+' / 魔力 '+p.power+'</p>');
 h+=panel('<h3>成長傾向</h3>'+table(['能力','配分確率','Lv毎の期待増加'],growth)+'<p class="muted">毎レベル9ポイントを確率に従って配分。</p>');
 for(let tier of [1,2,3]){let ks=keys.filter(k=>k.length===tier);h+=panel('<h3>'+['','基本属性','二重属性','三重属性'][tier]+'</h3>'+table(['属性','発動','威力','単体','範囲','MP効率'],ks.map(k=>[name(k),p.active.includes(k)?'○':'×',...p.t[k].map(v=>'<span style="font-weight:'+(v>=90?'bold':'normal')+';color:'+(v>=90?'#21744a':v<30?'#a34b36':'inherit')+'">'+v+'</span>')])));}
-h+=panel('<h3>熟練度（発動可能属性）</h3>'+table(['属性','単体回数','単体倍率','範囲回数','範囲倍率'],keys.filter(k=>p.active.includes(k)).map(k=>{let a=p.uses[k+':0']||0,b=p.uses[k+':1']||0,m=u=>(1+Math.log1p(u)/(Math.log1p(u)+5)).toFixed(3)+'倍';return [name(k),a,m(a),b,m(b)]})));
+h+=panel('<h3>特殊術式資質</h3>'+table(['術式','発動'],arts.map(a=>[a[1],p.arts.includes(a[0])?'○':'×'])));
+h+=panel('<h3>属性熟練度</h3>'+table(['属性','使用回数','倍率'],p.active.map(k=>{let u=p.uses[k]||0;return [name(k),u,(1+.5*u/(u+50)).toFixed(3)+'倍']})));
+h+=panel('<h3>個別魔法熟練度</h3>'+table(['魔法','使用回数','倍率'],p.spells.map(s=>{let u=p.spellUses[spellKey(s)]||0;return [esc(s.name),u,(1+.5*u/(u+50)).toFixed(3)+'倍']})));
 return h}
 function render(){document.body?.setAttribute('data-screen',screen);document.getElementById('stats').innerHTML=panel('Lv.'+p.level+'　HP '+p.hp+'　MP '+p.mp+'　魔力 '+p.power+'<progress value="'+p.xp+'" max="'+need()+'"></progress><span class="muted">経験値 '+p.xp+' / '+need()+'</span>');document.getElementById('nav').innerHTML=[['home','ホーム'],['lab','研究室'],['book','魔法書'],['dungeon','探索'],['dex','図鑑']].map(([k,n])=>btn(n,"go('"+k+"')",screen==='battle'&&!b.done)).join('');let h='';
 if(screen==='home')h=panel('<h2>魔法使いの旅</h2><p>魔法陣を組み合わせ、実験を通じて自分だけの才能を見つけよう。</p>'+btn('研究室へ',"go('lab')")+ ' '+btn('ダンジョンへ',"go('dungeon')")+'<p>攻略済み '+Object.keys(p.records).length+' / '+D.length+'</p>');
