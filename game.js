@@ -9,9 +9,6 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 const need=()=>Math.round(100*1.15**Math.max(0,p.level-3));
 function xp(x){p.xp+=x;while(p.xp>=need()){p.xp-=need();p.level++;for(let i=0;i<9;i++){let r=Math.random()*p.g.reduce((a,b)=>a+b,0),j=0;while(j<2&&r>=p.g[j])r-=p.g[j++];p[['hp','mp','power'][j]]++}}}
 const G=[[1.5,.6,1.1,.4,1.8],[.5,1.5,.8,1.1,.7],[.8,.9,1.6,.3,1.3],[.7,1.1,.4,1.7,.8],[1.3,.4,1.1,.3,2]], C=[[.65,.8,.7,1.3,.5],[.7,1.6,.9,.8,.6],[.8,1,1.6,.65,.7],[1,.8,.5,1.6,.6],[.7,1.1,.8,1.25,.5]], O=[[1.5,.65,.85,.3,1.25],[.65,1.5,.8,.65,.5],[.7,.8,1.7,.25,1.1],[.9,.65,.4,1.7,.7],[1.1,.5,.85,.3,1.8]];
-const arts=[['heal','HP回復',0,2,4,15],['mana','MP回復',0,2,5,0],['regen','再生',100,5,5,12],['manaregen','魔力再生',50,5,8,0],['clean','浄化',100,5,4,8],['guard','防御強化',0,4,4,10],['shield','障壁',100,5,5,12],['wall','壁生成',100,5,5,12],['reflect','反射',50,5,8,14],['nullify','無効化',10,5,10,20],['boost','威力強化',0,6,4,10],['mpbuff','MP効率強化',50,6,8,12],['rangebuff','射程強化',100,6,5,10],['movebuff','移動強化',100,6,5,10],['evade','回避強化',100,6,5,10],['effectbuff','効果強化',50,6,8,12],['weak','攻撃弱体',0,7,4,10],['break','防御弱体',100,7,5,10],['slow','鈍足',100,7,5,10],['root','拘束',50,7,8,12],['blind','暗闇',100,7,5,10],['seal','封印',50,7,8,12],['erode','耐性弱体',50,7,8,12],['block','回復阻害',100,7,5,10],['dash','転移',50,8,8,12],['push','押し出し',100,8,5,10],['pull','引き寄せ',100,8,5,10],['swap','位置交換',50,8,8,12]];
-const artFor=k=>arts.find(a=>'@'+a[0]===k), guaranteed=arts.filter(a=>!a[2]).map(a=>a[0]);
-const innate={'01':'blind','02':'push','03':'field','04':'heal','12':'freeze','13':'regen','14':'evade','23':'erode','24':'boost','34':'mana','012':'burn','013':'heal','014':'pierce','023':'mana','024':'boost','034':'wall','123':'wall','124':'freeze','134':'poison','234':'pull'};
 const effectName=x=>arts.find(a=>a[0]===x)?.[1]||({pierce:'耐性貫通',gravity:'重力崩壊'}[x]||extraNames[x]||x);
 function drawArts(){let q=Math.random(),n=q<.7?3:q<.9?4:q<.97?5:q<.995?6:q<.9995?7:8,a=arts.filter(a=>a[2]),out=[];while(out.length<n){let r=Math.random()*a.reduce((z,x)=>z+x[2],0),i=0;while(i<a.length-1&&(r-=a[i][2])>=0)i++;out.push(a.splice(i,1)[0][0])}return out}
 if(!p.coreVersion){p.arts=drawArts();for(let a of arts)p.t['@'+a[0]]=Array.from({length:4},rnd);p.coreVersion=1;delete p.roles; // retain old discoveries as legacy records
@@ -19,7 +16,6 @@ for(let x of p.spells)x.legacy=true;
 p.deck=[];p.bookVersion=1;save()}
 p.spellUses??={};
 const shapes=['単点','直線','四角','ダイヤ','十字','飛び石','放射','リング','横列'];
-const roleOf=s=>0,shapeOf=s=>s.shape??(s.f===2?2:0),rangeOf=s=>s.range??2;
 const extraNames={burn:'火傷',poison:'毒',freeze:'凍結',field:'魔法床',paralyze:'麻痺'};
 function setGridDraft(k,v){draft[k]=v;draft.f=draft.core?0:shapeOf(draft)===0?1:2;result=null;render()}
 function chooseCore(k){draft={attrs:[0],core:k||'',f:k?0:1,effect:'',shape:0,range:k?0:1,mods:[0,0,0,0,0]};result=null;render()}
@@ -28,26 +24,10 @@ const coreIcon=k=>artFor(k)?'✦':iconFor(k);
 const shapeLevels=[1,3,3,4,8,8,9,9,7],modLevels=[1,2,4,6,7],unlockText=['','基本属性・単点・射程・効果強度','HP・MP回復・MP効率','二重属性・直線・四角','防御強化・ダイヤ・範囲拡張','回復・防御系特殊術式','支援系術式','妨害系術式・横列・持続時間','移動系術式・十字・飛び石','放射・リング','三重属性'];
 function nextUnlock(){return p.level<10?'<p style="font-size:12px;color:#b9a98a">次の解放 Lv.'+(p.level+1)+'：'+unlockText[p.level+1]+'</p>':''}
 const upgrades=['効果強度','MP効率','範囲拡張','旧効果強化','持続時間'],upgradeIcons=['💥','🔋','🎯','✨','⏳'];
-function attrParts(s){let fusion=s.attrs.filter(x=>Number.isInteger(x)&&x>=0&&x<5);return {fusion,k:s.core||[...fusion].sort().join('')}}
-const talentCost=t=>t<=50?2-t/50:1-(t-50)/100;
-const instant=['heal','mana','clean','dash','push','pull','swap','pierce','freeze','nullify','shield'];
-const binary=['clean','dash','swap','freeze','seal','root','nullify','slow'];
-function evaluate(s,n=1,res=1){if(s.legacy)return {message:'旧仕様の魔法：再研究が必要'};let {fusion,k}=attrParts(s),art=artFor(k),t=p.t[k],attack=!art,e=art?art[0]:innate[k]||'',m=s.mods||[0,0,0,0,0],r=rangeOf(s),sh=shapeOf(s),N=offsets(s).length,baseN=offsets({...s,mods:[0,0,0,0,0]}).length;
-if(directional(s)&&r!==1)return {message:'方向性を維持できなかった'};
-if(art?(!art||!t||!guaranteed.includes(art[0])&&!p.arts.includes(art[0])):(!p.active.includes(k)||new Set(fusion).size!==fusion.length))return {message:'魔法核が共鳴しない'};
-if(p.level<(art?art[3]:k.length===3?10:k.length===2?3:1)||p.level<shapeLevels[sh])return {message:'まだ解放されていない'};
-if(m[0]&&binary.includes(e)&&!attack||m[4]&&(!e||instant.includes(e))||m[1]&&['mana','manaregen'].includes(e)||m[2]&&sh===0||m[3])return {message:'調整できない性能'};
-let core=art?art[4]:[0,3,8,16][k.length],cost=Math.max(core,Math.ceil(core+(m[0]<0?3:4)*m[0]+3*m[1]+([0,2,5,3,3,3,5,4,3][sh]+(N-baseN)*(sh===6?4:2))*talentCost(t[1])+[0,0,2,5,9,14,20][r]*talentCost(t[2])+(m[4]<0?3:4)*m[4]));
-if(cost>8+2*p.level)return {message:'魔法陣を維持できなかった'};
-let u=p.uses[k]||0,v=p.spellUses[spellKey(s)]||0,prof=(1+.5*u/(u+50))*(1+.5*v/(v+50)),pow=[.2,.4,.6,.8,1,1.3,1.6,1.9,2.2][m[0]+4],strength=(.5+t[0]/100)*pow*prof*N**-.35,base=attack?[0,40,65,100][k.length]*strength:0,mp=Math.max(1,Math.round((art?art[5]:[0,12,20,32][k.length])*(1.3-.006*t[3])*[.4,.55,.7,.85,1,1.4,1.8,2.2,2.6][m[0]+4]*[2.6,2.2,1.8,1.4,1,.75,.56,.42,.32][m[1]+4]*Math.sqrt(N)*Math.max(.6,1+.2*m[4])));
-if(art&&['mana','manaregen'].includes(e))mp=0;
-return {k,area:N>1,base,d:Math.round(base*p.power/100*res),mp,u,e,strength,duration:Math.max(1,3+m[4]),cost}}
-
+function evaluate(s,n=1,res=1){return evaluateMagic(p,s,n,res)}
 function theoryPanel(){return panel('<h2>魔法理論</h2><p>属性・攻撃・特殊術式・強化を組み合わせる。複雑すぎる魔法陣は発動しない。レベルが上がると構築力が増す。</p>'+btn('研究室へ',"go('lab')"))}
 function standardCalc(s){return calc(s,s.f===2?3:1)}
 function calc(s,n=1,res=1){let x=evaluate(s,n,res);if(x.message)return null;if(screen==='battle'&&b&&!b.done){if(b.effects?.mpbuff)x.mp=Math.ceil(x.mp*(1-Math.min(.6,.25*b.effects.mpbuff.q)));if(b.effects?.effectbuff&&s.core&&x.e!=='effectbuff')x.strength*=1+.25*b.effects.effectbuff.q}return x}
-const D=[['草原の洞窟',1,[[['スライム',20,4,0],['ゴブリン',24,5,0]],[['ゴブリン',45,10,0]],[['ゴーレム',80,24,1]]]],['群れの森',2,[[['狼',30,5,0],['ゴブリン',35,7,0],['大蜘蛛',35,6,0]],[['大蜘蛛',55,9,2],['大蜘蛛',55,9,2]],[['森の主',100,24,1],['狼',30,5,0]]]],['炎の遺跡',3,[[['火蜥蜴',65,12,0]],[['炎兵',65,14,3],['炎兵',65,14,3]],[['炎竜',200,48,1]]]],['深海神殿',5,[[['水精',100,15,0],['水精',100,15,0]],[['海蛇',240,38,2]],[['海王',420,65,4]]]],['天空の塔',7,[[['雷鳥',180,22,0],['雷鳥',180,22,0]],[['嵐騎士',400,55,3]],[['天空竜',700,100,2]]]],['魔王城',10,[[['魔騎士',350,45,0],['魔騎士',350,45,0]],[['古代竜',900,120,1]],[['魔王',1800,180,4],['魔騎士',350,45,0]]]]];
-const rewards=[100,150,220,320,450,650,900,1300,1800,2500];
 function resistance(e,k){let h=0;for(let c of e.name+':'+k)h=(h*31+c.charCodeAt(0))>>>0;return [0,.05,.2,1,1,1,2,3][h%8]}
 function floor(){b.enemies=D[b.id][2][b.floor].map(([name,hp,atk,pattern])=>({name,hp,max:hp,atk,pattern,turn:0}));target=0;b.pos={x:3,y:6};b.walls=[[1,3],[5,3]];b.fields=[];b.aim={x:3,y:4};b.selected=b.deck[0];b.enemies.forEach((e,i)=>{e.x=[3,1,5,3][i];e.y=[1,2,2,0][i]});b.effects={};for(let e of b.enemies)p.seen[e.name]={hp:e.max,kills:p.seen[e.name]?.kills||0};save()}
 function start(id){if(!p.deck.some(i=>calc(p.spells[i])))return;b={deck:[...p.deck],id,floor:0,hp:p.hp,mp:p.mp,manaGain:0,turn:0,log:[],startLevel:p.level,done:false};floor();screen='battle';render()}
@@ -67,12 +47,8 @@ function battleBar(label,v,max,color){return '<div style="font-size:12px">'+labe
 const effectIcons={burn:'🔥',poison:'☠️',freeze:'❄️',paralyze:'⚡',blind:'🌑',seal:'🔇',boost:'⚔️',guard:'🛡️',evade:'🫥',shield:'🔮',weak:'📉',break:'💔',erode:'🧪',block:'⛓️',heal:'💚',regen:'🌿',mana:'💠',clean:'✨',pierce:'🔆',gravity:'🌀'};
 function statusLine(o){return '<div style="display:flex;flex-wrap:wrap;gap:3px;font-size:11px">'+Object.entries(o||{}).map(([k,v])=>'<span style="border:1px solid #b9a98a;border-radius:5px;padding:2px 4px">'+(effectIcons[k]||'')+effectName(k)+' '+v.n+'T</span>').join('')+'</div>'}
 function effectDetail(c){if(!c?.e)return '';let q=c.strength,n=c.duration,e=c.e,desc={burn:Math.round(8*q)+'ダメージ/ターン（合計 '+Math.round(8*q)*n+'）',poison:(5*q).toFixed(1)+'% 最大HP/ターン',freeze:'行動不能 1回',paralyze:'行動不能率30%',blind:'攻撃失敗率30%',seal:'一部の固有能力を封じる',boost:'与ダメージ＋'+Math.round(25*q)+'%',guard:'被ダメージ−'+Math.min(80,Math.round(25*q))+'%',evade:'回避率30%',shield:'次の攻撃を '+Math.round(p.hp*.15*q)+' 軽減',weak:'敵攻撃−'+Math.min(70,Math.round(25*q))+'%',break:'被ダメージ＋'+Math.round(25*q)+'%',erode:'通常威力の50%を最低保証',block:'スライムの再生を阻止',heal:'HP '+Math.round(30*p.power/100*q)+' 回復',regen:'HP '+Math.round(12*p.power/100*q)+' 回復/ターン',mana:'MP '+Math.round(p.mp*.15*q)+' 回復（ダンジョン上限あり）',clean:'自身の効果を解除',pierce:'耐性倍率を最低70%に',gravity:'敵の現在HPの20%ダメージ'}[e];desc??=({slow:'移動を隔ターンに制限',dash:'指定マスへ転移',field:'持続火傷床',wall:'通行を遮断・耐久 '+Math.max(1,Math.round(p.hp*.4*q)),push:'敵を1マス押す',pull:'敵を1マス引く'}[e]||'特殊効果');let timed=!['heal','mana','clean','pierce','gravity','shield','freeze'].includes(e);return '<div style="font-size:12px;margin:5px 0">'+(effectIcons[e]||'')+' '+effectName(e)+'：'+desc+(timed?' / '+n+'T':'')+'</div>'}
-const dist=(a,b)=>Math.abs(a.x-b.x)+Math.abs(a.y-b.y);
-const inside=(x,y)=>x>=0&&x<7&&y>=0&&y<7;
 const blocked=(x,y)=>!inside(x,y)||b.walls.some(w=>w[0]===x&&w[1]===y)||b.fields.some(w=>w.x===x&&w.y===y&&w.kind==='wall');
 const occupied=(x,y)=>b.enemies.some(e=>e.hp&&e.x===x&&e.y===y)||b.pos.x===x&&b.pos.y===y;
-const directional=s=>[1,6,8].includes(shapeOf(s));
-function offsets(s,dir=[0,-1]){let r=shapeOf(s),m=Math.max(0,s.mods?.[2]||0),h=1+m,d=2+m,out=[],add=(x,y)=>out.push([x,y]);if(r===0)return [[0,0]];if(r===2){let q=1+Math.floor(m/2);for(let y=-q;y<=q;y++)for(let x=-q;x<=q;x++)add(x,y);if(m%2){add(q+1,0);add(-q-1,0);add(0,q+1);add(0,-q-1)}return out}if(r===1||r===6){for(let i=0;i<d;i++)for(let j=-(r===6?i:0);j<=(r===6?i:0);j++)add(dir[0]*i-dir[1]*j,dir[1]*i+dir[0]*j);return out}if(r===8){for(let j=-h;j<=h;j++)add(-dir[1]*j,dir[0]*j);return out}for(let y=-h;y<=h;y++)for(let x=-h;x<=h;x++){if(r===2||r===3&&Math.abs(x)+Math.abs(y)<=h||r===4&&(x===0||y===0)||r===5&&Math.abs(x)===Math.abs(y)||r===7&&Math.max(Math.abs(x),Math.abs(y))===h)add(x,y)}return out}
 function validAim(s,a){let d=dist(b.pos,a);return directional(s)?d===1:d<=rangeOf(s)+(b.effects?.rangebuff?Math.max(1,Math.round(b.effects.rangebuff.q)):0)}
 function gridCells(s,aim=b.aim){let dx=aim.x-b.pos.x,dy=aim.y-b.pos.y,dir=Math.abs(dx)>Math.abs(dy)?[Math.sign(dx),0]:[0,Math.sign(dy)||-1];return offsets(s,dir).map(([x,y])=>({x:aim.x+x,y:aim.y+y})).filter(v=>inside(v.x,v.y)&&!blocked(v.x,v.y))}
 function shapePreview(s){let a=offsets(s),h=Math.max(2,...a.flatMap(v=>v.map(Math.abs))),n=2*h+1;return '<svg viewBox="0 0 '+n*12+' '+n*12+'" style="width:140px;display:block;margin:auto">'+Array.from({length:n*n},(_,i)=>{let x=i%n-h,y=Math.floor(i/n)-h;return '<rect x="'+(x+h)*12+'" y="'+(y+h)*12+'" width="11" height="11" fill="'+(a.some(v=>v[0]===x&&v[1]===y)?'#b77a40':'#343e48')+'"/>'}).join('')+'</svg><p>効果範囲 '+a.length+'マス</p>'}
@@ -94,8 +70,6 @@ function go(s){if(s==='debug'&&!MVP_DEBUG)return;if(b&&!b.done&&screen==='battle
 function selectAttr(i,v){while(draft.attrs.length<=i)draft.attrs.push(-1);draft.attrs[i]=+v;draft.effect='';if(v>=0)for(let j=1;j<draft.attrs.length;j++)if(j!==i&&draft.attrs[j]===+v)draft.attrs[j]=-1;while(draft.attrs.length>1&&draft.attrs.at(-1)<0)draft.attrs.pop();result=null;render()}
 function setFrame(k,v){draft[k]=+v;result=null;render()}
 function test(){result=calc(draft,count);if(result)discover(draft,result,count,p.level);p.history.unshift({s:JSON.parse(JSON.stringify(draft)),r:result,message:result?null:evaluate(draft,count).message,n:count,level:p.level});p.history=p.history.slice(0,100);save();render()}
-const spellKey=s=>JSON.stringify([attrKey(s),s.f,s.effect||'',s.mods||[0,0,0,0,0],roleOf(s),shapeOf(s),rangeOf(s)]);
-const attrKey=s=>s.core||attrParts(s).k;
 const singleNames=[['ファイアボール','ファイアアロー','フレイムランス','ブレイズ','インフェルノ'],['ウォーターボール','アクアアロー','アクアランス','ハイドロブラスト','アビスキャノン'],['ウィンドカッター','エアスラッシュ','ゲイルランス','ストームエッジ','テンペスト'],['ストーンバレット','ロックアロー','アースランス','グランドクラッシュ','ガイアブレイカー'],['スパーク','サンダーボルト','ライトニング','プラズマレイ','ヴォルテックス']];
 const areaNames=[['フレイムウェーブ','フレイムバースト','ファイアストーム','ブレイズノヴァ','ヘルフレア'],['アクアミスト','アクアウェーブ','タイダルウェーブ','メイルシュトローム','デリュージュ'],['ガスト','ウィンドバースト','サイクロン','トルネード','ハリケーン'],['ロックフォール','アースウェーブ','グランドシェイク','アースクエイク','カタストロフ'],['スタティック','サンダーバースト','サンダーレイン','ライトニングストーム','ケラウノス']];
 const prefixes={'01':'スチーム','02':'ブラスト','03':'マグマ','04':'ルミナス','12':'フロスト','13':'ヴァイン','14':'ミスト','23':'サンド','24':'ストーム','34':'マグネト','012':'ヒート','013':'ライフ','014':'プラズマ','023':'アッシュ','024':'ソーラー','034':'メタル','123':'クリスタル','124':'ブリザード','134':'ヴェノム','234':'グラビティ'};
