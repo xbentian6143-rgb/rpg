@@ -3,3 +3,9 @@ const artFor=k=>arts.find(a=>'@'+a[0]===k), guaranteed=arts.filter(a=>!a[2]).map
 const innate={'01':'blind','02':'push','03':'field','04':'heal','12':'freeze','13':'regen','14':'evade','23':'erode','24':'boost','34':'mana','012':'burn','013':'heal','014':'pierce','023':'mana','024':'boost','034':'wall','123':'wall','124':'freeze','134':'poison','234':'pull'};
 const D=[['草原の洞窟',1,[[['スライム',20,4,0],['ゴブリン',24,5,0]],[['ゴブリン',45,10,0]],[['ゴーレム',80,24,1]]]],['群れの森',2,[[['狼',30,5,0],['ゴブリン',35,7,0],['大蜘蛛',35,6,0]],[['大蜘蛛',55,9,2],['大蜘蛛',55,9,2]],[['森の主',100,24,1],['狼',30,5,0]]]],['炎の遺跡',3,[[['火蜥蜴',65,12,0]],[['炎兵',65,14,3],['炎兵',65,14,3]],[['炎竜',200,48,1]]]],['深海神殿',5,[[['水精',100,15,0],['水精',100,15,0]],[['海蛇',240,38,2]],[['海王',420,65,4]]]],['天空の塔',7,[[['雷鳥',180,22,0],['雷鳥',180,22,0]],[['嵐騎士',400,55,3]],[['天空竜',700,100,2]]]],['魔王城',10,[[['魔騎士',350,45,0],['魔騎士',350,45,0]],[['古代竜',900,120,1]],[['魔王',1800,180,4],['魔騎士',350,45,0]]]]];
 const rewards=[100,150,220,320,450,650,900,1300,1800,2500];
+const dungeonIds=['grass-cave','pack-forest','flame-ruins','deep-sea-temple','sky-tower','demon-castle'];
+const monsterDefinitions={slime:'スライム',goblin:'ゴブリン',golem:'ゴーレム',wolf:'狼',spider:'大蜘蛛',forest_lord:'森の主',fire_lizard:'火蜥蜴',flame_soldier:'炎兵',flame_dragon:'炎竜',water_spirit:'水精',sea_serpent:'海蛇',sea_king:'海王',thunder_bird:'雷鳥',storm_knight:'嵐騎士',sky_dragon:'天空竜',demon_knight:'魔騎士',ancient_dragon:'古代竜',demon_king:'魔王'};
+const resistanceSeeds={...monsterDefinitions};
+const monsterId=name=>Object.keys(resistanceSeeds).find(k=>resistanceSeeds[k]===name)||name;
+const monsterName=id=>monsterDefinitions[id]||id;
+function migrateRecordIds(p){if(p.recordIdsVersion===1)return;for(let [k,v] of Object.entries(p.records)){let id=dungeonIds[k];if(id){p.records[id]=v;delete p.records[k]}}for(let [k,v] of Object.entries(p.seen)){let id=monsterId(k);if(id!==k){p.seen[id]=v;delete p.seen[k]}}p.recordIdsVersion=1}
