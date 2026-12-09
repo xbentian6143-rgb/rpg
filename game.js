@@ -1,8 +1,8 @@
 const A=['火','水','風','土','雷'], S=['△','○','◇','□','☆'], F=[['高威力単体',1.25,1.4,0],['低燃費単体',1,.8,0],['安定範囲',.85,1.1,1],['安定単体',.85,1.05,0],['高威力範囲',1.35,1.8,1]], M=[[1,1],[1.4,1.5],[.9,.7],[1.2,1.1],[.6,.4],[2,2.8]];
 const names={'01':'蒸気','02':'爆発','03':'溶岩','04':'光','12':'氷','13':'植物','14':'霧','23':'砂','24':'嵐','34':'磁力','012':'熱波','013':'生命','014':'プラズマ','023':'灰燼','024':'太陽','034':'金属','123':'結晶','124':'吹雪','134':'毒','234':'重力'};
 const icons=['🔥','💧','🌪️','🪨','⚡'], compositeIcons={'01':'♨️','02':'💥','03':'🌋','04':'☀️','12':'❄️','13':'🌿','14':'🌫️','23':'🏜️','24':'⛈️','34':'🧲','012':'🌡️','013':'🌱','014':'🔆','023':'🌑','024':'🌞','034':'⚙️','123':'💎','124':'🌨️','134':'☠️','234':'🌀'}, iconFor=k=>compositeIcons[k]||icons[+k]||'?', name=k=>iconFor(k)+' '+(names[k]||A[+k]);
-let p;try{p=JSON.parse(localStorage.getItem('magic-rpg-grid-v1'))||fresh()}catch{p=fresh()}let screen='home', draft={attrs:[0],f:1,effect:'',mods:[0,0,0,0,0]}, count=1,result=null,b=null,filter='',target=0;
-const save=()=>localStorage.setItem('magic-rpg-grid-v1',JSON.stringify(p));save();
+let accountSave=readAccount(localStorage),p=accountSave.characters[accountSave.activeCharacterId].progress;let screen='home', draft={attrs:[0],f:1,effect:'',mods:[0,0,0,0,0]}, count=1,result=null,b=null,filter='',target=0;
+const save=()=>writeAccount(localStorage,accountSave);save();
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const need=()=>experienceNeeded(p);
 function xp(x){return grantExperience(p,x)}
@@ -92,7 +92,7 @@ function choices(label,arr,v,action){return '<div style="margin:14px 0"><strong>
 const panel=x=>'<section class="panel">'+x+'</section>', btn=(s,fn,disabled=false)=>'<button '+(disabled?'disabled ':'')+'onclick="'+fn+'">'+s+'</button>', options=(arr,v)=>arr.map(([k,s])=>'<option value="'+k+'" '+(k==v?'selected':'')+'>'+s+'</option>').join('');
 // MVP only: disable this flag to remove the developer screen and its entry point.
 const MVP_DEBUG=true;
-function resetGame(){if(!MVP_DEBUG||screen!=='debug')return;if(!confirm('レベル・才能・魔法書・攻略記録をすべて削除し、新規キャラクターを抽選します。よろしいですか？'))return;localStorage.removeItem('magic-rpg-grid-v1');location.reload()}
+function resetGame(){if(!MVP_DEBUG||screen!=='debug')return;if(!confirm('レベル・才能・魔法書・攻略記録をすべて削除し、新規キャラクターを抽選します。よろしいですか？'))return;replaceActiveCharacter(accountSave);writeAccount(localStorage,accountSave);location.reload()}
 function debugPanel(){
 const table=(headers,rows)=>'<div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:12px;text-align:center"><thead><tr>'+headers.map(x=>'<th style="padding:5px;border-bottom:1px solid #b9a98a">'+x+'</th>').join('')+'</tr></thead><tbody>'+rows.map(row=>'<tr>'+row.map(x=>'<td style="padding:6px 3px;border-bottom:1px solid #ddd">'+x+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>';
 let sum=p.g.reduce((a,b)=>a+b,0),growth=p.g.map((x,i)=>[['HP','MP','魔力'][i],(100*x/sum).toFixed(1)+'%', (9*x/sum).toFixed(2)]);
