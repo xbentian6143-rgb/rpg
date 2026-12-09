@@ -61,8 +61,11 @@ function applyEffect(c,targets,cells=gridCells(p.spells[b.selected])){return app
 function gainMana(amount){return gainBattleMana(p,b,amount)}
 function awardBattleKill(e){let idx=b.enemies.indexOf(e),size=b.enemies.length,base=Math.round(rewards[D[b.id][1]-1]*[.2,.3,.5][b.floor]);p.seen[e.name].kills++;xp(Math.floor(base*(idx+1)/size)-Math.floor(base*idx/size))}
 function tickEffects(){return tickBattleEffects(p,b,awardBattleKill,effectName)}
-function enemyTurn(){beginEnemyPhase(b,tickEffects);if(b.enemies.every(e=>!e.hp)){b.busy=false;b.fx=null;if(b.floor===2){end(true);return}b.floor++;floor();save();render();return}b.busy=true;let enemies=b.enemies.filter(e=>e.hp>0),j=0;function next(){if(j>=enemies.length){if(b.enemies.every(e=>!e.hp)){b.busy=false;if(b.floor===2){end(true);return}b.floor++;floor();render();return}b.busy=false;b.fx=null;decayEffects(b.effects);for(let e of b.enemies)decayEffects(e.effects);save();render();return}let e=enemies[j++];if(!resolveEnemyAction(p,b,e,awardBattleKill)){next();return}render();waitBattle(()=>{if(!b.hp){b.busy=false;end(false)}else next()},420)}next()}
-function cast(i){if(!resolveCast(p,b,i,calc,discover,applyEffect,xp))return;save();render();waitBattle(()=>{b.fx=null;if(b.enemies.every(e=>!e.hp)){b.busy=false;if(b.floor===2){end(true);return}b.floor++;floor();b.log.unshift('次の階層へ');render()}else enemyTurn()},650)}
+function battleApi(){return {tick:tickEffects,awardKill:awardBattleKill,end,floor,save,calc,discover,applyEffect,xp}}
+function runBattleFlow(iterator){function step(){let r=iterator.next();if(r.done)return;render();if(r.value)waitBattle(step,r.value);else step()}step()}
+function enemyTurn(){runBattleFlow(enemyPhase(p,b,battleApi()))}
+function cast(i){runBattleFlow(playerCast(p,b,i,battleApi()))}
+
 
 function go(s){if(s==='debug'&&!MVP_DEBUG)return;if(b&&!b.done&&screen==='battle'){return}screen=s;render()}
 function selectAttr(i,v){while(draft.attrs.length<=i)draft.attrs.push(-1);draft.attrs[i]=+v;draft.effect='';if(v>=0)for(let j=1;j<draft.attrs.length;j++)if(j!==i&&draft.attrs[j]===+v)draft.attrs[j]=-1;while(draft.attrs.length>1&&draft.attrs.at(-1)<0)draft.attrs.pop();result=null;render()}
