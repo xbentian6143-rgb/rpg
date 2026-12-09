@@ -25,7 +25,7 @@ const upgrades=['効果強度','MP効率','範囲拡張','旧効果強化','持�
 function evaluate(s,n=1,res=1){return evaluateMagic(p,s,n,res)}
 function theoryPanel(){return panel('<h2>魔法理論</h2><p>属性・攻撃・特殊術式・強化を組み合わせる。複雑すぎる魔法陣は発動しない。レベルが上がると構築力が増す。</p>'+btn('研究室へ',"go('lab')"))}
 function standardCalc(s){return calc(s,s.f===2?3:1)}
-function calc(s,n=1,res=1){if(s?.learned){let c=learningPerformance(p.learning,s,p);return {...c,d:c.damage,e:c.effect}}let x=evaluate(s,n,res);if(x.message)return null;if(screen==='battle'&&b&&!b.done){if(b.effects?.mpbuff)x.mp=Math.ceil(x.mp*(1-Math.min(.6,.25*b.effects.mpbuff.q)));if(b.effects?.effectbuff&&s.core&&x.e!=='effectbuff')x.strength*=1+.25*b.effects.effectbuff.q}return x}
+function calc(s,n=1,res=1){if(s?.learned){let c=learningPerformance(p.learning,learningEffectiveSpell(p.learning,s.id),p);return {...c,d:c.damage,e:c.effect}}let x=evaluate(s,n,res);if(x.message)return null;if(screen==='battle'&&b&&!b.done){if(b.effects?.mpbuff)x.mp=Math.ceil(x.mp*(1-Math.min(.6,.25*b.effects.mpbuff.q)));if(b.effects?.effectbuff&&s.core&&x.e!=='effectbuff')x.strength*=1+.25*b.effects.effectbuff.q}return x}
 
 function floor(){initializeBattleFloor(p,b);target=0;save()}
 function start(id){if(!p.learningDeck.length)return;b={deck:[...p.learningDeck],id,floor:0,hp:p.hp,mp:p.mp,hpSacrifice:0,turn:0,log:[],startLevel:p.level,done:false};floor();screen='battle';render()}
