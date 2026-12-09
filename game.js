@@ -25,7 +25,7 @@ function setGridDraft(k,v){draft[k]=v;draft.f=draft.core?0:shapeOf(draft)===0?1:
 function chooseCore(k){draft={attrs:[0],core:k||'',f:k?0:1,effect:'',shape:0,range:k?0:1,mods:[0,0,0,0,0]};result=null;render()}
 const coreName=k=>artFor(k)?artFor(k)[1]:name(k);
 const coreIcon=k=>artFor(k)?'✦':iconFor(k);
-const shapeLevels=[1,3,3,4,8,8,9,9,7],modLevels=[1,2,4,6,7],unlockText=['','基本属性・単点・射程','HP・MP回復・効果強度・MP効率','二重属性・直線・四角','防御強化・ダイヤ・範囲拡張','回復・防御系特殊術式','支援系術式','妨害系術式・横列・持続時間','移動系術式・十字・飛び石','放射・リング','三重属性'];
+const shapeLevels=[1,3,3,4,8,8,9,9,7],modLevels=[1,2,4,6,7],unlockText=['','基本属性・単点・射程・効果強度','HP・MP回復・MP効率','二重属性・直線・四角','防御強化・ダイヤ・範囲拡張','回復・防御系特殊術式','支援系術式','妨害系術式・横列・持続時間','移動系術式・十字・飛び石','放射・リング','三重属性'];
 function nextUnlock(){return p.level<10?'<p style="font-size:12px;color:#b9a98a">次の解放 Lv.'+(p.level+1)+'：'+unlockText[p.level+1]+'</p>':''}
 const upgrades=['効果強度','MP効率','範囲拡張','旧効果強化','持続時間'],upgradeIcons=['💥','🔋','🎯','✨','⏳'];
 function attrParts(s){let fusion=s.attrs.filter(x=>Number.isInteger(x)&&x>=0&&x<5);return {fusion,k:s.core||[...fusion].sort().join('')}}
