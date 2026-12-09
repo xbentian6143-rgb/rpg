@@ -117,10 +117,11 @@ function choices(label,arr,v,action){return '<div style="margin:14px 0"><strong>
 const panel=x=>'<section class="panel">'+x+'</section>', btn=(s,fn,disabled=false)=>'<button '+(disabled?'disabled ':'')+'onclick="'+fn+'">'+s+'</button>', options=(arr,v)=>arr.map(([k,s])=>'<option value="'+k+'" '+(k==v?'selected':'')+'>'+s+'</option>').join('');
 // MVP only: disable this flag to remove the developer screen and its entry point.
 const MVP_DEBUG=true;
+function resetGame(){if(!MVP_DEBUG||screen!=='debug')return;if(!confirm('レベル・才能・魔法書・攻略記録をすべて削除し、新規キャラクターを抽選します。よろしいですか？'))return;localStorage.removeItem('magic-rpg-grid-v1');location.reload()}
 function debugPanel(){
 const table=(headers,rows)=>'<div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:12px;text-align:center"><thead><tr>'+headers.map(x=>'<th style="padding:5px;border-bottom:1px solid #b9a98a">'+x+'</th>').join('')+'</tr></thead><tbody>'+rows.map(row=>'<tr>'+row.map(x=>'<td style="padding:6px 3px;border-bottom:1px solid #ddd">'+x+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>';
 let sum=p.g.reduce((a,b)=>a+b,0),growth=p.g.map((x,i)=>[['HP','MP','魔力'][i],(100*x/sum).toFixed(1)+'%', (9*x/sum).toFixed(2)]);
-let h=panel('<h2>開発者情報（MVP専用）</h2><p>本番では非公開となる内部数値です。閲覧専用。</p>'+btn('ホームへ',"go('home')")+'<p>Lv.'+p.level+' / HP '+p.hp+' / MP '+p.mp+' / 魔力 '+p.power+'</p>');
+let h=panel('<h2>開発者情報（MVP専用）</h2><p>本番では非公開となる内部数値です。閲覧専用。</p>'+btn('ホームへ',"go('home')")+'<p style="color:#b65b50">初期化すると現在のセーブデータは復元できません。</p>'+btn('データ削除＆新規抽選','resetGame()')+'<p>Lv.'+p.level+' / HP '+p.hp+' / MP '+p.mp+' / 魔力 '+p.power+'</p>');
 h+=panel('<h3>成長傾向</h3>'+table(['能力','配分確率','Lv毎の期待増加'],growth)+'<p class="muted">毎レベル9ポイントを確率に従って配分。</p>');
 for(let tier of [1,2,3]){let ks=keys.filter(k=>k.length===tier);h+=panel('<h3>'+['','基本属性','二重属性','三重属性'][tier]+'</h3>'+table(['属性','発動','効果強度','空間展開','射程','MP効率'],ks.map(k=>[name(k),p.active.includes(k)?'○':'×',...p.t[k].map(v=>'<span style="font-weight:'+(v>=90?'bold':'normal')+';color:'+(v>=90?'#21744a':v<30?'#a34b36':'inherit')+'">'+v+'</span>')])));}
 h+=panel('<h3>個別術式適性</h3>'+table(['術式','発動','効果強度','空間展開','射程','MP効率'],arts.map(a=>[a[1],guaranteed.includes(a[0])||p.arts.includes(a[0])?'○':'×',...p.t['@'+a[0]]])));
