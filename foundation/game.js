@@ -140,7 +140,7 @@ function canCastSelected(){let s=b&&learnView(b.selected),c=s&&calc(s);return !!
 function render(){document.body?.setAttribute('data-screen',screen);document.getElementById('stats').innerHTML=panel('Lv.'+p.level+'　HP '+p.hp+'　MP '+p.mp+'　魔力 '+p.power+'<progress value="'+p.xp+'" max="'+need()+'"></progress><span class="muted">経験値 '+p.xp+' / '+need()+'</span>');document.getElementById('nav').innerHTML=[['home','ホーム'],['lab','研究室'],['book','魔法書'],['dungeon','探索'],['dex','図鑑']].map(([k,n])=>btn(n,"go('"+k+"')",screen==='battle'&&!b.done)).join('');let h='';
 if(screen==='home')h=panel('<h2>魔法使いの旅</h2><p>レベルアップで魔法を習得し、研究室で改良しよう。</p>'+btn('研究室へ',"go('lab')")+ ' '+btn('ダンジョンへ',"go('dungeon')")+'<p>攻略済み '+Object.keys(p.records).length+' / '+D.length+'</p>');
 if(screen==='home'&&MVP_DEBUG)h+=panel(btn('開発者情報（MVP専用）',"go('debug')"));
-if(screen==='debug'&&MVP_DEBUG)h=panel(btn('データ削除＆新規抽選','resetGame()')+'<pre>'+esc(JSON.stringify(p.learning,null,2))+'</pre>');
+if(screen==='debug'&&MVP_DEBUG)h=learningDebugPanel();
 if(screen==='theory')h=theoryPanel();if(screen==='lab')h=learnLab();if(screen==='home')h+=panel('<p>習得魔法 '+p.learning.spells.length+'種</p>');
 if(screen==='book')h=learnBook();
 
@@ -164,3 +164,14 @@ function learnLab(){if(!learnEditId)return panel('<h2>改良する魔法を選�
 helpText.home='レベルアップで魔法を自動習得します。魔法書で装備し、研究室で改良できます。';helpText.lab='習得魔法の性能を再配分します。';helpText.book='習得魔法から最大6種類を装備します。';
 
 render();
+function learningDebugPanel(){
+let l=p.learning;
+const table=(headers,rows)=>'<div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:12px;text-align:center"><thead><tr>'+headers.map(x=>'<th style="padding:5px;border-bottom:1px solid #b9a98a">'+x+'</th>').join('')+'</tr></thead><tbody>'+rows.map(row=>'<tr>'+row.map(x=>'<td style="padding:6px 3px;border-bottom:1px solid #ddd">'+x+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>';
+let sum=p.g.reduce((a,b)=>a+b,0),growth=p.g.map((x,i)=>[['HP','MP','魔力'][i],(100*x/sum).toFixed(1)+'%',(9*x/sum).toFixed(2)]);
+let h=panel('<h2>開発者情報（MVP専用）</h2><p>本番では非公開の内部数値です。</p>'+btn('ホームへ',"go('home')")+'<p>初期化すると現在のキャラクターは削除されます。</p>'+btn('データ削除＆新規抽選','resetGame()')+'<p>抽選シード：'+l.seed+'</p>');
+h+=panel('<h3>成長傾向</h3>'+table(['能力','配分確率','Lv毎の期待増加'],growth));
+const talent=v=>'<span style="color:'+(v>=90?'#21744a':v<30?'#a34b36':'inherit')+';font-weight:'+(v>=90?'bold':'normal')+'">'+v+'</span>';
+for(let tier of ['basic','advanced','rare'])for(let [defs,active,label] of [[learningAttributes,l.active,'属性'],[learningArts,l.arts,'術式']]){let rows=defs.filter(a=>a.tier===tier).map(a=>[esc(a.name),active.includes(a.id)?'○':'×',...l.talents[a.id].map(talent)]);h+=panel('<h3>'+({basic:'基本',advanced:'上位',rare:'希少'}[tier])+label+'</h3>'+table(['名称','適性','強度','空間','射程','効率'],rows))}
+h+=panel('<h3>属性・術式熟練度</h3>'+table(['名称','使用回数','倍率'],[...learningAttributes,...learningArts].filter(a=>l.active.includes(a.id)||l.arts.includes(a.id)).map(a=>{let u=p.uses[a.id]||0;return [esc(a.name),u,(1+.5*u/(u+50)).toFixed(3)+'倍']})));
+h+=panel('<h3>個別魔法熟練度・構築予算</h3>'+table(['魔法','予算','使用回数','倍率'],l.spells.map(s=>{let u=p.spellUses[s.id]||0;return [esc(learnName(s)),s.budget,u,(1+.5*u/(u+50)).toFixed(3)+'倍']})));
+return h}
