@@ -1,17 +1,14 @@
 const A=['火','水','風','土','雷'], S=['△','○','◇','□','☆'], F=[['高威力単体',1.25,1.4,0],['低燃費単体',1,.8,0],['安定範囲',.85,1.1,1],['安定単体',.85,1.05,0],['高威力範囲',1.35,1.8,1]], M=[[1,1],[1.4,1.5],[.9,.7],[1.2,1.1],[.6,.4],[2,2.8]];
-const keys=[];for(let i=1;i<32;i++){let k=A.map((_,j)=>j).filter(j=>i&(1<<j));if(k.length<=3)keys.push(k.join(''))}
 const names={'01':'蒸気','02':'爆発','03':'溶岩','04':'光','12':'氷','13':'植物','14':'霧','23':'砂','24':'嵐','34':'磁力','012':'熱波','013':'生命','014':'プラズマ','023':'灰燼','024':'太陽','034':'金属','123':'結晶','124':'吹雪','134':'毒','234':'重力'};
-const icons=['🔥','💧','🌪️','🪨','⚡'], compositeIcons={'01':'♨️','02':'💥','03':'🌋','04':'☀️','12':'❄️','13':'🌿','14':'🌫️','23':'🏜️','24':'⛈️','34':'🧲','012':'🌡️','013':'🌱','014':'🔆','023':'🌑','024':'🌞','034':'⚙️','123':'💎','124':'🌨️','134':'☠️','234':'🌀'}, iconFor=k=>compositeIcons[k]||icons[+k]||'?', name=k=>iconFor(k)+' '+(names[k]||A[+k]), rnd=()=>Math.floor(Math.random()*101), avg=xs=>xs.reduce((a,b)=>a+b,0)/xs.length;
-function fresh(){let r=Math.random()*100,n=r<85?1:r<97?2:r<99.5?3:r<99.95?4:5, doubles=keys.filter(k=>k.length===2), active=keys.filter(k=>k.length===1);for(let i=0;i<n;i++)active.push(doubles.splice(Math.floor(Math.random()*doubles.length),1)[0]);active.push(...keys.filter(k=>k.length===3&&Math.random()<.03));let t;do{t=Object.fromEntries(keys.map(k=>[k,Array.from({length:4},rnd)]))}while([1,2,3].some(n=>{let v=active.filter(k=>k.length===n).flatMap(k=>t[k]);return v.length&&avg(v)<45})||[0,1,2,3].some(i=>!active.some(k=>k.length<=2&&t[k][i]>=90)));let g=Array.from({length:3},()=>Math.random()<.05?.1+Math.random()*3:.7+Math.random()*.6);return {level:1,xp:0,hp:100,mp:100,power:100,g,t,active,spells:[],history:[],uses:{},records:{},seen:{}}}
+const icons=['🔥','💧','🌪️','🪨','⚡'], compositeIcons={'01':'♨️','02':'💥','03':'🌋','04':'☀️','12':'❄️','13':'🌿','14':'🌫️','23':'🏜️','24':'⛈️','34':'🧲','012':'🌡️','013':'🌱','014':'🔆','023':'🌑','024':'🌞','034':'⚙️','123':'💎','124':'🌨️','134':'☠️','234':'🌀'}, iconFor=k=>compositeIcons[k]||icons[+k]||'?', name=k=>iconFor(k)+' '+(names[k]||A[+k]);
 let p;try{p=JSON.parse(localStorage.getItem('magic-rpg-grid-v1'))||fresh()}catch{p=fresh()}let screen='home', draft={attrs:[0],f:1,effect:'',mods:[0,0,0,0,0]}, count=1,result=null,b=null,filter='',target=0;
 const save=()=>localStorage.setItem('magic-rpg-grid-v1',JSON.stringify(p));save();
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const need=()=>Math.round(100*1.15**Math.max(0,p.level-3));
-function xp(x){p.xp+=x;while(p.xp>=need()){p.xp-=need();p.level++;for(let i=0;i<9;i++){let r=Math.random()*p.g.reduce((a,b)=>a+b,0),j=0;while(j<2&&r>=p.g[j])r-=p.g[j++];p[['hp','mp','power'][j]]++}}}
+const need=()=>experienceNeeded(p);
+function xp(x){return grantExperience(p,x)}
 const G=[[1.5,.6,1.1,.4,1.8],[.5,1.5,.8,1.1,.7],[.8,.9,1.6,.3,1.3],[.7,1.1,.4,1.7,.8],[1.3,.4,1.1,.3,2]], C=[[.65,.8,.7,1.3,.5],[.7,1.6,.9,.8,.6],[.8,1,1.6,.65,.7],[1,.8,.5,1.6,.6],[.7,1.1,.8,1.25,.5]], O=[[1.5,.65,.85,.3,1.25],[.65,1.5,.8,.65,.5],[.7,.8,1.7,.25,1.1],[.9,.65,.4,1.7,.7],[1.1,.5,.85,.3,1.8]];
 const effectName=x=>arts.find(a=>a[0]===x)?.[1]||({pierce:'耐性貫通',gravity:'重力崩壊'}[x]||extraNames[x]||x);
-function drawArts(){let q=Math.random(),n=q<.7?3:q<.9?4:q<.97?5:q<.995?6:q<.9995?7:8,a=arts.filter(a=>a[2]),out=[];while(out.length<n){let r=Math.random()*a.reduce((z,x)=>z+x[2],0),i=0;while(i<a.length-1&&(r-=a[i][2])>=0)i++;out.push(a.splice(i,1)[0][0])}return out}
-if(!p.coreVersion){p.arts=drawArts();for(let a of arts)p.t['@'+a[0]]=Array.from({length:4},rnd);p.coreVersion=1;delete p.roles; // retain old discoveries as legacy records
+if(!p.coreVersion){drawArtTalents(p);p.coreVersion=1;delete p.roles; // retain old discoveries as legacy records
 for(let x of p.spells)x.legacy=true;
 p.deck=[];p.bookVersion=1;save()}
 p.spellUses??={};
