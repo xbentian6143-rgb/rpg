@@ -1,0 +1,2 @@
+const experienceNeeded=p=>Math.round(100*1.15**Math.max(0,p.level-3));
+function grantExperience(p,x,random=Math.random){p.xp+=x;while(p.xp>=experienceNeeded(p)){p.xp-=experienceNeeded(p);p.level++;for(let i=0;i<9;i++){let r=random()*p.g.reduce((a,b)=>a+b,0),j=0;while(j<2&&r>=p.g[j])r-=p.g[j++];p[['hp','mp','power'][j]]++}}}
