@@ -1,7 +1,7 @@
 function battleMaxHP(p,b){return Math.max(1,p.hp-(b.hpSacrifice||0))}
 function canPayHP(p,b,c){return (c.hpCost||0)<battleMaxHP(p,b)}
 const battleBlocked=(b,x,y)=>!inside(x,y)||b.walls.some(w=>w[0]===x&&w[1]===y)||b.fields.some(w=>w.x===x&&w.y===y&&w.kind==='wall');
-const battleOccupied=(b,x,y)=>b.enemies.some(e=>e.hp&&e.x===x&&e.y===y)||b.pos.x===x&&b.pos.y===y;
+const battleOccupied=(b,x,y)=>b.enemies.some(e=>e.hp&&e.x===x&&e.y===y)||b.pos.x===x&&b.pos.y===y||!!b.party?.some((m,i)=>i!==b.actor&&m.hp&&m.pos.x===x&&m.pos.y===y);
 function battleValidAim(b,s,a){let d=dist(b.pos,a);return directional(s)?d===1:d<=rangeOf(s)+(b.effects?.rangebuff?Math.max(1,Math.round(b.effects.rangebuff.q)):0)}
 function clearRay(b,from,to){let dx=to.x-from.x,dy=to.y-from.y,n=Math.max(Math.abs(dx),Math.abs(dy));for(let i=1;i<=n;i++)if(battleBlocked(b,Math.round(from.x+dx*i/n),Math.round(from.y+dy*i/n)))return false;return true}
 function battleCells(b,s,aim=b.aim){let dx=aim.x-b.pos.x,dy=aim.y-b.pos.y,dir=Math.abs(dx)>Math.abs(dy)?[Math.sign(dx),0]:[0,Math.sign(dy)||-1];return offsets(s,dir).map(([x,y])=>({x:aim.x+x,y:aim.y+y})).filter(v=>inside(v.x,v.y)&&!battleBlocked(b,v.x,v.y)&&(!(directional(s)||rangeOf(s)<2)||clearRay(b,b.pos,v)))}
