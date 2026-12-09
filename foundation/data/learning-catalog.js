@@ -1,0 +1,17 @@
+// Auto-learning experiment: independent catalog, not yet wired to battle.
+const learningAttributes=[
+['fire','火','🔥','basic',''],['water','水','💧','basic',''],['wind','風','🌪️','basic',''],['earth','土','🪨','basic',''],['thunder','雷','⚡','basic',''],
+['blast','爆発','💥','advanced','push'],['ice','氷','❄️','advanced','freeze'],['lava','溶岩','🌋','advanced','field'],['plant','植物','🌿','advanced','root'],['light','光','☀️','advanced','heal'],['dark','闇','🌑','advanced','blind'],['poison','毒','☠️','advanced','poison'],['crystal','結晶','💎','advanced','shield'],['magnet','磁力','🧲','advanced','pull'],['sound','音','🔊','advanced','interrupt'],
+['gravity','重力','🌀','rare','gravity'],['time','時間','⏳','rare','time'],['space','空間','🌌','rare','space'],['life','生命','🌱','rare','life'],['void','虚無','🔆','rare','pierce']
+].map(([id,name,icon,tier,effect])=>({id,name,icon,tier,effect}));
+const learningArts=[
+['heal','HP回復','basic',2,'self'],['mana','MP回復','basic',2,'self'],['guard','防御強化','basic',4,'self'],['boost','威力強化','basic',6,'self'],['weak','攻撃弱体','basic',7,'enemy'],
+['cure','治癒','advanced',5,'ally'],['supply','魔力供給','advanced',5,'ally'],['regen','再生','advanced',5,'ally'],['manaregen','魔力再生','advanced',5,'ally'],['clean','浄化','advanced',5,'ally'],['shield','障壁','advanced',5,'ally'],['wall','壁生成','advanced',5,'tile'],['evade','回避強化','advanced',6,'ally'],['movebuff','移動強化','advanced',6,'ally'],['rangebuff','射程強化','advanced',6,'ally'],['effectbuff','効果強化','advanced',6,'ally'],['break','防御弱体','advanced',7,'enemy'],['slow','鈍足','advanced',7,'enemy'],['root','拘束','advanced',7,'enemy'],['blind','暗闇','advanced',7,'enemy'],['block','回復阻害','advanced',7,'enemy'],['push','押し出し','advanced',8,'enemy'],['pull','引き寄せ','advanced',8,'enemy'],['dash','転移','advanced',8,'self'],
+['reflect','反射','rare',5,'ally'],['nullify','無効化','rare',5,'ally'],['seal','封印','rare',7,'enemy'],['erode','耐性弱体','rare',7,'enemy'],['swap','位置交換','rare',8,'enemy'],['teamboost','戦意強化','rare',6,'ally'],['teamguard','集団防御','rare',6,'ally'],['mpbuff','消費軽減','rare',6,'ally']
+].map(([id,name,tier,level,target])=>({id:'@'+id,name,tier,level,target,effect:id}));
+const learningForms=['basic','emission','area','aura','placement'];
+function learningPick(pool,weight,random){let r=random()*pool.reduce((s,x)=>s+weight(x),0);for(const x of pool){r-=weight(x);if(r<0)return x}return pool[pool.length-1]}
+function learningCount(random){let r=random();return r<.7?1:r<.93?2:r<.99?3:r<.999?4:5}
+function learningDrawAttributes(random=Math.random){let pool=learningAttributes.filter(x=>x.tier!=='basic'),out=learningAttributes.filter(x=>x.tier==='basic').map(x=>x.id),n=learningCount(random);for(let i=0;i<n;i++){let tier=random()<.1?'rare':'advanced',choices=pool.filter(x=>x.tier===tier);if(!choices.length)choices=pool;let x=learningPick(choices,()=>1,random);out.push(x.id);pool=pool.filter(y=>y!==x)}return out}
+function learningBudget(level,random=Math.random){return Math.max(1,Math.round(10+2.3*Math.sqrt(Math.max(0,level-1))+(random()+random()-1)*4+(random()<.01?8:0)))}
+function learningEffectStrength(effect,q){q=Math.max(0,q);switch(effect){case 'freeze':return {chance:Math.min(.75,.4*q),turns:1};case 'push':case 'pull':return {distance:q>=2.5?3:q>=1.5?2:1};case 'interrupt':return {chance:Math.min(.9,.6*q)};case 'time':return {chance:Math.min(.5,.25*q),extraActions:1};case 'blind':return {rate:Math.min(.8,.3*q)};case 'poison':return {rate:Math.min(.12,.04*q)};case 'pierce':return {rate:Math.min(.6,.3*q)};default:return {strength:q}}}
