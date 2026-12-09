@@ -1,5 +1,5 @@
 // Local prototype only. Entitlements are not proof of purchase.
-const LEGACY_SAVE_KEY='magic-rpg-foundation-legacy-v1', ACCOUNT_SAVE_KEY='magic-rpg-foundation-v1';
+const LEGACY_SAVE_KEY='magic-rpg-auto-learning-legacy-v1', ACCOUNT_SAVE_KEY='magic-rpg-auto-learning-v1';
 function validCharacter(p){return !!p&&Number.isInteger(p.level)&&p.level>=1&&['xp','hp','mp','power'].every(k=>Number.isFinite(p[k]))&&Array.isArray(p.g)&&p.g.length===3&&p.g.every(x=>Number.isFinite(x)&&x>0)&&p.t&&Array.isArray(p.active)&&Array.isArray(p.spells)&&Array.isArray(p.history)&&p.uses&&p.records&&p.seen}
 function characterId(){return 'char-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2)}
 function newAccount(p,id=characterId()){return {schemaVersion:1,account:{id:null},entitlements:{extraCharacterSlots:0,cosmetics:[]},settings:{theme:'default'},activeCharacterId:id,characters:{[id]:{id,appearance:{},progress:p}}}}
