@@ -5,7 +5,7 @@ const heal=amount=>{b.hp=Math.min(Math.max(1,p.hp-(b.hpSacrifice||0)),b.hp+Math.
 const mana=amount=>{b.mp=Math.min(p.mp,b.mp+Math.round(amount))};
 const clean=()=>{for(const k of ['burn','poison','freeze','blind','seal','weak','break','erode','block','slow','root'])delete b.effects[k]};
 const shift=(t,center,sign,distance)=>{for(let i=0;i<distance;i++){let dx=t.x-center.x,dy=t.y-center.y;if(!dx&&!dy)break;let x=t.x+(Math.abs(dx)>=Math.abs(dy)?Math.sign(dx)*sign:0),y=t.y+(Math.abs(dx)<Math.abs(dy)?Math.sign(dy)*sign:0);if(blocked(x,y)||occupied(x,y))break;t.x=x;t.y=y}};
-if(e==='push'||e==='pull'){for(let t of targets)shift(t,origin,e==='push'?1:-1,c.special.distance||1);return}
+if(e==='push'||e==='pull'){for(let t of targets)shift(t,t.x===origin.x&&t.y===origin.y?b.pos:origin,e==='push'?1:-1,c.special.distance||1);return}
 if(e==='freeze'||e==='time'){for(let t of targets)if(!t.effects?.freeze&&!t.effects?.ccCooldown&&random()<c.special.chance){status(t,'freeze',1,1);status(t,'ccCooldown',1,2)}return}
 if(e==='interrupt'){for(let t of targets)if(t.warning&&random()<c.special.chance)delete t.warning;return}
 if(e==='field'||e==='wall'||e==='gravity'){for(let v of cells){if(e==='wall'&&occupied(v.x,v.y))continue;let old=b.fields.find(f=>f.kind===e&&f.x===v.x&&f.y===v.y);let f={...v,kind:e,n,q,hp:Math.max(1,Math.round(p.hp*.4*q)),origin:{...origin}};if(old)Object.assign(old,f);else b.fields.push(f)}if(e==='gravity')for(let t of targets){shift(t,origin,-1,q>=2.5?3:q>=1.5?2:1);status(t,'slow',q,n)}return}
