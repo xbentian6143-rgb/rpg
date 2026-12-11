@@ -267,7 +267,10 @@ let sum=p.g.reduce((a,b)=>a+b,0),growth=p.g.map((x,i)=>[['HP','MP','魔力','防
 let h=panel('<h2>開発者情報（MVP専用）</h2><p>本番では非公開の内部数値です。</p>'+btn('ホームへ',"go('home')")+'<p>初期化すると現在のキャラクターは削除されます。</p>'+btn('データ削除＆新規抽選','resetGame()')+'<p>抽選シード：'+l.seed+'</p>');
 let forecast=JSON.parse(JSON.stringify(l)),limit=Math.max(100,p.level+50);learningAdvance(forecast,limit);
 h+=panel('<h3>魔法習得予定</h3><p>Lv.'+limit+'までの習得予定。現在の抽選シードと習得ルールに基づきます。習得のないレベルは省略しています。</p>'+table(['習得Lv.','魔法名','属性・展開方式','予算','状態'],forecast.spells.map(s=>[s.level,esc(learnName(s,forecast)),esc(learnDef(s).name)+' / '+learnForms[s.form]+'系',s.budget,s.level<=p.level?'習得済み':'予定'])));
-h+=panel('<h3>成長傾向</h3>'+table(['能力','配分確率','Lv毎の期待増加'],growth));
+const growthRows=c=>{let total=c.g.reduce((a,b)=>a+b,0);return baseStatKeys.map((k,i)=>[['HP','MP','魔力','防御力'][i],c[k],c.g[i].toFixed(3),(100*c.g[i]/total).toFixed(1)+'%',(12*c.g[i]/total).toFixed(2)])};
+h+=panel('<h3>基礎能力・成長傾向：主人公 Lv.'+p.level+'</h3><p>毎レベル合計12ポイントを配分。期待増加は平均値です。</p>'+table(['能力','現在値','成長適性','配分確率','Lv毎の期待増加'],growthRows(p)));
+for(let c of roster()){let n=companionBuild(c.seed,p.level);h+=panel('<h3>基礎能力・成長傾向：'+esc(c.name)+' Lv.'+n.level+'</h3>'+table(['能力','現在値','成長適性','配分確率','Lv毎の期待増加'],growthRows(n)))}
+
 const talent=v=>'<span style="color:'+(v>=90?'#21744a':v<30?'#a34b36':'inherit')+';font-weight:'+(v>=90?'bold':'normal')+'">'+v+'</span>';
 for(let tier of ['basic','advanced','rare'])for(let [defs,active,label] of [[learningAttributes,l.active,'属性'],[learningArts,l.arts,'術式']]){let rows=defs.filter(a=>a.tier===tier&&a.id!=='@effectbuff'&&Array.isArray(l.talents[a.id])).map(a=>[esc(a.name),active.includes(a.id)?'○':'×',...l.talents[a.id].map(talent)]);h+=panel('<h3>'+({basic:'基本',advanced:'上位',rare:'希少'}[tier])+label+'</h3>'+table(['名称','適性','強度','空間','射程','効率'],rows))}
 h+=panel('<h3>属性・術式熟練度</h3>'+table(['名称','使用回数','倍率'],[...learningAttributes,...learningArts].filter(a=>l.active.includes(a.id)||l.arts.includes(a.id)).map(a=>{let u=p.uses[a.id]||0;return [esc(a.name),u,(1+.5*u/(u+50)).toFixed(3)+'倍']})));
