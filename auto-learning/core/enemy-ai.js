@@ -18,7 +18,7 @@ function* enemyActionFlow(p,b,e,awardKill,random=Math.random){
  if(!b.fx)show(b.log[0]||e.name+' が力を溜めた',[]);
  yield 500;
  if(!b.hp||!b.fx?.damage)return;
- for(let k of abilities){let chance={poison:.5,burn:.5,paralyze:.2}[k];if(chance&&random()<chance){b.effects??={};b.effects[k]={n:k==='poison'?3:k==='burn'?2:1,q:1};show(e.name+'：'+({poison:'毒',burn:'火傷',paralyze:'麻痺'}[k])+' を付与',[{...b.pos}]);yield 400}
+ for(let k of abilities){let chance={poison:.5,burn:.5,paralyze:.2}[k];if(chance&&random()<chance){b.effects??={};b.effects[k]={n:k==='poison'?3:k==='burn'?2:1,q:1,enemyInflicted:true};show(e.name+'：'+({poison:'毒',burn:'火傷',paralyze:'麻痺'}[k])+' を付与',[{...b.pos}]);yield 400}
  if(k==='push'){let x=b.pos.x+Math.sign(b.pos.x-e.x),y=b.pos.y+Math.sign(b.pos.y-e.y);if(!battleBlocked(b,x,y)&&!battleOccupied(b,x,y)){b.pos={x,y};show(e.name+'：押し出し',[{x,y}]);yield 400}}}
 }
 function* enemyPlayerStatus(p,b){for(let k of ['poison','burn'])if(b.hp&&b.effects?.[k]){let d=Math.max(1,Math.round(p.hp*(k==='poison'?.05:.03)));b.hp=Math.max(0,b.hp-d);let message=(k==='poison'?'毒':'火傷')+'：'+d+' ダメージ';b.log.unshift(message);b.fx={kind:'enemy',cells:[{...b.pos}],impacts:[{...b.pos,damage:d}],message};yield 400}}
