@@ -5,7 +5,7 @@ const learningAttributes=[
 ['gravity','重力','🌀','rare','gravity'],['time','時間','⏳','rare','time'],['space','空間','🌌','rare','space'],['life','生命','🌱','rare','life'],['void','虚無','🔆','rare','pierce']
 ].map(([id,name,icon,tier,effect])=>({id,name,icon,tier,effect}));
 const learningArts=[
-['heal','HP回復','basic',2,'self'],['mana','MP回復','basic',2,'self'],['guard','防御強化','advanced',4,'self'],['boost','威力強化','advanced',6,'self'],['weak','攻撃弱体','advanced',7,'enemy'],
+['heal','HP回復','basic',2,'self'],['mana','MP回復','basic',2,'self'],['guard','防御強化','advanced',4,'ally'],['boost','威力強化','advanced',6,'ally'],['weak','攻撃弱体','advanced',7,'enemy'],
 ['cure','治癒','advanced',5,'ally'],['supply','魔力供給','advanced',5,'ally'],['regen','再生','advanced',5,'ally'],['manaregen','魔力再生','advanced',5,'ally'],['clean','浄化','advanced',5,'ally'],['shield','障壁','advanced',5,'ally'],['wall','壁生成','advanced',5,'tile'],['evade','回避強化','advanced',6,'ally'],['movebuff','移動強化','advanced',6,'ally'],['rangebuff','射程強化','advanced',6,'ally'],['effectbuff','効果強化','advanced',6,'ally'],['break','防御弱体','advanced',7,'enemy'],['slow','鈍足','advanced',7,'enemy'],['root','拘束','advanced',7,'enemy'],['blind','暗闇','advanced',7,'enemy'],['block','回復阻害','advanced',7,'enemy'],['push','押し出し','advanced',8,'enemy'],['pull','引き寄せ','advanced',8,'enemy'],['dash','転移','advanced',8,'self'],
 ['reflect','反射','rare',5,'ally'],['nullify','無効化','rare',5,'ally'],['seal','封印','rare',7,'enemy'],['erode','耐性弱体','rare',7,'enemy'],['swap','位置交換','rare',8,'enemy'],['teamboost','戦意強化','rare',6,'ally'],['teamguard','集団防御','rare',6,'ally'],['mpbuff','消費軽減','rare',6,'ally']
 ].map(([id,name,tier,level,target])=>({id:'@'+id,name,tier,level,target,effect:id}));
