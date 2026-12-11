@@ -5,5 +5,5 @@ function decayEffects(o){for(let k of Object.keys(o||{}))if(--o[k].n<=0)delete o
 const actionBuffKeys=new Set(['boost','rangebuff','movebuff','mpbuff','effectbuff']);
 function actionBuffSnapshot(o){return Object.entries(o||{}).filter(([k])=>actionBuffKeys.has(k))}
 function consumeActionBuffs(o,snapshot){for(let [k,v] of snapshot)if(o?.[k]===v&&--v.n<=0)delete o[k]}
-function decayEnemyPhaseEffects(o){for(let k of Object.keys(o||{}))if(!['poison','burn','paralyze'].includes(k)&&!actionBuffKeys.has(k)&&k!=='break'&&k!=='erode'&&--o[k].n<=0)delete o[k]}
+function decayEnemyPhaseEffects(o){for(let k of Object.keys(o||{}))if(!actionBuffKeys.has(k)&&k!=='break'&&k!=='erode'&&--o[k].n<=0)delete o[k]}
 function decayAttackDebuffs(enemies){for(let e of enemies)for(let k of ['break','erode']){let v=e.effects?.[k];if(!v)continue;if(v.fresh){delete v.fresh;continue}if(--v.n<=0)delete e.effects[k]}}
