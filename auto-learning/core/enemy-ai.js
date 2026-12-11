@@ -29,8 +29,9 @@ function* enemyActionFlow(p,b,e,awardKill,random=Math.random){
  if(dist(e,b.pos)>(e.range||1)||!clearRay(b,e,b.pos))return;
  }
  if(e.warning&&e.warningDelay>1){e.warningDelay--;show(combatEnemy(b,e)+'は大技を準備中',e.warning);yield 500;return}
- show(combatEnemy(b,e)+'の攻撃準備',e.warning||[{...b.pos}]);yield 400;
- b.fx={kind:'enemy',source:{x:e.x,y:e.y},cells:e.warning||[{...b.pos}],impacts:[]};yield 300;
+ let reach=(e.range||1)+(e.chargeTarget!=null?2:0),rangeCells=e.warning||Array.from({length:49},(_,i)=>({x:i%7,y:Math.floor(i/7)})).filter(v=>dist(e,v)>0&&dist(e,v)<=reach&&!battleBlocked(b,v.x,v.y)&&clearRay(b,e,v));
+ show(combatEnemy(b,e)+'の攻撃準備',e.warning||[{...b.pos}]);b.fx.rangeCells=rangeCells;b.fx.rangeLabel=combatEnemy(b,e)+'：'+(e.warning?'予告攻撃（固定範囲）':(e.chargeTarget!=null?'溜め攻撃':'攻撃')+' 射程 '+reach+'マス');yield 650;
+ b.fx={kind:'enemy',source:{x:e.x,y:e.y},cells:e.warning||[{...b.pos}],impacts:[],rangeCells,rangeLabel:b.fx?.rangeLabel};yield 300;
  b.fx=null;
  if(!resolveEnemyAction(p,b,e,awardKill,random))return;
  if(!b.fx)show(b.log[0]||e.name+' が力を溜めた',[]);
