@@ -23,7 +23,10 @@ function* enemyActionFlow(p,b,e,awardKill,random=Math.random){
  if(!hadWarning&&e.chargeTarget==null&&(dist(e,b.pos)>(e.range||1)||!clearRay(b,e,b.pos))){
  let base=/スライム|ゴーレム|石像兵|魔導兵|星界兵/.test(e.name)?1:/狼|蜘蛛|鳥/.test(e.name)?3:2;
  let opts=moveReach(b,e,moveLimit(base,e.effects)).sort((a,c)=>dist(a,b.pos)-dist(c,b.pos)||a.steps-c.steps);
- let best=opts.find(v=>dist(v,b.pos)<dist(e,b.pos));
+ // Find a complete path to a legal attack position, even if a detour initially increases distance.
+ let queue=[{x:e.x,y:e.y,path:[]}],seen=new Set([e.x+','+e.y]),route=null;
+ for(let i=0;i<queue.length;i++){let v=queue[i];if(v.path.length&&dist(v,b.pos)<=(e.range||1)&&clearRay(b,v,b.pos)){route=v.path;break}for(let [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){let x=v.x+dx,y=v.y+dy,k=x+','+y;if(seen.has(k)||battleBlocked(b,x,y)||battleOccupied(b,x,y))continue;seen.add(k);queue.push({x,y,path:[...v.path,{x,y}]})}}
+ let best=route&&moveLimit(base,e.effects)>0?{path:route.slice(0,moveLimit(base,e.effects))}:opts.find(v=>dist(v,b.pos)<dist(e,b.pos));
  if(best){for(let v of best.path){e.x=v.x;e.y=v.y;show(combatEnemy(b,e)+'が移動',[v]);yield 350}}
  else{let wall=b.fields.find(f=>f.kind==='wall'&&dist(e,f)===1);if(wall){wall.hp-=e.atk;if(wall.hp<=0)b.fields=b.fields.filter(f=>f!==wall);show(combatEnemy(b,e)+'が壁を攻撃',[wall]);yield 600;return}}
  if(dist(e,b.pos)>(e.range||1)||!clearRay(b,e,b.pos))return;
