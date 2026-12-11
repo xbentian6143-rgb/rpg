@@ -139,7 +139,7 @@ function choices(label,arr,v,action){return '<div style="margin:14px 0"><strong>
 const panel=x=>'<section class="panel">'+x+'</section>', btn=(s,fn,disabled=false)=>'<button '+(disabled?'disabled ':'')+'onclick="'+fn+'">'+s+'</button>', options=(arr,v)=>arr.map(([k,s])=>'<option value="'+k+'" '+(k==v?'selected':'')+'>'+s+'</option>').join('');
 // MVP only: disable this flag to remove the developer screen and its entry point.
 const MVP_DEBUG=true;
-function resetGame(){if(!MVP_DEBUG||screen!=='debug')return;if(!confirm('レベル・才能・魔法書・攻略記録をすべて削除し、新規キャラクターを抽選します。よろしいですか？'))return;replaceActiveCharacter(accountSave);writeAccount(localStorage,accountSave);location.reload()}
+function resetGame(){if(!MVP_DEBUG||screen!=='debug')return;if(!confirm('すべてのキャラクター・才能・魔法・攻略記録・設定・バックアップを削除し、初回プレイからやり直します。よろしいですか？'))return;for(let i=localStorage.length-1;i>=0;i--){let k=localStorage.key(i);if(k&&(k.startsWith(ACCOUNT_SAVE_KEY)||k.startsWith(LEGACY_SAVE_KEY)||k.startsWith('rpg-')))localStorage.removeItem(k)}location.reload()}
 function debugPanel(){
 const table=(headers,rows)=>'<div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:12px;text-align:center"><thead><tr>'+headers.map(x=>'<th style="padding:5px;border-bottom:1px solid #b9a98a">'+x+'</th>').join('')+'</tr></thead><tbody>'+rows.map(row=>'<tr>'+row.map(x=>'<td style="padding:6px 3px;border-bottom:1px solid #ddd">'+x+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>';
 let sum=p.g.reduce((a,b)=>a+b,0),growth=p.g.map((x,i)=>[['HP','MP','魔力','防御力'][i],(100*x/sum).toFixed(1)+'%', (12*x/sum).toFixed(2)]);
