@@ -3,7 +3,7 @@ var friendData=null,friendLendDraft=null,friendParty=null,friendBusy=false,frien
 const friendEnabled=()=>location.hostname==='develop.rpg-7gh.pages.dev';
 const friendClone=x=>JSON.parse(JSON.stringify(x));
 async function friendRPC(op,arg={}){if(!friendEnabled()||!giftaleCloudReady||giftaleCloudConflict)throw Error('クラウド同期を確認してください');let q=await giftaleCloudClient.rpc('giftale_friend',{op,arg});if(q.error)throw Error(q.error.message);return q.data}
-async function friendLoad(){friendData=await friendRPC('list');if(storeSummary){storeSummary.friends=friendData.links.filter(x=>!x.accepted&&x.incoming).length;storePaintBadges()}return friendData}
+async function friendLoad(){friendData=await friendRPC('list');storeSetFriendCount(friendData.links);return friendData}
 async function friendOpen(){if(friendBusy)return;screen='friends';friendData=null;friendSearchResult=null;friendSearchCode='';friendNotice='読み込み中…';render();try{await friendLoad();friendNotice=''}catch(e){friendNotice='Google連携済みのアカウントが必要です。 '+e.message}if(screen==='friends')render()}
 async function friendAction(op,arg){if(friendBusy)return;friendBusy=true;try{await friendRPC(op,arg);await friendLoad();friendNotice='更新しました'}catch(e){friendNotice=e.message}finally{friendBusy=false;if(screen==='friends')render()}}
 var friendSearchResult=null,friendSearchCode='';
