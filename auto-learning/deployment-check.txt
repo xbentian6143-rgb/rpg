@@ -1,0 +1,3 @@
+Giftale development deployment check
+Version: v71-dev
+Environment: develop
