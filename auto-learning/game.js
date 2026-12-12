@@ -152,7 +152,110 @@ h+=panel('<h3>個別術式適性</h3><p>※MP回復・魔力再生は最大HP消
 h+=panel('<h3>属性熟練度</h3>'+table(['属性','使用回数','倍率'],p.active.map(k=>{let u=p.uses[k]||0;return [name(k),u,(1+.5*u/(u+50)).toFixed(3)+'倍']})));
 h+=panel('<h3>個別魔法熟練度</h3>'+table(['魔法','使用回数','倍率'],p.spells.map(s=>{let u=p.spellUses[spellKey(s)]||0;return [esc(s.name),u,(1+.5*u/(u+50)).toFixed(3)+'倍']})));
 return h}
-const helpText={home:'研究室で発動実験 → 魔法書に追加 → 魔法書で装備 → 探索。才能はキャラクターごとに異なります。',lab:'魔法核・属性・形状・射程・強度を選び発動実験。実験は無料でMPを消費せず、経験値も増えません。構築限界を超えると失敗します。成功した魔法は研究履歴に保存されます。必要な魔法は魔法書に追加してください。',book:'研究室から追加した魔法を最大6種類装備します。検索・名前変更・再研究が可能。登録解除しても研究成果は残ります。',dungeon:'各ダンジョンは3階層。HP・MPは階層間で引き継ぎます。敗北・撤退でも経験値と熟練度は残ります。',battle:'魔法を選択しマスをタップして照準を指定。魔法発動ボタン、または同じマスを素早く2回タップして発動。青は射程内、橙は効果範囲。移動・待機・発動で敵のターンになります。回復は自分を範囲に含めます。',dex:'遭遇した敵のHPや討伐記録を確認できます。属性耐性は戦って探りましょう。',debug:'才能や成長傾向を確認できます。新規抽選は現在のキャラクターを削除します。',theory:'属性や術式ごとに才能が異なります。レベルアップで構築余力が増えます。'};
+const helpText={
+  "home": [
+    "魔法書で習得した魔法を最大6種類装備できます。",
+    "探索で経験値を獲得すると、レベルアップや新たな魔法の習得につながります。",
+    "着せ替え・名前から主人公の見た目や名前を変更できます。",
+    "フレンドはGoogle連携後に利用できます（利用可能な環境のみ）。",
+    "アカウント設定でGoogle連携やデータ引き継ぎを行えます。"
+  ],
+  "book": [
+    "冒険に持ち込む魔法は最大6種類です。",
+    "装備解除しても習得した魔法は消えません。",
+    "属性・術式・魔法名で絞り込めます。",
+    "改良から威力・消費効率・射程などの配分を変更できます。",
+    "魔法を使用すると属性・術式と個別魔法の熟練度が上がります。"
+  ],
+  "lab": [
+    "習得済みの魔法を選んで性能を改良できます。",
+    "一つの性能を上げるには、別の性能を下げて構築予算に収めます。",
+    "同じ展開方式の中で形状を変更できます。",
+    "改良を保存すると冒険用・貸出用の魔法に反映されます。",
+    "初期性能に戻すと改良前の状態に戻ります。"
+  ],
+  "dungeon": [
+    "章ごとにダンジョンが解放されます。",
+    "各ダンジョンは3階層です。HP・MPは階層間で引き継がれます。",
+    "探索終了後、HP・MPは全回復します。",
+    "敗北・撤退しても経験値と熟練度は残ります。",
+    "第2章以降は、ストーリーで仲間を迎えてから挑戦します。"
+  ],
+  "battle": [
+    "緑のマスをタップして最大2マス移動します。「移動しない」でも魔法選択に進めます。",
+    "魔法を選び、青い射程内のマスを指定して「魔法発動」を押します。同じマスを素早く2回タップしても発動できます。",
+    "橙色は魔法の効果範囲、敵の行動時の赤色は攻撃対象です。",
+    "移動前の待機でHP、魔力生成でMPを回復できます。それぞれ1階層につき3回までで、そのターンの行動は終了します。",
+    "移動後の待機では回復せず、行動を終了します。",
+    "パーティーでは未行動の仲間を選択して、自分で操作します。",
+    "敵を全滅させると次の階層に進めます。"
+  ],
+  "dex": [
+    "章の進行に応じて仲間が増えます。",
+    "3人の候補から選んだ仲間は、後から選び直せません。",
+    "仲間の能力値は主人公のレベルに合わせて変化します。",
+    "加入済みの仲間の魔法や能力値を確認でき、着せ替えもできます。"
+  ],
+  "story": [
+    "章のストーリーを読むことができます。",
+    "仲間の加入が解放されている場合は、仲間を選択してください。"
+  ],
+  "appearance": [
+    "衣装・髪型・装飾などを変更できます。",
+    "名前は6文字以内です。空欄の場合は「あなた」になります。",
+    "生まれ持った顔・肌・目・性別は変更できません。",
+    "オーラは獲得済みのものから選べます。"
+  ],
+  "companionAppearance": [
+    "仲間の衣装や装飾を変更できます。",
+    "変更を確定するまでは元の見た目が維持されます。",
+    "仲間の能力や魔法には影響しません。"
+  ],
+  "themes": [
+    "世界テーマを選ぶと画面の色彩や雰囲気が変わります。",
+    "テーマによって能力や魔法の性能は変化しません。"
+  ],
+  "friends": [
+    "Google連携済みのアカウントで利用できます。",
+    "自分のフレンドIDをコピーして相手に伝えてください。相手もフレンド画面を一度開くとIDが発行されます。",
+    "相手のIDを入力して「検索」を押すと名前・レベル・外見を確認できます。検索だけでは申請されません。",
+    "相手を確認して「フレンド申請」を押します。相手が承認すると登録完了です。",
+    "届いた申請は一覧の「承認」から登録できます。「取消・拒否」で申請を取り消せます。",
+    "登録済みフレンドは最大50人です。「解除」で関係を解除できます。",
+    "貸出設定を保存すると、フレンドが第2章以降の探索であなたのキャラクターを召喚できます。"
+  ],
+  "friendLend": [
+    "貸出用の魔法を最大6種類選択してください。",
+    "貸出用着せ替えで、通常の冒険とは別の衣装やオーラを設定できます。",
+    "「現在の装備・外見をコピー」で冒険用の設定を取り込めます。",
+    "「貸出設定を保存」を押すとフレンドが召喚できるようになります。",
+    "レベル・熟練度・魔法の改良は同期された最新のデータを参照します。",
+    "貸出中に経験値や熟練度は増えません。貸出・クリア実績は記録されます。"
+  ],
+  "friendWardrobe": [
+    "貸出時の見た目だけを変更できます。",
+    "通常の冒険用衣装は変更されません。",
+    "貸出設定に戻り「貸出設定を保存」を押すと反映されます。"
+  ],
+  "friendParty": [
+    "NPCの仲間と登録済みフレンドを自由に組み合わせられます。",
+    "主人公を含む人数上限は第2章が2人、第3章が3人、第4章以降が4人です。",
+    "選択済みの仲間を外してから別の仲間を選んでください。",
+    "「貸出魔法を見る」で召喚時の能力と魔法を確認できます。",
+    "フレンドのレベル・能力値は主人公に合わせます。高レベルの魔法は構築コストを圧縮し、低レベルの魔法は強化しません。熟練度は維持されます。",
+    "召喚回数に制限はなく、同じフレンドを繰り返し利用できます。",
+    "探索開始後は編成を変更できません。戦闘では自分ですべてのメンバーを操作します。"
+  ],
+  "debug": [
+    "開発環境限定のテストメニューです。",
+    "初期化は開発用のキャラクター・抽選結果を削除します。Google連携とフレンド関係は残ります。",
+    "レベル変更・章の解放・模擬フレンド生成を行えます。"
+  ],
+  "theory": [
+    "属性や術式ごとに才能が異なります。",
+    "レベルアップで魔法の構築余力が増えます。"
+  ]
+};
 let guideQueue=[],guideOpen=false,lastTap=null;
 let introStep='title';
 function giftaleNext(){if(introStep==='title')introStep=p.giftaleIntro&&p.giftaleIntro!=='done'?p.giftaleIntro:'home';else if(introStep==='concept'){introStep='gender';p.giftaleIntro='gender';save()}else if(introStep==='reveal'){startGiftaleTutorial();return}if(introStep==='home')screen='home';render()}
@@ -165,12 +268,12 @@ else if(introStep==='gender')h='<section class="giftale-panel"><h2>あなたの�
 else h='<section class="giftale-panel"><h2>あなたの冒険が始まる</h2><div class="giftale-hero">'+avatarSVG(playerAvatar())+'</div><p>最初の5属性の基礎魔法に加えて<br>あなたが習得した魔法</p><div class="giftale-spell">'+(a?esc(a.name)+'属性　'+esc(learnName(spell)):'')+'</div><button onclick="giftaleNext()">旅に出る</button></section>';
 document.getElementById('app').innerHTML=h}
 function startGiftaleTutorial(){b={tutorial:true,deck:[...p.learningDeck],id:0,floor:2,hp:p.hp,mp:p.mp,hpSacrifice:0,turn:0,log:[],startLevel:p.level,done:false};initializeBattleFloor(p,b);b.pos={x:3,y:5};b.aim={x:3,y:2};b.walls=[];b.enemies=[{id:'slime',name:'スライム',hp:35,max:35,atk:4,pattern:0,turn:0,range:1,x:3,y:2}];p.seen.slime??={hp:35,kills:0};screen='battle';render()}
-function giftaleHint(){return '<div class="giftale-hint">'+(b.phase==='move'?'緑のマスをタップして移動。HPは待機、MPは魔力生成で回復できます。どちらも移動せずに行動を終了します。':b.phase==='magic'?'魔法を選び、敵のマスを指定して発動。属性によって敵へのダメージが異なります。':'敵も移動して攻撃します。橙色は射程、赤色は攻撃対象です。')+'</div>'}
+function giftaleHint(){return '<div class="giftale-hint">'+(b.phase==='move'?'緑のマスをタップして移動しよう！':b.phase==='magic'?'魔法を選び、敵のマスを指定して発動しよう！':'敵の行動中。赤いマスは攻撃対象です。')+'</div>'}
 
 function queueGuide(title,body){guideQueue.push([title,body]);if(!b||b.done||!b.busy)showNextGuide()}
-function showNextGuide(){if(guideOpen||!guideQueue.length||!document.createElement)return;let [title,body]=guideQueue.shift(),d=document.createElement('dialog');d.className='guide-dialog';let heading=document.createElement('h2');heading.textContent=title;let content=document.createElement('p');content.textContent=body;let close=document.createElement('button');close.textContent='閉じる';close.className='primary';close.onclick=()=>d.close();d.append(heading,content,close);document.body.append(d);guideOpen=true;d.addEventListener('close',()=>{d.remove();guideOpen=false;showNextGuide()});d.showModal()}
-function openHelp(){if(helpText[screen])queueGuide('操作・仕組み',helpText[screen])}
-function firstGuide(){if(!helpText[screen]||screen==='debug')return;p.guideSeen??={};if(!p.guideSeen[screen]){p.guideSeen[screen]=true;save();openHelp()}}
+function showNextGuide(){if(guideOpen||!guideQueue.length||!document.createElement)return;let [title,body]=guideQueue.shift(),d=document.createElement('dialog');d.className='guide-dialog';let heading=document.createElement('h2');heading.textContent=title;let content=document.createElement(Array.isArray(body)?'ul':'p');if(Array.isArray(body)){content.className='guide-help-list';for(let item of body){let li=document.createElement('li');li.textContent=item;content.append(li)}}else content.textContent=body;let close=document.createElement('button');close.textContent='閉じる';close.className='primary';close.onclick=()=>d.close();d.append(heading,content,close);document.body.append(d);guideOpen=true;d.addEventListener('close',()=>{d.remove();guideOpen=false;showNextGuide()});d.showModal()}
+function openHelp(){if(screen==='battle'&&b?.tutorial){queueGuide('操作・仕組み',['上部の指示に従って操作してみよう！']);return}if(helpText[screen])queueGuide('操作・仕組み',helpText[screen])}
+function firstGuide(){if(!helpText[screen]||screen==='debug')return;p.guideSeen??={};let key=screen==='battle'&&b?.tutorial?'tutorial':screen;if(!p.guideSeen[key]){p.guideSeen[key]=true;save();openHelp()}}
 function canCastSelected(){let s=b&&learnView(b.selected),c=s&&calc(s);return !!(b&&!b.done&&!b.busy&&b.phase==='magic'&&s&&c&&c.mp<=b.mp&&canPayHP(battleChar(),b,c)&&c.e!=='space'&&validAim(s,b.aim)&&!(c.e==='dash'&&(blocked(b.aim.x,b.aim.y)||occupied(b.aim.x,b.aim.y))))}
 
 function render(){if(screen==='intro'){renderGiftaleIntro();return}document.body?.setAttribute('data-screen',screen);document.body.dataset.world=giftaleTheme('world');document.body.dataset.magic='classic';giftaleMigrateAuraOwnership();if(screen==='home'){let n=giftalePlayerName(p.avatarName);if(p.avatarName!==n||!p.avatarAppearance){p.avatarName=n;p.avatarAppearance??=playerAvatar();save()}}document.getElementById('stats').innerHTML=panel('Lv.'+p.level+'　HP '+p.hp+'　MP '+p.mp+'　魔力 '+p.power+'　防御 '+p.defense+'<progress value="'+p.xp+'" max="'+need()+'"></progress><span class="muted">経験値 '+p.xp+' / '+need()+'</span>');document.getElementById('nav').innerHTML=[['home','ホーム'],['book','魔法書'],['dungeon','探索'],['dex','仲間']].map(([k,n])=>'<button class="nav-item '+(screen===k?'current':'')+'" '+(screen==='battle'&&!b.done?'disabled ':'')+'onclick="go(\''+k+'\')"><span aria-hidden="true">'+({home:'⌂',book:'▤',dungeon:'◇',dex:'♟'}[k])+'</span>'+n+'</button>').join('');let h='';
