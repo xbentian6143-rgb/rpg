@@ -312,9 +312,9 @@ h+=panel('<h3>キャラクター生成テスト</h3>'+btn('再抽選','rerollGal
 
 function wardrobeOutfitItems(){return [['青の冒険者服',0,'#344c78','#e1d4b5'],['白魔道士のローブ',1,'#ded9cb','#d7ad58'],['黒魔道士のローブ',1,'#35313f','#79628e'],['森の旅装',2,'#45634c','#b6b28a'],['赤の長衣',3,'#783c50','#d4b36c'],['砂漠の旅装',0,'#b58b53','#e7d5b3']]}
 
-function giftaleTheme(k){let v=localStorage.getItem('rpg-theme-'+k);return ['classic','stars','parchment','sakura','holy','abyss'].includes(v)?v:'classic'}
+function giftaleTheme(k){let v=localStorage.getItem('rpg-theme-'+k);return (k==='world'?['classic','stars','parchment','sakura','holy','abyss','forest','ocean','flame','frost','clockwork','dream']:['classic','stars','parchment','sakura','holy','abyss']).includes(v)?v:'classic'}
 function giftaleSetTheme(k,v){if(!['world','magic'].includes(k))return;localStorage.setItem('rpg-theme-'+k,v);render()}
-function giftaleThemePage(){let themes=[['classic','標準'],['stars','星詠み'],['parchment','古代魔導書'],['sakura','東方幻想'],['holy','白銀の神殿'],['abyss','深淵']];return '<h2>世界・魔法演出</h2>'+['world','magic'].map(k=>panel('<h3>'+(k==='world'?'世界の外見':'魔法発動演出')+'</h3><div class="theme-grid">'+themes.map(([v,n])=>'<button class="theme-option '+(giftaleTheme(k)===v?'current':'')+'" onclick="giftaleSetTheme(\''+k+'\',\''+v+'\')"><span class="theme-swatch" data-swatch="'+v+'">'+(k==='magic'?'✧':'◇')+'</span>'+n+'</button>').join('')+'</div>')).join('')+panel('<p>試用中のテーマは無料。魔法の性能や戦闘の識別色は変わりません。</p>'+btn('戻る',"go('home')"))}
+function giftaleThemePage(){let themes=[['classic','標準'],['stars','星詠み'],['parchment','古代魔導書'],['sakura','東方幻想'],['holy','白銀の神殿'],['abyss','深淵']];return '<h2>世界・魔法演出</h2>'+['world','magic'].map(k=>panel('<h3>'+(k==='world'?'世界の外見':'魔法発動演出')+'</h3><div class="theme-grid">'+(k==='world'?themes.concat([["forest","精霊の森"],["ocean","蒼海の王国"],["flame","紅蓮の帝国"],["frost","氷雪の城"],["clockwork","機巧都市"],["dream","夢幻の庭"]]):themes).map(([v,n])=>'<button class="theme-option '+(giftaleTheme(k)===v?'current':'')+'" onclick="giftaleSetTheme(\''+k+'\',\''+v+'\')"><span class="theme-swatch" data-swatch="'+v+'">'+(k==='magic'?'✧':'◇')+'</span>'+n+'</button>').join('')+'</div>')).join('')+panel('<p>試用中のテーマは無料。魔法の性能や戦闘の識別色は変わりません。</p>'+btn('戻る',"go('home')"))}
 
 var joinedCompanionIndex;
 function selectJoinedCompanion(i){joinedCompanionIndex=i;render()}
