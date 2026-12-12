@@ -341,7 +341,19 @@ function achievementAdd(c,key,n=1){if(!c||!Number.isFinite(n)||n<0)return;c.achi
 function achievementMax(c,key,n){if(!c||!Number.isFinite(n)||n<0)return;c.achievementStats??={};let a=c.achievementStats.maxima??={};a[key]=Math.max(a[key]||0,n)}
 function giftaleRunCount(c,id,key){c.achievementStats??={};let a=c.achievementStats;a.dungeons??={};let d=a.dungeons[id]??={};d[key]=(d[key]||0)+1}
 
-screen='intro';render();giftaleRefreshMaster();giftaleCloudInit();window.addEventListener('online',giftaleCloudSchedule);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')giftaleCloudSchedule()});
+function giftalePlayTracking(){
+ const stats=accountSave.playStats??={firstPlayedAt:new Date().toISOString(),activeSeconds:0,days:{}};
+ stats.days??={};let last=performance.now(),pending=0;
+ function day(){let d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+ let visible=document.visibilityState==='visible';
+ function tick(force=false){let now=performance.now(),elapsed=Math.min(30,Math.max(0,(now-last)/1000));last=now;if(visible){stats.activeSeconds=(stats.activeSeconds||0)+elapsed;pending+=elapsed;stats.days[day()]=true;}if(force||pending>=15){pending=0;save()}}
+ if(visible)stats.days[day()]=true;save();
+ setInterval(()=>tick(),5000);
+ document.addEventListener('visibilitychange',()=>{tick(true);visible=document.visibilityState==='visible';if(visible){stats.days[day()]=true;save()}});
+ window.addEventListener('pagehide',()=>{tick(true);visible=false});
+ window.addEventListener('pageshow',()=>{last=performance.now();visible=document.visibilityState==='visible'});
+}
+screen='intro';render();giftaleRefreshMaster();giftaleCloudInit();giftalePlayTracking();window.addEventListener('online',giftaleCloudSchedule);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')giftaleCloudSchedule()});
 function learningDebugPanel(){
 let l=p.learning;
 const table=(headers,rows)=>'<div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:12px;text-align:center"><thead><tr>'+headers.map(x=>'<th style="padding:5px;border-bottom:1px solid #b9a98a">'+x+'</th>').join('')+'</tr></thead><tbody>'+rows.map(row=>'<tr>'+row.map(x=>'<td style="padding:6px 3px;border-bottom:1px solid #ddd">'+x+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>';
