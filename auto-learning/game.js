@@ -2,7 +2,7 @@ const A=['火','水','風','土','雷'], S=['△','○','◇','□','☆'], F=[[
 const names={'01':'蒸気','02':'爆発','03':'溶岩','04':'光','12':'氷','13':'植物','14':'霧','23':'砂','24':'嵐','34':'磁力','012':'熱波','013':'生命','014':'プラズマ','023':'灰燼','024':'太陽','034':'金属','123':'結晶','124':'吹雪','134':'毒','234':'重力'};
 const icons=['🔥','💧','🌪️','🪨','⚡'], compositeIcons={'01':'♨️','02':'💥','03':'🌋','04':'☀️','12':'❄️','13':'🌿','14':'🌫️','23':'🏜️','24':'⛈️','34':'🧲','012':'🌡️','013':'🌱','014':'🔆','023':'🌑','024':'🌞','034':'⚙️','123':'💎','124':'🌨️','134':'☠️','234':'🌀'}, iconFor=k=>compositeIcons[k]||icons[+k]||'?', name=k=>iconFor(k)+' '+(names[k]||A[+k]);
 const giftaleNewSave=localStorage.getItem(ACCOUNT_SAVE_KEY)===null&&localStorage.getItem(LEGACY_SAVE_KEY)===null;let accountSave;try{accountSave=readAccount(localStorage)}catch(error){if(typeof confirm!=='function'||!confirm('セーブデータを読み込めません。直前のバックアップから復旧しますか？'))throw error;accountSave=recoverAccount(localStorage)}let p=accountSave.characters[accountSave.activeCharacterId].progress;if(giftaleNewSave)p.giftaleIntro='concept';let screen='home', draft={attrs:[0],f:1,effect:'',mods:[0,0,0,0,0]}, count=1,result=null,b=null,filter='',target=0;
-for(let ch of Object.values(accountSave.characters)){migrateRecordIds(ch.progress);migrateSpellIds(ch.progress)}const save=()=>writeAccount(localStorage,accountSave);save();
+for(let ch of Object.values(accountSave.characters)){migrateRecordIds(ch.progress);migrateSpellIds(ch.progress)}const save=()=>{writeAccount(localStorage,accountSave);giftaleCloudSchedule()};save();
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const need=()=>experienceNeeded(p);
 function xp(x){let old=p.level,stats=[p.hp,p.mp,p.power,p.defense],v=learningGrantExperience(p,x);if(p.level>old){let unlock=v.map(s=>learnName(s));queueGuide('レベルアップ！ Lv.'+old+' → '+p.level,'HP +'+(p.hp-stats[0])+' / MP +'+(p.mp-stats[1])+' / 魔力 +'+(p.power-stats[2])+' / 防御 +'+(p.defense-stats[3])+'。'+(unlock.length?' 新習得：'+unlock.join('、'):' 新習得なし。'))}return v}
@@ -28,8 +28,8 @@ function standardCalc(s){return calc(s,s.f===2?3:1)}
 function calc(s,n=1,res=1){if(s?.learned){let ch=screen==='battle'?battleChar():p,c=learningPerformance(ch.learning,learningEffectiveSpell(ch.learning,s.id),ch);return {...c,d:c.damage,e:c.effect}}let x=evaluate(s,n,res);if(x.message)return null;if(screen==='battle'&&b&&!b.done){if(b.effects?.mpbuff)x.mp=Math.ceil(x.mp*(1-Math.min(.6,.25*b.effects.mpbuff.q)));if(b.effects?.effectbuff&&s.core&&x.e!=='effectbuff')x.strength*=1+.25*b.effects.effectbuff.q}return x}
 
 function floor(){initializeBattleFloor(p,b);b.hpRests=0;b.mpRests=0;if(b.party)partyFloor();target=0;save()}
-function start(id){if(!p.learningDeck.length||!D[id])return;if(!chapterAvailable(id))return;if(roster().length<chapterSize(id)-1){openStory(chapterSize(id));return}b={deck:[...p.learningDeck],id,floor:0,hp:p.hp,mp:p.mp,hpSacrifice:0,turn:0,log:[],startLevel:p.level,done:false};if(id>=3){b.party=[partyMember(p,p.avatarName||'あなた',2),...roster().slice(0,chapterSize(id)-1).map((c,i)=>({...partyMember(companionBuild(c.seed,p.level),c.name,i+3),companion:c}))];b.actor=0;partyLoad(0)}floor();screen='battle';render()}
-function end(win){if(b?.tutorial){if(b.busy)return;b.done=true;if(win){p.giftaleIntro='done';xp(Math.max(0,need()-p.xp));screen='home';save();render();queueGuide('冒険のはじまり','新しい魔法は魔法書で確認できます。装備できる魔法は6つ。自分の戦い方を少しずつ見つけよう。')}else{screen='intro';introStep='reveal';render()}return}if(!finishBattle(p,b,win))return;if(b.party){for(let m of b.party.slice(1)){let c=m.companion;c.runs=(c.runs||0)+1;if(win){c.clears??={};c.clears[dungeonIds[b.id]]=true}}}let message=D[b.id][0]+'：経験値・熟練度は保持されます。探索一覧から再挑戦できます。'+(win&&[2,5,8].includes(b.id)&&pendingRecruit()?' 第'+chapterNumbers[pendingRecruit()-1]+'章のストーリーが解放されました。':'');let discoveries=giftaleDiscoverAuras();save();screen='dungeon';render();queueGuide(win?'ダンジョンクリア！':'探索終了',message);for(let d of discoveries)queueGuide('新しいオーラ',d)}
+function start(id){if(!p.learningDeck.length||!D[id])return;if(!chapterAvailable(id))return;if(roster().length<chapterSize(id)-1){openStory(chapterSize(id));return}b={deck:[...p.learningDeck],id,floor:0,hp:p.hp,mp:p.mp,hpSacrifice:0,turn:0,log:[],startLevel:p.level,done:false};if(id>=3){b.party=[partyMember(p,p.avatarName||'あなた',2),...roster().slice(0,chapterSize(id)-1).map((c,i)=>({...partyMember(companionBuild(c.seed,p.level),c.name,i+3),companion:c}))];b.actor=0;partyLoad(0)}giftaleRunCount(p,dungeonIds[id],'attempts');for(let m of b.party?.slice(1)||[])giftaleRunCount(m.companion,dungeonIds[id],'attempts');floor();screen='battle';render()}
+function end(win){if(b?.done)return;if(b?.tutorial){if(b.busy)return;b.done=true;if(win){p.giftaleIntro='done';xp(Math.max(0,need()-p.xp));screen='home';save();render();queueGuide('冒険のはじまり','新しい魔法は魔法書で確認できます。装備できる魔法は6つ。自分の戦い方を少しずつ見つけよう。')}else{screen='intro';introStep='reveal';render()}return}if(!finishBattle(p,b,win))return;let outcome=win?'clears':(b.party?b.party.some(m=>m.hp):b.hp>0)?'retreats':'defeats';giftaleRunCount(p,dungeonIds[b.id],outcome);for(let m of b.party?.slice(1)||[])giftaleRunCount(m.companion,dungeonIds[b.id],outcome);if(b.party){for(let m of b.party.slice(1)){let c=m.companion;c.runs=(c.runs||0)+1;if(win){c.clears??={};c.clears[dungeonIds[b.id]]=true}}}let message=D[b.id][0]+'：経験値・熟練度は保持されます。探索一覧から再挑戦できます。'+(win&&[2,5,8].includes(b.id)&&pendingRecruit()?' 第'+chapterNumbers[pendingRecruit()-1]+'章のストーリーが解放されました。':'');let discoveries=giftaleDiscoverAuras();save();screen='dungeon';render();queueGuide(win?'ダンジョンクリア！':'探索終了',message);for(let d of discoveries)queueGuide('新しいオーラ',d)}
 const battleColors=['#ff794b','#54bfff','#82e4ad','#d5ac70','#ffe36a'];
 function monsterArt(n,variant=0){let kind=/スライム/.test(n)?0:/狼/.test(n)?1:/蜘蛛/.test(n)?2:/ゴーレム|騎士|兵|巨人/.test(n)?3:/竜|蜥蜴|蛇/.test(n)?4:/鳥/.test(n)?5:6;
 let hash=Array.from(n).reduce((h,c)=>(h*31+c.charCodeAt(0))>>>0,0),hue=(hash%360+variant*37)%360,c='hsl('+hue+',42%,48%)',light='hsl('+hue+',55%,70%)',dark='hsl('+hue+',40%,27%)',o='#252331',v=[],R=(x,y,w,h,f)=>v.push('<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" fill="'+f+'"/>'),P=(pts,f)=>v.push('<polygon points="'+pts+'" fill="'+f+'"/>');
@@ -306,7 +306,40 @@ function* partyFinishAction(){partyStore();b.party[b.actor].acted=true;b.busy=fa
 function* partyCast(id){yield* magicPrelude(battleChar(),b,id);if(!learningResolveCast(battleChar(),b,id,battleApi()))return;partyStore();save();yield 650;b.fx=null;yield* partyFinishAction()}
 function partyPanel(){partyStore();return '<div class="battle-deck">'+b.party.map((m,i)=>'<button class="battle-spell" '+(b.busy||b.phase!=='move'||m.acted||!m.hp?'disabled ':'')+'onclick="partySelect('+i+')" style="outline:'+(i===b.actor?'2px solid gold':'none')+'"><strong>'+esc(m.name)+' Lv.'+m.character.level+'</strong><small>HP '+m.hp+' / MP '+m.mp+'<br>'+(!m.hp?'戦闘不能':m.acted?'行動済み':i===b.actor?'操作中':'未行動')+'</small></button>').join('')+'</div>'}
 
-screen='intro';render();giftaleRefreshMaster();
+
+// Development cloud backup: optimistic revision check, never overwrite an unknown remote save.
+var giftaleCloudClient,giftaleCloudRevision,giftaleCloudUser,giftaleCloudTimer,giftaleCloudBusy,giftaleCloudConflict,giftaleCloudReady;
+function giftaleCloudSchedule(){if(!giftaleCloudReady||giftaleCloudConflict)return;clearTimeout(giftaleCloudTimer);giftaleCloudTimer=setTimeout(giftaleCloudFlush,1500)}
+async function giftaleCloudInit(){
+ try{
+ if(!window.supabase)return;
+ giftaleCloudClient=window.supabase.createClient('https://nzwlwmeqlpbqkkadvuua.supabase.co','sb_publishable_SoVrnAzDOCaCL_iIEjYg8g_WmAE-j_c',{auth:{storageKey:'giftale-dev-auth-v1'}});
+ let {data,error}=await giftaleCloudClient.auth.getSession();if(error)throw error;
+ if(!data.session){let result=await giftaleCloudClient.auth.signInAnonymously();if(result.error)throw result.error;data=result.data}
+ giftaleCloudUser=data.session.user.id;
+ let q=await giftaleCloudClient.from('giftale_saves').select('revision,payload').eq('user_id',giftaleCloudUser).maybeSingle();if(q.error)throw q.error;
+ let marker=JSON.parse(localStorage.getItem('giftale-dev-cloud-marker')||'null');
+ if(q.data&&(!marker||marker.user!==giftaleCloudUser||marker.revision!==q.data.revision)){giftaleCloudConflict=true;console.warn('Cloud save conflict: local save retained');return}
+ giftaleCloudRevision=q.data?.revision??0;giftaleCloudReady=true;giftaleCloudSchedule();
+ }catch(e){console.warn('Cloud backup unavailable; local save retained',e)}
+}
+async function giftaleCloudFlush(){
+ if(!giftaleCloudReady||giftaleCloudBusy||giftaleCloudConflict||screen==='battle'&&!b?.done)return;
+ giftaleCloudBusy=true;
+ try{
+ let payload=JSON.parse(localStorage.getItem(ACCOUNT_SAVE_KEY));if(!payload)return;
+ let revision=giftaleCloudRevision+1, row={payload,revision,updated_at:new Date().toISOString()};
+ let table=giftaleCloudClient.from('giftale_saves');
+ let q=giftaleCloudRevision===0?await table.insert({...row,user_id:giftaleCloudUser}).select('revision').single():await table.update(row).eq('user_id',giftaleCloudUser).eq('revision',giftaleCloudRevision).select('revision').maybeSingle();
+ if(q.error)throw q.error;
+ if(!q.data){giftaleCloudConflict=true;return}
+ giftaleCloudRevision=q.data.revision;localStorage.setItem('giftale-dev-cloud-marker',JSON.stringify({user:giftaleCloudUser,revision:giftaleCloudRevision}));
+ if(JSON.stringify(payload)!==localStorage.getItem(ACCOUNT_SAVE_KEY))giftaleCloudSchedule();
+ }catch(e){console.warn('Cloud backup pending',e)}finally{giftaleCloudBusy=false}
+}
+function giftaleRunCount(c,id,key){c.achievementStats??={};let a=c.achievementStats;a.dungeons??={};let d=a.dungeons[id]??={};d[key]=(d[key]||0)+1}
+
+screen='intro';render();giftaleRefreshMaster();giftaleCloudInit();window.addEventListener('online',giftaleCloudSchedule);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')giftaleCloudSchedule()});
 function learningDebugPanel(){
 let l=p.learning;
 const table=(headers,rows)=>'<div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:12px;text-align:center"><thead><tr>'+headers.map(x=>'<th style="padding:5px;border-bottom:1px solid #b9a98a">'+x+'</th>').join('')+'</tr></thead><tbody>'+rows.map(row=>'<tr>'+row.map(x=>'<td style="padding:6px 3px;border-bottom:1px solid #ddd">'+x+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>';
@@ -330,7 +363,7 @@ h+=panel('<h3>キャラクター生成テスト</h3>'+btn('再抽選','rerollGal
 function wardrobeOutfitItems(){return [['青の冒険者服',0,'#344c78','#e1d4b5'],['白魔道士のローブ',1,'#ded9cb','#d7ad58'],['黒魔道士のローブ',1,'#35313f','#79628e'],['森の旅装',2,'#45634c','#b6b28a'],['赤の長衣',3,'#783c50','#d4b36c'],['砂漠の旅装',0,'#b58b53','#e7d5b3']]}
 
 function giftaleTheme(k){let v=localStorage.getItem('rpg-theme-'+k);return (k==='world'?['classic','stars','parchment','sakura','holy','abyss','forest','ocean','flame','frost','clockwork','dream']:['classic','stars','parchment','sakura','holy','abyss']).includes(v)?v:'classic'}
-function giftaleSetTheme(k,v){if(!['world','magic'].includes(k))return;localStorage.setItem('rpg-theme-'+k,v);render()}
+function giftaleSetTheme(k,v){if(!['world','magic'].includes(k))return;localStorage.setItem('rpg-theme-'+k,v);accountSave.settings[k]=v;save();render()}
 function giftaleThemePage(){let themes=[['classic','標準'],['stars','星詠み'],['parchment','古代魔導書'],['sakura','東方幻想'],['holy','白銀の神殿'],['abyss','深淵']];return '<h2>世界テーマ</h2>'+['world'].map(k=>panel('<h3>'+(k==='world'?'世界の外見':'魔法発動演出')+'</h3><div class="theme-grid">'+(k==='world'?themes.concat([["forest","精霊の森"],["ocean","蒼海の王国"],["flame","紅蓮の帝国"],["frost","氷雪の城"],["clockwork","機巧都市"],["dream","夢幻の庭"]]):themes).map(([v,n])=>'<button class="theme-option '+(giftaleTheme(k)===v?'current':'')+'" onclick="giftaleSetTheme(\''+k+'\',\''+v+'\')"><span class="theme-swatch" data-swatch="'+v+'">'+(k==='magic'?'✧':'◇')+'</span>'+n+'</button>').join('')+'</div>')).join('')+panel('<p>試用中のテーマは無料。魔法の性能や戦闘の識別色は変わりません。</p>'+btn('戻る',"go('home')"))}
 
 var joinedCompanionIndex;
