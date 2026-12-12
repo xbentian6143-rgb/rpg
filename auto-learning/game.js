@@ -316,7 +316,7 @@ var giftaleStarting,giftaleCloudLastOK,giftaleTrackingStarted,giftaleCloudClient
 function giftaleCloudSchedule(){if(!giftaleCloudReady||giftaleCloudConflict)return;clearTimeout(giftaleCloudTimer);giftaleCloudTimer=setTimeout(giftaleCloudFlush,1500)}
 async function giftaleCloudInit(force=false){
  try{
- if(!window.supabase)return;if(sessionStorage.getItem('giftale-oauth-restore')){await giftaleRestoreOAuth();return}if(!force&&!giftaleNewSave&&['concept','gender'].includes(p.giftaleIntro)&&!accountSave.startPending)return;if(!force&&giftaleNewSave&&!localStorage.getItem('giftale-dev-auth-v1'))return;
+ if(location.hostname==='xbentian6143-rgb.github.io'||!window.supabase)return;if(sessionStorage.getItem('giftale-oauth-restore')){await giftaleRestoreOAuth();return}if(!force&&!giftaleNewSave&&['concept','gender'].includes(p.giftaleIntro)&&!accountSave.startPending)return;if(!force&&giftaleNewSave&&!localStorage.getItem('giftale-dev-auth-v1'))return;
  giftaleCloudClient??=window.supabase.createClient(giftaleSupabaseUrl,giftaleSupabaseKey,{auth:{storageKey:'giftale-dev-auth-v1'}});
  let {data,error}=await giftaleCloudClient.auth.getSession();if(error)throw error;
  if(!data.session){if(!force&&['concept','gender'].includes(p.giftaleIntro)&&!accountSave.startPending)return;let result=await giftaleCloudClient.auth.signInAnonymously();if(result.error)throw result.error;data=result.data}
