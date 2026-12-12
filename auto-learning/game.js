@@ -222,6 +222,23 @@ D.push(
 ['世界樹の頂',16,[[['星界兵',1400,170,3],['黒騎士',1600,165,0],['虚空竜',2400,175,1],['星狼',1450,155,0]],[['虚空竜',2600,190,1],['星界兵',1500,180,3],['黒騎士',1700,175,0],['月光鳥',1400,170,0],['星狼',1500,165,0]],[['境界の魔王',8500,270,4],['虚空竜',2800,200,1],['星界兵',1600,190,3],['黒騎士',1800,185,0],['星狼',1600,175,0]]]]);
 dungeonIds.push('silver-city','moon-corridor','forgotten-palace','star-waste','void-gate','world-tree');
 rewards.push(3300,4300,5500,7000,8800,11000);
+const giftaleMasterCache='giftale-dev-master-v1';
+function giftaleApplyMaster(row){
+ const v=row?.payload;
+ if(!Number.isInteger(row?.version)||row.version<67||!Array.isArray(v?.D)||v.D.length!==15||JSON.stringify(v.dungeonIds)!==JSON.stringify(dungeonIds)||!Array.isArray(v.rewards)||v.rewards.length!==16||!v.rewards.every(n=>Number.isFinite(n)&&n>0)||!v.D.every(d=>Array.isArray(d)&&typeof d[0]==='string'&&Number.isInteger(d[1])&&d[1]>0&&d[1]<=v.rewards.length&&Array.isArray(d[2])&&d[2].length===3&&d[2].every(f=>Array.isArray(f)&&f.length>0&&f.every(e=>Array.isArray(e)&&typeof e[0]==='string'&&Number.isFinite(e[1])&&e[1]>0&&Number.isFinite(e[2])&&e[2]>=0&&Number.isInteger(e[3])&&e[3]>=0&&e[3]<=4))))return false;
+ D.splice(0,D.length,...v.D);rewards.splice(0,rewards.length,...v.rewards);return true;
+}
+try{giftaleApplyMaster(JSON.parse(localStorage.getItem(giftaleMasterCache)))}catch(e){console.warn('Master cache ignored',e)}
+async function giftaleRefreshMaster(){
+ try{
+ const response=await fetch('https://nzwlwmeqlpbqkkadvuua.supabase.co/rest/v1/giftale_master?id=eq.dungeons&select=version,payload',{headers:{apikey:'sb_publishable_SoVrnAzDOCaCL_iIEjYg8g_WmAE-j_c'},signal:AbortSignal.timeout(5000)});
+ if(!response.ok)throw Error('Master HTTP '+response.status);
+ const [row]=await response.json();
+ if(screen==='battle'){return}
+ if(giftaleApplyMaster(row)){try{localStorage.setItem(giftaleMasterCache,JSON.stringify(row))}catch(e){} if(screen==='dungeon')render();}
+ }catch(e){console.warn('Using local dungeon data',e)}
+}
+
 function roster(){return [p.companion,...(p.extraCompanions||[])].filter(Boolean)}
 function chapterSize(id){return Math.min(4,1+Math.floor(id/3))}
 function chapterAvailable(id){return id<3||id<6&&partyUnlocked()||id>=6&&id<9&&!!p.records[dungeonIds[5]]||id>=9&&id<12&&!!p.records[dungeonIds[8]]||id>=12&&!!p.records[dungeonIds[11]]}
@@ -289,7 +306,7 @@ function* partyFinishAction(){partyStore();b.party[b.actor].acted=true;b.busy=fa
 function* partyCast(id){yield* magicPrelude(battleChar(),b,id);if(!learningResolveCast(battleChar(),b,id,battleApi()))return;partyStore();save();yield 650;b.fx=null;yield* partyFinishAction()}
 function partyPanel(){partyStore();return '<div class="battle-deck">'+b.party.map((m,i)=>'<button class="battle-spell" '+(b.busy||b.phase!=='move'||m.acted||!m.hp?'disabled ':'')+'onclick="partySelect('+i+')" style="outline:'+(i===b.actor?'2px solid gold':'none')+'"><strong>'+esc(m.name)+' Lv.'+m.character.level+'</strong><small>HP '+m.hp+' / MP '+m.mp+'<br>'+(!m.hp?'戦闘不能':m.acted?'行動済み':i===b.actor?'操作中':'未行動')+'</small></button>').join('')+'</div>'}
 
-screen='intro';render();
+screen='intro';render();giftaleRefreshMaster();
 function learningDebugPanel(){
 let l=p.learning;
 const table=(headers,rows)=>'<div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:12px;text-align:center"><thead><tr>'+headers.map(x=>'<th style="padding:5px;border-bottom:1px solid #b9a98a">'+x+'</th>').join('')+'</tr></thead><tbody>'+rows.map(row=>'<tr>'+row.map(x=>'<td style="padding:6px 3px;border-bottom:1px solid #ddd">'+x+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>';
