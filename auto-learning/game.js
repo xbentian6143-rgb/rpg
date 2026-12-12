@@ -154,7 +154,7 @@ const helpText={home:'研究室で発動実験 → 魔法書に追加 → 魔法
 let guideQueue=[],guideOpen=false,lastTap=null;
 let introStep='title';
 function giftaleNext(){if(introStep==='title')introStep=p.giftaleIntro&&p.giftaleIntro!=='done'?p.giftaleIntro:'home';else if(introStep==='concept'){introStep='gender';p.giftaleIntro='gender';save()}else if(introStep==='reveal'){startGiftaleTutorial();return}if(introStep==='home')screen='home';render()}
-function giftaleGender(g){p.avatarGender=g;p.avatarAppearance=rollAppearanceForGender(g);p.giftaleIntro='reveal';introStep='reveal';save();render()}
+async function giftaleGender(g){if(giftaleStarting)return;giftaleStarting=true;try{if(!p.avatarAppearance||!accountSave.startPending){p.avatarGender=g;p.avatarAppearance=rollAppearanceForGender(g);accountSave.startPending=true;save()}await giftaleCloudInit(true);if(!giftaleCloudReady||giftaleCloudConflict)throw Error('同期できません');p.giftaleIntro='reveal';accountSave.startPending=false;save();clearTimeout(giftaleCloudTimer);await giftaleCloudFlush();if(!giftaleCloudLastOK){p.giftaleIntro='gender';accountSave.startPending=true;save();throw Error('保存できません')}introStep='reveal';giftalePlayTracking();render()}catch(e){alert('接続を確認して、もう一度性別選択を押してください。抽選結果は保持されます。')}finally{giftaleStarting=false}}
 function giftaleTitleParty(){return [{gender:'男',hair:2,hairColor:'#765039',palette:0,style:0,hat:0},{gender:'女',hair:5,hairColor:'#c4c5ce',palette:3,style:1,hat:1},{gender:'男',hair:7,hairColor:'#343747',palette:4,style:2,hat:0},{gender:'女',hair:9,hairColor:'#bd9250',palette:2,style:3,hat:0}].map((a,i)=>avatarSVG({...avatarData(18+i*31),...a,eyeShape:i%3,mouth:1},true)).join('')}
 function renderGiftaleIntro(){document.body.setAttribute('data-screen','intro');document.getElementById('stats').innerHTML='';document.getElementById('nav').innerHTML='';let h='',spell=p.learning.spells[5],a=spell&&learnDef(spell);
 if(introStep==='title')h='<button class="giftale-title" onclick="giftaleNext()"><span class="giftale-monsters">'+monsterArt('スライム')+monsterArt('ドラゴン')+monsterArt('狼')+'</span><span class="giftale-kicker">才能発見型・魔法育成RPG</span><span class="giftale-logo">Giftale</span><span class="giftale-kana">ギフテイル</span><span class="giftale-scene">'+giftaleTitleParty()+'</span><span class="giftale-copy">自分の才能を見つける旅に出よう。</span><span class="giftale-start">'+(p.giftaleIntro&&p.giftaleIntro!=='done'?'GAME START':'CONTINUE')+'</span><small>画面をタップして進む</small></button>';
@@ -308,24 +308,24 @@ function partyPanel(){partyStore();return '<div class="battle-deck">'+b.party.ma
 
 
 // Development cloud backup: optimistic revision check, never overwrite an unknown remote save.
-var giftaleCloudClient,giftaleCloudRevision,giftaleCloudUser,giftaleCloudTimer,giftaleCloudBusy,giftaleCloudConflict,giftaleCloudReady;
+var giftaleStarting,giftaleCloudLastOK,giftaleTrackingStarted,giftaleCloudClient,giftaleCloudRevision,giftaleCloudUser,giftaleCloudTimer,giftaleCloudBusy,giftaleCloudConflict,giftaleCloudReady;
 function giftaleCloudSchedule(){if(!giftaleCloudReady||giftaleCloudConflict)return;clearTimeout(giftaleCloudTimer);giftaleCloudTimer=setTimeout(giftaleCloudFlush,1500)}
-async function giftaleCloudInit(){
+async function giftaleCloudInit(force=false){
  try{
- if(!window.supabase)return;
+ if(!window.supabase)return;if(!force&&!giftaleNewSave&&['concept','gender'].includes(p.giftaleIntro)&&!accountSave.startPending)return;if(!force&&giftaleNewSave&&!localStorage.getItem('giftale-dev-auth-v1'))return;
  giftaleCloudClient=window.supabase.createClient('https://nzwlwmeqlpbqkkadvuua.supabase.co','sb_publishable_SoVrnAzDOCaCL_iIEjYg8g_WmAE-j_c',{auth:{storageKey:'giftale-dev-auth-v1'}});
  let {data,error}=await giftaleCloudClient.auth.getSession();if(error)throw error;
- if(!data.session){let result=await giftaleCloudClient.auth.signInAnonymously();if(result.error)throw result.error;data=result.data}
+ if(!data.session){if(!force&&['concept','gender'].includes(p.giftaleIntro)&&!accountSave.startPending)return;let result=await giftaleCloudClient.auth.signInAnonymously();if(result.error)throw result.error;data=result.data}
  giftaleCloudUser=data.session.user.id;
  let q=await giftaleCloudClient.from('giftale_saves').select('revision,payload').eq('user_id',giftaleCloudUser).maybeSingle();if(q.error)throw q.error;
  let marker=JSON.parse(localStorage.getItem('giftale-dev-cloud-marker')||'null');
- if(q.data&&(!marker||marker.user!==giftaleCloudUser||marker.revision!==q.data.revision)){giftaleCloudConflict=true;console.warn('Cloud save conflict: local save retained');return}
- giftaleCloudRevision=q.data?.revision??0;giftaleCloudReady=true;giftaleCloudSchedule();
+ if(q.data&&giftaleNewSave&&!force&&q.data.payload?.schemaVersion===1&&validCharacter(q.data.payload.characters?.[q.data.payload.activeCharacterId]?.progress)){localStorage.setItem(ACCOUNT_SAVE_KEY+'-pre-cloud-restore',JSON.stringify(accountSave));writeAccount(localStorage,q.data.payload);localStorage.setItem('giftale-dev-cloud-marker',JSON.stringify({user:giftaleCloudUser,revision:q.data.revision}));location.reload();return}if(q.data&&(!marker||marker.user!==giftaleCloudUser||marker.revision!==q.data.revision)){giftaleCloudConflict=true;console.warn('Cloud save conflict: local save retained');return}
+ giftaleCloudRevision=q.data?.revision??0;giftaleCloudReady=true;if(!force)giftaleCloudSchedule();
  }catch(e){console.warn('Cloud backup unavailable; local save retained',e)}
 }
 async function giftaleCloudFlush(){
  if(!giftaleCloudReady||giftaleCloudConflict)return;if(giftaleCloudBusy){giftaleCloudSchedule();return;}
- giftaleCloudBusy=true;
+ giftaleCloudBusy=true;giftaleCloudLastOK=false;
  try{
  let payload=JSON.parse(localStorage.getItem(ACCOUNT_SAVE_KEY));if(!payload)return;
  let revision=giftaleCloudRevision+1, row={payload,revision,updated_at:new Date().toISOString()};
@@ -333,7 +333,7 @@ async function giftaleCloudFlush(){
  let q=giftaleCloudRevision===0?await table.insert({...row,user_id:giftaleCloudUser}).select('revision').single():await table.update(row).eq('user_id',giftaleCloudUser).eq('revision',giftaleCloudRevision).select('revision').maybeSingle();
  if(q.error)throw q.error;
  if(!q.data){giftaleCloudConflict=true;return}
- giftaleCloudRevision=q.data.revision;localStorage.setItem('giftale-dev-cloud-marker',JSON.stringify({user:giftaleCloudUser,revision:giftaleCloudRevision}));
+ giftaleCloudLastOK=true;giftaleCloudRevision=q.data.revision;localStorage.setItem('giftale-dev-cloud-marker',JSON.stringify({user:giftaleCloudUser,revision:giftaleCloudRevision}));
  if(JSON.stringify(payload)!==localStorage.getItem(ACCOUNT_SAVE_KEY))giftaleCloudSchedule();
  }catch(e){console.warn('Cloud backup pending',e);giftaleCloudSchedule()}finally{giftaleCloudBusy=false}
 }
@@ -341,7 +341,7 @@ function achievementAdd(c,key,n=1){if(!c||!Number.isFinite(n)||n<0)return;c.achi
 function achievementMax(c,key,n){if(!c||!Number.isFinite(n)||n<0)return;c.achievementStats??={};let a=c.achievementStats.maxima??={};a[key]=Math.max(a[key]||0,n)}
 function giftaleRunCount(c,id,key){c.achievementStats??={};let a=c.achievementStats;a.dungeons??={};let d=a.dungeons[id]??={};d[key]=(d[key]||0)+1}
 
-function giftalePlayTracking(){
+function giftalePlayTracking(){if(giftaleTrackingStarted||['concept','gender'].includes(p.giftaleIntro))return;giftaleTrackingStarted=true;
  const stats=accountSave.playStats??={firstPlayedAt:new Date().toISOString(),activeSeconds:0,days:{}};
  stats.days??={};let last=performance.now(),pending=0;
  function day(){let d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
