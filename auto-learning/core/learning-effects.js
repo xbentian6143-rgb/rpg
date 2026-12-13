@@ -13,7 +13,7 @@ if(e==='pierce'||e==='erode'){for(let t of targets)status(t,'voidWeak',Math.max(
 if(e==='resonance'){for(let t of targets)status(t,'resonance',Math.max(t.effects?.resonance?.q||0,c.special.rate),1);return}
 if(e==='interrupt'){for(let t of targets)if(t.warning&&random()<c.special.chance)delete t.warning;return}
 if(e==='field'||e==='wall'){for(let v of cells){if(e==='wall'&&occupied(v.x,v.y))continue;let old=b.fields.find(f=>f.kind===e&&f.x===v.x&&f.y===v.y);let f={...v,kind:e,n,q,hp:Math.max(1,Math.round(p.hp*.4*q)),origin:{...origin}};if(old)Object.assign(old,f);else b.fields.push(f)}return}
-if(e==='dash'){learningApplyTeleport(b,cells,b.teleportPlan,blocked);delete b.teleportPlan;return}
+if(e==='dash'){if(s.form==='basic'){if(!blocked(b.aim.x,b.aim.y)&&!occupied(b.aim.x,b.aim.y))b.pos={...b.aim}}else learningApplyTeleport(b,cells,b.teleportPlan,blocked);delete b.teleportPlan;return}
 if(e==='swap'){let t=targets[0];if(t){let pos={...b.pos};b.pos={x:t.x,y:t.y};Object.assign(t,pos)}return}
 if(e==='space'){return} // destination selection requires a separate UI
 if(e==='heal'||e==='cure'||e==='life'){if(hitSelf||s.core==='light'||s.core==='life'){heal((e==='cure'?40:30)*p.power/100*q);if(e==='life')clean()}return}
