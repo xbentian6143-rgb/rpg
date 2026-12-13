@@ -9,11 +9,11 @@ const shift=(t,center,sign,distance)=>{for(let i=0;i<distance;i++){let dx=t.x-ce
 if(e==='push'||e==='pull'){for(let t of [...targets].sort((a,b)=>(e==='pull'?1:-1)*(Math.max(Math.abs(a.x-origin.x),Math.abs(a.y-origin.y))-Math.max(Math.abs(b.x-origin.x),Math.abs(b.y-origin.y)))))shift(t,origin,e==='push'?1:-1,c.special.distance||1);return}
 if(e==='freeze'||e==='time'){for(let t of targets)if(!t.effects?.freeze&&!t.effects?.ccCooldown&&random()<c.special.chance){status(t,'freeze',1,1);status(t,'ccCooldown',1,2)}return}
 if(e==='interrupt'){for(let t of targets)if(t.warning&&random()<c.special.chance)delete t.warning;return}
-if(e==='field'||e==='wall'||e==='gravity'){for(let v of cells){if(e==='wall'&&occupied(v.x,v.y))continue;let old=b.fields.find(f=>f.kind===e&&f.x===v.x&&f.y===v.y);let f={...v,kind:e,n,q,hp:Math.max(1,Math.round(p.hp*.4*q)),origin:{...origin}};if(old)Object.assign(old,f);else b.fields.push(f)}if(e==='gravity')for(let t of targets){shift(t,origin,-1,q>=2.5?3:q>=1.5?2:1);status(t,'slow',q,n)}return}
+if(e==='field'||e==='wall'){for(let v of cells){if(e==='wall'&&occupied(v.x,v.y))continue;let old=b.fields.find(f=>f.kind===e&&f.x===v.x&&f.y===v.y);let f={...v,kind:e,n,q,hp:Math.max(1,Math.round(p.hp*.4*q)),origin:{...origin}};if(old)Object.assign(old,f);else b.fields.push(f)}return}
 if(e==='dash'){if(!blocked(b.aim.x,b.aim.y)&&!occupied(b.aim.x,b.aim.y))b.pos={...b.aim};return}
 if(e==='swap'){let t=targets[0];if(t){let pos={...b.pos};b.pos={x:t.x,y:t.y};Object.assign(t,pos)}return}
 if(e==='space'){return} // destination selection requires a separate UI
-if(e==='heal'||e==='cure'||e==='life'){if(hitSelf){heal((e==='cure'?40:30)*p.power/100*q);if(e==='life'){clean();status(b,'regen')}}return}
+if(e==='heal'||e==='cure'||e==='life'){if(hitSelf||s.core==='light'){heal((e==='cure'?40:30)*p.power/100*q);if(e==='life'){clean();status(b,'regen')}}return}
 if(e==='mana'||e==='supply'){if(hitSelf)mana(p.mp*.15*q);return}
 if(e==='clean'){if(hitSelf)clean();return}
 let buff={teamboost:'boost',teamguard:'guard'}[e]||e;
