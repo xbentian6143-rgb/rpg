@@ -15,12 +15,21 @@ function styleTitleRecord(m,e){
  support=!attack&&(e.buffs>0||allyHeal||e.allyMana>0||e.cleansed>0),
  control=e.debuffs>0||e.movedEnemies>0,
  effectiveArt=!attack&&(e.buffs>0||e.debuffs>0||e.movedEnemies>0||e.cleansed>0||heal||mana);
- const flags={samples:1,heal:+heal,mana:+mana,allyHeal:+allyHeal,defend:+defend,support:+support,control:+control,sacrifice:+(e.hpCost>0),heavy:+(attack&&e.maxHitRatio>=.5),attackArea:+(attack&&e.area>0),hitAttack:+(attack&&e.damage>0),killAttack:+(attack&&e.kills>0),effectiveArt:+effectiveArt};
+ const flags={...styleTitleExtraFlags(e),samples:1,heal:+heal,mana:+mana,allyHeal:+allyHeal,defend:+defend,support:+support,control:+control,sacrifice:+(e.hpCost>0),heavy:+(attack&&e.maxHitRatio>=.5),attackArea:+(attack&&e.area>0),hitAttack:+(attack&&e.damage>0),killAttack:+(attack&&e.kills>0),effectiveArt:+effectiveArt};
  styleSum(m.totals,flags);styleSum(m.byCore[e.core]??={},flags);
 }
+function styleTitleExtraFlags(e){
+ return {efficientAttack:+(!!e.attack&&e.damage>0&&e.mp>0&&e.mp<=15),boostSupport:+(!e.attack&&e.buffs>0&&['boost','teamboost','movebuff','rangebuff','regen','manaregen'].includes(e.effect)),position:+(e.movedEnemies>0)};
+}
 function styleTitleMetrics(s){
- if(s.titleV2?.version===1)return s.titleV2;
- const m={version:1,totals:{},byCore:{},complete:(s.casts||[]).length===(s.totals?.casts||0)};
+ if(s.titleV2?.version===2)return s.titleV2;
+ if(s.titleV2?.version===1){
+  const m=s.titleV2;
+  // Preserve the existing lifetime counters; only reconstruct newly introduced flags from retained samples.
+  for(let e of s.casts||[]){let flags=styleTitleExtraFlags(e);styleSum(m.totals,flags);styleSum(m.byCore[e.core]??={},flags)}
+  m.version=2;return m;
+ }
+ const m={version:2,totals:{},byCore:{},complete:(s.casts||[]).length===(s.totals?.casts||0)};
  for(let e of s.casts||[])styleTitleRecord(m,e);
  s.titleV2=m;return m;
 }
