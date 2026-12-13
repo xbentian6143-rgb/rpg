@@ -17,7 +17,7 @@ function* enemyActionFlow(p,b,e,awardKill,random=Math.random){
  b.fx=null;
  if(abilities.includes('regen')&&!e.effects?.block&&!e.effects?.seal&&e.hp<e.max){let gain=Math.min(e.max-e.hp,Math.round(e.max*.03));e.hp+=gain;show(e.name+'：自己再生 HP +'+gain,[{x:e.x,y:e.y}],[{x:e.x,y:e.y,damage:'+'+gain}]);yield 420}
  if(e.effects?.freeze||e.effects?.paralyze&&random()<.3){show(e.name+' は行動不能',[{x:e.x,y:e.y}]);yield 350;return}
- if(abilities.includes('heal')){let t=b.enemies.filter(t=>t!==e&&t.hp&&t.hp/t.max<=.7&&!t.effects?.block&&!t.effects?.seal&&dist(e,t)<=3&&clearRay(b,e,t)).sort((a,c)=>a.hp/a.max-c.hp/c.max)[0];if(t){let gain=Math.min(t.max-t.hp,Math.round(t.max*.1));t.hp+=gain;show(combatEnemy(b,e)+'の治癒：'+combatEnemy(b,t)+'のHPが'+gain+'回復した',[{x:t.x,y:t.y}],[{x:t.x,y:t.y,damage:'+'+gain}]);yield 550;return}}
+ if(abilities.includes('heal')){let t=b.enemies.filter(t=>t!==e&&t.hp&&t.hp/t.max<=.7&&!t.effects?.block&&dist(e,t)<=3&&clearRay(b,e,t)).sort((a,c)=>a.hp/a.max-c.hp/c.max)[0];if(t){let gain=Math.min(t.max-t.hp,Math.round(t.max*.1));t.hp+=gain;show(combatEnemy(b,e)+'の治癒：'+combatEnemy(b,t)+'のHPが'+gain+'回復した',[{x:t.x,y:t.y}],[{x:t.x,y:t.y,damage:'+'+gain}]);yield 550;return}}
  let hadWarning=!!e.warning;
  show(combatEnemy(b,e)+'の行動',[]);yield 200;
  if(!hadWarning&&e.chargeTarget==null&&(dist(e,b.pos)>(e.range||1)||!clearRay(b,e,b.pos))){
