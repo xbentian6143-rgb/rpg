@@ -6,7 +6,7 @@ function battleValidAim(b,s,a){let d=dist(b.pos,a);return directional(s)?d===1:d
 function clearRay(b,from,to){let dx=to.x-from.x,dy=to.y-from.y,n=Math.max(Math.abs(dx),Math.abs(dy));for(let i=1;i<=n;i++)if(battleBlocked(b,Math.round(from.x+dx*i/n),Math.round(from.y+dy*i/n)))return false;return true}
 function battleCells(b,s,aim=b.aim){let dx=aim.x-b.pos.x,dy=aim.y-b.pos.y,dir=Math.abs(dx)>Math.abs(dy)?[Math.sign(dx),0]:[0,Math.sign(dy)||-1];return offsets(s,dir).map(([x,y])=>({x:aim.x+x,y:aim.y+y})).filter(v=>inside(v.x,v.y)&&!battleBlocked(b,v.x,v.y)&&(!(directional(s)||rangeOf(s)<2)||clearRay(b,b.pos,v)))}
 function moveReach(b,origin,limit){let q=[{...origin,steps:0,path:[]}],seen=new Set([origin.x+','+origin.y]);for(let i=0;i<q.length;i++){let c=q[i];if(c.steps>=limit)continue;for(let [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){let x=c.x+dx,y=c.y+dy,k=x+','+y;if(seen.has(k)||battleBlocked(b,x,y)||battleOccupied(b,x,y))continue;seen.add(k);q.push({x,y,steps:c.steps+1,path:[...c.path,{x,y}]})}}return q.slice(1)}
-function moveLimit(base,effects){return effects?.root?0:Math.max(0,base+(effects?.movebuff?1:0)-(effects?.slow?1:0))}
+function moveLimit(base,effects){return effects?.root?0:Math.max(0,base+(effects?.movebuff?learningArtDistance(effects.movebuff.q):0)-(effects?.slow?learningArtDistance(effects.slow.q):0))}
 function playerReach(b){return moveReach(b,b.pos,moveLimit(2,b.effects))}
 function combatActor(b){return b.party?.[b.actor]?.name||'主人公'}
 function combatEnemy(b,e){return e.name+' '+(b.enemies.indexOf(e)+1)}
