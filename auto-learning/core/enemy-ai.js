@@ -13,7 +13,7 @@ b.fx={kind:'enemy',source:{x:e.x,y:e.y},cells,impacts:hits,damage:hits.find(v=>v
 const enemySpecials={'幻影の魔王':['paralyze'],'終焉の魔王':['regen'],'魔導兵':['burn'],'石像兵':['push'],'影蜘蛛':['poison'],'月光鳥':['heal'],'忘却の王':['regen'],'星界兵':['paralyze'],'虚空竜':['burn'],'星界の巨人':['push'],'虚空の守護竜':['regen'],'境界の魔王':['regen','push']};
 function* enemyActionFlow(p,b,e,awardKill,random=Math.random){
  if(!e.hp)return;
- const abilities=e.effects?.seal?[]:(enemySpecials[e.name]||[]), show=(message,cells,impacts=[])=>{b.log.unshift(message);b.fx={kind:'enemy',source:{x:e.x,y:e.y},cells,impacts,message}};
+ const abilities=e.effects?.seal?[]:(endgameMonster(e.name)?endgameBossAbilities(e):(enemySpecials[e.name]||[])), show=(message,cells,impacts=[])=>{b.log.unshift(message);b.fx={kind:'enemy',source:{x:e.x,y:e.y},cells,impacts,message}};
  b.fx=null;
  if(abilities.includes('regen')&&!e.effects?.block&&!e.effects?.seal&&e.hp<e.max){let gain=Math.min(e.max-e.hp,Math.round(e.max*.03));e.hp+=gain;show(e.name+'：自己再生 HP +'+gain,[{x:e.x,y:e.y}],[{x:e.x,y:e.y,damage:'+'+gain}]);yield 420}
  if(e.effects?.freeze||e.effects?.paralyze&&random()<.3){show(e.name+' は行動不能',[{x:e.x,y:e.y}]);yield 350;return}
@@ -21,7 +21,7 @@ function* enemyActionFlow(p,b,e,awardKill,random=Math.random){
  let hadWarning=!!e.warning;
  show(combatEnemy(b,e)+'の行動',[]);yield 200;
  if(!hadWarning&&e.chargeTarget==null&&(dist(e,b.pos)>(e.range||1)||!clearRay(b,e,b.pos))){
- let base=/スライム|ゴーレム|石像兵|魔導兵|星界兵/.test(e.name)?1:/狼|蜘蛛|鳥/.test(e.name)?3:2;
+ let base=endgameMonster(e.name)?.key==='wind'?3:/スライム|ゴーレム|石像兵|魔導兵|星界兵/.test(e.name)?1:/狼|蜘蛛|鳥/.test(e.name)?3:2;
  let opts=moveReach(b,e,moveLimit(base,e.effects)).sort((a,c)=>dist(a,b.pos)-dist(c,b.pos)||a.steps-c.steps);
  // Find a complete path to a legal attack position, even if a detour initially increases distance.
  let queue=[{x:e.x,y:e.y,path:[]}],seen=new Set([e.x+','+e.y]),route=null;
