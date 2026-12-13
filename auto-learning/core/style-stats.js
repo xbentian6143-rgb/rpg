@@ -14,7 +14,7 @@ function styleTitleRecord(m,e){
  defend=['guard','teamguard','shield','nullify','evade','reflect'].includes(e.effect)&&e.buffs>0,
  support=!attack&&(e.buffs>0||allyHeal||e.allyMana>0||e.cleansed>0),
  control=e.debuffs>0||e.movedEnemies>0,
- effectiveArt=!attack&&(e.buffs>0||e.debuffs>0||e.movedEnemies>0||e.cleansed>0||heal||mana||e.effect==='wall'||e.effect==='dash');
+ effectiveArt=!attack&&(e.buffs>0||e.debuffs>0||e.movedEnemies>0||e.cleansed>0||heal||mana);
  const flags={samples:1,heal:+heal,mana:+mana,allyHeal:+allyHeal,defend:+defend,support:+support,control:+control,sacrifice:+(e.hpCost>0),heavy:+(attack&&e.maxHitRatio>=.5),attackArea:+(attack&&e.area>0),hitAttack:+(attack&&e.damage>0),killAttack:+(attack&&e.kills>0),effectiveArt:+effectiveArt};
  styleSum(m.totals,flags);styleSum(m.byCore[e.core]??={},flags);
 }
