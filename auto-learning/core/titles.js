@@ -21,7 +21,7 @@ function titleContext(c){
   event:(k,flag)=>titleRatio(metrics.byCore?.[k]?.[flag]||0,s.byCore?.[k]?.casts||0),
   rate:flag=>titleRatio(metrics.totals?.[flag]||0,total)};
 }
-// V3: an attribute identity and a combat style must be satisfied at the same time.
+// V4: one introductory title, followed by attribute identity and combat style.
 const titleNumerals=['','一','二','三','四','五','六','七','八','九','十'];
 const titleStyles=[
  {id:'single',names:['狩人','狙撃手','必殺者'],score:x=>x.attackShare>=.5?1-x.areaRate:0,limits:[.8,.9,.95],extra:(x,i)=>i===0||x.attackEvent('hitAttack')>=(i===1?.9:.95)},
@@ -35,29 +35,57 @@ const titleStyles=[
  {id:'finish',names:['討伐者','処刑者','死神'],score:x=>x.attackShare>=.5?x.attackEvent('killAttack'):0,limits:[.5,.6,.75]},
  {id:'position',names:['操術師','操縦者','調律者'],score:x=>x.rate('position'),limits:[.15,.25,.4]}
 ];
+// One identity at any moment. Evaluate the broadest qualifying multi-element style first.
+const titlePaletteRules=[
+ [3,20,75,100],[4,15,80,100],[5,12,80,100],[6,10,80,100],
+ [7,8,80,300],[8,7,80,300],[9,6,80,300],[10,5,80,1000]
+];
 function titlePrefixes(){
- let out=titleElements.map(([id,name])=>({id:'element-'+id,name,min:30,base:'魔道士'}));
+ let out=titleElements.map(([id,name])=>({id:'element-'+id,name,min:100}));
  for(let i=0;i<titleElements.length;i++)for(let j=i+1;j<titleElements.length;j++){
-  let a=titleElements[i][0],b=titleElements[j][0];out.push({id:'pair-'+titlePairKey(a,b),name:titlePairName(a,b),min:100,base:'双奏者'});
+  let a=titleElements[i][0],b=titleElements[j][0];out.push({id:'pair-'+titlePairKey(a,b),name:titlePairName(a,b),min:100});
  }
- for(let n=3;n<=10;n++)out.push({id:'palette-'+n,name:titleNumerals[n]+'彩',min:n<=6?100:n<=9?300:1000,base:'魔道士'});
- // A support specialist is not forced to acquire an elemental identity.
- out.push({id:'arts',name:'術理',min:100,base:null});
+ for(let [n,,,min] of titlePaletteRules)out.push({id:'palette-'+n,name:titleNumerals[n]+'彩',min});
+ out.push({id:'arts',name:'術理',min:100});
  return out;
 }
 function titleIdentity(x){
  if(!x.total)return null;
  if(!x.elemental)return 'arts';
- const {top,next,ranked,elementUses}=x;
- const ratio=n=>titleRatio(n,elementUses);
- // Prefer the more descriptive dual or multi-element identity once eligible.
- if(x.total>=100&&ratio(next.n)>=.30&&ratio(ranked[2].n)<.30)return 'pair-'+titlePairKey(top.k,next.k);
- if(ratio(top.n)<.30){
-  let colors=ranked.filter(a=>ratio(a.n)>=.10),n=colors.length,min=n<=6?100:n<=9?300:1000;
-  if(n>=3&&n<=10&&x.total>=min&&ratio(colors.reduce((a,b)=>a+b.n,0))>=.75)return 'palette-'+n;
+ const {ranked,elementUses}=x;
+ if(!elementUses)return null;
+ const top=ranked[0],next=ranked[1],third=ranked[2],atLeast=(n,p)=>100*n>=p*elementUses;
+ for(let [n,each,sum] of [...titlePaletteRules].reverse()){
+  if(atLeast(ranked[n-1].n,each)&&atLeast(ranked.slice(0,n).reduce((a,b)=>a+b.n,0),sum))return 'palette-'+n;
  }
- if(top.n>next.n&&ratio(top.n)>=.30)return 'element-'+top.k;
+ if(atLeast(next.n,20)&&atLeast(top.n+next.n,60)&&!atLeast(third.n,20))return 'pair-'+titlePairKey(top.k,next.k);
+ if(atLeast(top.n,40)&&!atLeast(next.n,20)&&top.n>next.n)return 'element-'+top.k;
  return null;
+}
+// The first title is a permanent snapshot of the first 30 recorded casts.
+const titleIntroRules=[
+ ['heal','癒し手',x=>x.rate('heal')>=.10],
+ ['guard','守護者',x=>x.rate('defend')>=.15],
+ ['support','導き手',x=>x.rate('boostSupport')>=.15],
+ ['position','操術師',x=>x.rate('position')>=.15],
+ ['single','狩人',x=>x.attackShare>=.5&&1-x.areaRate>=.8-1e-10],
+ ['control','軍師',x=>x.rate('control')>=.20],
+ ['area','術師',x=>x.attackShare>=.5&&x.areaRate>=.65],
+ ['efficient','魔巧師',x=>x.attackShare>=.5&&x.attackEvent('efficientAttack')>=.60],
+ ['finish','討伐者',x=>x.attackShare>=.5&&x.attackEvent('killAttack')>=.50],
+ ['general','魔道士',()=>true]
+];
+function titleIntroContext(c,x){
+ const s=x.s,casts=s.casts||[];
+ // A truncated old history cannot reconstruct the first 30; use actual lifetime data instead.
+ if(casts.length!==x.total||casts.length<30)return x;
+ const sample={totals:{},byCore:{},casts:casts.slice(0,30),runs:[]};
+ for(let e of sample.casts){
+  const {core,form,shape,effect,...n}=e;
+  styleSum(sample.totals,{...n,casts:1});
+  styleSum(sample.byCore[core]??={}, {...n,casts:1});
+ }
+ return titleStyleContext({achievementStats:{styleV1:sample}});
 }
 function titleStyleContext(c){
  let x=titleContext(c),attack=x.t.attack||0,mt=x.metrics.totals||{};
@@ -76,37 +104,36 @@ const titleSpecials=[
 var titleCatalogCache;
 function titleCatalog(){
  if(titleCatalogCache)return titleCatalogCache;
- const out=[];
+ const out=titleIntroRules.map(([id,name])=>({id:'v4-intro-'+id,name,min:30}));
  for(let prefix of titlePrefixes()){
-  if(prefix.base)out.push({id:'v3-'+prefix.id+'-base',name:prefix.name+'の'+prefix.base,min:prefix.min});
-  for(let style of titleStyles)for(let i=0;i<titleGrades.length;i++)out.push({id:'v3-'+prefix.id+'-'+style.id+'-'+i,name:prefix.name+'の'+style.names[i],min:Math.max(prefix.min,titleGrades[i])});
+  for(let style of titleStyles)for(let i=0;i<titleGrades.length;i++)out.push({id:'v4-'+prefix.id+'-'+style.id+'-'+i,name:prefix.name+'の'+style.names[i],min:Math.max(prefix.min,titleGrades[i])});
  }
- for(let d of titleSpecials)out.push({...d,id:'v3-special-'+d.id});
+ for(let d of titleSpecials)out.push({...d,id:'v4-special-'+d.id});
  return titleCatalogCache=out;
 }
 var titleLookupCache;
 function titleLookup(){return titleLookupCache??=new Map(titleCatalog().map(d=>[d.id,d]))}
 function titleMigrate(c){
- if(c.titleSchemaVersion===3)return false;
- // The one-time development migration intentionally removes old equipped/unlocked titles only.
- c.titleUnlocked=[];c.titleEquipped='';c.titleSchemaVersion=3;return true;
+ if(c.titleSchemaVersion===4)return false;
+ // One-time dev rebalance: discard obsolete V3 titles, never change gameplay or cast records.
+ c.titleUnlocked=[];c.titleEquipped='';c.titleSchemaVersion=4;return true;
 }
 function titleDiscoverFor(c){
  titleMigrate(c);
  const x=titleStyleContext(c),owned=c.titleUnlocked??=[],messages=[],identity=titleIdentity(x);
  const award=id=>{let d=titleLookup().get(id);if(d&&x.total>=d.min&&!owned.includes(id)){owned.push(id);messages.push(d.name)}};
- // At 30 casts the unique leading element earns its basic title even when another identity later takes priority.
- if(x.elemental&&x.top.n>x.next.n&&x.share(x.top.k)>=.3)award('v3-element-'+x.top.k+'-base');
- if(identity){
-  award('v3-'+identity+'-base');
-  // One strongest currently qualifying style per grade. Another style can be earned if play changes.
+ if(x.total>=30&&!owned.some(id=>id.startsWith('v4-intro-'))){
+  const snapshot=titleIntroContext(c,x),intro=titleIntroRules.find(d=>d[2](snapshot));
+  award('v4-intro-'+intro[0]);
+ }
+ if(identity&&x.total>=100){
   for(let i=0;i<titleGrades.length;i++){
    if(x.total<titleGrades[i])continue;
-   const candidates=titleStyles.map((s,order)=>({s,order,value:s.score(x)})).filter(a=>a.value>=a.s.limits[i]&&(!a.s.extra||a.s.extra(x,i))).sort((a,b)=>b.value/b.s.limits[i]-a.value/a.s.limits[i]||a.order-b.order);
-   if(candidates.length)award('v3-'+identity+'-'+candidates[0].s.id+'-'+i);
+   const candidates=titleStyles.map((s,order)=>({s,order,value:s.score(x)})).filter(a=>a.value+1e-10>=a.s.limits[i]&&(!a.s.extra||a.s.extra(x,i))).sort((a,b)=>b.value/b.s.limits[i]-a.value/a.s.limits[i]||a.order-b.order);
+   if(candidates.length)award('v4-'+identity+'-'+candidates[0].s.id+'-'+i);
   }
  }
- for(let d of titleSpecials)if(x.total>=d.min&&d.test(x))award('v3-special-'+d.id);
+ for(let d of titleSpecials)if(x.total>=d.min&&d.test(x))award('v4-special-'+d.id);
  return messages;
 }
 function titleDiscover(){let messages=[];for(let c of [p,...roster()])for(let name of titleDiscoverFor(c))messages.push((c===p?giftalePlayerName(p.avatarName):c.name)+'が「'+name+'」を獲得しました。');return messages}
