@@ -18,6 +18,6 @@ if(e==='mana'||e==='supply'){if(hitSelf)mana(p.mp*.15*q);return}
 if(e==='clean'){if(hitSelf)clean();return}
 let buff={teamboost:'boost',teamguard:'guard'}[e]||e;
 if(['regen','manaregen','boost','guard','evade','shield','reflect','nullify','mpbuff','rangebuff','movebuff','effectbuff'].includes(buff)){if(hitSelf)status(b,buff);return}
-if(['weak','break','slow','root','blind','seal','erode','block','poison'].includes(e))for(let t of targets)status(t,e,e==='blind'?c.special.rate/.3:e==='poison'?c.special.rate/.05:q);
+if(['weak','break','slow','root','blind','seal','erode','block','poison','burn'].includes(e))for(let t of targets){status(t,e,e==='blind'?c.special.rate/.3:e==='poison'||e==='burn'?c.special.rate/.05:q);if(e==='burn')t.effects.burn.rate=c.special.rate;}
 }
 function learningDamage(c,res){return Math.max(0,Math.round(c.damage*(c.effect==='pierce'?res+(Math.max(1,res)-res)*c.special.rate:res)))}
