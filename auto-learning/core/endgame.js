@@ -1,0 +1,108 @@
+// Giftale endgame v1. Story indices remain 0..14; append new stages rather than renumbering.
+const endgameStoryCount=15,endgameTowerCap=100,endgameDropRate=.05;
+const endgameStages=new Map(),endgameMonsters=new Map(),endgameLootSets=[],endgameAuraData=[];
+const endgameTowerModes=[{id:'solo',name:'孤高',label:'ソロ',color:'#8bd8f5',dark:'#355779',light:'#c6f6ff'},{id:'party',name:'共鳴',label:'共闘',color:'#e0a0fa',dark:'#604474',light:'#f7d4ff'}];
+const endgameRaidDefs=[
+ {key:'fire',name:'焔竜の熔窟',boss:'熔獄の焔竜',hue:8,color:'#d34b32',dark:'#76302a',light:'#ffc27d',weak:1,core:0,abilities:['burn'],range:3,hp:16000,atk:285,pattern:4,adds:['炎兵','火蜥蜴'],set:'焔竜',material:['角冠','鱗鎧','翼膜の外套','牙刃','紅玉の首飾り','爪靴'],hint:'火傷と広範囲の予告攻撃。赤いマスから退避しよう。'},
+ {key:'water',name:'深淵海獣の海溝',boss:'深淵の海獣竜',hue:205,color:'#358ac7',dark:'#244f80',light:'#b1efff',weak:4,core:1,abilities:['regen'],range:3,hp:14000,atk:255,pattern:3,adds:['月光鳥','海蛇'],set:'海獣',material:['珊瑚角冠','蒼鱗鎧','鰭の外套','水晶牙杖','真珠の首飾り','鱗靴'],hint:'毎行動時に自己再生。治癒役の月光鳥を倒し、回復阻害で押し切ろう。'},
+ {key:'wind',name:'翠嵐鳥の空域',boss:'翠嵐の巨鳥',hue:142,color:'#48a66d',dark:'#295c4b',light:'#c7f2ac',weak:0,core:2,abilities:['push'],range:3,hp:15000,atk:275,pattern:3,adds:['雷鳥','狼'],set:'翠嵐鳥',material:['羽角冠','羽毛鎧','翼の外套','風切羽槍','翠羽の耳飾り','鳥爪靴'],hint:'移動3マス・押し出し。距離と立ち位置を意識しよう。'},
+ {key:'earth',name:'岩殻巨獣の地底',boss:'岩殻の巨人',hue:35,color:'#a77d48',dark:'#594638',light:'#f4d092',weak:2,core:3,abilities:['push'],range:1,hp:19000,atk:320,pattern:4,adds:['石像兵','ゴーレム'],set:'岩殻獣',material:['岩角冠','岩殻鎧','鉱皮の外套','巨獣の骨槌','琥珀の首飾り','岩爪靴'],hint:'HPが半分より多い間、直接ダメージを30%軽減。防御弱体で岩殻を崩せる。'},
+ {key:'thunder',name:'雷獣の天蓋',boss:'轟雷の雷獣竜',hue:49,color:'#d6b63c',dark:'#6e5925',light:'#fff1a0',weak:3,core:4,abilities:['paralyze'],range:4,hp:15500,atk:290,pattern:4,adds:['雷鳥','嵐騎士'],set:'雷獣',material:['雷角冠','雷鱗鎧','雷膜の外套','雷牙槍','雷石の首飾り','雷爪靴'],hint:'遠距離攻撃・麻痺・予告攻撃。味方を散開させよう。'}
+];
+function endgameStage(id){return endgameStages.get(id)}
+function endgameMonster(n){return endgameMonsters.get(n)}
+function endgameBossAbilities(e){return endgameMonster(e.name)?.abilities||[]}
+function endgameResistance(e,k){let m=endgameMonster(e.name);if(!m)return null;let i=['fire','water','wind','earth','thunder'].indexOf(k);if(i<0)i=/^[0-4]$/.test(k)?Number(k):-1;if(i<0)return 1;return i===m.core ? .2 : i===m.weak ? 2 : 1}
+function endgameDamageFactor(e){return endgameMonster(e.name)?.key==='earth'&&e.hp>e.max/2&&!e.effects?.break?.q&&!e.effects?.seal? .7:1}
+function endgameTowerReward(mode,floor){return endgameLootSets.find(s=>s.key==='tower-'+mode)?.parts.find(a=>a.floor===floor)}
+function endgameAddStage(key,name,floors,xp,meta){let id=D.length;rewards.push(Math.round(xp));D.push([name,rewards.length,floors]);dungeonIds.push(key);endgameStages.set(id,{...meta,id,key,name});return id}
+const endgamePartKinds=['hat','outfit','cape','held','accessory','shoeColor'];
+function endgameSet(key,name,colors,names,floors=null){
+ let index=endgameLootSets.length,c={key,name,...colors,parts:[]};
+ let kinds=floors?['hat','outfit','shoeColor','cape','accessory','legColor','held']:endgamePartKinds;
+ for(let [j,kind] of kinds.entries()){
+  let v=kind==='outfit'?12+index:kind==='shoeColor'||kind==='legColor'?colors[kind==='shoeColor'?'dark':'color']:100+index;
+  c.parts.push({id:key+'-'+kind,kind,v,name:name+'の'+names[j],set:key,floor:floors?.[j]||null});
+ }
+ endgameLootSets.push(c);return c;
+}
+function endgameInstall(){
+ if(endgameStages.size)return;
+ if(D.length!==endgameStoryCount||dungeonIds.length!==endgameStoryCount||rewards.length!==16)throw Error('invalid story base');
+ for(let mode of endgameTowerModes){
+  endgameSet('tower-'+mode.id,mode.name+'の塔守',{color:mode.color,dark:mode.dark,light:mode.light},['兜','戦衣','靴','外套','勲章','脚衣','塔杖'],[10,30,40,60,70,80,90]);
+  for(let [j,floor] of [20,50,100].entries())endgameAuraData.push({id:67+endgameAuraData.length,mode:mode.id,floor,tier:j+1,name:mode.name+'の塔・'+['踏破者','征服者','頂天'][j],color:mode.color,light:mode.light});
+  let prev=null;
+  for(let block=0;block<endgameTowerCap/10;block++){
+   for(let offset of [1,4,7,10]){
+    let first=block*10+offset,last=offset===10?first:first+2,boss=offset===10,modeFactor=mode.id==='solo'?1:2.65;
+    let floors=[];
+    for(let floor=first;floor<=last;floor++){
+     let scale=(1+floor*.047)**2,baseHp=Math.round(85*scale),baseAtk=Math.round(20+floor*2.25);
+     if(boss){
+      let core=(block+1)%5,name=mode.name+'の'+['炎','水','風','岩','雷'][core]+(floor===100?'天帝竜':floor>=50?'守護竜':'守護者')+'・'+floor;
+      endgameMonsters.set(name,{key:'tower',core,weak:[1,4,0,2,3][core],hue:[8,205,142,35,49][core],range:floor>=50?3:2,abilities:floor>=80?['push']:[],tower:true});
+      floors.push([[name,Math.round(baseHp*(floor===100?7.5:3.8)*modeFactor),Math.round(baseAtk*(floor===100?1.42:1.13)*(mode.id==='party'?1.1:1)),floor===100?4:1]]);
+     }else{
+      let pool=['ゴーレム','狼','影蜘蛛','炎兵','雷鳥','海蛇','黒騎士','魔導兵','星狼','虚空竜'];
+      let n=mode.id==='solo'?(floor<40?1:2):floor<25?2:floor<65?3:4;
+      floors.push(Array.from({length:n},(_,i)=>[pool[(block*2+floor+i*3)%pool.length],Math.round(baseHp*(1+i*.16)*(mode.id==='party'?1.12:1)),Math.round(baseAtk*(1+i*.035)),i%2?3:0]));
+     }
+    }
+    let key='tower-'+mode.id+'-'+String(last).padStart(3,'0'),label='無限の塔・'+mode.label+' '+(boss?last+'階':first+'〜'+last+'階');
+    let id=endgameAddStage(key,label,floors,(boss?1.1:1.4)*(120+last*65)*(mode.id==='party'?1.25:1),{type:'tower',mode:mode.id,first,last,boss,prev,partyMax:mode.id==='solo'?1:4});
+    prev=dungeonIds[id];
+   }
+  }
+ }
+ for(let def of endgameRaidDefs){
+  endgameMonsters.set(def.boss,def);
+  endgameSet('raid-'+def.key,def.set,{color:def.color,dark:def.dark,light:def.light},def.material);
+  endgameAddStage('raid-'+def.key,def.name,[[[def.boss,def.hp,def.atk,def.pattern],...def.adds.map((name,i)=>[name,1800+i*450,120+i*20, i?1:3])]],8000,{type:'raid',raid:def.key,boss:true,partyMax:4,hint:def.hint});
+ }
+}
+endgameInstall();
+function endgamePartyMin(id){let m=endgameStage(id);return m?m.partyMax===1?0:1:chapterSize(id)-1}
+function endgamePartyValid(id,n){return Number.isInteger(n)&&n>=endgamePartyMin(id)&&n<=chapterSize(id)-1}
+function endgameAvailable(id,owner=p){let m=endgameStage(id);if(!m)return false;let records=owner.records||{};if(m.type==='tower')return !!records[dungeonIds[2]]&&(!m.prev||!!records[m.prev]);return !!records[dungeonIds[5]]}
+function endgameAuraUnlocked(owner){return endgameAuraData.filter(a=>owner.records?.['tower-'+a.mode+'-'+String(a.floor).padStart(3,'0')]).map(a=>a.id)}
+function endgameLootOwned(owner,part){
+ if(part.floor){let mode=part.set.slice(6);return !!owner.records?.['tower-'+mode+'-'+String(part.floor).padStart(3,'0')]}
+ return !!owner.endgameLoot?.includes(part.id);
+}
+function endgamePart(kind,v){return endgameLootSets.flatMap(s=>s.parts).find(p=>p.kind===kind&&p.v===v)}
+function endgameOwnedParts(kind,owner=p){return endgameLootSets.flatMap(s=>s.parts).filter(a=>a.kind===kind&&endgameLootOwned(owner,a))}
+function endgameOutfits(){return endgameLootSets.map(s=>[s.parts.find(a=>a.kind==='outfit').name,2,s.dark,s.light])}
+function endgameReward(owner,id,random=Math.random){
+ let m=endgameStage(id);if(!m)return [];
+ let record=owner.records?.[m.key];if(!record)return [];
+ if(m.type==='tower'){
+  if(record.count!==1||!m.boss)return [];
+  let a=endgameAuraData.find(a=>a.mode===m.mode&&a.floor===m.last),item=endgameTowerReward(m.mode,m.last);
+  return a?[a.name+'（オーラ）を獲得！']:item?[item.name+' を獲得！']:[];
+ }
+ let set=endgameLootSets.find(s=>s.key===m.key),pool=set.parts.filter(a=>!endgameLootOwned(owner,a));
+ if(!pool.length)return ['限定装備は全種類入手済みです。'];
+ if(record.count!==1&&random()>=endgameDropRate)return ['今回は限定装備のドロップなし。'];
+ let item=pool[Math.min(pool.length-1,Math.floor(random()*pool.length))];(owner.endgameLoot??=[]).push(item.id);
+ return [item.name+' を獲得！'+(pool.length===1?'　シリーズコンプリート！':'')];
+}
+function endgameAuraArt(id,R,P,v){let a=endgameAuraData.find(x=>x.id===id);if(!a)return false;v.push('<g class="'+(a.tier===3?'aura-grand':'aura-float')+'">');let points=[[1,10],[46,14],[3,44],[45,50],[8,3],[40,3],[0,29],[48,31],[18,56],[30,56],[7,53],[41,54]];for(let [x,y] of points.slice(0,a.tier*4)){P(x+','+(y-4)+' '+(x+3)+','+y+' '+x+','+(y+4)+' '+(x-3)+','+y,a.color);R(x,y,1,1,a.light)}if(a.tier>=2)v.push('<ellipse cx="24" cy="43" rx="27" ry="13" fill="none" stroke="'+a.color+'" stroke-width="1.5" stroke-dasharray="7 3"/>');if(a.tier===3){P('1,5 11,26 4,22 12,47 2,37 -3,19',a.color);P('47,5 37,26 44,22 36,47 46,37 51,19',a.color)}v.push('</g>');return true}
+function endgameCape(a,R,P){let part=endgamePart('cape',a.cape);if(!part)return false;let s=endgameLootSets.find(s=>s.key===part.set),o='#292631';P('12,24 36,24 45,48 37,51 30,47 24,53 18,47 11,51 3,48',o);P('14,26 34,26 42,47 37,49 30,44 24,50 18,44 11,49 6,47',s.dark);for(let x of [13,24,35])P(x+',29 '+(x+3)+',42 '+x+',47 '+(x-2)+',42',s.color);return true}
+function endgameAvatarGear(a,R,P){let o='#292631';for(let kind of ['outfit','hat','accessory','held']){let part=endgamePart(kind,a[kind]);if(!part)continue;let s=endgameLootSets.find(s=>s.key===part.set),c=s.color,l=s.light,d=s.dark,raid=s.key.startsWith('raid-');
+ if(kind==='outfit'){for(let x of [11,30]){P(x+',27 '+(x+8)+',26 '+(x+9)+',34 '+(x+3)+',37 '+(x-2)+',32',o);P(x+',28 '+(x+7)+',27 '+(x+7)+',33 '+(x+2)+',35',c)}for(let y of [34,38,42]){R(18,y,12,2,c);R(23,y,2,2,l)}}
+ if(kind==='hat'){P('10,13 8,4 14,7 18,2 24,6 30,2 34,7 40,4 38,13 32,16 16,16',o);P('12,12 11,7 15,10 19,5 24,9 29,5 33,10 37,7 36,12 31,14 17,14',c);R(22,9,4,4,l);if(raid){P('12,10 5,0 8,13 14,15',l);P('36,10 43,0 40,13 34,15',l)}}
+ if(kind==='accessory'){P('18,27 24,33 30,27 29,31 24,36 19,31',l);R(22,31,4,4,c);R(23,32,2,2,l)}
+ if(kind==='held'){R(41,16,3,39,o);R(42,19,1,33,d);P('42,1 49,8 46,18 42,22 36,15 36,8',o);P('42,4 46,9 44,17 42,19 38,14 39,8',c);R(41,8,2,6,l);if(raid)P('37,13 32,8 34,17 40,21',l)}
+ }}
+var endgameTab='story';
+function endgameTabSet(t){if(!['story','solo','party','raid'].includes(t))return;endgameTab=t;render()}
+function endgameNav(){return '<div class="store-tabs">'+[['story','物語'],['solo','塔・ソロ'],['party','塔・共闘'],['raid','高難度']].map(([k,n])=>'<button class="'+(endgameTab===k?'chosen':'')+'" onclick="endgameTabSet(\''+k+'\')">'+n+'</button>').join('')+'</div>'}
+function endgameRewardPreview(m){if(m.type==='raid'){let s=endgameLootSets.find(s=>s.key===m.key);return '<small class="muted">限定装備 '+s.parts.filter(a=>endgameLootOwned(p,a)).length+'/'+s.parts.length+' ・初回確定 / 以降5%</small>'}if(!m.boss)return '';let a=endgameAuraData.find(a=>a.mode===m.mode&&a.floor===m.last),item=endgameTowerReward(m.mode,m.last);return '<small class="muted">初回報酬：'+esc(a?a.name+'（オーラ）':item?.name||'')+'</small>'}
+function endgameExploration(){
+ let mode=endgameTab,stages=[...endgameStages.values()].filter(m=>mode==='raid'?m.type==='raid':m.type==='tower'&&m.mode===mode);
+ let top=mode==='raid'?'<h2>常設・超高難度</h2><p class="muted">魔王城クリアで解放。推奨Lv.45以上・最大4人。攻略限定の素材装備を集めよう。</p>':'<h2>無限の塔・'+(mode==='solo'?'ソロ':'共闘')+'</h2><p class="muted">第1章クリアで解放。'+(mode==='solo'?'1人限定。':'2〜4人。4人向けの敵の強さ。')+' 到達 '+Math.max(0,...stages.filter(m=>p.records?.[m.key]).map(m=>m.last))+' / '+endgameTowerCap+'階</p>';
+ let card=m=>{let r=p.records?.[m.key],available=endgameAvailable(m.id);return panel('<strong>'+esc(m.type==='raid'?m.name:m.first===m.last?m.last+'階・ボス':m.first+'〜'+m.last+'階')+'</strong><p class="muted">'+(r?'攻略済み '+r.count+'回 / 最低Lv.'+r.level+' / 最短'+r.turn+'ターン':available?'未攻略':'未解放')+'</p>'+(m.type==='raid'?'<div style="max-width:80px">'+monsterArt(D[m.id][2][0][0][0])+'</div><p>'+esc(m.hint)+'</p>':'')+endgameRewardPreview(m)+btn('挑戦','start('+m.id+')',!available||!p.learningDeck.length))};
+ if(mode==='raid')return top+'<div class="dungeon-grid">'+stages.map(card).join('')+'</div>';
+ return top+Array.from({length:endgameTowerCap/10},(_,i)=>{let group=stages.filter(m=>Math.ceil(m.last/10)===i+1),current=group.some(m=>endgameAvailable(m.id)&&!p.records?.[m.key]);return '<details '+(current?'open':'')+'><summary>'+((i*10)+1)+'〜'+((i+1)*10)+'階　'+group.filter(m=>p.records?.[m.key]).length+'/4</summary><div class="dungeon-grid">'+group.map(card).join('')+'</div></details>'}).join('');
+}
