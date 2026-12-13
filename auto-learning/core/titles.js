@@ -14,8 +14,8 @@ function titlePairName(a,b){return titlePairNames[titlePairKey(a,b)]||titleEleme
 function titleContext(c){
  const s=c.achievementStats?.styleV1||{totals:{},byCore:{},casts:[]},t=s.totals||{},total=t.casts||0;
  const ranked=titleElements.map(([k])=>({k,n:s.byCore?.[k]?.casts||0})).sort((a,b)=>b.n-a.n||a.k.localeCompare(b.k));
- const elementUses=ranked.reduce((n,v)=>n+v.n,0),share=k=>titleRatio(s.byCore?.[k]?.casts||0,elementUses),top=ranked[0],next=ranked[1],metrics=styleTitleMetrics(s);
- return {s,t,total,elementUses,ranked,share,top,next,metrics,elemental:titleRatio(elementUses,total)>=.5,
+ const attackArea=titleElements.reduce((n,[k])=>n+(s.byCore?.[k]?.area||0),0),elementUses=ranked.reduce((n,v)=>n+v.n,0),share=k=>titleRatio(s.byCore?.[k]?.casts||0,elementUses),top=ranked[0],next=ranked[1],metrics=styleTitleMetrics(s);
+ return {s,t,total,elementUses,attackArea,ranked,share,top,next,metrics,elemental:titleRatio(elementUses,total)>=.5,
   dominant:k=>top.k===k&&top.n>next.n,
   core:k=>s.byCore?.[k]||{},
   event:(k,flag)=>titleRatio(metrics.byCore?.[k]?.[flag]||0,s.byCore?.[k]?.casts||0),
@@ -65,8 +65,8 @@ function titleCatalog(){
  add('sacrifice','命を燃やす者',100,x=>x.rate('sacrifice')>=.15,'最大HPを消費した魔法15%以上');
  add('survivor','不屈の魔道士',100,x=>titleRatio(x.t.lowHpWins||0,x.t.winningRuns||0)>=.25,'瀕死・戦闘不能を経験した勝利25%以上');
  add('versatile','万象の探究者',300,x=>x.elemental&&x.ranked.filter(a=>titleRatio(a.n,x.elementUses)>=.10).length>=6&&x.share(x.top.k)<.3,'10%以上の属性が6種類以上・首位30%未満');
- add('single','一撃の狩人',100,x=>titleRatio(x.t.attack||0,x.total)>=.5&&titleRatio((x.t.attack||0)-(x.metrics.totals?.attackArea||0),x.t.attack||0)>=.8&&x.metrics.complete,'攻撃魔法の単体使用率80%以上');
- add('area','戦場を覆う者',100,x=>titleRatio(x.t.attack||0,x.total)>=.5&&titleRatio(x.metrics.totals?.attackArea||0,x.t.attack||0)>=.65,'攻撃魔法の範囲使用率65%以上');
+ add('single','一撃の狩人',100,x=>titleRatio(x.t.attack||0,x.total)>=.5&&titleRatio((x.t.attack||0)-x.attackArea,x.t.attack||0)>=.8,'攻撃魔法の単体使用率80%以上');
+ add('area','戦場を覆う者',100,x=>titleRatio(x.t.attack||0,x.total)>=.5&&titleRatio(x.attackArea,x.t.attack||0)>=.65,'攻撃魔法の範囲使用率65%以上');
  add('precision','必中の魔道士',300,x=>titleRatio(x.t.attack||0,x.total)>=.5&&titleRatio(x.metrics.totals?.hitAttack||0,x.t.attack||0)>=.95,'ダメージを与えた攻撃魔法95%以上');
  add('executioner','終撃の魔道士',300,x=>titleRatio(x.t.attack||0,x.total)>=.5&&titleRatio(x.metrics.totals?.killAttack||0,x.t.attack||0)>=.5,'敵を撃破した攻撃魔法50%以上');
  add('grand-healer','聖命の導師',300,x=>x.rate('allyHeal')>=.3,'仲間のHPを回復した魔法30%以上');
