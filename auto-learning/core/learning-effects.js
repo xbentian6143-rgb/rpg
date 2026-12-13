@@ -1,6 +1,6 @@
 // Learned spell effects for the solo grid. Team targets can be added later.
 function learningApplyEffect(p,b,s,c,targets,cells,api){const {blocked,occupied,random=Math.random}=api,q=c.strength,n=c.duration,e=c.effect,hitSelf=cells.some(v=>v.x===b.pos.x&&v.y===b.pos.y),origin=s.form==='emission'||s.form==='aura'?b.pos:b.aim;
-if(b.party&&s.target!=='self'){for(let [i,m] of b.party.entries()){if(i===b.actor||!m.hp||!cells.some(v=>v.x===m.pos.x&&v.y===m.pos.y))continue;let k={teamboost:'boost',teamguard:'guard'}[e]||e;m.effects??={};if(['heal','cure','life'].includes(e))m.hp=Math.min(m.character.hp-m.hpSacrifice,m.hp+Math.round((e==='cure'?40:30)*p.power/100*q));if(['mana','supply'].includes(e))m.mp=Math.min(m.character.mp,m.mp+Math.round(p.mp*.15*q));if(['clean','life'].includes(e))for(let k of ['burn','poison','freeze','paralyze','blind','seal','weak','break','erode','block','slow','root'])delete m.effects[k];if(e==='life')k='regen';if(['regen','manaregen','boost','guard','evade','shield','reflect','nullify','mpbuff','rangebuff','movebuff','effectbuff'].includes(k))m.effects[k]={q,n};}}
+if(b.party&&s.target!=='self'){for(let [i,m] of b.party.entries()){if(i===b.actor||!m.hp||!cells.some(v=>v.x===m.pos.x&&v.y===m.pos.y))continue;let k={teamboost:'boost',teamguard:'guard'}[e]||e;m.effects??={};if(['heal','cure','life'].includes(e))m.hp=Math.min(m.character.hp-m.hpSacrifice,m.hp+Math.round((e==='cure'?40:30)*p.power/100*q));if(['mana','supply'].includes(e))m.mp=Math.min(m.character.mp,m.mp+Math.round(p.mp*.15*q));if(['clean','life'].includes(e))for(let k of ['burn','poison','freeze','paralyze','blind','seal','weak','break','erode','block','slow','root'])delete m.effects[k];if(['regen','manaregen','boost','guard','evade','shield','reflect','nullify','mpbuff','rangebuff','movebuff','effectbuff'].includes(k))m.effects[k]={q,n};}}
 b.effects??={};const status=(t,k,value=q,turns=n)=>{t.effects??={};t.effects[k]={q:value,n:turns,...(['break','erode'].includes(k)?{fresh:true}:{})}};
 const heal=amount=>{b.hp=Math.min(Math.max(1,p.hp-(b.hpSacrifice||0)),b.hp+Math.round(amount))};
 const mana=amount=>{b.mp=Math.min(p.mp,b.mp+Math.round(amount))};
@@ -13,7 +13,7 @@ if(e==='field'||e==='wall'){for(let v of cells){if(e==='wall'&&occupied(v.x,v.y)
 if(e==='dash'){if(!blocked(b.aim.x,b.aim.y)&&!occupied(b.aim.x,b.aim.y))b.pos={...b.aim};return}
 if(e==='swap'){let t=targets[0];if(t){let pos={...b.pos};b.pos={x:t.x,y:t.y};Object.assign(t,pos)}return}
 if(e==='space'){return} // destination selection requires a separate UI
-if(e==='heal'||e==='cure'||e==='life'){if(hitSelf||s.core==='light'){heal((e==='cure'?40:30)*p.power/100*q);if(e==='life'){clean();status(b,'regen')}}return}
+if(e==='heal'||e==='cure'||e==='life'){if(hitSelf||s.core==='light'||s.core==='life'){heal((e==='cure'?40:30)*p.power/100*q);if(e==='life')clean()}return}
 if(e==='mana'||e==='supply'){if(hitSelf)mana(p.mp*.15*q);return}
 if(e==='clean'){if(hitSelf)clean();return}
 let buff={teamboost:'boost',teamguard:'guard'}[e]||e;
