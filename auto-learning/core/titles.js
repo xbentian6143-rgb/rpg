@@ -21,61 +21,95 @@ function titleContext(c){
   event:(k,flag)=>titleRatio(metrics.byCore?.[k]?.[flag]||0,s.byCore?.[k]?.casts||0),
   rate:flag=>titleRatio(metrics.totals?.[flag]||0,total)};
 }
+// V3: an attribute identity and a combat style must be satisfied at the same time.
+const titleNumerals=['','一','二','三','四','五','六','七','八','九','十'];
+const titleStyles=[
+ {id:'single',names:['狩人','狙撃手','必殺者'],score:x=>x.attackShare>=.5?1-x.areaRate:0,limits:[.8,.9,.95],extra:(x,i)=>i===0||x.attackEvent('hitAttack')>=(i===1?.9:.95)},
+ {id:'area',names:['術師','殲滅者','覇者'],score:x=>x.attackShare>=.5?x.areaRate:0,limits:[.75,.8,.85],extra:(x,i)=>i===0||x.multiRate>=(i===1?.25:.35)&&(i!==2||x.multiKillRate>=.1)},
+ {id:'heavy',names:['戦士','破壊者','破壊神'],score:x=>x.attackShare>=.5?x.attackEvent('heavy'):0,limits:[.6,.7,.8]},
+ {id:'control',names:['軍師','策謀者','支配者'],score:x=>x.rate('control'),limits:[.2,.35,.5]},
+ {id:'heal',names:['癒し手','聖騎士','聖者'],score:x=>x.rate('heal'),limits:[.2,.3,.45],extra:(x,i)=>i===0||x.rate('allyHeal')>=(i===1?.2:.35)},
+ {id:'guard',names:['守護者','城塞','守護神'],score:x=>x.rate('defend'),limits:[.2,.3,.4],extra:x=>(x.t.magicDefensePrevented||0)>0},
+ {id:'support',names:['導き手','導師','賢者'],score:x=>x.rate('boostSupport'),limits:[.2,.35,.5]},
+ {id:'efficient',names:['魔巧師','精巧師','大賢者'],score:x=>x.attackShare>=.5?x.attackEvent('efficientAttack'):0,limits:[.7,.8,.9]},
+ {id:'finish',names:['討伐者','処刑者','死神'],score:x=>x.attackShare>=.5?x.attackEvent('killAttack'):0,limits:[.5,.6,.75]},
+ {id:'position',names:['操術師','操縦者','調律者'],score:x=>x.rate('position'),limits:[.15,.25,.4]}
+];
+function titlePrefixes(){
+ let out=titleElements.map(([id,name])=>({id:'element-'+id,name,min:30,base:'魔道士'}));
+ for(let i=0;i<titleElements.length;i++)for(let j=i+1;j<titleElements.length;j++){
+  let a=titleElements[i][0],b=titleElements[j][0];out.push({id:'pair-'+titlePairKey(a,b),name:titlePairName(a,b),min:100,base:'双奏者'});
+ }
+ for(let n=3;n<=10;n++)out.push({id:'palette-'+n,name:titleNumerals[n]+'彩',min:n<=6?100:n<=9?300:1000,base:'魔道士'});
+ // A support specialist is not forced to acquire an elemental identity.
+ out.push({id:'arts',name:'術理',min:100,base:null});
+ return out;
+}
+function titleIdentity(x){
+ if(!x.total)return null;
+ if(!x.elemental)return 'arts';
+ const {top,next,ranked,elementUses}=x;
+ const ratio=n=>titleRatio(n,elementUses);
+ // Prefer the more descriptive dual or multi-element identity once eligible.
+ if(x.total>=100&&ratio(next.n)>=.30&&ratio(ranked[2].n)<.30)return 'pair-'+titlePairKey(top.k,next.k);
+ if(ratio(top.n)<.30){
+  let colors=ranked.filter(a=>ratio(a.n)>=.10),n=colors.length,min=n<=6?100:n<=9?300:1000;
+  if(n>=3&&n<=10&&x.total>=min&&ratio(colors.reduce((a,b)=>a+b.n,0))>=.75)return 'palette-'+n;
+ }
+ if(top.n>next.n&&ratio(top.n)>=.30)return 'element-'+top.k;
+ return null;
+}
+function titleStyleContext(c){
+ let x=titleContext(c),attack=x.t.attack||0,mt=x.metrics.totals||{};
+ return {...x,attackShare:titleRatio(attack,x.total),areaRate:titleRatio(x.attackArea,attack),
+  attackEvent:key=>titleRatio(mt[key]||0,attack),
+  multiRate:titleRatio(x.t.multiHit||0,attack),multiKillRate:titleRatio(x.t.multiKill||0,attack)};
+}
+const titleGrades=[100,300,1000];
+const titleSpecials=[
+ {id:'sacrifice',name:'命を燃やす者',min:300,test:x=>x.rate('sacrifice')>=.25},
+ {id:'survivor',name:'不屈の魔道士',min:500,test:x=>titleRatio(x.t.lowHpWins||0,x.t.winningRuns||0)>=.4},
+ {id:'mana',name:'魔力の循環者',min:300,test:x=>x.rate('mana')>=.25},
+ {id:'ally-healer',name:'命の導き手',min:500,test:x=>x.rate('allyHeal')>=.35},
+ {id:'art-master',name:'万術の賢者',min:1000,test:x=>1-x.attackShare>=.6&&x.rate('effectiveArt')>=.5}
+];
 var titleCatalogCache;
 function titleCatalog(){
  if(titleCatalogCache)return titleCatalogCache;
- let out=[];const add=(id,name,min,test,condition)=>out.push({id,name,min,test,condition});
- const spec=(x,k,min)=>x.elemental&&x.dominant(k)&&x.share(k)>=min;
- for(let [k,n] of titleElements){
-  const water=k==='water',coreRate=(x,flag)=>titleRatio(x.core(k)[flag]||0,x.core(k).casts||0);
-  add(k+'-mage',water?'蒼流の魔道士':n+'の魔道士',30,x=>spec(x,k,.30),'単独首位の属性が30%以上');
-  add(k+'-hunter',water?'水刃の狩人':n+'の狩人',100,x=>spec(x,k,.40)&&1-coreRate(x,'area')>=.8,'首位属性40%以上・その単体魔法80%以上');
-  add(k+'-area',water?'大海の支配者':n+'の導師',100,x=>spec(x,k,.40)&&coreRate(x,'area')>=.75&&coreRate(x,'multiHit')>=.2,'首位属性40%以上・その範囲魔法75%以上・複数体命中20%以上');
-  add(k+'-destroyer',n+'の破壊者',300,x=>spec(x,k,.40)&&x.event(k,'heavy')>=.5,'首位属性40%以上・敵最大HPの半分以上を削る攻撃50%以上');
-  add(k+'-storm',water?'蒼波の殲滅者':n+'の殲滅者',300,x=>spec(x,k,.40)&&coreRate(x,'area')>=.8&&coreRate(x,'multiHit')>=.3&&coreRate(x,'multiKill')>=.1,'首位属性40%以上・範囲80%以上・複数体命中30%以上・複数撃破10%以上');
-  add(k+'-master',n+'を極めし者',1000,x=>spec(x,k,.60),'首位属性60%以上');
+ const out=[];
+ for(let prefix of titlePrefixes()){
+  if(prefix.base)out.push({id:'v3-'+prefix.id+'-base',name:prefix.name+'の'+prefix.base,min:prefix.min});
+  for(let style of titleStyles)for(let i=0;i<titleGrades.length;i++)out.push({id:'v3-'+prefix.id+'-'+style.id+'-'+i,name:prefix.name+'の'+style.names[i],min:Math.max(prefix.min,titleGrades[i])});
  }
- // Existing title IDs remain resolvable, including older water-exclusive titles.
- add('water-sage','蒼海の賢者',100,x=>spec(x,'water',.5),'水属性が単独首位かつ50%以上');
- for(let [id,name,flag,ratio] of [['water-heal','癒やしの清流','heal',.25],['water-mana','湧泉の導き手','mana',.25],['water-guard','蒼壁の守護者','defend',.2],['water-support','静水の軍師','control',.25]]){
-  add(id,name,100,x=>spec(x,'water',.4)&&x.rate(flag)>=ratio,'水属性が単独首位かつ40%以上・対応する戦闘行動'+Math.round(ratio*100)+'%以上');
- }
- for(let i=0;i<titleElements.length;i++)for(let j=i+1;j<titleElements.length;j++){
-  const a=titleElements[i][0],b=titleElements[j][0],key=titlePairKey(a,b),name=titlePairName(a,b);
-  const pair=(x,r)=>x.elemental&&x.ranked[2].n<x.elementUses*.3&&x.share(a)>=r&&x.share(b)>=r;
-  add('pair-'+key,name+'の双奏者',100,x=>pair(x,.30),'2属性それぞれ30%以上（3番手は30%未満）');
-  add('pair-'+key+'-master',name+'の双極導師',300,x=>pair(x,.35),'2属性それぞれ35%以上');
-  add('pair-'+key+'-legend',name+'を統べる者',1000,x=>pair(x,.40),'2属性それぞれ40%以上');
- }
- const numerals=['','一','二','三','四','五','六','七','八','九','十'];
- for(let count=3;count<=10;count++){
-  const min=count<=6?100:count<=9?300:1000;
-  add('palette-'+count,numerals[count]+'彩の魔道士',min,x=>{
-   if(!x.elemental||x.share(x.top.k)>=.30)return false;
-   const colors=x.ranked.filter(a=>titleRatio(a.n,x.elementUses)>=.10);
-   return colors.length===count&&titleRatio(colors.reduce((n,a)=>n+a.n,0),x.elementUses)>=.75;
-  },'首位30%未満・10%以上の属性が'+count+'種類・合計75%以上');
- }
- add('mana','魔力の循環者',100,x=>x.rate('mana')>=.15,'MPを回復した魔法15%以上');
- add('healer','慈愛の聖者',100,x=>x.rate('heal')>=.25,'HPを回復した魔法25%以上');
- add('ally-healer','命の導き手',100,x=>x.rate('allyHeal')>=.15,'仲間のHPを回復した魔法15%以上');
- add('guard','不動の城塞',100,x=>x.rate('defend')>=.15&&(x.t.magicDefensePrevented||0)>0,'防御支援魔法15%以上・実際の軽減実績あり');
- add('support','戦友の導き手',100,x=>x.rate('support')>=.2,'味方への有効な支援術式20%以上');
- add('control','戦場の支配者',100,x=>x.rate('control')>=.2,'敵の妨害に成功した魔法20%以上');
- add('sacrifice','命を燃やす者',100,x=>x.rate('sacrifice')>=.15,'最大HPを消費した魔法15%以上');
- add('survivor','不屈の魔道士',100,x=>titleRatio(x.t.lowHpWins||0,x.t.winningRuns||0)>=.25,'瀕死・戦闘不能を経験した勝利25%以上');
- add('versatile','万象の探究者',300,x=>x.elemental&&x.ranked.filter(a=>titleRatio(a.n,x.elementUses)>=.10).length>=6&&x.share(x.top.k)<.3,'10%以上の属性が6種類以上・首位30%未満');
- add('single','一撃の狩人',100,x=>titleRatio(x.t.attack||0,x.total)>=.5&&titleRatio((x.t.attack||0)-x.attackArea,x.t.attack||0)>=.8,'攻撃魔法の単体使用率80%以上');
- add('area','戦場を覆う者',100,x=>titleRatio(x.t.attack||0,x.total)>=.5&&titleRatio(x.attackArea,x.t.attack||0)>=.65,'攻撃魔法の範囲使用率65%以上');
- add('precision','必中の魔道士',300,x=>titleRatio(x.t.attack||0,x.total)>=.5&&titleRatio(x.metrics.totals?.hitAttack||0,x.t.attack||0)>=.95,'ダメージを与えた攻撃魔法95%以上');
- add('executioner','終撃の魔道士',300,x=>titleRatio(x.t.attack||0,x.total)>=.5&&titleRatio(x.metrics.totals?.killAttack||0,x.t.attack||0)>=.5,'敵を撃破した攻撃魔法50%以上');
- add('grand-healer','聖命の導師',300,x=>x.rate('allyHeal')>=.3,'仲間のHPを回復した魔法30%以上');
- add('grand-control','戦律を統べる者',300,x=>x.rate('control')>=.4,'敵の妨害に成功した魔法40%以上');
- add('art-master','万術の賢者',300,x=>titleRatio(x.total-(x.t.attack||0),x.total)>=.5&&x.rate('effectiveArt')>=.4,'術式50%以上・効果を発揮した術式40%以上');
+ for(let d of titleSpecials)out.push({...d,id:'v3-special-'+d.id});
  return titleCatalogCache=out;
 }
-function titleDiscoverFor(c){const x=titleContext(c),owned=c.titleUnlocked??=[],messages=[];for(let d of titleCatalog())if(x.total>=d.min&&!owned.includes(d.id)&&d.test(x)){owned.push(d.id);messages.push(d.name)}return messages}
+var titleLookupCache;
+function titleLookup(){return titleLookupCache??=new Map(titleCatalog().map(d=>[d.id,d]))}
+function titleMigrate(c){
+ if(c.titleSchemaVersion===3)return false;
+ // The one-time development migration intentionally removes old equipped/unlocked titles only.
+ c.titleUnlocked=[];c.titleEquipped='';c.titleSchemaVersion=3;return true;
+}
+function titleDiscoverFor(c){
+ titleMigrate(c);
+ const x=titleStyleContext(c),owned=c.titleUnlocked??=[],messages=[],identity=titleIdentity(x);
+ const award=id=>{let d=titleLookup().get(id);if(d&&x.total>=d.min&&!owned.includes(id)){owned.push(id);messages.push(d.name)}};
+ // At 30 casts the unique leading element earns its basic title even when another identity later takes priority.
+ if(x.elemental&&x.top.n>x.next.n&&x.share(x.top.k)>=.3)award('v3-element-'+x.top.k+'-base');
+ if(identity){
+  award('v3-'+identity+'-base');
+  // One strongest currently qualifying style per grade. Another style can be earned if play changes.
+  for(let i=0;i<titleGrades.length;i++){
+   if(x.total<titleGrades[i])continue;
+   const candidates=titleStyles.map((s,order)=>({s,order,value:s.score(x)})).filter(a=>a.value>=a.s.limits[i]&&(!a.s.extra||a.s.extra(x,i))).sort((a,b)=>b.value/b.s.limits[i]-a.value/a.s.limits[i]||a.order-b.order);
+   if(candidates.length)award('v3-'+identity+'-'+candidates[0].s.id+'-'+i);
+  }
+ }
+ for(let d of titleSpecials)if(x.total>=d.min&&d.test(x))award('v3-special-'+d.id);
+ return messages;
+}
 function titleDiscover(){let messages=[];for(let c of [p,...roster()])for(let name of titleDiscoverFor(c))messages.push((c===p?giftalePlayerName(p.avatarName):c.name)+'が「'+name+'」を獲得しました。');return messages}
-function titleName(c){return (c.titleUnlocked||[]).includes(c.titleEquipped)?titleCatalog().find(d=>d.id===c.titleEquipped)?.name||'':''}
+function titleName(c){return (c.titleUnlocked||[]).includes(c.titleEquipped)?titleLookup().get(c.titleEquipped)?.name||'':''}
 function titleMarkup(c,i){let name=titleName(c);return '<div class="muted">'+(name?esc(name):'二つ名なし')+'</div>'+btn('二つ名を選ぶ','titleOpen('+i+')')}
-function titleOpen(i){let c=i<0?p:roster()[i];if(!c)return;let d=document.createElement('dialog');d.className='guide-dialog';d.innerHTML='<h2>二つ名</h2><p class="muted">獲得済みの二つ名から選択できます。</p>'+[['','なし'],...titleCatalog().filter(t=>(c.titleUnlocked||[]).includes(t.id)).map(t=>[t.id,t.name])].map(([id,n])=>'<button class="'+((c.titleEquipped||'')===id?'chosen':'')+'" data-title="'+id+'">'+esc(n)+'</button>').join('')+'<button data-close>閉じる</button>';document.body.append(d);d.addEventListener('close',()=>d.remove());d.querySelectorAll('[data-title]').forEach(el=>el.onclick=()=>{let id=el.dataset.title;if(id&&!(c.titleUnlocked||[]).includes(id))return;c.titleEquipped=id;save();d.close();render()});d.querySelector('[data-close]').onclick=()=>d.close();d.showModal()}
+function titleOpen(i){let c=i<0?p:roster()[i];if(!c)return;let d=document.createElement('dialog');d.className='guide-dialog';d.innerHTML='<h2>二つ名</h2><p class="muted">獲得済みの二つ名から選択できます。</p>'+[['','なし'],...(c.titleUnlocked||[]).map(id=>titleLookup().get(id)).filter(Boolean).sort((a,b)=>a.min-b.min||a.name.localeCompare(b.name,'ja')).map(t=>[t.id,t.name])].map(([id,n])=>'<button class="'+((c.titleEquipped||'')===id?'chosen':'')+'" data-title="'+id+'">'+esc(n)+'</button>').join('')+'<button data-close>閉じる</button>';document.body.append(d);d.addEventListener('close',()=>d.remove());d.querySelectorAll('[data-title]').forEach(el=>el.onclick=()=>{let id=el.dataset.title;if(id&&!(c.titleUnlocked||[]).includes(id))return;c.titleEquipped=id;save();d.close();render()});d.querySelector('[data-close]').onclick=()=>d.close();d.showModal()}
