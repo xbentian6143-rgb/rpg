@@ -1,5 +1,9 @@
 // Isolated developer simulation. No save, XP, cloud or live party references.
-function simPanel(){return panel('<h3>戦闘シミュレーター</h3><p class="muted">ランダム編成・固定レベル・自動戦闘。セーブに影響しません。</p><label>探索 <select id="sim-dungeon">'+D.map((d,i)=>'<option value="'+i+'">'+esc(d[0])+'</option>').join('')+'</select></label><label> Lv. <input id="sim-level" type="number" min="1" max="100" value="'+p.level+'" style="width:65px"></label><label> 試行数 <select id="sim-count"><option>10</option><option>30</option><option selected>100</option></select></label>'+btn('実行','simStart()')+btn('中止','simStop()')+'<div id="sim-result" aria-live="polite"></div>')}
+// Provisional target levels, informed by progression records; not measured balance.
+const simTargetLevels=[2,3,5,9,15,20,22,23,24,25,30,32,34,38,42];
+function simTargetLevel(id){return simTargetLevels[id]??1}
+function simDungeonChanged(){if(!devAllowed())return;simStop();let id=Number(document.getElementById('sim-dungeon').value),lv=simTargetLevel(id);document.getElementById('sim-level').value=lv;document.getElementById('sim-target').textContent='想定攻略レベル（暫定）：Lv.'+lv;document.getElementById('sim-result').textContent=''}
+function simPanel(){return panel('<h3>戦闘シミュレーター</h3><p class="muted">ランダム編成・固定レベル・自動戦闘。セーブに影響しません。</p><label>探索 <select id="sim-dungeon" onchange="simDungeonChanged()">'+D.map((d,i)=>'<option value="'+i+'">'+esc(d[0])+'</option>').join('')+'</select></label><p id="sim-target">想定攻略レベル（暫定）：Lv.'+simTargetLevel(0)+'</p><label> Lv. <input id="sim-level" type="number" min="1" max="100" value="'+simTargetLevel(0)+'" style="width:65px"></label><label> 試行数 <select id="sim-count"><option>10</option><option>30</option><option selected>100</option></select></label>'+btn('実行','simStart()')+btn('中止','simStop()')+'<div id="sim-result" aria-live="polite"></div>')}
 var simToken=0;
 function simStop(){simToken++}
 function simLoad(b,i){b.actor=i;for(let k of partyKeys)b[k]=b.party[i][k]}
