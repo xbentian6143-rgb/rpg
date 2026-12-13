@@ -88,17 +88,39 @@ function endgameReward(owner,id,random=Math.random){
  return [item.name+' を獲得！'+(pool.length===1?'　シリーズコンプリート！':'')];
 }
 function endgameAuraArt(id,R,P,v){let a=endgameAuraData.find(x=>x.id===id);if(!a)return false;v.push('<g class="'+(a.tier===3?'aura-grand':'aura-float')+'">');let points=[[1,10],[46,14],[3,44],[45,50],[8,3],[40,3],[0,29],[48,31],[18,56],[30,56],[7,53],[41,54]];for(let [x,y] of points.slice(0,a.tier*4)){P(x+','+(y-4)+' '+(x+3)+','+y+' '+x+','+(y+4)+' '+(x-3)+','+y,a.color);R(x,y,1,1,a.light)}if(a.tier>=2)v.push('<ellipse cx="24" cy="43" rx="27" ry="13" fill="none" stroke="'+a.color+'" stroke-width="1.5" stroke-dasharray="7 3"/>');if(a.tier===3){P('1,5 11,26 4,22 12,47 2,37 -3,19',a.color);P('47,5 37,26 44,22 36,47 46,37 51,19',a.color)}v.push('</g>');return true}
-function endgameCape(a,R,P){let part=endgamePart('cape',a.cape);if(!part)return false;let s=endgameLootSets.find(s=>s.key===part.set),o='#292631';P('12,24 36,24 45,48 37,51 30,47 24,53 18,47 11,51 3,48',o);P('14,26 34,26 42,47 37,49 30,44 24,50 18,44 11,49 6,47',s.dark);for(let x of [13,24,35])P(x+',29 '+(x+3)+',42 '+x+',47 '+(x-2)+',42',s.color);return true}
-function endgameAvatarGear(a,R,P){let o='#292631';for(let kind of ['outfit','hat','accessory','held']){let part=endgamePart(kind,a[kind]);if(!part)continue;let s=endgameLootSets.find(s=>s.key===part.set),c=s.color,l=s.light,d=s.dark,raid=s.key.startsWith('raid-');
- if(kind==='outfit'){for(let x of [11,30]){P(x+',27 '+(x+8)+',26 '+(x+9)+',34 '+(x+3)+',37 '+(x-2)+',32',o);P(x+',28 '+(x+7)+',27 '+(x+7)+',33 '+(x+2)+',35',c)}for(let y of [34,38,42]){R(18,y,12,2,c);R(23,y,2,2,l)}}
- if(kind==='hat'){P('10,13 8,4 14,7 18,2 24,6 30,2 34,7 40,4 38,13 32,16 16,16',o);P('12,12 11,7 15,10 19,5 24,9 29,5 33,10 37,7 36,12 31,14 17,14',c);R(22,9,4,4,l);if(raid){P('12,10 5,0 8,13 14,15',l);P('36,10 43,0 40,13 34,15',l)}}
- if(kind==='accessory'){P('18,27 24,33 30,27 29,31 24,36 19,31',l);R(22,31,4,4,c);R(23,32,2,2,l)}
- if(kind==='held'){R(41,16,3,39,o);R(42,19,1,33,d);P('42,1 49,8 46,18 42,22 36,15 36,8',o);P('42,4 46,9 44,17 42,19 38,14 39,8',c);R(41,8,2,6,l);if(raid)P('37,13 32,8 34,17 40,21',l)}
+function endgameCape(a,R,P){let part=endgamePart('cape',a.cape);if(!part)return false;let s=endgameLootSets.find(s=>s.key===part.set),o='#292631',c=s.color,d=s.dark,l=s.light;
+ if(s.key==='raid-wind'){for(let sign of [-1,1]){let f=x=>24+sign*x;P(f(8)+',26 '+f(24)+',21 '+f(20)+',37 '+f(10)+',53 '+f(5)+',44',o);for(let n=0;n<4;n++)P(f(8+n*3)+','+(28+n*3)+' '+f(21-n)+','+(24+n*5)+' '+f(11+n)+','+(40+n*3),n%2?l:c)}}
+ else if(s.key==='raid-water'){P('13,25 35,25 46,43 38,53 29,48 24,56 19,48 10,53 2,43',o);P('15,27 33,27 43,43 37,50 29,45 24,52 19,45 11,50 5,43',d);for(let x of [9,17,31,39])P(x+',31 '+(x+3)+',44 '+x+',49 '+(x-2)+',42',l)}
+ else if(s.key==='raid-earth'){P('12,24 36,24 44,48 35,53 13,53 4,48',o);for(let y of [28,35,42])for(let x of [11,21,31]){P(x+','+y+' '+(x+5)+','+(y-3)+' '+(x+9)+','+y+' '+(x+7)+','+(y+6)+' '+(x+1)+','+(y+6),c);R(x+2,y,4,2,l)}}
+ else {P('12,24 36,24 45,48 37,51 30,47 24,53 18,47 11,51 3,48',o);P('14,26 34,26 42,47 37,49 30,44 24,50 18,44 11,49 6,47',d);for(let x of [13,24,35])P(x+',29 '+(x+3)+',42 '+x+',47 '+(x-2)+',42',c);if(s.key==='raid-thunder')for(let x of [9,33])P(x+',28 '+(x+6)+',36 '+(x+1)+',38 '+(x+7)+',48 '+(x-1)+',39 '+(x+3)+',36',l)}
+ return true;
+}
+function endgameAvatarGear(a,R,P){let o='#292631';for(let kind of ['outfit','hat','accessory','held']){let part=endgamePart(kind,a[kind]);if(!part)continue;let s=endgameLootSets.find(s=>s.key===part.set),c=s.color,l=s.light,d=s.dark,key=s.key,raid=key.startsWith('raid-');
+ if(kind==='outfit'){
+  for(let x of [11,30]){P(x+',27 '+(x+8)+',26 '+(x+9)+',34 '+(x+3)+',37 '+(x-2)+',32',o);P(x+',28 '+(x+7)+',27 '+(x+7)+',33 '+(x+2)+',35',c)}
+  for(let y of [34,38,42]){if(key==='raid-earth'){R(16,y,16,3,c);R(20,y,8,1,l)}else if(key==='raid-wind'){P('15,'+y+' 24,'+(y+3)+' 33,'+y+' 24,'+(y+5),c)}else{for(let x of [17,23,29]){P(x+','+y+' '+(x+5)+','+y+' '+(x+2)+','+(y+4),c);R(x+2,y,1,1,l)}}}
+ }
+ if(kind==='hat'){
+  P('10,13 8,4 14,7 18,2 24,6 30,2 34,7 40,4 38,13 32,16 16,16',o);P('12,12 11,7 15,10 19,5 24,9 29,5 33,10 37,7 36,12 31,14 17,14',c);R(22,9,4,4,l);
+  if(key==='raid-fire'){P('12,10 5,0 8,13 14,15',l);P('36,10 43,0 40,13 34,15',l)}
+  if(key==='raid-water'){for(let x of [12,32]){R(x,1,3,9,c);R(x-3,4,8,2,l);R(x+1,0,1,4,l)}}
+  if(key==='raid-wind'){P('13,12 1,0 7,1 17,10',l);P('35,12 47,0 41,1 31,10',l);P('24,7 19,-2 24,0 29,-2',c)}
+  if(key==='raid-earth'){P('9,14 7,5 13,1 19,6 18,12',d);P('30,12 29,6 35,1 41,5 39,14',d);R(10,5,5,3,l);R(33,5,5,3,l)}
+  if(key==='raid-thunder'){P('10,13 8,1 16,5 12,6 18,13',l);P('38,13 40,1 32,5 36,6 30,13',l)}
+ }
+ if(kind==='accessory'){P('18,27 24,33 30,27 29,31 24,36 19,31',l);if(key==='raid-wind'){P('22,29 28,28 25,36 21,38',c)}else{R(22,31,4,4,c);R(23,32,2,2,l)}}
+ if(kind==='held'){
+  if(key==='raid-fire'){P('42,1 48,9 46,24 41,40 37,40 39,25 35,19 39,20',o);P('42,5 45,10 43,25 39,36 41,18',l);R(35,39,12,3,c);R(40,42,3,9,d)}
+  else if(key==='raid-earth'){R(41,18,4,37,o);R(42,20,2,33,d);P('34,5 48,4 51,9 49,19 35,20 32,14',o);P('35,7 47,6 48,17 36,17',c);R(37,8,8,3,l)}
+  else if(key==='raid-wind'||key==='raid-thunder'){R(41,13,3,42,o);R(42,15,1,39,d);P(key==='raid-thunder'?'44,-1 36,12 43,10 38,22 49,9 43,11':'43,0 49,12 43,23 37,12',l);R(39,14,8,2,c)}
+  else {R(41,16,3,39,o);R(42,19,1,33,d);P('42,1 49,8 46,18 42,22 36,15 36,8',o);P('42,4 46,9 44,17 42,19 38,14 39,8',c);R(41,8,2,6,l);if(raid)P('37,13 32,8 34,17 40,21',l)}
+ }
  }}
+function endgameRaidCollection(m){let set=endgameLootSets.find(s=>s.key===m.key);if(!set)return '';let a={...playerAvatar(),hat:0,cape:0,accessory:0,held:0,aura:0,...Object.fromEntries(set.parts.map(part=>[part.kind,part.v]))};return '<details><summary>限定装備・全'+set.parts.length+'種を見る</summary><div style="max-width:110px;margin:auto">'+avatarSVG(a)+'</div>'+set.parts.map(part=>'<p style="font-size:12px;margin:4px 0">'+(endgameLootOwned(p,part)?'✓ ':'□ ')+esc(part.name)+'</p>').join('')+'<p class="muted">プレビュー（能力変化なし）</p></details>'}
 var endgameTab='story';
 function endgameTabSet(t){if(!['story','solo','party','raid'].includes(t))return;endgameTab=t;render()}
 function endgameNav(){return '<div class="store-tabs">'+[['story','物語'],['solo','塔・ソロ'],['party','塔・共闘'],['raid','高難度']].map(([k,n])=>'<button class="'+(endgameTab===k?'chosen':'')+'" onclick="endgameTabSet(\''+k+'\')">'+n+'</button>').join('')+'</div>'}
-function endgameRewardPreview(m){if(m.type==='raid'){let s=endgameLootSets.find(s=>s.key===m.key);return '<small class="muted">限定装備 '+s.parts.filter(a=>endgameLootOwned(p,a)).length+'/'+s.parts.length+' ・初回確定 / 以降5%</small>'}if(!m.boss)return '';let a=endgameAuraData.find(a=>a.mode===m.mode&&a.floor===m.last),item=endgameTowerReward(m.mode,m.last);return '<small class="muted">初回報酬：'+esc(a?a.name+'（オーラ）':item?.name||'')+'</small>'}
+function endgameRewardPreview(m){if(m.type==='raid'){let s=endgameLootSets.find(s=>s.key===m.key);return '<small class="muted">限定装備 '+s.parts.filter(a=>endgameLootOwned(p,a)).length+'/'+s.parts.length+' ・初回確定 / 以降5%</small>'+endgameRaidCollection(m)}if(!m.boss)return '';let a=endgameAuraData.find(a=>a.mode===m.mode&&a.floor===m.last),item=endgameTowerReward(m.mode,m.last);return '<small class="muted">初回報酬：'+esc(a?a.name+'（オーラ）':item?.name||'')+'</small>'}
 function endgameExploration(){
  let mode=endgameTab,stages=[...endgameStages.values()].filter(m=>mode==='raid'?m.type==='raid':m.type==='tower'&&m.mode===mode);
  let top=mode==='raid'?'<h2>常設・超高難度</h2><p class="muted">魔王城クリアで解放。推奨Lv.45以上・最大4人。攻略限定の素材装備を集めよう。</p>':'<h2>無限の塔・'+(mode==='solo'?'ソロ':'共闘')+'</h2><p class="muted">第1章クリアで解放。'+(mode==='solo'?'1人限定。':'2〜4人。4人向けの敵の強さ。')+' 到達 '+Math.max(0,...stages.filter(m=>p.records?.[m.key]).map(m=>m.last))+' / '+endgameTowerCap+'階</p>';
