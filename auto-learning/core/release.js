@@ -1,5 +1,5 @@
-function giftaleHosted(){return location.hostname==='develop.rpg-7gh.pages.dev'||location.hostname==='rpg-7gh.pages.dev'}
-function giftaleBetaProduction(){return location.hostname==='rpg-7gh.pages.dev'}
+function giftaleHosted(){return location.hostname==='develop.rpg-7gh.pages.dev'||giftaleBetaProduction()}
+function giftaleBetaProduction(){return ['rpg-7gh.pages.dev','giftale.games'].includes(location.hostname)}
 function giftaleBetaAccepted(){try{return localStorage.getItem('giftale-beta-terms-v1')==='accepted'}catch{return false}}
 function giftaleBetaTrackingAllowed(){return giftaleHosted()&&(!giftaleBetaProduction()||giftaleBetaAccepted())}
 function giftaleBetaGate(next){
@@ -12,7 +12,7 @@ function giftaleBetaGate(next){
 function giftaleBetaInfoLink(){return giftaleBetaProduction()?'<div class="giftale-beta-footer"><strong>βテスト版・無料</strong><a href="beta-info.html" target="_blank" rel="noopener">利用規約・プライバシーポリシー</a></div>':''}
 
 // v153: explicit, user-initiated sharing and bounded release feedback. No external analytics SDK.
-function giftaleShareUrl(){return 'https://rpg-7gh.pages.dev/'}
+function giftaleShareUrl(){return 'https://giftale.games/'}
 function giftaleAchievementTheme(card){
  if(card.kind==='milestone'&&card.name==='物語クリア')return 'story';
  if(card.kind==='title'&&/^始まりの[4４四]人$/.test(card.name))return 'party';
