@@ -641,12 +641,27 @@ function selectJoinedCompanion(i){joinedCompanionIndex=i;render()}
 function joinedCompanionView(){let list=roster(),i=Math.min(joinedCompanionIndex||0,list.length-1),c=list[i],n=companionBuild(c.seed,p.level),spells=n.learningDeck.map(id=>n.learning.spells.find(s=>s.id===id)).filter(Boolean);return '<div class="joined-tabs">'+list.map((m,j)=>'<button class="'+(i===j?'current':'')+'" onclick="selectJoinedCompanion('+j+')">'+avatarSVG(m.appearance||avatarData(m.seed),true)+esc(m.name)+'</button>').join('')+'</div>'+panel('<div class="joined-profile"><div>'+avatarSVG(c.appearance||avatarData(c.seed))+'</div><div><h3>'+esc(c.name)+' · Lv.'+n.level+'</h3>'+titleMarkup(c,i)+'<div class="joined-stats">'+[['HP',n.hp],['MP',n.mp],['魔力',n.power],['防御',n.defense]].map(([k,v])=>'<div><small>'+k+'</small><strong>'+v+'</strong></div>').join('')+'</div><p>特殊属性：'+esc(n.learning.active.filter(id=>!['fire','water','wind','earth','thunder'].includes(id)).map(id=>learningAttributes.find(a=>a.id===id)?.name||id).join('・')||'なし')+'</p>'+(partyManagementUnlocked()?btn('着せ替え','companionAppearanceOpen('+i+')')+btn('魔法管理','companionManageMagic('+i+')'): '<p class="muted">個別育成はストーリークリア後に解放</p>')+'</div></div><h3>装備魔法</h3><div class="joined-spells">'+spells.map(s=>{let v=learningPerformance(n.learning,s,n);return '<div><strong>'+esc(learnName(s,n.learning))+'</strong><small>'+(v.attack?'威力 '+v.damage+' / ':'')+'MP '+v.mp+'</small>'+learnRecovery(v,n)+'</div>'}).join('')+'</div><p class="muted">加入 Lv.'+c.joined+' / 共闘 '+(c.runs||0)+'回 / 攻略 '+Object.keys(c.clears||{}).length+'箇所</p><details><summary>習得済み魔法（'+n.learning.spells.length+'）</summary>'+n.learning.spells.slice().reverse().map(s=>'<p>'+esc(learnName(s,n.learning))+'</p>').join('')+'</details>')}
 
 function giftaleAuraCatalog(){let old={1:'火の加護',14:'紅蓮の加護',19:'炎帝の加護',2:'水の加護',15:'蒼流の加護',20:'海皇の加護',3:'風の加護',16:'疾風の加護',21:'嵐王の加護',4:'土の加護',17:'岩壁の加護',22:'大地の覇者',5:'雷の加護',18:'迅雷の加護',23:'雷帝の加護',6:'氷',7:'光',8:'闇'};return [[0,'なし'],...giftaleAuraElements.flatMap(([k,n,ids])=>ids.map((id,j)=>[id,old[id]||n+'のオーラ'+['Ⅰ','Ⅱ','Ⅲ'][j]])),[24,'冒険者の輝き'],...endgameAuraData.map(a=>[a.id,a.name])]}
-function giftaleAuraIds(c){let valid=new Set(giftaleAuraCatalog().map(x=>x[0])),ids=new Set([0,...(c.auraOwnershipVersion===2?c.auraUnlocked||[]:[]).filter(i=>valid.has(i))]),u=c.uses||{};for(let [k,n,levels] of giftaleAuraElements)[100,1000,5000].forEach((v,j)=>{if((u[k]||0)>=v)ids.add(levels[j])});if(c===p&&(p.records?.[dungeonIds[2]]||p.records?.[dungeonIds[5]]))ids.add(24);if(c!==p&&Object.keys(c.clears||{}).length)ids.add(24);for(let id of endgameAuraUnlocked(p))ids.add(id);return [...ids]}
+// Solo-tower auras are earned by the individual who actually cleared the tower.
+// Account-wide party-tower rewards and shareable wardrobe items are unchanged.
+function giftaleSoloAuraEligible(c,a){
+ if(a.mode!=='solo')return true;
+ return Number(c.soloTowerBest||0)>=a.floor||!!c.clears?.['tower-solo-'+String(a.floor).padStart(3,'0')];
+}
+function giftaleAuraPersonalAllowed(c,id){
+ let a=endgameAuraData.find(v=>v.id===id);
+ return !a||giftaleSoloAuraEligible(c,a);
+}
+
+function giftaleAuraIds(c){let valid=new Set(giftaleAuraCatalog().map(x=>x[0])),ids=new Set([0,...(c.auraOwnershipVersion===2?c.auraUnlocked||[]:[]).filter(i=>valid.has(i)&&giftaleAuraPersonalAllowed(c,i))]),u=c.uses||{};for(let [k,n,levels] of giftaleAuraElements)[100,1000,5000].forEach((v,j)=>{if((u[k]||0)>=v)ids.add(levels[j])});if(c===p&&(p.records?.[dungeonIds[2]]||p.records?.[dungeonIds[5]]))ids.add(24);if(c!==p&&Object.keys(c.clears||{}).length)ids.add(24);for(let id of endgameAuraUnlocked(p))if(giftaleAuraPersonalAllowed(c,id))ids.add(id);for(let a of endgameAuraData)if(a.mode==='solo'&&giftaleSoloAuraEligible(c,a))ids.add(a.id);return [...ids]}
 function giftaleDiscoverAuras(){let messages=[];for(let c of [p,...roster()]){let old=c.auraUnlocked||[],ids=giftaleAuraIds(c).filter(i=>i!==0);for(let i of ids)if(!old.includes(i))messages.push((c===p?giftalePlayerName(p.avatarName):c.name)+'に「'+giftaleAuraCatalog().find(v=>v[0]===i)?.[1]+'」が宿りました。');c.auraUnlocked=ids;c.auraOwnershipVersion=2}return messages}
 function giftaleWardrobeOwner(){if(screen==='friendWardrobe'&&friendLendDraft)return friendLendOwner();if(screen==='companionAppearance'&&companionAppearanceDraft){let c=roster()[companionAppearanceDraft.i];if(c&&c.seed===companionAppearanceDraft.seed)return c;return {uses:{}}}return p}
 function giftaleAuraWardrobe(){let ids=giftaleAuraIds(giftaleWardrobeOwner()),items=giftaleAuraCatalog().filter(v=>ids.includes(v[0]));return (partyManagementUnlocked()&&screen!=='friendWardrobe'?btn('最高ランクを自動装備','giftaleAuraAuto()'):'')+wardrobeRow('オーラ','aura',items.map(v=>v[0]),items.map(v=>v[1]))}
 
-function giftaleMigrateAuraOwnership(){let changed=false;for(let c of [p,...roster()]){if(c.auraOwnershipVersion===2)continue;let valid=giftaleAuraIds(c),a=c===p?p.avatarAppearance:c.appearance;if(a?.aura&&!valid.includes(a.aura))a.aura=0;c.auraUnlocked=(c.auraUnlocked||[]).filter(i=>valid.includes(i)&&i!==0);c.auraOwnershipVersion=2;changed=true}if(changed)save()}
+function giftaleMigrateAuraOwnership(){let changed=false;for(let c of [p,...roster()]){let a=c===p?p.avatarAppearance:c.appearance;if(c.auraOwnershipVersion!==2){let valid=giftaleAuraIds(c);if(a?.aura&&!valid.includes(a.aura))a.aura=0;c.auraUnlocked=(c.auraUnlocked||[]).filter(i=>valid.includes(i)&&i!==0);c.auraOwnershipVersion=2;changed=true}
+ // Repair incorrectly granted solo auras even for saves already migrated to version 2.
+ let old=c.auraUnlocked||[],next=old.filter(i=>giftaleAuraPersonalAllowed(c,i));if(next.length!==old.length){c.auraUnlocked=next;changed=true}
+ if(a?.aura&&!giftaleAuraPersonalAllowed(c,a.aura)){a.aura=0;changed=true}
+ }if(changed)save()}
 
 /* Resume checkpoints: the account and battle are committed together, only at
    input boundaries. Never serialize an in-flight animation/generator. */
