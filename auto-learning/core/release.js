@@ -19,13 +19,19 @@ async function giftaleSharePng(data){
  c.font='28px sans-serif';let lines=[],line='';for(let ch of Array.from(data.description).slice(0,100)){if(c.measureText(line+ch).width>860){lines.push(line);line=''}line+=ch}if(line)lines.push(line);lines.slice(0,3).forEach((l,i)=>c.fillText(l,540,811+i*36));c.fillStyle='#e9d2a1';c.fillText('自分の才能を見つける旅。',540,968,900);c.font='24px sans-serif';c.fillText('Giftale  /  #ギフテイル',540,1009);
  return new Promise((resolve,reject)=>canvas.toBlob(blob=>blob?resolve(blob):reject(Error('image unavailable')),'image/png'));
 }
+// Use the native file share sheet for image posts; X Web Intent is text-only.
+function giftaleFileShareSupported(nav,file){
+ try{return !!file&&typeof nav.share==='function'&&typeof nav.canShare==='function'&&nav.canShare({files:[file]})}catch{return false}
+}
+function giftaleShareFileData(data,file){return {files:[file],text:data.text}}
+
 function giftaleShareOpen(data){
- let d=document.createElement('dialog');d.className='guide-dialog giftale-share-dialog';d.innerHTML='<h2>冒険の記録を共有</h2><p class="muted">投稿は自動では行われません。画像と公開用テキストを確認してから共有できます。</p><div class="giftale-share-preview">画像を準備中…</div><button data-native disabled>画像を共有</button><button data-save disabled>PNG画像を保存</button><button data-x>Xで投稿文を開く</button><button data-copy>投稿文をコピー</button><button data-close>閉じる</button>';
- let preview=d.querySelector('.giftale-share-preview'),native=d.querySelector('[data-native]'),download=d.querySelector('[data-save]'),url='',file=null;
+ let d=document.createElement('dialog');d.className='guide-dialog giftale-share-dialog';d.innerHTML='<h2>冒険の記録を共有</h2><p class="muted">投稿は自動では行われません。画像と公開用テキストを確認してから共有できます。</p><div class="giftale-share-preview">画像を準備中…</div><button class="primary" data-native disabled>画像付きでSNS共有（Xなど）</button><p class="muted" data-share-help role="status">画像を準備しています。</p><button data-save disabled>画像を保存</button><button data-x>Xで投稿文を開く（画像は手動添付）</button><button data-copy>投稿文をコピー</button><button data-close>閉じる</button>';
+ let preview=d.querySelector('.giftale-share-preview'),native=d.querySelector('[data-native]'),download=d.querySelector('[data-save]'),help=d.querySelector('[data-share-help]'),url='',file=null;
  d.querySelector('[data-x]').onclick=()=>window.open('https://twitter.com/intent/tweet?text='+encodeURIComponent(data.text),'_blank','noopener,noreferrer');
  d.querySelector('[data-copy]').onclick=async()=>{try{await navigator.clipboard.writeText(data.text);d.querySelector('[data-copy]').textContent='コピーしました'}catch{prompt('投稿文をコピーしてください',data.text)}};
  d.querySelector('[data-close]').onclick=()=>d.close();d.addEventListener('close',()=>{if(url)URL.revokeObjectURL(url);d.remove()});document.body.append(d);d.showModal();
- giftaleSharePng(data).then(blob=>{if(!d.open)return;url=URL.createObjectURL(blob);let img=document.createElement('img');img.src=url;img.alt=data.name+'の共有カード';preview.replaceChildren(img);file=new File([blob],'giftale-card.png',{type:'image/png'});download.disabled=false;native.disabled=!(navigator.share&&navigator.canShare?.({files:[file]}));download.onclick=()=>{let a=document.createElement('a');a.href=url;a.download=file.name;a.click()};native.onclick=async()=>{try{await navigator.share({files:[file],text:data.text,title:'Giftale'})}catch(e){if(e.name!=='AbortError')alert('画像保存または投稿文コピーをご利用ください。')}}}).catch(()=>{preview.textContent='画像を生成できませんでした。投稿文は共有できます。'});
+ giftaleSharePng(data).then(blob=>{if(!d.open)return;url=URL.createObjectURL(blob);let img=document.createElement('img');img.src=url;img.alt=data.name+'の共有カード';preview.replaceChildren(img);file=new File([blob],'giftale-card.png',{type:'image/png'});download.disabled=false;native.disabled=!giftaleFileShareSupported(navigator,file);help.textContent=native.disabled?'このブラウザでは画像共有に非対応です。画像を保存し、Xの投稿画面で添付してください。':'共有先の一覧でXを選択してください。Xが投稿文を受け取らない場合は、投稿文をコピーして貼り付けてください。';download.onclick=()=>{let a=document.createElement('a');a.href=url;a.download=file.name;a.click()};native.onclick=async()=>{try{await navigator.share(giftaleShareFileData(data,file))}catch(e){if(e.name!=='AbortError')help.textContent='画像共有ができませんでした。画像保存とXの投稿文を開く機能をご利用ください。'}}}).catch(()=>{preview.textContent='画像を生成できませんでした。投稿文は共有できます。';help.textContent='投稿文コピーまたはXの投稿画面をご利用ください。'});
 }
 function giftaleInitialShare(){let spell=p.learning.spells[5],a=spell&&learnDef(spell);if(a)giftaleShareOpen(giftaleSharePayload('最初に目覚めた魔法',{name:learnName(spell),sub:a.name+'属性',description:'自分の才能を見つける旅が始まる。'},giftaleFxSvg(a.id)))}
 function giftaleProfileShare(){
