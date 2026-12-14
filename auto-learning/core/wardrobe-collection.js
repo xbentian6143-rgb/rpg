@@ -4,7 +4,7 @@ function wardrobeCollectionSeries(mode){
  let out=[];
  if(mode==='adventure'){
   for(let [i,set] of storyWardrobeSeries.entries())out.push({key:'story-'+i,name:set.name,source:'第'+(i+1)+'章の探索',parts:storyWardrobeCatalog.filter(a=>a.chapter===i).map(a=>({...a,count:storyWardrobeCount(a)})),equip:'storyWardrobeEquipSet('+i+')'});
-  for(let set of endgameLootSets)out.push({key:set.key,name:set.name,source:set.key.startsWith('tower-')?'塔の攻略報酬':'高難度探索',parts:set.parts.map(a=>({...a,count:endgameLootOwned(p,a)?1:0})),equip:'wardrobeEndgameEquip('+JSON.stringify(set.key)+')'});
+  for(let set of endgameLootSets)out.push({key:set.key,name:set.name,source:set.key.startsWith('tower-')?'塔の攻略報酬':'高難度探索',parts:set.parts.map(a=>({...a,count:endgameLootOwned(p,a)?1:0})),equip:"wardrobeEndgameEquip('"+set.key+"')"});
  }else{
   for(let [i,set] of cosmeticSets.entries())out.push({key:'shop-'+set.id,name:set.name,source:'ショップ',parts:set.parts.map(([kind,v,name])=>({kind,v,name,count:storeOwn(set.id+'-'+kind)?1:0})),equip:'cosmeticEquipSet('+i+')'});
   for(let [v,id] of [[6,'outfit-star'],[7,'outfit-rose'],[8,'outfit-moon']])out.push({key:id,name:wardrobeOutfitItems()[v][0],source:'ショップ・単品',parts:[{kind:'outfit',v,name:wardrobeOutfitItems()[v][0],count:storeOwn(id)?1:0}]});
