@@ -13,8 +13,24 @@ function giftaleBetaInfoLink(){return giftaleBetaProduction()?'<div class="gifta
 
 // v153: explicit, user-initiated sharing and bounded release feedback. No external analytics SDK.
 function giftaleShareUrl(){return 'https://rpg-7gh.pages.dev/'}
+function giftaleAchievementTheme(card){
+ if(card.kind==='milestone'&&card.name==='物語クリア')return 'story';
+ if(card.kind==='title'&&/^始まりの[4４四]人$/.test(card.name))return 'party';
+ return '';
+}
+function giftaleAchievementArt(card){
+ let theme=giftaleAchievementTheme(card);
+ if(theme==='story')return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 320"><defs><radialGradient id="storySun"><stop stop-color="#fff7d4"/><stop offset="1" stop-color="#d8a84e" stop-opacity=".05"/></radialGradient></defs><circle cx="160" cy="125" r="118" fill="url(#storySun)"/><circle cx="160" cy="125" r="98" fill="none" stroke="#f5d68a" stroke-width="2"/><path d="M15 273 Q160 235 305 273 M40 284 Q160 254 280 284" fill="none" stroke="#d8b56a" stroke-width="3"/><path d="M160 268 Q148 203 160 125 M160 210 L90 147 M160 183 L229 120 M160 150 L125 74 M160 150 L190 67 M160 225 L245 178" fill="none" stroke="#eac778" stroke-width="12" stroke-linecap="round"/><g fill="#f5d68a" stroke="#fff0ba" stroke-width="2"><circle cx="88" cy="136" r="34"/><circle cx="122" cy="79" r="38"/><circle cx="190" cy="75" r="38"/><circle cx="229" cy="125" r="36"/><circle cx="244" cy="177" r="25"/><circle cx="160" cy="125" r="42"/></g><path d="M160 20 L166 35 L181 41 L166 47 L160 62 L154 47 L139 41 L154 35Z" fill="#fff8df"/></svg>';
+ if(theme==='party'){
+ let members=[playerAvatar(),...roster().slice(0,3).map(c=>c.appearance||avatarData(c.seed))];
+ let art=members.map((a,i)=>avatarSVG(a).replace(/<svg\b[^>]*>/, '<svg x="'+(8+i*76)+'" y="'+(i===0||i===3?99:77)+'" width="76" height="122" viewBox="-5 -5 58 66" shape-rendering="crispEdges">')).join('');
+ return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 320"><circle cx="160" cy="145" r="120" fill="#e8d5a0" opacity=".10"/><circle cx="160" cy="145" r="111" fill="none" stroke="#e8d5a0" stroke-width="2"/><path d="M18 235 Q160 270 302 235 M42 250 Q160 282 278 250" fill="none" stroke="#e8d5a0" stroke-width="2"/>'+art+'<path d="M160 30 L166 44 L180 50 L166 56 L160 70 L154 56 L140 50 L154 44Z" fill="#e8d5a0"/></svg>';
+ }
+ return '';
+}
 function giftaleSharePayload(title,card,art){
- return {title:String(title),name:String(card.name||''),sub:String(card.sub||''),description:String(card.description||''),owner:String(card.owner||''),art:art||'',text:[title,card.name,card.sub,'#Giftale #ギフテイル',giftaleShareUrl()].filter(Boolean).join('\n')};
+ let achievementTheme=giftaleAchievementTheme(card); art=achievementTheme?giftaleAchievementArt(card):art;
+ return {title:String(title),name:String(card.name||''),sub:String(card.sub||''),description:String(card.description||''),owner:String(card.owner||''),achievementTheme,art:art||'',text:[title,card.name,card.sub,'#Giftale #ギフテイル',giftaleShareUrl()].filter(Boolean).join('\n')};
 }
 function giftaleShareSvgImage(markup){
  let parsed=new DOMParser().parseFromString(markup,'text/html'),svg=parsed.querySelector('svg');
@@ -26,7 +42,7 @@ function giftaleShareSvgImage(markup){
 }
 async function giftaleSharePng(data){
  let canvas=document.createElement('canvas');canvas.width=1080;canvas.height=1080;let c=canvas.getContext('2d');if(!c)throw Error('canvas unavailable');
- let colors=getComputedStyle(document.body),theme=(key,fallback)=>colors.getPropertyValue(key).trim()||fallback,ink=theme('--ink','#f7f0df'),accent=theme('--accent','#e9d2a1'),muted=theme('--muted','#cbd9ec');let grad=c.createLinearGradient(0,0,1080,1080);grad.addColorStop(0,theme('--page','#161c30'));grad.addColorStop(1,theme('--surface','#35465b'));c.fillStyle=grad;c.fillRect(0,0,1080,1080);c.strokeStyle=accent;c.lineWidth=3;c.strokeRect(38,38,1004,1004);c.strokeStyle=theme('--panel-border','#c4aa75');c.strokeRect(50,50,980,980);c.textAlign='center';c.fillStyle=accent;c.font='bold 76px Georgia,serif';c.fillText('Giftale',540,145);c.font='32px sans-serif';c.fillText(data.title,540,214,900);
+ let colors=getComputedStyle(document.body),theme=(key,fallback)=>({story:{'--page':'#25283d','--surface':'#55452e','--ink':'#fff8e8','--accent':'#f5d68a','--muted':'#f4e5c2','--panel-border':'#b99758'},party:{'--page':'#163b36','--surface':'#284e40','--ink':'#fff8e8','--accent':'#e8d5a0','--muted':'#d4e5d8','--panel-border':'#a79b6b'}}[data.achievementTheme]?.[key]||colors.getPropertyValue(key).trim()||fallback),ink=theme('--ink','#f7f0df'),accent=theme('--accent','#e9d2a1'),muted=theme('--muted','#cbd9ec');let grad=c.createLinearGradient(0,0,1080,1080);grad.addColorStop(0,theme('--page','#161c30'));grad.addColorStop(1,theme('--surface','#35465b'));c.fillStyle=grad;c.fillRect(0,0,1080,1080);c.strokeStyle=accent;c.lineWidth=3;c.strokeRect(38,38,1004,1004);c.strokeStyle=theme('--panel-border','#c4aa75');c.strokeRect(50,50,980,980);c.textAlign='center';c.fillStyle=accent;c.font='bold 76px Georgia,serif';c.fillText('Giftale',540,145);c.font='32px sans-serif';c.fillText(data.title,540,214,900);
  let img=await giftaleShareSvgImage(data.art);if(img)c.drawImage(img,380,245,320,320);else{c.fillStyle=accent;c.font='156px serif';c.fillText('✦',540,475)}
  c.fillStyle=ink;c.font='bold 56px sans-serif';c.fillText(data.name,540,640,900);c.font='32px sans-serif';c.fillStyle=muted;c.fillText(data.sub,540,705,900);c.fillText(data.owner,540,758,900);
  c.font='28px sans-serif';let lines=[],line='';for(let ch of Array.from(data.description).slice(0,100)){if(c.measureText(line+ch).width>860){lines.push(line);line=''}line+=ch}if(line)lines.push(line);lines.slice(0,3).forEach((l,i)=>c.fillText(l,540,811+i*36));c.fillStyle=accent;c.fillText('自分の才能を見つける旅。',540,968,900);c.font='24px sans-serif';c.fillText('Giftale  /  #ギフテイル',540,1009);
