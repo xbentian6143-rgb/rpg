@@ -5,7 +5,7 @@ const giftaleNewSave=localStorage.getItem(ACCOUNT_SAVE_KEY)===null&&localStorage
 for(let ch of Object.values(accountSave.characters)){migrateRecordIds(ch.progress);migrateSpellIds(ch.progress)}var giftaleResetting=false,giftaleResumeReady=false,giftaleFlowActive=false;const save=()=>{if(giftaleResetting||giftaleFlowActive)return;if(giftaleResumeReady){refreshLendBuild();accountSave.resume=giftaleCaptureResume();}writeAccount(localStorage,accountSave);giftaleCloudSchedule()};save();
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const need=()=>experienceNeeded(p);
-function xp(x){let old=p.level,stats=[p.hp,p.mp,p.power,p.defense],v=learningGrantExperience(p,x);if(p.level>old){let unlock=v.map(s=>learnName(s));queueGuide('レベルアップ！ Lv.'+old+' → '+p.level,'HP +'+(p.hp-stats[0])+' / MP +'+(p.mp-stats[1])+' / 魔力 +'+(p.power-stats[2])+' / 防御 +'+(p.defense-stats[3])+'。'+(unlock.length?' 新習得：'+unlock.join('、'):' 新習得なし。'))}return v}
+function xp(x){let old=p.level,stats=[p.hp,p.mp,p.power,p.defense],v=learningGrantExperience(p,x);if(p.level>old){let main=mainCompanion(),rows=[{owner:p,name:giftalePlayerName(p.avatarName),delta:[p.hp,p.mp,p.power,p.defense].map((n,i)=>n-stats[i]),spells:v.map(s=>learnName(s,p.learning))}];for(let c of roster()){let before=companionBuild(c.seed,old),after=companionBuild(c.seed,p.level),ids=new Set(before.learning.spells.map(s=>s.id));rows.push({owner:c,name:c.name,delta:['hp','mp','power','defense'].map(k=>after[k]-before[k]),spells:after.learning.spells.filter(s=>!ids.has(s.id)).map(s=>learnName(s,after.learning))})}let hero=rows.find(r=>r.owner===(main||p))||rows[0],line=r=>r.name+'：'+(r.spells.length?'新習得 '+r.spells.join('、'):'新習得なし');queueGuide('レベルアップ！ Lv.'+old+' → '+p.level,[hero.name+'：HP +'+hero.delta[0]+' / MP +'+hero.delta[1]+' / 魔力 +'+hero.delta[2]+' / 防御 +'+hero.delta[3],line(hero),...rows.filter(r=>r!==hero).map(line),'経験値とレベルは仲間全員で共有します。'])}return v}
 const G=[[1.5,.6,1.1,.4,1.8],[.5,1.5,.8,1.1,.7],[.8,.9,1.6,.3,1.3],[.7,1.1,.4,1.7,.8],[1.3,.4,1.1,.3,2]], C=[[.65,.8,.7,1.3,.5],[.7,1.6,.9,.8,.6],[.8,1,1.6,.65,.7],[1,.8,.5,1.6,.6],[.7,1.1,.8,1.25,.5]], O=[[1.5,.65,.85,.3,1.25],[.65,1.5,.8,.65,.5],[.7,.8,1.7,.25,1.1],[.9,.65,.4,1.7,.7],[1.1,.5,.85,.3,1.8]];
 const effectName=x=>arts.find(a=>a[0]===x)?.[1]||({pierce:'耐性貫通',gravity:'重力崩壊'}[x]||extraNames[x]||x);
 if(!p.coreVersion){drawArtTalents(p);p.coreVersion=1;delete p.roles; // retain old discoveries as legacy records
@@ -693,6 +693,7 @@ function giftaleAuraAuto(){let c=giftaleWardrobeOwner(),ids=giftaleAuraIds(c).fi
 
 function giftalePostClearMigration(){
  if(p.postClearManagementVersion===1)return;
+ if(!p.learningDeck.length)p.learningDeck=learningAutoDeck(p);
  let owners=[p,...roster()],seen=new Set(),keys=['hat','outfit','legColor','shoeColor','cape','accessory','held'];
  for(let c of owners){let a={...(c===p?playerAvatar():c.appearance)};for(let k of keys){let v=a[k];if(!wardrobeExclusive(k,v))continue;let key=JSON.stringify([k,v]);if(seen.has(key))a[k]=k==='legColor'||k==='shoeColor'?wardrobeColors[0]:0;else seen.add(key)}if(c===p)p.avatarAppearance=a;else c.appearance=a}
  // A single account clear plus all three companions' clear flags proves the original four cleared together.
