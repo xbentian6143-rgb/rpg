@@ -1,7 +1,8 @@
 // Giftale endgame v1. Story indices remain 0..14; append new stages rather than renumbering.
 const endgameStoryCount=15,endgameTowerCap=100,endgameDropRate=.05;
 const endgameStages=new Map(),endgameMonsters=new Map(),endgameLootSets=[],endgameAuraData=[];
-const endgameTowerModes=[{id:'solo',name:'孤高',label:'ソロ',color:'#8bd8f5',dark:'#355779',light:'#c6f6ff'},{id:'party',name:'共鳴',label:'共闘',color:'#e0a0fa',dark:'#604474',light:'#f7d4ff'}];
+// Keep saved color-valued equipment IDs stable; use separate visual colors for tower regalia.
+const endgameTowerModes=[{id:'solo',name:'孤高',label:'ソロ',color:'#b49b76',dark:'#51463d',light:'#e1cfad',legacyColor:'#8bd8f5',legacyDark:'#355779'},{id:'party',name:'共鳴',label:'共闘',color:'#aaa8a2',dark:'#41434a',light:'#e1dbcc',legacyColor:'#e0a0fa',legacyDark:'#604474'}];
 const endgameRaidDefs=[
  {key:'fire',name:'灼熱の竜窟',boss:'灼角の焔竜',legacy:'熔獄の焔竜',art:'raid-fire',hue:8,color:'#d34b32',dark:'#76302a',light:'#ffc27d',weak:1,core:0,abilities:['burn'],range:3,hp:16000,atk:285,pattern:4,adds:['炎兵','火蜥蜴'],set:'焔竜',material:['角冠','鱗鎧','翼膜の外套','牙刃','紅玉の首飾り','爪靴'],hint:'火傷と広範囲の予告攻撃。赤いマスから退避しよう。'},
  {key:'water',name:'深淵海晶の海溝',boss:'深淵の海晶竜',legacy:'深淵の海獣竜',art:'raid-water',hue:205,color:'#358ac7',dark:'#244f80',light:'#b1efff',weak:4,core:1,abilities:['regen'],range:3,hp:14000,atk:255,pattern:3,adds:['月光鳥','海蛇'],set:'海晶竜',material:['珊瑚冠','海晶鱗鎧','大鰭の外套','晶牙杖','深海真珠','鱗爪靴'],hint:'毎行動時に自己再生。治癒役の月光鳥を倒し、回復阻害で押し切ろう。'},
@@ -35,7 +36,7 @@ function endgameSet(key,name,colors,names,floors=null){
  let index=endgameLootSets.length,c={key,name,...colors,parts:[]};
  let kinds=floors?['hat','outfit','shoeColor','cape','accessory','legColor','held']:endgamePartKinds;
  for(let [j,kind] of kinds.entries()){
-  let v=kind==='outfit'?12+index:kind==='shoeColor'||kind==='legColor'?colors[kind==='shoeColor'?'dark':'color']:100+index;
+  let v=kind==='outfit'?12+index:kind==='shoeColor'||kind==='legColor'?(kind==='shoeColor'?colors.legacyDark||colors.dark:colors.legacyColor||colors.color):100+index;
   c.parts.push({id:key+'-'+kind,kind,v,name:name+'の'+names[j],set:key,floor:floors?.[j]||null});
  }
  endgameLootSets.push(c);return c;
@@ -44,7 +45,7 @@ function endgameInstall(){
  if(endgameStages.size)return;
  if(D.length!==endgameStoryCount||dungeonIds.length!==endgameStoryCount||rewards.length!==16)throw Error('invalid story base');
  for(let mode of endgameTowerModes){
-  endgameSet('tower-'+mode.id,mode.name+'の塔守',{color:mode.color,dark:mode.dark,light:mode.light},['兜','戦衣','靴','外套','勲章','脚衣','塔杖'],[10,30,40,60,70,80,90]);
+  endgameSet('tower-'+mode.id,mode.name+'の塔守',{color:mode.color,dark:mode.dark,light:mode.light,legacyColor:mode.legacyColor,legacyDark:mode.legacyDark},['兜','戦衣','靴','外套','勲章','脚衣','塔杖'],[10,30,40,60,70,80,90]);
   for(let [j,floor] of [20,50,100].entries())endgameAuraData.push({id:67+endgameAuraData.length,mode:mode.id,floor,tier:j+1,name:mode.name+'の塔・'+['踏破者','征服者','頂天'][j],color:mode.color,light:mode.light});
   let prev=null;
   for(let block=0;block<endgameTowerCap/10;block++){
@@ -90,6 +91,7 @@ function endgameLootOwned(owner,part){
 }
 function endgamePart(kind,v){return endgameLootSets.flatMap(s=>s.parts).find(p=>p.kind===kind&&p.v===v)}
 function endgameOwnedParts(kind,owner=p){return endgameLootSets.flatMap(s=>s.parts).filter(a=>a.kind===kind&&endgameLootOwned(owner,a))}
+function endgameEquipmentColor(kind,v){let part=endgamePart(kind,v),set=part&&endgameLootSets.find(s=>s.key===part.set);return set&&set.key.startsWith('tower-')?(kind==='shoeColor'?set.dark:set.color):v}
 function endgameOutfits(){return endgameLootSets.map(s=>[s.parts.find(a=>a.kind==='outfit').name,2,s.dark,s.light])}
 function endgameReward(owner,id,random=Math.random){
  let m=endgameStage(id);if(!m)return [];
