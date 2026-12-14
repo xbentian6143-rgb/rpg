@@ -1,0 +1,62 @@
+// v153: explicit, user-initiated sharing and bounded release feedback. No external analytics SDK.
+function giftaleShareUrl(){return 'https://rpg-7gh.pages.dev/'}
+function giftaleSharePayload(title,card,art){
+ return {title:String(title),name:String(card.name||''),sub:String(card.sub||''),description:String(card.description||''),owner:String(card.owner||''),art:art||'',text:[title,card.name,card.sub,'#Giftale #ギフテイル',giftaleShareUrl()].filter(Boolean).join('\n')};
+}
+function giftaleShareSvgImage(markup){
+ let parsed=new DOMParser().parseFromString(markup,'text/html'),svg=parsed.querySelector('svg');
+ if(!svg)return Promise.resolve(null);
+ svg.setAttribute('xmlns','http://www.w3.org/2000/svg');svg.setAttribute('width','320');svg.setAttribute('height','320');
+ if(svg.classList.contains('giftale-fx-art')){let c=svg.style.getPropertyValue('--art-color')||'#e6d3a3';svg.setAttribute('color',c);svg.setAttribute('stroke',c)}
+ let source=new XMLSerializer().serializeToString(svg);
+ return new Promise(resolve=>{let img=new Image();img.onload=()=>resolve(img);img.onerror=()=>resolve(null);img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(source)});
+}
+async function giftaleSharePng(data){
+ let canvas=document.createElement('canvas');canvas.width=1080;canvas.height=1080;let c=canvas.getContext('2d');if(!c)throw Error('canvas unavailable');
+ let grad=c.createLinearGradient(0,0,1080,1080);grad.addColorStop(0,'#161c30');grad.addColorStop(1,'#35465b');c.fillStyle=grad;c.fillRect(0,0,1080,1080);c.strokeStyle='#c4aa75';c.lineWidth=3;c.strokeRect(38,38,1004,1004);c.strokeStyle='#c4aa7566';c.strokeRect(50,50,980,980);c.textAlign='center';c.fillStyle='#e9d2a1';c.font='bold 76px Georgia,serif';c.fillText('Giftale',540,145);c.font='32px sans-serif';c.fillText(data.title,540,214,900);
+ let img=await giftaleShareSvgImage(data.art);if(img)c.drawImage(img,380,245,320,320);else{c.fillStyle='#d2b67f';c.font='156px serif';c.fillText('✦',540,475)}
+ c.fillStyle='#f7f0df';c.font='bold 56px sans-serif';c.fillText(data.name,540,640,900);c.font='32px sans-serif';c.fillStyle='#cbd9ec';c.fillText(data.sub,540,705,900);c.fillText(data.owner,540,758,900);
+ c.font='28px sans-serif';let lines=[],line='';for(let ch of Array.from(data.description).slice(0,100)){if(c.measureText(line+ch).width>860){lines.push(line);line=''}line+=ch}if(line)lines.push(line);lines.slice(0,3).forEach((l,i)=>c.fillText(l,540,811+i*36));c.fillStyle='#e9d2a1';c.fillText('自分の才能を見つける旅。',540,968,900);c.font='24px sans-serif';c.fillText('Giftale  /  #ギフテイル',540,1009);
+ return new Promise((resolve,reject)=>canvas.toBlob(blob=>blob?resolve(blob):reject(Error('image unavailable')),'image/png'));
+}
+function giftaleShareOpen(data){
+ let d=document.createElement('dialog');d.className='guide-dialog giftale-share-dialog';d.innerHTML='<h2>冒険の記録を共有</h2><p class="muted">投稿は自動では行われません。画像と公開用テキストを確認してから共有できます。</p><div class="giftale-share-preview">画像を準備中…</div><button data-native disabled>画像を共有</button><button data-save disabled>PNG画像を保存</button><button data-x>Xで投稿文を開く</button><button data-copy>投稿文をコピー</button><button data-close>閉じる</button>';
+ let preview=d.querySelector('.giftale-share-preview'),native=d.querySelector('[data-native]'),download=d.querySelector('[data-save]'),url='',file=null;
+ d.querySelector('[data-x]').onclick=()=>window.open('https://twitter.com/intent/tweet?text='+encodeURIComponent(data.text),'_blank','noopener,noreferrer');
+ d.querySelector('[data-copy]').onclick=async()=>{try{await navigator.clipboard.writeText(data.text);d.querySelector('[data-copy]').textContent='コピーしました'}catch{prompt('投稿文をコピーしてください',data.text)}};
+ d.querySelector('[data-close]').onclick=()=>d.close();d.addEventListener('close',()=>{if(url)URL.revokeObjectURL(url);d.remove()});document.body.append(d);d.showModal();
+ giftaleSharePng(data).then(blob=>{if(!d.open)return;url=URL.createObjectURL(blob);let img=document.createElement('img');img.src=url;img.alt=data.name+'の共有カード';preview.replaceChildren(img);file=new File([blob],'giftale-card.png',{type:'image/png'});download.disabled=false;native.disabled=!(navigator.share&&navigator.canShare?.({files:[file]}));download.onclick=()=>{let a=document.createElement('a');a.href=url;a.download=file.name;a.click()};native.onclick=async()=>{try{await navigator.share({files:[file],text:data.text,title:'Giftale'})}catch(e){if(e.name!=='AbortError')alert('画像保存または投稿文コピーをご利用ください。')}}}).catch(()=>{preview.textContent='画像を生成できませんでした。投稿文は共有できます。'});
+}
+function giftaleInitialShare(){let spell=p.learning.spells[5],a=spell&&learnDef(spell);if(a)giftaleShareOpen(giftaleSharePayload('最初に目覚めた魔法',{name:learnName(spell),sub:a.name+'属性',description:'自分の才能を見つける旅が始まる。'},giftaleFxSvg(a.id)))}
+function giftaleProfileShare(){
+ let names=Object.entries(p.achievementStats?.styleV1?.byCore||{}).sort((a,b)=>(b[1].casts||0)-(a[1].casts||0)).slice(0,3).map(([k])=>[...learningAttributes,...learningArts].find(a=>a.id===k)?.name).filter(Boolean);
+ let title=titleName(p)||'冒険者',solo=p.soloTowerBest||0,party=0;
+ for(let [id,v] of endgameStages)if(v.type==='tower'&&v.mode==='party'&&p.records?.[dungeonIds[id]])party=Math.max(party,v.last);
+ giftaleShareOpen(giftaleSharePayload('冒険者プロフィール',{name:giftalePlayerName(p.avatarName),sub:'Lv.'+p.level+' / '+title,description:'ソロ塔 '+solo+'F・共闘塔 '+party+'F'+(names.length?' / 愛用魔法：'+names.join('・'):'' )},avatarSVG(playerAvatar())));
+}
+function giftaleMilestoneCard(id,first){
+ if(!first)return null;let stage=endgameStage(id);
+ if(stage?.type==='tower'&&stage.last%10===0)return {kind:'milestone',name:(stage.mode==='solo'?'ソロ塔':'共闘塔')+' '+stage.last+'F踏破',sub:'初回クリア',description:'新たな階層への挑戦を乗り越えた。',rare:true};
+ if(stage?.type==='raid')return {kind:'milestone',name:'高難度探索 初回クリア',sub:'強敵への挑戦',description:'仲間とともに試練を乗り越えた。',rare:true};
+ if(!stage&&id<endgameStoryCount&&(id+1)%3===0)return {kind:'milestone',name:id===endgameStoryCount-1?'物語クリア':'第'+((id+1)/3)+'章クリア',sub:'初回踏破',description:'自分の才能を見つける旅は続く。',rare:true};
+ return null;
+}
+// Feedback is stored in the existing private cloud-save channel; no account tokens, URLs or stack traces are included.
+function giftaleFeedbackStore(a){let r=a.releaseFeedbackV1??={reports:[],errors:{}};r.reports??=[];r.errors??={};return r}
+function giftaleFeedbackAdd(a,kind,message,context){
+ let r=giftaleFeedbackStore(a);if(r.reports.length>=30)return false;
+ let text=String(message||'').trim().slice(0,1000);if(!text||!['bug','idea','other'].includes(kind))return false;
+ r.reports.push({kind,message:text,at:new Date().toISOString(),context});return true;
+}
+function giftaleReleaseError(kind){
+ if(location.hostname!=='develop.rpg-7gh.pages.dev'||typeof accountSave==='undefined'||!accountSave)return;
+ let r=giftaleFeedbackStore(accountSave);if(!['script','promise','cloud','resume'].includes(kind))return;
+ r.errors[kind]=Math.min(100000,(r.errors[kind]||0)+1);
+ // Persist on the next normal save; do not recurse from error handlers.
+}
+function giftaleFeedbackOpen(){
+ let d=document.createElement('dialog');d.className='guide-dialog';d.innerHTML='<h2>不具合報告・要望</h2><p class="muted">内容とゲームの画面・バージョン・レベルを運営に送ります。個人情報や認証情報は入力しないでください。</p><select aria-label="種類"><option value="bug">不具合</option><option value="idea">改善要望</option><option value="other">その他</option></select><textarea maxlength="1000" rows="5" placeholder="何が起きたか、どのような改善を希望するか"></textarea><p data-status role="status"></p><button data-send>報告を送る</button><button data-close>閉じる</button>';
+ let status=d.querySelector('[data-status]'),send=d.querySelector('[data-send]');d.querySelector('[data-close]').onclick=()=>d.close();send.onclick=async()=>{if(giftaleFlowActive||giftaleCloudConflict||giftaleResetting){status.textContent='戦闘終了・同期再開後に送信してください。';return}let message=d.querySelector('textarea').value,kind=d.querySelector('select').value;if(!giftaleFeedbackAdd(accountSave,kind,message,{screen,level:p.level,version:'153',online:navigator.onLine})){status.textContent='内容を入力してください（保存上限30件）。';return}send.disabled=true;try{save();if(giftaleCloudReady&&!giftaleCloudBusy&&!giftaleCloudConflict){clearTimeout(giftaleCloudTimer);await giftaleCloudFlush();status.textContent=giftaleCloudLastOK?'報告を送信しました。':'端末に保存しました。同期できるときに送信されます。'}else status.textContent='端末に保存しました。同期できるときに送信されます。'}catch{status.textContent='保存できませんでした。端末容量や通信状態を確認してください。';} };d.addEventListener('close',()=>d.remove());document.body.append(d);d.showModal();
+}
+function giftaleReleaseInstall(){if(location.hostname!=='develop.rpg-7gh.pages.dev')return;window.addEventListener('error',()=>giftaleReleaseError('script'));window.addEventListener('unhandledrejection',()=>giftaleReleaseError('promise'))}
+function giftaleSyncStatus(){return giftaleCloudConflict?'別端末との競合':!navigator.onLine?'オフライン・端末保存':giftaleCloudBusy?'同期中':giftaleCloudReady&&giftaleCloudLastOK?'クラウド同期済み':'端末保存・同期待ち'}
