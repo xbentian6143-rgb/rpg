@@ -13,10 +13,10 @@ function giftaleShareSvgImage(markup){
 }
 async function giftaleSharePng(data){
  let canvas=document.createElement('canvas');canvas.width=1080;canvas.height=1080;let c=canvas.getContext('2d');if(!c)throw Error('canvas unavailable');
- let grad=c.createLinearGradient(0,0,1080,1080);grad.addColorStop(0,'#161c30');grad.addColorStop(1,'#35465b');c.fillStyle=grad;c.fillRect(0,0,1080,1080);c.strokeStyle='#c4aa75';c.lineWidth=3;c.strokeRect(38,38,1004,1004);c.strokeStyle='#c4aa7566';c.strokeRect(50,50,980,980);c.textAlign='center';c.fillStyle='#e9d2a1';c.font='bold 76px Georgia,serif';c.fillText('Giftale',540,145);c.font='32px sans-serif';c.fillText(data.title,540,214,900);
- let img=await giftaleShareSvgImage(data.art);if(img)c.drawImage(img,380,245,320,320);else{c.fillStyle='#d2b67f';c.font='156px serif';c.fillText('✦',540,475)}
- c.fillStyle='#f7f0df';c.font='bold 56px sans-serif';c.fillText(data.name,540,640,900);c.font='32px sans-serif';c.fillStyle='#cbd9ec';c.fillText(data.sub,540,705,900);c.fillText(data.owner,540,758,900);
- c.font='28px sans-serif';let lines=[],line='';for(let ch of Array.from(data.description).slice(0,100)){if(c.measureText(line+ch).width>860){lines.push(line);line=''}line+=ch}if(line)lines.push(line);lines.slice(0,3).forEach((l,i)=>c.fillText(l,540,811+i*36));c.fillStyle='#e9d2a1';c.fillText('自分の才能を見つける旅。',540,968,900);c.font='24px sans-serif';c.fillText('Giftale  /  #ギフテイル',540,1009);
+ let colors=getComputedStyle(document.body),theme=(key,fallback)=>colors.getPropertyValue(key).trim()||fallback,ink=theme('--ink','#f7f0df'),accent=theme('--accent','#e9d2a1'),muted=theme('--muted','#cbd9ec');let grad=c.createLinearGradient(0,0,1080,1080);grad.addColorStop(0,theme('--page','#161c30'));grad.addColorStop(1,theme('--surface','#35465b'));c.fillStyle=grad;c.fillRect(0,0,1080,1080);c.strokeStyle=accent;c.lineWidth=3;c.strokeRect(38,38,1004,1004);c.strokeStyle=theme('--panel-border','#c4aa75');c.strokeRect(50,50,980,980);c.textAlign='center';c.fillStyle=accent;c.font='bold 76px Georgia,serif';c.fillText('Giftale',540,145);c.font='32px sans-serif';c.fillText(data.title,540,214,900);
+ let img=await giftaleShareSvgImage(data.art);if(img)c.drawImage(img,380,245,320,320);else{c.fillStyle=accent;c.font='156px serif';c.fillText('✦',540,475)}
+ c.fillStyle=ink;c.font='bold 56px sans-serif';c.fillText(data.name,540,640,900);c.font='32px sans-serif';c.fillStyle=muted;c.fillText(data.sub,540,705,900);c.fillText(data.owner,540,758,900);
+ c.font='28px sans-serif';let lines=[],line='';for(let ch of Array.from(data.description).slice(0,100)){if(c.measureText(line+ch).width>860){lines.push(line);line=''}line+=ch}if(line)lines.push(line);lines.slice(0,3).forEach((l,i)=>c.fillText(l,540,811+i*36));c.fillStyle=accent;c.fillText('自分の才能を見つける旅。',540,968,900);c.font='24px sans-serif';c.fillText('Giftale  /  #ギフテイル',540,1009);
  return new Promise((resolve,reject)=>canvas.toBlob(blob=>blob?resolve(blob):reject(Error('image unavailable')),'image/png'));
 }
 // Use the native file share sheet for image posts; X Web Intent is text-only.
@@ -66,3 +66,17 @@ function giftaleFeedbackOpen(){
 }
 function giftaleReleaseInstall(){if(location.hostname!=='develop.rpg-7gh.pages.dev')return;window.addEventListener('error',()=>giftaleReleaseError('script'));window.addEventListener('unhandledrejection',()=>giftaleReleaseError('promise'))}
 function giftaleSyncStatus(){return giftaleCloudConflict?'別端末との競合':!navigator.onLine?'オフライン・端末保存':giftaleCloudBusy?'同期中':giftaleCloudReady&&giftaleCloudLastOK?'クラウド同期済み':'端末保存・同期待ち'}
+
+function giftaleBetaRecruitText(){return '【βテスター募集】\n自分だけの才能・魔法で冒険する無料ブラウザRPG「Giftale（ギフテイル）」を個人開発中！\n魔法を使い分け、仲間と探索するターン制RPGです。\n参加希望の方はリプ・DMでお知らせください！\n#Giftale #個人開発 #ゲーム制作'}
+function giftaleBetaRecruitOpen(){
+ if(!MVP_DEBUG||screen!=='debug')return;
+ let d=document.createElement('dialog');d.className='guide-dialog giftale-beta-dialog';d.innerHTML='<h2>βテスター募集投稿</h2><p class="muted">スクリーンショットを写真から最大4枚選択。個人情報や開発者情報が写っていないか確認してください。</p><label>スクリーンショット<input data-images type="file" accept="image/*" multiple></label><div class="beta-image-grid" data-preview></div><label>投稿文<textarea rows="9" data-text></textarea></label><p data-status class="muted" role="status"></p><button class="primary" data-share disabled>画像付きでSNS共有（Xなど）</button><button data-copy>投稿文をコピー</button><button data-x>Xで投稿文を開く（手動で画像添付）</button><button data-close>閉じる</button>';
+ let files=[],urls=[],input=d.querySelector('[data-images]'),preview=d.querySelector('[data-preview]'),area=d.querySelector('[data-text]'),status=d.querySelector('[data-status]'),share=d.querySelector('[data-share]');
+ area.value=giftaleBetaRecruitText();
+ function clear(){for(let url of urls)URL.revokeObjectURL(url);urls=[];preview.replaceChildren()}
+ input.onchange=()=>{clear();files=Array.from(input.files||[]).filter(f=>f.type.startsWith('image/')).slice(0,4);for(let f of files){let url=URL.createObjectURL(f);urls.push(url);let img=document.createElement('img');img.src=url;img.alt=f.name;preview.append(img)}let supported=false;try{supported=!!files.length&&!!navigator.share&&!!navigator.canShare?.({files})}catch{}share.disabled=!supported;status.textContent=!files.length?'画像を選択してください。':supported?files.length+'枚選択済み。共有先でXを選択してください。':'画像を共有できない環境です。投稿文を開き、Xで写真を添付してください。'};
+ share.onclick=async()=>{if(!MVP_DEBUG||!files.length)return;try{await navigator.share({files,text:area.value})}catch(e){if(e.name!=='AbortError')status.textContent='共有できませんでした。Xで画像を手動添付してください。'}};
+ d.querySelector('[data-copy]').onclick=async()=>{if(!MVP_DEBUG)return;try{await navigator.clipboard.writeText(area.value);status.textContent='投稿文をコピーしました。'}catch{area.select();status.textContent='選択した投稿文をコピーしてください。'}};
+ d.querySelector('[data-x]').onclick=()=>{if(MVP_DEBUG)window.open('https://twitter.com/intent/tweet?text='+encodeURIComponent(area.value),'_blank','noopener,noreferrer')};
+ d.querySelector('[data-close]').onclick=()=>d.close();d.addEventListener('close',()=>{clear();d.remove()});document.body.append(d);d.showModal();
+}
