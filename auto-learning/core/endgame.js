@@ -41,6 +41,11 @@ function endgameSet(key,name,colors,names,floors=null){
  }
  endgameLootSets.push(c);return c;
 }
+function endgameRaidFloors(def){
+ const adds=def.adds.map((name,i)=>[name,1800+i*450,120+i*20,i?1:3]);
+ const scaled=(i,hp,atk)=>{let a=adds[i];return [a[0],Math.round(a[1]*hp),Math.round(a[2]*atk),a[3]]};
+ return [[scaled(0,.75,.85),scaled(1,.75,.85)],[scaled(0,1,1),scaled(1,1,1),scaled(0,.9,1)],[[def.boss,def.hp,def.atk,def.pattern],...adds]];
+}
 function endgameInstall(){
  if(endgameStages.size)return;
  if(D.length!==endgameStoryCount||dungeonIds.length!==endgameStoryCount||rewards.length!==16)throw Error('invalid story base');
@@ -77,7 +82,7 @@ function endgameInstall(){
  for(let def of endgameRaidDefs){
   endgameMonsters.set(def.boss,def);endgameMonsters.set(def.legacy,{...def,legacy:true});
   endgameSet('raid-'+def.key,def.set,{color:def.color,dark:def.dark,light:def.light},def.material);
-  endgameAddStage('raid-'+def.key,def.name,[[[def.boss,def.hp,def.atk,def.pattern],...def.adds.map((name,i)=>[name,1800+i*450,120+i*20, i?1:3])]],8000,{type:'raid',raid:def.key,boss:true,partyMax:4,hint:def.hint});
+  endgameAddStage('raid-'+def.key,def.name,endgameRaidFloors(def),8000,{type:'raid',raid:def.key,boss:true,partyMax:4,hint:def.hint,layoutVersion:2});
  }
 }
 endgameInstall();
@@ -142,13 +147,13 @@ function endgameTabSet(t){if(!['story','solo','party','raid'].includes(t))return
 function endgameNav(){return '<div class="store-tabs">'+[['story','物語'],['solo','塔・ソロ'],['party','塔・共闘'],['raid','高難度']].map(([k,n])=>'<button class="'+(endgameTab===k?'chosen':'')+'" onclick="endgameTabSet(\''+k+'\')">'+n+'</button>').join('')+'</div>'}
 function endgameRewardPreview(m){if(m.type==='raid'){let s=endgameLootSets.find(s=>s.key===m.key);return '<small class="muted">限定装備 '+s.parts.filter(a=>endgameLootOwned(p,a)).length+'/'+s.parts.length+' ・初回確定 / 以降5%</small>'+endgameRaidCollection(m)}if(!m.boss)return '';let a=endgameAuraData.find(a=>a.mode===m.mode&&a.floor===m.last),item=endgameTowerReward(m.mode,m.last);return '<small class="muted">初回報酬：'+esc(a?a.name+'（オーラ）':item?.name||'')+'</small>'}
 function endgameBossPreview(m){
- let name=D[m.id][2][0][0][0],def=endgameMonster(name);
+ let floors=D[m.id][2],name=floors[floors.length-1][0][0],def=endgameMonster(name);
  return '<div style="max-width:132px;margin:6px auto">'+monsterArt(name)+'</div><strong style="display:block;text-align:center;font-size:13px">'+esc(name)+'</strong><p style="font-size:12px">'+esc(def?.hint||m.hint||'')+'</p>';
 }
 function endgameExploration(){
  let mode=endgameTab,stages=[...endgameStages.values()].filter(m=>mode==='raid'?m.type==='raid':m.type==='tower'&&m.mode===mode);
- let top=mode==='raid'?'<h2>常設・超高難度</h2><p class="muted">ストーリークリアで解放。推奨Lv.45以上・最大4人。攻略限定の素材装備を集めよう。</p>':'<h2>無限の塔・'+(mode==='solo'?'ソロ':'共闘')+'</h2><p class="muted">'+(mode==='solo'?'第1章クリアで解放。1人限定。':'ストーリークリアで解放。2〜4人。4人向けの敵の強さ。')+' 到達 '+Math.max(0,...stages.filter(m=>p.records?.[m.key]).map(m=>m.last))+' / '+endgameTowerCap+'階</p>';
- let card=m=>{let r=p.records?.[m.key],available=endgameAvailable(m.id);return panel('<strong>'+esc(m.type==='raid'?m.name:m.first===m.last?m.last+'階・ボス':m.first+'〜'+m.last+'階')+'</strong><p class="muted">'+(r?'攻略済み '+r.count+'回 / 最低Lv.'+r.level+' / 最短'+r.turn+'ターン':available?'未攻略':'未解放')+'</p>'+(m.boss?endgameBossPreview(m):'')+endgameRewardPreview(m)+btn('挑戦','start('+m.id+')',!available||!p.learningDeck.length))};
+ let top=mode==='raid'?'<h2>常設・超高難度</h2><p class="muted">ストーリークリアで解放。推奨Lv.45以上・最大4人・全3階層。HP・MPを管理しながら最深部のボスに挑もう。</p>':'<h2>無限の塔・'+(mode==='solo'?'ソロ':'共闘')+'</h2><p class="muted">'+(mode==='solo'?'第1章クリアで解放。1人限定。':'ストーリークリアで解放。2〜4人。4人向けの敵の強さ。')+' 到達 '+Math.max(0,...stages.filter(m=>p.records?.[m.key]).map(m=>m.last))+' / '+endgameTowerCap+'階</p>';
+ let card=m=>{let r=p.records?.[m.key],available=endgameAvailable(m.id);let legacy=m.type==='raid'&&r&&!r.raidV2;return giftaleDungeonCard(r,available,'<strong>'+esc(m.type==='raid'?m.name:m.first===m.last?m.last+'階・ボス':m.first+'〜'+m.last+'階')+'</strong><p class="muted">'+(r?legacy?'旧1階層版 攻略済み '+r.count+'回 / 3階層版 未攻略':m.type==='raid'?'攻略済み '+r.count+'回 / 3階層 最低Lv.'+r.raidV2.level+' / 最短'+r.raidV2.turn+'ターン':'攻略済み '+r.count+'回 / 最低Lv.'+r.level+' / 最短'+r.turn+'ターン':available?'未攻略':'未解放')+'</p>'+(m.boss?endgameBossPreview(m):'')+endgameRewardPreview(m)+btn(r?'再挑戦':'挑戦','start('+m.id+')',!available||!p.learningDeck.length),legacy)};
  if(mode==='raid')return top+'<div class="dungeon-grid">'+stages.map(card).join('')+'</div>';
  return top+Array.from({length:endgameTowerCap/10},(_,i)=>{let group=stages.filter(m=>Math.ceil(m.last/10)===i+1),current=group.some(m=>endgameAvailable(m.id)&&!p.records?.[m.key]);let done=group.filter(m=>p.records?.[m.key]).length,state=done===group.length?'complete':current?'current':'locked',status=done===group.length?'踏破済み':current?'挑戦可能':'未解放';return '<details class="tower-group '+state+'" '+(current?'open':'')+'><summary class="tower-summary"><span class="tower-floor-badge">'+String((i+1)*10).padStart(2,'0')+'<small>F</small></span><span class="tower-group-main"><strong>'+((i*10)+1)+'〜'+((i+1)*10)+'階</strong><span class="tower-progress">'+group.map(m=>'<i class="'+(p.records?.[m.key]?'cleared':endgameAvailable(m.id)?'available':'')+'"></i>').join('')+'</span><small>'+done+'/'+group.length+' ステージ攻略</small></span><span class="tower-status">'+status+'</span><span class="tower-chevron" aria-hidden="true"></span></summary><div class="dungeon-grid tower-group-content">'+group.map(card).join('')+'</div></details>'}).join('');
 }
