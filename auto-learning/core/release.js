@@ -1,0 +1,95 @@
+function giftaleHosted(){return location.hostname==='develop.rpg-7gh.pages.dev'||location.hostname==='rpg-7gh.pages.dev'}
+function giftaleBetaProduction(){return location.hostname==='rpg-7gh.pages.dev'}
+function giftaleBetaAccepted(){try{return localStorage.getItem('giftale-beta-terms-v1')==='accepted'}catch{return false}}
+function giftaleBetaTrackingAllowed(){return giftaleHosted()&&(!giftaleBetaProduction()||giftaleBetaAccepted())}
+function giftaleBetaGate(next){
+ if(!giftaleBetaProduction()||giftaleBetaAccepted())return true;
+ if(document.querySelector('.giftale-beta-consent'))return false;
+ let d=document.createElement('dialog');d.className='guide-dialog giftale-beta-consent';d.innerHTML='<h2>Giftale βテスト版</h2><p>現在は無料のテスト版です。仕様変更・不具合・セーブの変更やリセットが発生する場合があります。</p><p>セーブ・プレイ状況・魔法使用状況・エラー件数・任意の不具合報告を、運営と品質改善のため記録します。Google連携は任意です。</p><p><a href="beta-info.html" target="_blank" rel="noopener">利用規約・プライバシーポリシー</a></p><button class="primary" data-accept>規約を確認し、同意して続ける</button><button data-close>閉じる</button>';
+ d.querySelector('[data-accept]').onclick=()=>{try{localStorage.setItem('giftale-beta-terms-v1','accepted')}catch{alert('端末の保存設定を確認してください');return}d.close();if(next)next()};
+ d.querySelector('[data-close]').onclick=()=>d.close();d.addEventListener('close',()=>d.remove());document.body.append(d);d.showModal();return false
+}
+function giftaleBetaInfoLink(){return giftaleBetaProduction()?'<div class="giftale-beta-footer"><strong>βテスト版・無料</strong><a href="beta-info.html" target="_blank" rel="noopener">利用規約・プライバシーポリシー</a></div>':''}
+
+// v153: explicit, user-initiated sharing and bounded release feedback. No external analytics SDK.
+function giftaleShareUrl(){return 'https://rpg-7gh.pages.dev/'}
+function giftaleSharePayload(title,card,art){
+ return {title:String(title),name:String(card.name||''),sub:String(card.sub||''),description:String(card.description||''),owner:String(card.owner||''),art:art||'',text:[title,card.name,card.sub,'#Giftale #ギフテイル',giftaleShareUrl()].filter(Boolean).join('\n')};
+}
+function giftaleShareSvgImage(markup){
+ let parsed=new DOMParser().parseFromString(markup,'text/html'),svg=parsed.querySelector('svg');
+ if(!svg)return Promise.resolve(null);
+ svg.setAttribute('xmlns','http://www.w3.org/2000/svg');svg.setAttribute('width','320');svg.setAttribute('height','320');
+ if(svg.classList.contains('giftale-fx-art')){let c=svg.style.getPropertyValue('--art-color')||'#e6d3a3';svg.setAttribute('color',c);svg.setAttribute('stroke',c)}
+ let source=new XMLSerializer().serializeToString(svg);
+ return new Promise(resolve=>{let img=new Image();img.onload=()=>resolve(img);img.onerror=()=>resolve(null);img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(source)});
+}
+async function giftaleSharePng(data){
+ let canvas=document.createElement('canvas');canvas.width=1080;canvas.height=1080;let c=canvas.getContext('2d');if(!c)throw Error('canvas unavailable');
+ let colors=getComputedStyle(document.body),theme=(key,fallback)=>colors.getPropertyValue(key).trim()||fallback,ink=theme('--ink','#f7f0df'),accent=theme('--accent','#e9d2a1'),muted=theme('--muted','#cbd9ec');let grad=c.createLinearGradient(0,0,1080,1080);grad.addColorStop(0,theme('--page','#161c30'));grad.addColorStop(1,theme('--surface','#35465b'));c.fillStyle=grad;c.fillRect(0,0,1080,1080);c.strokeStyle=accent;c.lineWidth=3;c.strokeRect(38,38,1004,1004);c.strokeStyle=theme('--panel-border','#c4aa75');c.strokeRect(50,50,980,980);c.textAlign='center';c.fillStyle=accent;c.font='bold 76px Georgia,serif';c.fillText('Giftale',540,145);c.font='32px sans-serif';c.fillText(data.title,540,214,900);
+ let img=await giftaleShareSvgImage(data.art);if(img)c.drawImage(img,380,245,320,320);else{c.fillStyle=accent;c.font='156px serif';c.fillText('✦',540,475)}
+ c.fillStyle=ink;c.font='bold 56px sans-serif';c.fillText(data.name,540,640,900);c.font='32px sans-serif';c.fillStyle=muted;c.fillText(data.sub,540,705,900);c.fillText(data.owner,540,758,900);
+ c.font='28px sans-serif';let lines=[],line='';for(let ch of Array.from(data.description).slice(0,100)){if(c.measureText(line+ch).width>860){lines.push(line);line=''}line+=ch}if(line)lines.push(line);lines.slice(0,3).forEach((l,i)=>c.fillText(l,540,811+i*36));c.fillStyle=accent;c.fillText('自分の才能を見つける旅。',540,968,900);c.font='24px sans-serif';c.fillText('Giftale  /  #ギフテイル',540,1009);
+ return new Promise((resolve,reject)=>canvas.toBlob(blob=>blob?resolve(blob):reject(Error('image unavailable')),'image/png'));
+}
+// Use the native file share sheet for image posts; X Web Intent is text-only.
+function giftaleFileShareSupported(nav,file){
+ try{return !!file&&typeof nav.share==='function'&&typeof nav.canShare==='function'&&nav.canShare({files:[file]})}catch{return false}
+}
+function giftaleShareFileData(data,file){return {files:[file],text:data.text}}
+
+function giftaleShareOpen(data){
+ let d=document.createElement('dialog');d.className='guide-dialog giftale-share-dialog';d.innerHTML='<h2>冒険の記録を共有</h2><p class="muted">投稿は自動では行われません。画像と公開用テキストを確認してから共有できます。</p><div class="giftale-share-preview">画像を準備中…</div><button class="primary" data-native disabled>画像付きでSNS共有（Xなど）</button><p class="muted" data-share-help role="status">画像を準備しています。</p><button data-save disabled>画像を保存</button><button data-x>Xで投稿文を開く（画像は手動添付）</button><button data-copy>投稿文をコピー</button><button data-close>閉じる</button>';
+ let preview=d.querySelector('.giftale-share-preview'),native=d.querySelector('[data-native]'),download=d.querySelector('[data-save]'),help=d.querySelector('[data-share-help]'),url='',file=null;
+ d.querySelector('[data-x]').onclick=()=>window.open('https://twitter.com/intent/tweet?text='+encodeURIComponent(data.text),'_blank','noopener,noreferrer');
+ d.querySelector('[data-copy]').onclick=async()=>{try{await navigator.clipboard.writeText(data.text);d.querySelector('[data-copy]').textContent='コピーしました'}catch{prompt('投稿文をコピーしてください',data.text)}};
+ d.querySelector('[data-close]').onclick=()=>d.close();d.addEventListener('close',()=>{if(url)URL.revokeObjectURL(url);d.remove()});document.body.append(d);d.showModal();
+ giftaleSharePng(data).then(blob=>{if(!d.open)return;url=URL.createObjectURL(blob);let img=document.createElement('img');img.src=url;img.alt=data.name+'の共有カード';preview.replaceChildren(img);file=new File([blob],'giftale-card.png',{type:'image/png'});download.disabled=false;native.disabled=!giftaleFileShareSupported(navigator,file);help.textContent=native.disabled?'このブラウザでは画像共有に非対応です。画像を保存し、Xの投稿画面で添付してください。':'共有先の一覧でXを選択してください。Xが投稿文を受け取らない場合は、投稿文をコピーして貼り付けてください。';download.onclick=()=>{let a=document.createElement('a');a.href=url;a.download=file.name;a.click()};native.onclick=async()=>{try{await navigator.share(giftaleShareFileData(data,file))}catch(e){if(e.name!=='AbortError')help.textContent='画像共有ができませんでした。画像保存とXの投稿文を開く機能をご利用ください。'}}}).catch(()=>{preview.textContent='画像を生成できませんでした。投稿文は共有できます。';help.textContent='投稿文コピーまたはXの投稿画面をご利用ください。'});
+}
+function giftaleInitialShare(){let spell=p.learning.spells[5],a=spell&&learnDef(spell);if(a)giftaleShareOpen(giftaleSharePayload('最初に目覚めた魔法',{name:learnName(spell),sub:a.name+'属性',description:'自分の才能を見つける旅が始まる。'},giftaleFxSvg(a.id)))}
+function giftaleProfileShare(){
+ let names=Object.entries(p.achievementStats?.styleV1?.byCore||{}).sort((a,b)=>(b[1].casts||0)-(a[1].casts||0)).slice(0,3).map(([k])=>[...learningAttributes,...learningArts].find(a=>a.id===k)?.name).filter(Boolean);
+ let title=titleName(p)||'冒険者',solo=p.soloTowerBest||0,party=0;
+ for(let [id,v] of endgameStages)if(v.type==='tower'&&v.mode==='party'&&p.records?.[dungeonIds[id]])party=Math.max(party,v.last);
+ giftaleShareOpen(giftaleSharePayload('冒険者プロフィール',{name:giftalePlayerName(p.avatarName),sub:'Lv.'+p.level+' / '+title,description:'ソロ塔 '+solo+'F・共闘塔 '+party+'F'+(names.length?' / 愛用魔法：'+names.join('・'):'' )},avatarSVG(playerAvatar())));
+}
+function giftaleMilestoneCard(id,first){
+ if(!first)return null;let stage=endgameStage(id);
+ if(stage?.type==='tower'&&stage.last%10===0)return {kind:'milestone',name:(stage.mode==='solo'?'ソロ塔':'共闘塔')+' '+stage.last+'F踏破',sub:'初回クリア',description:'新たな階層への挑戦を乗り越えた。',rare:true};
+ if(stage?.type==='raid')return {kind:'milestone',name:'高難度探索 初回クリア',sub:'強敵への挑戦',description:'仲間とともに試練を乗り越えた。',rare:true};
+ if(!stage&&id<endgameStoryCount&&(id+1)%3===0)return {kind:'milestone',name:id===endgameStoryCount-1?'物語クリア':'第'+((id+1)/3)+'章クリア',sub:'初回踏破',description:'自分の才能を見つける旅は続く。',rare:true};
+ return null;
+}
+// Feedback is stored in the existing private cloud-save channel; no account tokens, URLs or stack traces are included.
+function giftaleFeedbackStore(a){let r=a.releaseFeedbackV1??={reports:[],errors:{}};r.reports??=[];r.errors??={};return r}
+function giftaleFeedbackAdd(a,kind,message,context){
+ let r=giftaleFeedbackStore(a);if(r.reports.length>=30)return false;
+ let text=String(message||'').trim().slice(0,1000);if(!text||!['bug','idea','other'].includes(kind))return false;
+ r.reports.push({kind,message:text,at:new Date().toISOString(),context});return true;
+}
+function giftaleReleaseError(kind){
+ if(!giftaleBetaTrackingAllowed()||typeof accountSave==='undefined'||!accountSave)return;
+ let r=giftaleFeedbackStore(accountSave);if(!['script','promise','cloud','resume'].includes(kind))return;
+ r.errors[kind]=Math.min(100000,(r.errors[kind]||0)+1);
+ // Persist on the next normal save; do not recurse from error handlers.
+}
+function giftaleFeedbackOpen(){
+ let d=document.createElement('dialog');d.className='guide-dialog';d.innerHTML='<h2>不具合報告・要望</h2><p class="muted">内容とゲームの画面・バージョン・レベルを運営に送ります。個人情報や認証情報は入力しないでください。</p><select aria-label="種類"><option value="bug">不具合</option><option value="idea">改善要望</option><option value="other">その他</option></select><textarea maxlength="1000" rows="5" placeholder="何が起きたか、どのような改善を希望するか"></textarea><p data-status role="status"></p><button data-send>報告を送る</button><button data-close>閉じる</button>';
+ let status=d.querySelector('[data-status]'),send=d.querySelector('[data-send]');d.querySelector('[data-close]').onclick=()=>d.close();send.onclick=async()=>{if(giftaleFlowActive||giftaleCloudConflict||giftaleResetting){status.textContent='戦闘終了・同期再開後に送信してください。';return}let message=d.querySelector('textarea').value,kind=d.querySelector('select').value;if(!giftaleFeedbackAdd(accountSave,kind,message,{screen,level:p.level,version:document.getElementById('giftale-version')?.textContent||'v160',online:navigator.onLine})){status.textContent='内容を入力してください（保存上限30件）。';return}send.disabled=true;try{save();if(giftaleCloudReady&&!giftaleCloudBusy&&!giftaleCloudConflict){clearTimeout(giftaleCloudTimer);await giftaleCloudFlush();status.textContent=giftaleCloudLastOK?'報告を送信しました。':'端末に保存しました。同期できるときに送信されます。'}else status.textContent='端末に保存しました。同期できるときに送信されます。'}catch{status.textContent='保存できませんでした。端末容量や通信状態を確認してください。';} };d.addEventListener('close',()=>d.remove());document.body.append(d);d.showModal();
+}
+function giftaleReleaseInstall(){if(!giftaleHosted())return;window.addEventListener('error',()=>giftaleReleaseError('script'));window.addEventListener('unhandledrejection',()=>giftaleReleaseError('promise'))}
+function giftaleSyncStatus(){return giftaleCloudConflict?'別端末との競合':!navigator.onLine?'オフライン・端末保存':giftaleCloudBusy?'同期中':giftaleCloudReady&&giftaleCloudLastOK?'クラウド同期済み':'端末保存・同期待ち'}
+
+function giftaleBetaRecruitText(){return '【βテスター募集】\n自分だけの才能・魔法で冒険する無料ブラウザRPG「Giftale（ギフテイル）」を個人開発中！\n魔法を使い分け、仲間と探索するターン制RPGです。\n参加希望の方はリプ・DMでお知らせください！\n#Giftale #個人開発 #ゲーム制作'}
+function giftaleBetaRecruitOpen(){
+ if(!MVP_DEBUG||screen!=='debug')return;
+ let d=document.createElement('dialog');d.className='guide-dialog giftale-beta-dialog';d.innerHTML='<h2>βテスター募集投稿</h2><p class="muted">スクリーンショットを写真から最大4枚選択。個人情報や開発者情報が写っていないか確認してください。</p><label>スクリーンショット<input data-images type="file" accept="image/*" multiple></label><div class="beta-image-grid" data-preview></div><label>投稿文<textarea rows="9" data-text></textarea></label><p data-status class="muted" role="status"></p><button class="primary" data-share disabled>画像付きでSNS共有（Xなど）</button><button data-copy>投稿文をコピー</button><button data-x>Xで投稿文を開く（手動で画像添付）</button><button data-close>閉じる</button>';
+ let files=[],urls=[],input=d.querySelector('[data-images]'),preview=d.querySelector('[data-preview]'),area=d.querySelector('[data-text]'),status=d.querySelector('[data-status]'),share=d.querySelector('[data-share]');
+ area.value=giftaleBetaRecruitText();
+ function clear(){for(let url of urls)URL.revokeObjectURL(url);urls=[];preview.replaceChildren()}
+ input.onchange=()=>{clear();files=Array.from(input.files||[]).filter(f=>f.type.startsWith('image/')).slice(0,4);for(let f of files){let url=URL.createObjectURL(f);urls.push(url);let img=document.createElement('img');img.src=url;img.alt=f.name;preview.append(img)}let supported=false;try{supported=!!files.length&&!!navigator.share&&!!navigator.canShare?.({files})}catch{}share.disabled=!supported;status.textContent=!files.length?'画像を選択してください。':supported?files.length+'枚選択済み。共有先でXを選択してください。':'画像を共有できない環境です。投稿文を開き、Xで写真を添付してください。'};
+ share.onclick=async()=>{if(!MVP_DEBUG||!files.length)return;try{await navigator.share({files,text:area.value})}catch(e){if(e.name!=='AbortError')status.textContent='共有できませんでした。Xで画像を手動添付してください。'}};
+ d.querySelector('[data-copy]').onclick=async()=>{if(!MVP_DEBUG)return;try{await navigator.clipboard.writeText(area.value);status.textContent='投稿文をコピーしました。'}catch{area.select();status.textContent='選択した投稿文をコピーしてください。'}};
+ d.querySelector('[data-x]').onclick=()=>{if(MVP_DEBUG)window.open('https://twitter.com/intent/tweet?text='+encodeURIComponent(area.value),'_blank','noopener,noreferrer')};
+ d.querySelector('[data-close]').onclick=()=>d.close();d.addEventListener('close',()=>{clear();d.remove()});document.body.append(d);d.showModal();
+}
