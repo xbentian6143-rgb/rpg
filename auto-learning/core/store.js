@@ -48,3 +48,14 @@ const storePartLabels={bundle:'セット',outfit:'上衣',legColor:'下衣',shoe
 function storeSubSet(v){if(!(v in storePartLabels))return;storeSub=v;render()}
 function storeVisible(x){if(storeFilter==='owned')return x.owned;if(storeFilter==='theme')return x.kind==='theme';if(storeFilter==='outfit')return x.kind!=='theme'&&x.kind===storeSub;return true}
 function storeSetInfo(x){if(x.kind!=='bundle')return '';return '<details class="store-set-parts"><summary>'+x.parts.length+'点セット / 所持 '+(x.parts.length-x.missing)+'点</summary>'+x.parts.map(y=>'<div>'+esc(y.name)+(y.owned?'（所持）':'')+'</div>').join('')+'</details>'}
+
+function giftaleShopGearArt(a,R,P){
+ const o='#292631',star='#e7c477',rose='#efd7a7',moon='#dce6ee';
+ if(a.hat===13){P('5,15 15,11 19,3 30,0 33,10 43,15 36,18 12,18',o);P('8,15 17,12 21,4 29,2 31,11 40,15 35,16 13,16','#273b79');R(17,12,15,2,star);P('25,5 27,8 31,9 27,11 25,14 23,11 20,9 23,8',star)}
+ if(a.hat===14){P('6,14 15,10 18,2 29,1 34,10 42,14 37,17 11,17',o);P('9,14 17,11 20,4 28,3 32,11 39,14 35,15 13,15','#923449');R(15,11,18,2,rose);R(30,7,6,5,'#d65c7d');R(32,8,3,2,'#f5a9b5');R(29,12,3,2,'#69804e')}
+ if(a.hat===15){P('9,21 9,11 15,3 24,0 34,4 39,13 39,23 33,19 32,11 16,11 15,19',o);P('11,19 11,12 17,5 24,2 33,6 37,14 37,20 34,18 33,10 15,10 13,18','#566178');R(23,5,3,3,moon)}
+ if([11,12,13].includes(a.held)){let colors={11:['#273b79',star],12:['#923449','#f3a8ba'],13:['#566178',moon]},[base,light]=colors[a.held];R(41,14,3,40,o);R(42,15,1,38,base);if(a.held===11){P('42,1 44,7 50,9 44,12 42,18 40,12 34,9 40,7',o);P('42,3 43,8 47,9 43,11 42,15 41,11 37,9 41,8',light)}else if(a.held===12){R(37,5,10,10,o);R(39,6,7,8,base);R(41,8,4,4,light);P('42,14 35,16 39,20 43,17','#69804e')}else{P('45,2 39,3 35,8 37,14 43,17 49,14 45,12 41,8',o);P('43,4 39,5 37,9 39,13 43,15 47,14 43,11 39,8',light)}}
+ if(a.outfit===6){P('24,31 26,36 32,38 26,40 24,46 22,40 16,38 22,36',star)}
+ if(a.outfit===7){R(21,33,6,5,'#e99aaa');R(23,34,2,2,'#923449');R(23,38,2,5,'#66804f')}
+ if(a.outfit===8){P('21,31 26,30 24,34 26,38 29,39 24,41 20,38 19,34',moon)}
+}
