@@ -1,3 +1,16 @@
+function giftaleHosted(){return location.hostname==='develop.rpg-7gh.pages.dev'||location.hostname==='rpg-7gh.pages.dev'}
+function giftaleBetaProduction(){return location.hostname==='rpg-7gh.pages.dev'}
+function giftaleBetaAccepted(){try{return localStorage.getItem('giftale-beta-terms-v1')==='accepted'}catch{return false}}
+function giftaleBetaTrackingAllowed(){return giftaleHosted()&&(!giftaleBetaProduction()||giftaleBetaAccepted())}
+function giftaleBetaGate(next){
+ if(!giftaleBetaProduction()||giftaleBetaAccepted())return true;
+ if(document.querySelector('.giftale-beta-consent'))return false;
+ let d=document.createElement('dialog');d.className='guide-dialog giftale-beta-consent';d.innerHTML='<h2>Giftale βテスト版</h2><p>現在は無料のテスト版です。仕様変更・不具合・セーブの変更やリセットが発生する場合があります。</p><p>セーブ・プレイ状況・魔法使用状況・エラー件数・任意の不具合報告を、運営と品質改善のため記録します。Google連携は任意です。</p><p><a href="beta-info.html" target="_blank" rel="noopener">利用規約・プライバシーポリシー</a></p><button class="primary" data-accept>規約を確認し、同意して続ける</button><button data-close>閉じる</button>';
+ d.querySelector('[data-accept]').onclick=()=>{try{localStorage.setItem('giftale-beta-terms-v1','accepted')}catch{alert('端末の保存設定を確認してください');return}d.close();if(next)next()};
+ d.querySelector('[data-close]').onclick=()=>d.close();d.addEventListener('close',()=>d.remove());document.body.append(d);d.showModal();return false
+}
+function giftaleBetaInfoLink(){return giftaleBetaProduction()?'<div class="giftale-beta-footer"><strong>βテスト版・無料</strong><a href="beta-info.html" target="_blank" rel="noopener">利用規約・プライバシーポリシー</a></div>':''}
+
 // v153: explicit, user-initiated sharing and bounded release feedback. No external analytics SDK.
 function giftaleShareUrl(){return 'https://rpg-7gh.pages.dev/'}
 function giftaleSharePayload(title,card,art){
@@ -55,16 +68,16 @@ function giftaleFeedbackAdd(a,kind,message,context){
  r.reports.push({kind,message:text,at:new Date().toISOString(),context});return true;
 }
 function giftaleReleaseError(kind){
- if(location.hostname!=='develop.rpg-7gh.pages.dev'||typeof accountSave==='undefined'||!accountSave)return;
+ if(!giftaleBetaTrackingAllowed()||typeof accountSave==='undefined'||!accountSave)return;
  let r=giftaleFeedbackStore(accountSave);if(!['script','promise','cloud','resume'].includes(kind))return;
  r.errors[kind]=Math.min(100000,(r.errors[kind]||0)+1);
  // Persist on the next normal save; do not recurse from error handlers.
 }
 function giftaleFeedbackOpen(){
  let d=document.createElement('dialog');d.className='guide-dialog';d.innerHTML='<h2>不具合報告・要望</h2><p class="muted">内容とゲームの画面・バージョン・レベルを運営に送ります。個人情報や認証情報は入力しないでください。</p><select aria-label="種類"><option value="bug">不具合</option><option value="idea">改善要望</option><option value="other">その他</option></select><textarea maxlength="1000" rows="5" placeholder="何が起きたか、どのような改善を希望するか"></textarea><p data-status role="status"></p><button data-send>報告を送る</button><button data-close>閉じる</button>';
- let status=d.querySelector('[data-status]'),send=d.querySelector('[data-send]');d.querySelector('[data-close]').onclick=()=>d.close();send.onclick=async()=>{if(giftaleFlowActive||giftaleCloudConflict||giftaleResetting){status.textContent='戦闘終了・同期再開後に送信してください。';return}let message=d.querySelector('textarea').value,kind=d.querySelector('select').value;if(!giftaleFeedbackAdd(accountSave,kind,message,{screen,level:p.level,version:'153',online:navigator.onLine})){status.textContent='内容を入力してください（保存上限30件）。';return}send.disabled=true;try{save();if(giftaleCloudReady&&!giftaleCloudBusy&&!giftaleCloudConflict){clearTimeout(giftaleCloudTimer);await giftaleCloudFlush();status.textContent=giftaleCloudLastOK?'報告を送信しました。':'端末に保存しました。同期できるときに送信されます。'}else status.textContent='端末に保存しました。同期できるときに送信されます。'}catch{status.textContent='保存できませんでした。端末容量や通信状態を確認してください。';} };d.addEventListener('close',()=>d.remove());document.body.append(d);d.showModal();
+ let status=d.querySelector('[data-status]'),send=d.querySelector('[data-send]');d.querySelector('[data-close]').onclick=()=>d.close();send.onclick=async()=>{if(giftaleFlowActive||giftaleCloudConflict||giftaleResetting){status.textContent='戦闘終了・同期再開後に送信してください。';return}let message=d.querySelector('textarea').value,kind=d.querySelector('select').value;if(!giftaleFeedbackAdd(accountSave,kind,message,{screen,level:p.level,version:document.getElementById('giftale-version')?.textContent||'v160',online:navigator.onLine})){status.textContent='内容を入力してください（保存上限30件）。';return}send.disabled=true;try{save();if(giftaleCloudReady&&!giftaleCloudBusy&&!giftaleCloudConflict){clearTimeout(giftaleCloudTimer);await giftaleCloudFlush();status.textContent=giftaleCloudLastOK?'報告を送信しました。':'端末に保存しました。同期できるときに送信されます。'}else status.textContent='端末に保存しました。同期できるときに送信されます。'}catch{status.textContent='保存できませんでした。端末容量や通信状態を確認してください。';} };d.addEventListener('close',()=>d.remove());document.body.append(d);d.showModal();
 }
-function giftaleReleaseInstall(){if(location.hostname!=='develop.rpg-7gh.pages.dev')return;window.addEventListener('error',()=>giftaleReleaseError('script'));window.addEventListener('unhandledrejection',()=>giftaleReleaseError('promise'))}
+function giftaleReleaseInstall(){if(!giftaleHosted())return;window.addEventListener('error',()=>giftaleReleaseError('script'));window.addEventListener('unhandledrejection',()=>giftaleReleaseError('promise'))}
 function giftaleSyncStatus(){return giftaleCloudConflict?'別端末との競合':!navigator.onLine?'オフライン・端末保存':giftaleCloudBusy?'同期中':giftaleCloudReady&&giftaleCloudLastOK?'クラウド同期済み':'端末保存・同期待ち'}
 
 function giftaleBetaRecruitText(){return '【βテスター募集】\n自分だけの才能・魔法で冒険する無料ブラウザRPG「Giftale（ギフテイル）」を個人開発中！\n魔法を使い分け、仲間と探索するターン制RPGです。\n参加希望の方はリプ・DMでお知らせください！\n#Giftale #個人開発 #ゲーム制作'}
