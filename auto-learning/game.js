@@ -408,7 +408,7 @@ D.push(
 ['世界樹の頂',16,[[['星界兵',1400,170,3],['黒騎士',1600,165,0],['虚空竜',2400,175,1],['星狼',1450,155,0]],[['虚空竜',2600,190,1],['星界兵',1500,180,3],['黒騎士',1700,175,0],['月光鳥',1400,170,0],['星狼',1500,165,0]],[['世界樹の守護者',8500,270,4],['虚空竜',2800,200,1],['星界兵',1600,190,3],['黒騎士',1800,185,0],['星狼',1600,175,0]]]]);
 dungeonIds.push('silver-city','moon-corridor','forgotten-palace','star-waste','void-gate','world-tree');
 rewards.push(3300,4300,5500,7000,8800,11000);
-const giftaleProduction=location.hostname==='rpg-7gh.pages.dev';
+const giftaleProduction=['rpg-7gh.pages.dev','giftale.games'].includes(location.hostname);
 const giftaleSupabaseUrl=giftaleProduction?'https://hyofjttopgcaroabclpt.supabase.co':'https://nzwlwmeqlpbqkkadvuua.supabase.co';
 const giftaleSupabaseKey=giftaleProduction?'sb_publishable_T95oYroS5M_CJO7nXVRX0Q_1AXpNjMj':'sb_publishable_SoVrnAzDOCaCL_iIEjYg8g_WmAE-j_c';
 const giftaleMasterCache='giftale-dev-master-v1';
