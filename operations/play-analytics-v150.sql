@@ -7,7 +7,7 @@ with saves as (
  from public.giftale_saves
 ), players as (
  select *, payload->'playStats' as ps, payload->'analyticsV1' as a,
- case when (payload->'playStats'->>'firstPlayedAt') ~ '^\d{4}-\d{2}-\d{2}' then left(payload->'playStats'->>'firstPlayedAt',10)::date end as start_day
+ case when (payload->'playStats'->>'firstPlayedAt') ~ '^\d{4}-\d{2}-\d{2}' then ((payload->'playStats'->>'firstPlayedAt')::timestamptz at time zone 'Asia/Tokyo')::date end as start_day
  from saves where jsonb_typeof(p)='object'
 ), owners as (
  select 'player' role,p ch from players
@@ -35,5 +35,8 @@ select jsonb_build_object(
  'chapter_clears',coalesce((select jsonb_agg(to_jsonb(chapters) order by chapter) from chapters),'[]'::jsonb),
  'levels',coalesce((select jsonb_agg(to_jsonb(levels) order by level) from levels),'[]'::jsonb),
  'magic_usage',coalesce((select jsonb_agg(to_jsonb(rates) order by role,casts desc) from rates),'[]'::jsonb),
+ 'v150_onboarding',(select jsonb_build_object('draw_recorded',count(*) filter(where a->'milestones' ? 'draw'),'tutorial_complete_recorded',count(*) filter(where a->'milestones' ? 'tutorialComplete'),'tutorial_starts',coalesce(sum((a->'tutorial'->>'tutorialStart')::numeric),0),'tutorial_losses',coalesce(sum((a->'tutorial'->>'tutorialLoss')::numeric),0)) from players),
+ 'v150_screens',coalesce((select jsonb_object_agg(k,n) from (select k,sum((v #>> '{}')::numeric) n from players cross join lateral jsonb_each(case when jsonb_typeof(a->'screens')='object' then a->'screens' else '{}'::jsonb end) e(k,v) where jsonb_typeof(v)='number' group by k) x),'{}'::jsonb),
+ 'daily_active_accounts',coalesce((select jsonb_object_agg(k,n) from (select k,count(*) n from players cross join lateral jsonb_each(case when jsonb_typeof(ps->'days')='object' then ps->'days' else '{}'::jsonb end) e(k,v) where v='true'::jsonb and k >= ((now() at time zone 'Asia/Tokyo')::date-29)::text group by k) x),'{}'::jsonb),
  'v150_dungeons',coalesce((select jsonb_agg(to_jsonb(runs)||jsonb_build_object('clear_pct',round(100*clears/nullif(clears+defeats+retreats,0),1)) order by dungeon) from runs),'[]'::jsonb)
  ) as report;
