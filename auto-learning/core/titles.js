@@ -13,10 +13,12 @@ const titlePairNames=Object.fromEntries([
 function titlePairName(a,b){return titlePairNames[titlePairKey(a,b)]||titleElementNames[a]+'と'+titleElementNames[b]}
 function titleContext(c){
  const s=c.achievementStats?.styleV1||{totals:{},byCore:{},casts:[]},t=s.totals||{},total=t.casts||0;
- const ranked=titleElements.map(([k])=>({k,n:s.byCore?.[k]?.casts||0})).sort((a,b)=>b.n-a.n||a.k.localeCompare(b.k));
- const attackArea=titleElements.reduce((n,[k])=>n+(s.byCore?.[k]?.area||0),0),elementUses=ranked.reduce((n,v)=>n+v.n,0),share=k=>titleRatio(s.byCore?.[k]?.casts||0,elementUses),top=ranked[0],next=ranked[1],metrics=styleTitleMetrics(s);
+ const elements=titleElements.map(([k])=>({k,n:s.byCore?.[k]?.casts||0,d:Math.max(0,s.byCore?.[k]?.damage||0)})),elementUses=elements.reduce((n,v)=>n+v.n,0),elementDamage=elements.reduce((n,v)=>n+v.d,0);
+ const share=k=>{let v=elements.find(e=>e.k===k);if(!v)return 0;let r=titleRatio(v.n,elementUses);return elementDamage>0?(r+v.d/elementDamage)/2:r};
+ const ranked=elements.map(v=>({...v,share:share(v.k)})).sort((a,b)=>b.share-a.share||b.n-a.n||a.k.localeCompare(b.k));
+ const attackArea=titleElements.reduce((n,[k])=>n+(s.byCore?.[k]?.area||0),0),top=ranked[0],next=ranked[1],metrics=styleTitleMetrics(s);
  return {s,t,total,elementUses,attackArea,ranked,share,top,next,metrics,elemental:titleRatio(elementUses,total)>=.5,
-  dominant:k=>top.k===k&&top.n>next.n,
+  dominant:k=>top.k===k&&top.share>next.share,
   core:k=>s.byCore?.[k]||{},
   event:(k,flag)=>titleRatio(metrics.byCore?.[k]?.[flag]||0,s.byCore?.[k]?.casts||0),
   rate:flag=>titleRatio(metrics.totals?.[flag]||0,total)};
@@ -24,21 +26,22 @@ function titleContext(c){
 // V4: one introductory title, followed by attribute identity and combat style.
 const titleNumerals=['','一','二','三','四','五','六','七','八','九','十'];
 const titleStyles=[
- {id:'single',names:['狩人','狙撃手','必殺者'],score:x=>x.attackShare>=.5?1-x.areaRate:0,limits:[.8,.9,.95],extra:(x,i)=>i===0||x.attackEvent('hitAttack')>=(i===1?.9:.95)},
- {id:'area',names:['術師','殲滅者','覇者'],score:x=>x.attackShare>=.5?x.areaRate:0,limits:[.75,.8,.85],extra:(x,i)=>i===0||x.multiRate>=(i===1?.25:.35)&&(i!==2||x.multiKillRate>=.1)},
- {id:'heavy',names:['戦士','破壊者','破壊神'],score:x=>x.attackShare>=.5?x.attackEvent('heavy'):0,limits:[.6,.7,.8]},
- {id:'control',names:['軍師','策謀者','支配者'],score:x=>x.rate('control'),limits:[.2,.35,.5]},
- {id:'heal',names:['癒し手','聖騎士','聖者'],score:x=>x.rate('heal'),limits:[.2,.3,.45],extra:(x,i)=>i===0||x.rate('allyHeal')>=(i===1?.2:.35)},
- {id:'guard',names:['守護者','城塞','守護神'],score:x=>x.rate('defend'),limits:[.2,.3,.4],extra:x=>(x.t.magicDefensePrevented||0)>0},
- {id:'support',names:['導き手','導師','賢者'],score:x=>x.rate('boostSupport'),limits:[.2,.35,.5]},
- {id:'efficient',names:['魔巧師','精巧師','大賢者'],score:x=>x.attackShare>=.5?x.attackEvent('efficientAttack'):0,limits:[.7,.8,.9]},
- {id:'finish',names:['討伐者','処刑者','死神'],score:x=>x.attackShare>=.5?x.attackEvent('killAttack'):0,limits:[.5,.6,.75]},
- {id:'position',names:['操術師','操縦者','調律者'],score:x=>x.rate('position'),limits:[.15,.25,.4]}
+ {id:'single',names:['狩人','狙撃手','必殺者'],score:x=>x.attackShare>=.5?x.singleScore:0,limits:[.65,.65,.65]},
+ {id:'area',names:['術師','殲滅者','覇者'],score:x=>x.attackShare>=.5?x.areaScore:0,limits:[.65,.65,.65]},
+ {id:'balanced',names:['戦術師','戦術家','戦略家'],score:x=>x.attackShare>=.5&&x.singleScore>.35+1e-10&&x.areaScore>.35+1e-10&&x.singleCastRate>=.25&&x.areaCastRate>=.25?Math.min(x.singleScore,x.areaScore):0,limits:[.35,.35,.35]},
+ {id:'heavy',names:['戦士','破壊者','破壊神'],score:x=>x.attackShare>=.5?x.attackEvent('heavy'):0,limits:[.35,.35,.35]},
+ {id:'control',names:['軍師','策謀者','支配者'],score:x=>x.rate('control'),limits:[.2,.2,.2]},
+ {id:'heal',names:['癒し手','聖騎士','聖者'],score:x=>x.rate('heal'),limits:[.15,.15,.15]},
+ {id:'guard',names:['守護者','城塞','守護神'],score:x=>x.rate('defend'),limits:[.15,.15,.15],extra:x=>(x.t.magicDefensePrevented||0)>0},
+ {id:'support',names:['導き手','導師','賢者'],score:x=>x.rate('boostSupport'),limits:[.15,.15,.15]},
+ {id:'efficient',names:['魔巧師','精巧師','大賢者'],score:x=>x.attackShare>=.5?x.attackEvent('efficientAttack'):0,limits:[.6,.6,.6]},
+ {id:'finish',names:['討伐者','処刑者','死神'],score:x=>x.attackShare>=.5?x.attackEvent('killAttack'):0,limits:[.35,.35,.35]},
+ {id:'position',names:['操術師','操縦者','調律者'],score:x=>x.rate('position'),limits:[.15,.15,.15]}
 ];
 // One identity at any moment. Evaluate the broadest qualifying multi-element style first.
 const titlePaletteRules=[
- [3,20,75,100],[4,15,80,100],[5,12,80,100],[6,10,80,100],
- [7,8,80,300],[8,7,80,300],[9,6,80,300],[10,5,80,1000]
+ [3,15,65,100],[4,12,70,100],[5,10,70,100],[6,8,70,100],
+ [7,8,70,300],[8,7,70,300],[9,6,70,300],[10,5,70,1000]
 ];
 function titlePrefixes(){
  let out=titleElements.map(([id,name])=>({id:'element-'+id,name,min:100}));
@@ -54,12 +57,12 @@ function titleIdentity(x){
  if(!x.elemental)return 'arts';
  const {ranked,elementUses}=x;
  if(!elementUses)return null;
- const top=ranked[0],next=ranked[1],third=ranked[2],atLeast=(n,p)=>100*n>=p*elementUses;
- for(let [n,each,sum] of [...titlePaletteRules].reverse()){
-  if(atLeast(ranked[n-1].n,each)&&atLeast(ranked.slice(0,n).reduce((a,b)=>a+b.n,0),sum))return 'palette-'+n;
+ const top=ranked[0],next=ranked[1],atLeast=(v,p)=>100*v+1e-8>=p;
+ for(let [n,each,sum,min] of [...titlePaletteRules].reverse()){
+  if(x.total>=min&&atLeast(ranked[n-1].share,each)&&atLeast(ranked.slice(0,n).reduce((a,b)=>a+b.share,0),sum))return 'palette-'+n;
  }
- if(atLeast(next.n,20)&&atLeast(top.n+next.n,60)&&!atLeast(third.n,20))return 'pair-'+titlePairKey(top.k,next.k);
- if(atLeast(top.n,40)&&!atLeast(next.n,20)&&top.n>next.n)return 'element-'+top.k;
+ if(atLeast(next.share,20)&&atLeast(top.share+next.share,55))return 'pair-'+titlePairKey(top.k,next.k);
+ if(atLeast(top.share,45)&&!atLeast(next.share,25)&&top.share>next.share)return 'element-'+top.k;
  return null;
 }
 // The first title is a permanent snapshot of the first 30 recorded casts.
@@ -68,9 +71,9 @@ const titleIntroRules=[
  ['guard','守護者',x=>x.rate('defend')>=.15],
  ['support','導き手',x=>x.rate('boostSupport')>=.15],
  ['position','操術師',x=>x.rate('position')>=.15],
- ['single','狩人',x=>x.attackShare>=.5&&1-x.areaRate>=.8-1e-10],
+ ['single','狩人',x=>x.attackShare>=.5&&x.singleScore>=.65-1e-10],
  ['control','軍師',x=>x.rate('control')>=.20],
- ['area','術師',x=>x.attackShare>=.5&&x.areaRate>=.65],
+ ['area','術師',x=>x.attackShare>=.5&&x.areaScore>=.65-1e-10],
  ['efficient','魔巧師',x=>x.attackShare>=.5&&x.attackEvent('efficientAttack')>=.60],
  ['finish','討伐者',x=>x.attackShare>=.5&&x.attackEvent('killAttack')>=.50],
  ['general','魔道士',()=>true]
@@ -88,8 +91,10 @@ function titleIntroContext(c,x){
  return titleStyleContext({achievementStats:{styleV1:sample}});
 }
 function titleStyleContext(c){
- let x=titleContext(c),attack=x.t.attack||0,mt=x.metrics.totals||{};
- return {...x,attackShare:titleRatio(attack,x.total),areaRate:titleRatio(x.attackArea,attack),
+ let x=titleContext(c),attack=x.t.attack||0,mt=x.metrics.totals||{},m=styleAttackDamage(x.s),observed=m.singleCasts+m.areaCasts,damage=m.singleDamage+m.areaDamage;
+ const areaCastRate=observed?m.areaCasts/observed:titleRatio(x.attackArea,attack),singleCastRate=observed?m.singleCasts/observed:attack?1-areaCastRate:0;
+ const areaScore=damage>0?(areaCastRate+m.areaDamage/damage)/2:areaCastRate,singleScore=damage>0?(singleCastRate+m.singleDamage/damage)/2:singleCastRate;
+ return {...x,attackShare:titleRatio(attack,x.total),areaRate:areaCastRate,areaCastRate,singleCastRate,areaScore,singleScore,
   attackEvent:key=>titleRatio(mt[key]||0,attack),
   multiRate:titleRatio(x.t.multiHit||0,attack),multiKillRate:titleRatio(x.t.multiKill||0,attack)};
 }
@@ -131,14 +136,16 @@ function titleDiscoverFor(c){
   for(let i=0;i<titleGrades.length;i++){
    if(x.total<titleGrades[i])continue;
    const candidates=titleStyles.map((s,order)=>({s,order,value:s.score(x)})).filter(a=>a.value+1e-10>=a.s.limits[i]&&(!a.s.extra||a.s.extra(x,i))).sort((a,b)=>b.value/b.s.limits[i]-a.value/a.s.limits[i]||a.order-b.order);
-   if(candidates.length)award('v4-'+identity+'-'+candidates[0].s.id+'-'+i);
+   // Award the attack-form identity and the strongest other combat style independently.
+   const attackStyle=candidates.find(a=>['single','area','balanced'].includes(a.s.id)),otherStyle=candidates.find(a=>!['single','area','balanced'].includes(a.s.id));
+   for(let a of [attackStyle,otherStyle])if(a)award('v4-'+identity+'-'+a.s.id+'-'+i);
   }
  }
  for(let d of titleSpecials)if(x.total>=d.min&&d.test(x))award('v4-special-'+d.id);
  let a=c.bondAchievements||{},f=Object.values(a.friends||{});for(let [id,ok] of [['story',a.story],['tower50',a.tower>=50],['tower100',a.tower>=100],['raids',a.raids?.length>=5],['friends',f.length>=10],['ally',f.some(n=>n>=100)]]){let key='bond-'+id;if(ok&&!owned.includes(key)){owned.push(key);messages.push(titleLookup().get(key).name)}}return messages;
 }
 function titleDiscover(){let cards=[];for(let c of [p,...roster()]){let before=new Set(c.titleSchemaVersion===4?c.titleUnlocked||[]:[]);titleDiscoverFor(c);for(let id of c.titleUnlocked||[]){if(before.has(id))continue;let t=titleLookup().get(id);if(t)cards.push({kind:'title',name:t.name,owner:c===p?giftalePlayerName(p.avatarName):c.name,rare:t.min>=300||id.startsWith('bond-'),description:giftaleTitleDescription(t),sub:id.startsWith('bond-')?'冒険の証':'戦い方の証'})}}return cards}
-function giftaleTitleDescription(t){let id=t.id,style=titleStyles.find(s=>id.startsWith('v4-intro-'+s.id)||new RegExp('-'+s.id+'-[012]$').test(id)),desc={single:'一撃を研ぎ澄まし、狙った敵を確実に仕留める',area:'広範囲の魔法で戦場を切り開く',heavy:'強大な魔力で敵を圧倒する',control:'敵の行動を妨げ、戦況を操る',heal:'傷ついた仲間を癒し、命をつなぐ',guard:'防御の力で仲間を守る',support:'支援の魔法で仲間の力を引き出す',efficient:'限られた魔力を巧みに使いこなす',finish:'敵にとどめを刺し、勝利をつかむ',position:'位置を操り、戦場を自在に動かす'},special={'v4-special-sacrifice':'己の命を削りながらも魔法を使い続ける','v4-special-survivor':'窮地に立たされても勝利を諦めない','v4-special-mana':'魔力の流れを自在に操る','v4-special-ally-healer':'仲間の命を幾度も救う','v4-special-art-master':'多彩な術式で戦局を導く','bond-story':'最初の四人で世界樹の頂へ到達した','bond-tower50':'最初の四人で共鳴の塔50階を踏破した','bond-tower100':'最初の四人で共鳴の塔100階を踏破した','bond-raids':'最初の四人で五つの高難度探索を制した','bond-friends':'十人の異なるフレンドと勝利を分かち合った','bond-ally':'同じフレンドと百回の勝利を重ねた'};let prefix=titlePrefixes().find(x=>id.startsWith('v4-'+x.id+'-'));return (special[id]||(prefix?prefix.name+'の力を活かし、':'')+(desc[style?.id]||'魔法の道を歩み続ける'))+'者に贈られる称号。'}
+function giftaleTitleDescription(t){let id=t.id,style=titleStyles.find(s=>id.startsWith('v4-intro-'+s.id)||new RegExp('-'+s.id+'-[012]$').test(id)),desc={single:'一撃を研ぎ澄まし、狙った敵を確実に仕留める',area:'広範囲の魔法で戦場を切り開く',balanced:'単体と範囲の魔法を戦況に応じて使い分ける',heavy:'強大な魔力で敵を圧倒する',control:'敵の行動を妨げ、戦況を操る',heal:'傷ついた仲間を癒し、命をつなぐ',guard:'防御の力で仲間を守る',support:'支援の魔法で仲間の力を引き出す',efficient:'限られた魔力を巧みに使いこなす',finish:'敵にとどめを刺し、勝利をつかむ',position:'位置を操り、戦場を自在に動かす'},special={'v4-special-sacrifice':'己の命を削りながらも魔法を使い続ける','v4-special-survivor':'窮地に立たされても勝利を諦めない','v4-special-mana':'魔力の流れを自在に操る','v4-special-ally-healer':'仲間の命を幾度も救う','v4-special-art-master':'多彩な術式で戦局を導く','bond-story':'最初の四人で世界樹の頂へ到達した','bond-tower50':'最初の四人で共鳴の塔50階を踏破した','bond-tower100':'最初の四人で共鳴の塔100階を踏破した','bond-raids':'最初の四人で五つの高難度探索を制した','bond-friends':'十人の異なるフレンドと勝利を分かち合った','bond-ally':'同じフレンドと百回の勝利を重ねた'};let prefix=titlePrefixes().find(x=>id.startsWith('v4-'+x.id+'-'));return (special[id]||(prefix?prefix.name+'の力を活かし、':'')+(desc[style?.id]||'魔法の道を歩み続ける'))+'者に贈られる称号。'}
 
 function titleName(c){if(c!==p&&!partyManagementUnlocked()){let t=(c.titleUnlocked||[]).map(id=>titleLookup().get(id)).filter(Boolean).sort((a,b)=>b.min-a.min)[0];return t?.name||''}return (c.titleUnlocked||[]).includes(c.titleEquipped)?titleLookup().get(c.titleEquipped)?.name||'':''}
 function titleMarkup(c,i){let name=titleName(c);return '<div class="muted">'+(name?esc(name):'称号なし')+'</div>'+(i<0||partyManagementUnlocked()?btn('称号を選ぶ','titleOpen('+i+')'):'')}
