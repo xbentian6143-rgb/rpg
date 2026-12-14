@@ -5,7 +5,16 @@ const D=[["草原の洞窟",1,[[["スライム",20,4,0],["ゴブリン",24,5,0]]
 const rewards=[100,150,220,320,450,650,900,1300,1800,2500,3300,4300,5500,7000,8800,11000];
 const dungeonIds=["grass-cave","pack-forest","flame-ruins","deep-sea-temple","sky-tower","demon-castle","twin-fort","phantom-maze","union-sanctuary","silver-city","moon-corridor","forgotten-palace","star-waste","void-gate","world-tree"];
 const monsterDefinitions={slime:'スライム',goblin:'ゴブリン',golem:'ゴーレム',wolf:'狼',spider:'大蜘蛛',forest_lord:'森の主',fire_lizard:'火蜥蜴',flame_soldier:'炎兵',flame_dragon:'炎竜',water_spirit:'水精',sea_serpent:'海蛇',sea_king:'海王',thunder_bird:'雷鳥',storm_knight:'嵐騎士',sky_dragon:'天空竜',demon_knight:'魔騎士',ancient_dragon:'古代竜',demon_king:'魔王'};
-const resistanceSeeds={...monsterDefinitions};
-const monsterId=name=>Object.keys(resistanceSeeds).find(k=>resistanceSeeds[k]===name)||name;
-const monsterName=id=>monsterDefinitions[id]||id;
+// Narrative names are presentation labels. Keep legacy IDs and hash seeds for existing saves.
+const storyMonsterNames=Object.freeze({'海王':'深海の守護者','魔王':'黒鉄の城主','幻影の魔王':'幻影の番人','終焉の魔王':'聖域の試練主','月影の魔王':'月影の祭司','虚空の守護竜':'封印門の守護竜','境界の魔王':'世界樹の守護者'});
+const storyDungeonNames=Object.freeze({'魔王城':'黒鉄の古城','虚空の門':'古代の封印門'});
+const storyLegacyNames=Object.freeze(Object.fromEntries(Object.entries(storyMonsterNames).map(([a,b])=>[b,a])));
+const storyLegacyMonster=name=>storyLegacyNames[name]||name;
+const storyMonsterName=name=>storyMonsterNames[name]||name;
+const resistanceSeeds={...monsterDefinitions,...Object.fromEntries(Object.keys(storyMonsterNames).filter(n=>!Object.values(monsterDefinitions).includes(n)).map(n=>[n,n]))};
+const monsterId=name=>{let legacy=storyLegacyMonster(name);return Object.keys(resistanceSeeds).find(k=>resistanceSeeds[k]===legacy)||legacy};
+const monsterName=id=>storyMonsterName(monsterDefinitions[id]||id);
+function storyDungeonDisplay(d){return [storyDungeonNames[d[0]]||d[0],d[1],d[2].map(f=>f.map(([name,...stats])=>[storyMonsterName(name),...stats]))]}
+function storyRefreshDungeonNames(){for(let i=0;i<15;i++)D[i]=storyDungeonDisplay(D[i])}
+storyRefreshDungeonNames();
 function migrateRecordIds(p){if(p.recordIdsVersion===1)return;for(let [k,v] of Object.entries(p.records)){let id=dungeonIds[k];if(id){p.records[id]=v;delete p.records[k]}}for(let [k,v] of Object.entries(p.seen)){let id=monsterId(k);if(id!==k){p.seen[id]=v;delete p.seen[k]}}p.recordIdsVersion=1}
