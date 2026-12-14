@@ -1,6 +1,6 @@
 // Giftale friend support (development rollout; no production data touched).
 var friendData=null,friendLendDraft=null,friendParty=null,friendBusy=false,friendNotice='',friendFinishing=false;
-const friendEnabled=()=>location.hostname==='develop.rpg-7gh.pages.dev';
+const friendEnabled=()=>giftaleHosted();
 const friendClone=x=>JSON.parse(JSON.stringify(x));
 async function friendRPC(op,arg={}){if(!friendEnabled()||!giftaleCloudReady||giftaleCloudConflict)throw Error('クラウド同期を確認してください');let q=await giftaleCloudClient.rpc('giftale_friend',{op,arg});if(q.error)throw Error(q.error.message);return q.data}
 async function friendLoad(){friendData=await friendRPC('list');storeSetFriendCount(friendData.links);return friendData}
