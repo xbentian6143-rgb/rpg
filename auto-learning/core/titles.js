@@ -102,6 +102,7 @@ const titleSpecials=[
  {id:'art-master',name:'万術の賢者',min:1000,test:x=>1-x.attackShare>=.6&&x.rate('effectiveArt')>=.5}
 ];
 var titleCatalogCache;
+const giftaleBondTitles=[['story','はじまりの四人',0],['tower50','変わらぬ絆',50],['tower100','伝説の一行',100],['raids','運命を共にする者',100],['friends','遍歴の冒険者',100],['ally','百戦の盟友',100]];
 function titleCatalog(){
  if(titleCatalogCache)return titleCatalogCache;
  const out=titleIntroRules.map(([id,name])=>({id:'v4-intro-'+id,name,min:30}));
@@ -109,7 +110,7 @@ function titleCatalog(){
   for(let style of titleStyles)for(let i=0;i<titleGrades.length;i++)out.push({id:'v4-'+prefix.id+'-'+style.id+'-'+i,name:prefix.name+'の'+style.names[i],min:Math.max(prefix.min,titleGrades[i])});
  }
  for(let d of titleSpecials)out.push({...d,id:'v4-special-'+d.id});
- return titleCatalogCache=out;
+ for(let [id,name,min] of giftaleBondTitles)out.push({id:'bond-'+id,name,min});return titleCatalogCache=out;
 }
 var titleLookupCache;
 function titleLookup(){return titleLookupCache??=new Map(titleCatalog().map(d=>[d.id,d]))}
@@ -134,7 +135,7 @@ function titleDiscoverFor(c){
   }
  }
  for(let d of titleSpecials)if(x.total>=d.min&&d.test(x))award('v4-special-'+d.id);
- return messages;
+ let a=c.bondAchievements||{},f=Object.values(a.friends||{});for(let [id,ok] of [['story',a.story],['tower50',a.tower>=50],['tower100',a.tower>=100],['raids',a.raids?.length>=5],['friends',f.length>=10],['ally',f.some(n=>n>=100)]]){let key='bond-'+id;if(ok&&!owned.includes(key)){owned.push(key);messages.push(titleLookup().get(key).name)}}return messages;
 }
 function titleDiscover(){let messages=[];for(let c of [p,...roster()])for(let name of titleDiscoverFor(c))messages.push((c===p?giftalePlayerName(p.avatarName):c.name)+'が「'+name+'」を獲得しました。');return messages}
 function titleName(c){if(c!==p&&!partyManagementUnlocked()){let t=(c.titleUnlocked||[]).map(id=>titleLookup().get(id)).filter(Boolean).sort((a,b)=>b.min-a.min)[0];return t?.name||''}return (c.titleUnlocked||[]).includes(c.titleEquipped)?titleLookup().get(c.titleEquipped)?.name||'':''}
