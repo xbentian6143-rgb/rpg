@@ -19,12 +19,24 @@ function giftaleCharacterBinding(a,b){const ap=a?.characters?.[a.activeCharacter
 function giftaleMarker(){try{return JSON.parse(localStorage.getItem('giftale-dev-cloud-marker')||'null')}catch{return null}}
 function giftaleOwnerMatches(a,uid,marker){return !!uid&&giftaleAccountOwner(a)===uid&&marker?.user===uid}
 function giftaleBindAccount(a,uid){a.account??={};a.account.id=uid;return a}
-function giftaleArchiveLocal(){const raw=localStorage.getItem(ACCOUNT_SAVE_KEY);if(raw){const key=ACCOUNT_SAVE_KEY+'-account-recovery-'+(giftaleMarker()?.user||'unknown')+'-'+Date.now();localStorage.setItem(key,raw)}}
-function giftaleInstallRemote(a,uid,revision){
+function giftaleRecoveryDB(){return new Promise((resolve,reject)=>{const req=indexedDB.open('giftale-local-recovery-v1',1);req.onupgradeneeded=()=>{if(!req.result.objectStoreNames.contains('saves'))req.result.createObjectStore('saves',{keyPath:'key'})};req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error);req.onblocked=()=>reject(Error('recovery database blocked'))})}
+async function giftaleArchiveLocal(){
+ const raw=localStorage.getItem(ACCOUNT_SAVE_KEY);if(!raw)return;
+ const prefix=ACCOUNT_SAVE_KEY+'-account-recovery-';
+ // Preserve old recovery copies; reuse identical copies instead of filling localStorage on retries.
+ for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k?.startsWith(prefix)&&localStorage.getItem(k)===raw)return}
+ const key=prefix+(giftaleMarker()?.user||'unknown')+'-'+Date.now();
+ try{localStorage.setItem(key,raw);return}catch(e){if(e?.name!=='QuotaExceededError'&&e?.name!=='NS_ERROR_DOM_QUOTA_REACHED')throw e}
+ // A full localStorage must not prevent recovery. Store only save data in IndexedDB, never authentication credentials.
+ const db=await giftaleRecoveryDB();
+ try{await new Promise((resolve,reject)=>{const tx=db.transaction('saves','readwrite'),store=tx.objectStore('saves'),req=store.openCursor();req.onsuccess=()=>{const cursor=req.result;if(!cursor){store.put({key,raw});return}if(cursor.value.raw===raw)return;cursor.continue()};tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error||Error('recovery archive failed'));tx.onabort=()=>reject(tx.error||Error('recovery archive aborted'))})}finally{db.close()}
+}
+function giftaleAuthFailureCode(e,stage){return e?.name==='QuotaExceededError'||e?.name==='NS_ERROR_DOM_QUOTA_REACHED'?'端末の保存容量（'+stage+'）':stage}
+async function giftaleInstallRemote(a,uid,revision){
  if(!giftaleRemoteAllowed(a,uid))throw Error('invalid remote');
  if(giftaleAccountOwner(a)&&giftaleAccountOwner(a)!==uid)throw Error('remote owner mismatch');
- giftaleArchiveLocal();giftaleResetting=true;giftaleCloudReady=false;giftaleCloudLastOK=false;clearTimeout(giftaleCloudTimer);clearTimeout(giftaleCloudRetryTimer);
- try{writeAccount(localStorage,giftaleBindAccount(a,uid));localStorage.setItem('giftale-dev-cloud-marker',JSON.stringify({user:uid,revision}));giftaleClearRestore();location.reload()}catch(e){giftaleResetting=false;giftaleCloudConflict=true;throw e}
+ await giftaleArchiveLocal();giftaleResetting=true;giftaleCloudReady=false;giftaleCloudLastOK=false;clearTimeout(giftaleCloudTimer);clearTimeout(giftaleCloudRetryTimer);
+ try{const bound=giftaleBindAccount(a,uid);try{writeAccount(localStorage,bound)}catch(e){if(e?.name!=='QuotaExceededError'&&e?.name!=='NS_ERROR_DOM_QUOTA_REACHED')throw e;/* Source is already safely archived. Preserve any existing rolling backup and replace only the current save. */giftaleEnsureMemberIdentities(bound);localStorage.setItem(ACCOUNT_SAVE_KEY,JSON.stringify(bound))}localStorage.setItem('giftale-dev-cloud-marker',JSON.stringify({user:uid,revision}));giftaleClearRestore();location.reload()}catch(e){giftaleResetting=false;giftaleCloudConflict=true;throw e}
 }
 function giftaleRestoreGate(message='Google認証後の冒険データを確認しています。',actions=[]){
  if(!actions.length&&giftaleCloudConflict&&giftaleRestorePending()&&!giftaleAuthFlow())actions=[['Googleアカウントを選び直す',giftaleRecoverChoose]];
@@ -656,7 +668,7 @@ async function giftaleCloudInitOnce(force=false){
  giftaleCloudUser=data.session.user.id;giftaleLinkRememberUser(data.session.user);
  let q=await giftaleCloudClient.from('giftale_saves').select('revision,payload').eq('user_id',giftaleCloudUser).maybeSingle();if(q.error)throw q.error;
  let marker=JSON.parse(localStorage.getItem('giftale-dev-cloud-marker')||'null');
- if(q.data&&giftaleNewSave&&!force){giftaleInstallRemote(q.data.payload,giftaleCloudUser,q.data.revision);return}
+ if(q.data&&giftaleNewSave&&!force){await giftaleInstallRemote(q.data.payload,giftaleCloudUser,q.data.revision);return}
  if(q.data&&(!marker||marker.user!==giftaleCloudUser||giftaleAccountOwner(accountSave)&&giftaleAccountOwner(accountSave)!==giftaleCloudUser)){
   giftaleCloudConflict=true;localStorage.setItem(GIFTALE_RESTORE_KEY,'1');giftaleRestoreGate('認証先と端末の冒険が異なります。安全のため保存を停止しました。Googleアカウントを選び直してください。');return
  }
@@ -684,7 +696,7 @@ async function giftaleCloudFlush(){
 var giftalePlaySession,giftalePlayPoll,giftalePlayPaused=false;
 async function giftaleClaimPlay(session){let token=session.access_token.split('.')[1].replace(/-/g,'+').replace(/_/g,'/');let sid=JSON.parse(atob(token)).session_id;if(!sid)throw Error('session missing');let q=await giftaleCloudClient.from('giftale_play_sessions').upsert({user_id:session.user.id,session_id:sid});if(q.error)throw q.error;giftalePlaySession=sid;if(!giftalePlayPoll){giftalePlayPoll=setInterval(giftaleCheckPlay,5000);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')giftaleCheckPlay()})}}
 async function giftaleCheckPlay(){if(navigator.onLine===false||!giftalePlaySession||giftalePlayPaused||!giftaleCloudReady)return;try{let q=await giftaleCloudClient.from('giftale_play_sessions').select('session_id').eq('user_id',giftaleCloudUser).maybeSingle();if(q.error)throw q.error;if(q.data?.session_id!==giftalePlaySession)giftalePausePlay()}catch(e){console.warn('play session check failed',e)}}
-function giftalePausePlay(message='別の端末でプレイが開始されました。'){if(giftalePlayPaused)return;giftalePlayPaused=true;giftaleCloudConflict=true;giftaleCloudReady=false;giftaleSyncPaint();MVP_DEBUG=false;clearTimeout(giftaleCloudTimer);let d=document.createElement('dialog');d.className='guide-dialog';let h=document.createElement('h2');h.textContent=message;let t=document.createElement('p');t.textContent='この端末のプレイを停止しました。再開するとクラウドの最新データを読み込みます。未同期の進捗は反映されない場合があります。';let a=document.createElement('button');a.textContent='この端末でプレイを再開';a.onclick=async()=>{a.disabled=true;try{let {data,error}=await giftaleCloudClient.auth.getSession();if(error||!data.session)throw Error('session');await giftaleClaimPlay(data.session);let q=await giftaleCloudClient.from('giftale_saves').select('revision,payload').eq('user_id',data.session.user.id).single();if(q.error||!validCharacter(q.data?.payload?.characters?.[q.data.payload.activeCharacterId]?.progress))throw Error('save');if(data.session.user.id!==giftaleCloudUser||!giftaleCharacterBinding(accountSave,q.data.payload))throw Error('account mismatch');giftaleInstallRemote(q.data.payload,data.session.user.id,q.data.revision)}catch(e){alert('再開できません。通信を確認してください。');a.disabled=false}};d.append(h,t,a);d.addEventListener('cancel',e=>e.preventDefault());document.body.append(d);d.showModal()}
+function giftalePausePlay(message='別の端末でプレイが開始されました。'){if(giftalePlayPaused)return;giftalePlayPaused=true;giftaleCloudConflict=true;giftaleCloudReady=false;giftaleSyncPaint();MVP_DEBUG=false;clearTimeout(giftaleCloudTimer);let d=document.createElement('dialog');d.className='guide-dialog';let h=document.createElement('h2');h.textContent=message;let t=document.createElement('p');t.textContent='この端末のプレイを停止しました。再開するとクラウドの最新データを読み込みます。未同期の進捗は反映されない場合があります。';let a=document.createElement('button');a.textContent='この端末でプレイを再開';a.onclick=async()=>{a.disabled=true;try{let {data,error}=await giftaleCloudClient.auth.getSession();if(error||!data.session)throw Error('session');await giftaleClaimPlay(data.session);let q=await giftaleCloudClient.from('giftale_saves').select('revision,payload').eq('user_id',data.session.user.id).single();if(q.error||!validCharacter(q.data?.payload?.characters?.[q.data.payload.activeCharacterId]?.progress))throw Error('save');if(data.session.user.id!==giftaleCloudUser||!giftaleCharacterBinding(accountSave,q.data.payload))throw Error('account mismatch');await giftaleInstallRemote(q.data.payload,data.session.user.id,q.data.revision)}catch(e){alert('再開できません。通信を確認してください。');a.disabled=false}};d.append(h,t,a);d.addEventListener('cancel',e=>e.preventDefault());document.body.append(d);d.showModal()}
 function giftaleAuthClient(){return giftaleCloudClient??=window.supabase.createClient(giftaleSupabaseUrl,giftaleSupabaseKey,{auth:{storageKey:'giftale-dev-auth-v1',detectSessionInUrl:giftaleAuthFlow()?.mode!=='switch'}})}
 // Account protection reminders: once per selected milestone, account-wide.
 var giftaleLinkKnownUser,giftaleLinkKnownState;
@@ -727,14 +739,14 @@ async function giftalePrepareAuthSource(){
  const q=await client.from('giftale_saves').select('revision,payload').eq('user_id',data.user.id).maybeSingle();if(q.error||!q.data||!giftaleRemoteAllowed(q.data.payload,data.user.id)||!giftaleCharacterBinding(accountSave,q.data.payload))throw Error('元の冒険を確認できません');
  return {client,user:data.user,revision:q.data.revision};
 }
-function giftaleStartAuthFlow(flow){giftaleArchiveLocal();giftaleSetAuthFlow(flow);giftaleRestoreGate();guideQueue.length=0;for(const d of document.querySelectorAll('dialog[open]'))d.close()}
+async function giftaleStartAuthFlow(flow){await giftaleArchiveLocal();giftaleSetAuthFlow(flow);giftaleRestoreGate();guideQueue.length=0;for(const d of document.querySelectorAll('dialog[open]'))d.close()}
 async function giftaleBeginLink(mode){
  if(!giftaleBetaGate(()=>giftaleBeginLink(mode)))return;
  try{
   const {client,user,revision}=await giftalePrepareAuthSource(),ids=giftaleGoogleIdentities(user);
   if(mode==='link'&&ids.length||mode==='rebind'&&!ids.length)throw Error('連携状況が変わりました');
   if(mode==='rebind'&&!confirm('現在の冒険を維持したまま、未使用のGoogleアカウントに連携先を変更します。新しい連携の確認ができるまで古い連携は解除しません。続けますか？'))return;
-  giftaleStartAuthFlow({mode,sourceUser:user.id,sourceCharacter:accountSave.activeCharacterId,sourceRevision:revision,oldIds:ids.map(x=>x.id)});
+  await giftaleStartAuthFlow({mode,sourceUser:user.id,sourceCharacter:accountSave.activeCharacterId,sourceRevision:revision,oldIds:ids.map(x=>x.id)});
   const q=await client.auth.linkIdentity({provider:'google',options:{redirectTo:location.origin+'/',queryParams:{prompt:'select_account'}}});
   if(q.error)throw q.error;
  }catch(e){if(giftaleRestorePending())giftaleAuthFailure('連携を開始できませんでした。既に別の冒険に使われているGoogleアカウントは連携できません。');else alert('連携を開始できません。同期状況を確認してください。')}
@@ -769,9 +781,9 @@ async function giftaleGoogleRestore(retry=false){
    }
    flow={mode:'switch',sourceUser,sourceRevision,sourceCharacter,guest};
   }
-  giftaleClearSwitchSession();giftaleStartAuthFlow(flow);
+  giftaleClearSwitchSession();if(retry&&giftaleAuthFlow()?.mode==='switch'){giftaleRestoreGate()}else await giftaleStartAuthFlow(flow);
   const q=await giftaleSwitchClient().auth.signInWithOAuth({provider:'google',options:{redirectTo:location.origin+'/',queryParams:{prompt:'select_account'}}});if(q.error)throw q.error;
- }catch(e){if(giftaleRestorePending())giftaleAuthFailure('Googleログインを開始できませんでした。');else alert('切り替えを開始できません。同期状況を確認してください。')}
+ }catch(e){if(giftaleRestorePending())giftaleAuthFailure('Googleログインを開始できませんでした。（'+giftaleAuthFailureCode(e,'ログイン準備')+'）');else alert('切り替えを開始できません。同期状況と端末の保存容量を確認してください。')}
 }
 async function giftaleReadAuthSave(client,uid){const q=await client.from('giftale_saves').select('revision,payload').eq('user_id',uid).maybeSingle();if(q.error)throw q.error;if(!q.data||!giftaleRemoteAllowed(q.data.payload,uid))throw Error('保存済みの冒険がありません');return q.data}
 function giftaleVerifySource(flow,user,row){return !!flow?.sourceUser&&user?.id===flow.sourceUser&&accountSave.activeCharacterId===flow.sourceCharacter&&giftaleCharacterBinding(accountSave,row.payload)&&(!giftaleAccountOwner(accountSave)||giftaleAccountOwner(accountSave)===user.id)}
@@ -781,7 +793,7 @@ async function giftaleReturnOriginal(){
   if(!flow.sourceUser&&flow.mode==='switch'){giftaleClearRestore();location.reload();return}
   const client=giftaleAuthClient(),{data,error}=await client.auth.getUser();if(error||data.user?.id!==flow.sourceUser)throw Error('source authentication mismatch');
   const row=await giftaleReadAuthSave(client,data.user.id);if(!giftaleVerifySource(flow,data.user,row))throw Error('source mismatch');
-  giftaleInstallRemote(row.payload,data.user.id,row.revision);
+  await giftaleInstallRemote(row.payload,data.user.id,row.revision);
  }catch(e){giftaleAuthFailure('元の冒険を安全に確認できません。端末のデータを保護して運営にご連絡ください。',false)}
 }
 function giftaleAuthFailure(message,allowReturn=true){
@@ -794,7 +806,7 @@ function giftaleAuthFailure(message,allowReturn=true){
 async function giftaleRecoverChoose(){
  try{
   if(!confirm('認証先と端末の冒険が一致しないため、現在の端末データを保護した上で、Googleに保存された冒険を選び直します。クラウドには書き込みません。続けますか？'))return;
-  giftaleClearSwitchSession();giftaleStartAuthFlow({mode:'switch',sourceUser:null,sourceCharacter:null,recovery:true});
+  giftaleClearSwitchSession();await giftaleStartAuthFlow({mode:'switch',sourceUser:null,sourceCharacter:null,recovery:true});
   const q=await giftaleSwitchClient().auth.signInWithOAuth({provider:'google',options:{redirectTo:location.origin+'/',queryParams:{prompt:'select_account'}}});if(q.error)throw q.error;
  }catch(e){giftaleAuthFailure('Googleログインを開始できませんでした。')}
 }
@@ -804,10 +816,11 @@ async function giftaleCommitSwitch(flow,temp,uid){
  const row=await giftaleReadAuthSave(temp,uid),same=giftaleCharacterBinding(accountSave,row.payload);
  if(flow.sourceUser&&((flow.sourceUser===uid&&!same)||(flow.sourceUser!==uid&&same)))throw Error('character ownership mismatch');
  const {data,error}=await temp.auth.getSession();if(error||data.session?.user?.id!==uid)throw Error('destination session mismatch');
+ await giftaleArchiveLocal();
  const main=giftaleAuthClient(),s=await main.auth.setSession({access_token:data.session.access_token,refresh_token:data.session.refresh_token});
  if(s.error||s.data.user?.id!==uid)throw Error('main session mismatch');
  const verified=await main.auth.getUser();if(verified.error||verified.data.user?.id!==uid)throw Error('main verification failed');
- giftaleInstallRemote(row.payload,uid,row.revision);
+ try{await giftaleInstallRemote(row.payload,uid,row.revision)}catch(e){const err=Error('local install failed');err.name=e?.name||'Error';err.giftaleStage='端末への保存';throw err}
 }
 async function giftaleFinishRebind(flow,addedId){
  try{
@@ -818,7 +831,7 @@ async function giftaleFinishRebind(flow,addedId){
   for(const oldId of flow.oldIds){result=await client.auth.getUser();if(result.error||result.data.user?.id!==flow.sourceUser||!giftaleGoogleIdentities(result.data.user).some(x=>x.id===addedId))throw Error('replacement not verified');const old=giftaleGoogleIdentities(result.data.user).find(x=>x.id===oldId);if(!old)continue;const q=await client.auth.unlinkIdentity(old);if(q.error)throw q.error}
   result=await client.auth.getUser();if(result.error||result.data.user?.id!==flow.sourceUser||!giftaleGoogleIdentities(result.data.user).some(x=>x.id===addedId)||giftaleGoogleIdentities(result.data.user).some(x=>flow.oldIds.includes(x.id)))throw Error('unlink incomplete');
   row=await giftaleReadAuthSave(client,flow.sourceUser);if(!giftaleVerifySource(flow,result.data.user,row))throw Error('source save changed');
-  alert('連携先を変更しました。冒険データはそのままです。');giftaleInstallRemote(row.payload,flow.sourceUser,row.revision);
+  alert('連携先を変更しました。冒険データはそのままです。');await giftaleInstallRemote(row.payload,flow.sourceUser,row.revision);
  }catch(e){giftaleAuthFailure('連携先変更を完了できませんでした。新しい連携が追加されている場合があります。残っている連携は削除せず確認してください。');}
 }
 async function giftaleRestoreOAuth(){
@@ -830,20 +843,20 @@ async function giftaleRestoreOAuth(){
    const uid=data.user.id,row=await giftaleReadAuthSave(temp,uid),same=giftaleCharacterBinding(accountSave,row.payload);
    if(flow.sourceUser&&((flow.sourceUser===uid&&!same)||(flow.sourceUser!==uid&&same)))throw Error('character ownership mismatch');
    const level=row.payload.characters[row.payload.activeCharacterId].progress.level;
-   giftaleRestoreGate('切り替え先：'+giftaleGoogleEmails(data.user).join('、')+' ／ Lv.'+level+'。この冒険を端末に読み込みますか？ 元のクラウドデータには上書きしません。',[['この冒険に切り替える',async()=>{try{await giftaleCommitSwitch(flow,temp,uid)}catch(e){giftaleAuthFailure('切り替えを完了できませんでした。')}}],...(flow.recovery?[['別のGoogleアカウントを選ぶ',()=>giftaleGoogleRestore(true)]]:[['元の冒険に戻る',giftaleReturnOriginal]])]);return;
+   giftaleRestoreGate('切り替え先：'+giftaleGoogleEmails(data.user).join('、')+' ／ Lv.'+level+'。この冒険を端末に読み込みますか？ 元のクラウドデータには上書きしません。',[['この冒険に切り替える',async()=>{try{await giftaleCommitSwitch(flow,temp,uid)}catch(e){giftaleAuthFailure('切り替えを完了できませんでした。（'+giftaleAuthFailureCode(e,e?.giftaleStage||'認証・切り替え確認')+'）')}}],...(flow.recovery?[['別のGoogleアカウントを選ぶ',()=>giftaleGoogleRestore(true)]]:[['元の冒険に戻る',giftaleReturnOriginal]])]);return;
   }
   const client=giftaleAuthClient(),{data,error}=await client.auth.getUser();if(error||!data.user)throw Error('認証失敗');
   const uid=data.user.id,row=await giftaleReadAuthSave(client,uid);
   if(flow?.mode==='link'||flow?.mode==='rebind'){
    if(!giftaleVerifySource(flow,data.user,row))throw Error('source owner mismatch');
    const added=giftaleAddedIdentity(data.user,flow);if(!added)throw Error('new identity missing');
-   if(flow.mode==='link'){alert('Google連携が完了しました。');giftaleInstallRemote(row.payload,uid,row.revision);return}
+   if(flow.mode==='link'){alert('Google連携が完了しました。');await giftaleInstallRemote(row.payload,uid,row.revision);return}
    giftaleRestoreGate('現在の冒険（Lv.'+row.payload.characters[row.payload.activeCharacterId].progress.level+'）に '+giftaleAuthEmail(added)+' を新しく連携しました。現在は以前のGoogleアカウントからもログインできます。新しいGoogleアカウントだけを連携先として残しますか？ 冒険データはどちらを選んでも変わりません。',[['新しいGoogleアカウントだけを残す',()=>giftaleFinishRebind(flow,added.id)],['すべてのGoogle連携を残す',giftaleReturnOriginal]]);return;
   }
   if(data.user.is_anonymous)throw Error('legacy restore requires Google');
   const marker=giftaleMarker(),same=giftaleCharacterBinding(accountSave,row.payload);
   if(marker?.user&&((marker.user!==uid&&same)||(marker.user===uid&&!same)))throw Error('キャラクター所有者不一致');
-  giftaleRestoreGate('復元する冒険：Lv.'+row.payload.characters[row.payload.activeCharacterId].progress.level,[['この冒険を読み込む',()=>giftaleInstallRemote(row.payload,uid,row.revision)]]);
+  giftaleRestoreGate('復元する冒険：Lv.'+row.payload.characters[row.payload.activeCharacterId].progress.level,[['この冒険を読み込む',async()=>{try{await giftaleInstallRemote(row.payload,uid,row.revision)}catch(e){giftaleAuthFailure('端末への読み込みを完了できませんでした。')}}]]);
  }catch(e){giftaleCloudConflict=true;giftaleAuthFailure(flow?.mode==='switch'?'切り替え先の保存済み冒険を確認できませんでした。未登録のGoogleアカウントには移行しません。':flow?'新しい連携を確認できませんでした。既に別の冒険に使われているGoogleアカウントには付け替えできません。':'冒険データを安全に復元できませんでした。')}
 }
 
