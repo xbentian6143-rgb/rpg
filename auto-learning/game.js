@@ -27,6 +27,8 @@ function giftaleInstallRemote(a,uid,revision){
  try{writeAccount(localStorage,giftaleBindAccount(a,uid));localStorage.setItem('giftale-dev-cloud-marker',JSON.stringify({user:uid,revision}));giftaleClearRestore();location.reload()}catch(e){giftaleResetting=false;giftaleCloudConflict=true;throw e}
 }
 function giftaleRestoreGate(message='Google認証後の冒険データを確認しています。',actions=[]){
+ if(!actions.length&&giftaleCloudConflict&&giftaleRestorePending()&&!giftaleAuthFlow())actions=[['Googleアカウントを選び直す',giftaleRecoverChoose]];
+ if(!actions.length&&navigator.onLine===false)actions=[['接続を確認して再試行',giftaleRestoreOAuth]];
  giftaleCloudReady=false;giftaleCloudLastOK=false;clearTimeout(giftaleCloudTimer);clearTimeout(giftaleCloudRetryTimer);giftaleSyncPaint();
  document.body.dataset.screen='intro';const app=document.getElementById('app');app.replaceChildren();document.getElementById('nav').replaceChildren();document.getElementById('stats').replaceChildren();
  const box=document.createElement('section');box.className='giftale-panel';const title=document.createElement('h2');title.textContent=giftaleAuthFlow()?.mode==='rebind'?'Google連携先の変更':giftaleAuthFlow()?.mode==='link'?'Googleアカウント連携':'冒険データの引き継ぎ';const p=document.createElement('p');p.textContent=message;box.append(title,p);
@@ -785,9 +787,16 @@ async function giftaleReturnOriginal(){
 function giftaleAuthFailure(message,allowReturn=true){
  const flow=giftaleAuthFlow(),actions=[];
  if(flow?.mode==='switch')actions.push(['別のGoogleアカウントを選ぶ',()=>giftaleGoogleRestore(true)]);
- if(flow&&allowReturn)actions.push(['元の冒険に戻る',giftaleReturnOriginal]);
- if(!flow)actions.push(['Googleアカウントを選び直す',async()=>{try{const client=giftaleAuthClient();const {error}=await client.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.origin+'/',queryParams:{prompt:'select_account'}}});if(error)throw error}catch(e){giftaleAuthFailure('Googleログインを開始できませんでした。')}}]);
+ if(flow&&allowReturn&&!flow.recovery)actions.push(['元の冒険に戻る',giftaleReturnOriginal]);
+ if(!flow)actions.push(['Googleアカウントを選び直す',giftaleRecoverChoose]);
  giftaleRestoreGate(message+' サーバーの冒険データは変更していません。',actions);
+}
+async function giftaleRecoverChoose(){
+ try{
+  if(!confirm('認証先と端末の冒険が一致しないため、現在の端末データを保護した上で、Googleに保存された冒険を選び直します。クラウドには書き込みません。続けますか？'))return;
+  giftaleClearSwitchSession();giftaleStartAuthFlow({mode:'switch',sourceUser:null,sourceCharacter:null,recovery:true});
+  const q=await giftaleSwitchClient().auth.signInWithOAuth({provider:'google',options:{redirectTo:location.origin+'/',queryParams:{prompt:'select_account'}}});if(q.error)throw q.error;
+ }catch(e){giftaleAuthFailure('Googleログインを開始できませんでした。')}
 }
 async function giftaleCommitSwitch(flow,temp,uid){
  // The destination is fetched again immediately before changing the main authentication session.
@@ -821,7 +830,7 @@ async function giftaleRestoreOAuth(){
    const uid=data.user.id,row=await giftaleReadAuthSave(temp,uid),same=giftaleCharacterBinding(accountSave,row.payload);
    if(flow.sourceUser&&((flow.sourceUser===uid&&!same)||(flow.sourceUser!==uid&&same)))throw Error('character ownership mismatch');
    const level=row.payload.characters[row.payload.activeCharacterId].progress.level;
-   giftaleRestoreGate('切り替え先：'+giftaleGoogleEmails(data.user).join('、')+' ／ Lv.'+level+'。この冒険を端末に読み込みますか？ 元のクラウドデータには上書きしません。',[['この冒険に切り替える',async()=>{try{await giftaleCommitSwitch(flow,temp,uid)}catch(e){giftaleAuthFailure('切り替えを完了できませんでした。')}}],['元の冒険に戻る',giftaleReturnOriginal]]);return;
+   giftaleRestoreGate('切り替え先：'+giftaleGoogleEmails(data.user).join('、')+' ／ Lv.'+level+'。この冒険を端末に読み込みますか？ 元のクラウドデータには上書きしません。',[['この冒険に切り替える',async()=>{try{await giftaleCommitSwitch(flow,temp,uid)}catch(e){giftaleAuthFailure('切り替えを完了できませんでした。')}}],...(flow.recovery?[['別のGoogleアカウントを選ぶ',()=>giftaleGoogleRestore(true)]]:[['元の冒険に戻る',giftaleReturnOriginal]])]);return;
   }
   const client=giftaleAuthClient(),{data,error}=await client.auth.getUser();if(error||!data.user)throw Error('認証失敗');
   const uid=data.user.id,row=await giftaleReadAuthSave(client,uid);
