@@ -17,7 +17,7 @@ function giftaleFunnelPoint(current,step,done,battle,ids){
 let giftaleFunnelAuthPending=null,giftaleFunnelPending=null,giftaleFunnelBusy=false,giftaleFunnelLast='',giftaleFunnelObservedAt=0,giftaleFunnelRetryAt=0;
 const giftaleFunnelSourceAtEntry=giftaleFunnelSource(location.search,document.referrer);
 function giftaleFunnelObserve(force=false){
- if(!giftaleBetaTrackingAllowed()||sessionStorage.getItem('giftale-oauth-restore')||!window.supabase||giftaleResetting||giftaleCloudConflict)return;
+ if(navigator.onLine===false||!giftaleBetaTrackingAllowed()||sessionStorage.getItem('giftale-oauth-restore')||!window.supabase||giftaleResetting||giftaleCloudConflict)return;
  const point=giftaleFunnelPoint(screen,introStep,p.giftaleIntro==='done',b,dungeonIds);
  if(point.last_stage==='intro:title'&&!p.serverDrawVersion&&!giftaleCloudReady)return;
  const key=point.last_stage+':'+point.stage_rank;
@@ -27,7 +27,7 @@ function giftaleFunnelObserve(force=false){
  if(!giftaleFunnelBusy&&(force||Date.now()>=giftaleFunnelRetryAt))void giftaleFunnelFlush();
 }
 async function giftaleFunnelFlush(){
- if(giftaleFunnelBusy||!giftaleFunnelPending||!giftaleBetaTrackingAllowed())return;
+ if(navigator.onLine===false||giftaleFunnelBusy||!giftaleFunnelPending||!giftaleBetaTrackingAllowed())return;
  giftaleFunnelBusy=true;let pending=giftaleFunnelPending;giftaleFunnelPending=null;let ok=false;
  try{
   const client=giftaleAuthClient();

@@ -2,7 +2,7 @@ const A=['火','水','風','土','雷'], S=['△','○','◇','□','☆'], F=[[
 const names={'01':'蒸気','02':'爆発','03':'溶岩','04':'光','12':'氷','13':'植物','14':'霧','23':'砂','24':'嵐','34':'磁力','012':'熱波','013':'生命','014':'プラズマ','023':'灰燼','024':'太陽','034':'金属','123':'結晶','124':'吹雪','134':'毒','234':'重力'};
 const icons=['🔥','💧','🌪️','🪨','⚡'], compositeIcons={'01':'♨️','02':'💥','03':'🌋','04':'☀️','12':'❄️','13':'🌿','14':'🌫️','23':'🏜️','24':'⛈️','34':'🧲','012':'🌡️','013':'🌱','014':'🔆','023':'🌑','024':'🌞','034':'⚙️','123':'💎','124':'🌨️','134':'☠️','234':'🌀'}, iconFor=k=>compositeIcons[k]||icons[+k]||'?', name=k=>iconFor(k)+' '+(names[k]||A[+k]);
 const giftaleNewSave=localStorage.getItem(ACCOUNT_SAVE_KEY)===null&&localStorage.getItem(LEGACY_SAVE_KEY)===null;let accountSave;try{accountSave=readAccount(localStorage)}catch(error){if(typeof confirm!=='function'||!confirm('セーブデータを読み込めません。直前のバックアップから復旧しますか？'))throw error;accountSave=recoverAccount(localStorage)}let p=accountSave.characters[accountSave.activeCharacterId].progress;if(giftaleNewSave)p.giftaleIntro='concept';let screen='home', draft={attrs:[0],f:1,effect:'',mods:[0,0,0,0,0]}, count=1,result=null,b=null,filter='',target=0;
-for(let ch of Object.values(accountSave.characters)){migrateRecordIds(ch.progress);migrateSpellIds(ch.progress)}var giftaleResetting=false,giftaleResumeReady=false,giftaleFlowActive=false;const save=()=>{if(giftaleResetting||giftaleFlowActive)return;if(giftaleResumeReady){refreshLendBuild();accountSave.resume=giftaleCaptureResume();}writeAccount(localStorage,accountSave);giftaleCloudSchedule()};save();
+for(let ch of Object.values(accountSave.characters)){migrateRecordIds(ch.progress);migrateSpellIds(ch.progress)}var giftaleResetting=false,giftaleResumeReady=false,giftaleFlowActive=false;const save=()=>{if(giftaleResetting||giftaleFlowActive)return;if(giftaleResumeReady){refreshLendBuild();accountSave.resume=giftaleCaptureResume();}try{writeAccount(localStorage,accountSave);giftaleLocalSaved=true;giftaleLocalFailed=false;giftaleCloudLastOK=false}catch(e){giftaleLocalFailed=true;giftaleSyncPaint();throw e}giftaleCloudSchedule()};save();
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const need=()=>experienceNeeded(p);
 function xp(x){let initialSpells=p.learning.spells.slice(),old=p.level,stats=[p.hp,p.mp,p.power,p.defense],v=learningGrantExperience(p,x);if(p.level>old){let newCores=giftaleNewCoreCards(p,initialSpells,p.learning.spells),main=mainCompanion(),rows=[{owner:p,name:giftalePlayerName(p.avatarName),delta:[p.hp,p.mp,p.power,p.defense].map((n,i)=>n-stats[i]),spells:v.map(s=>learnName(s,p.learning))}];for(let c of roster()){let before=companionBuild(c.seed,old),after=companionBuild(c.seed,p.level),ids=new Set(before.learning.spells.map(s=>s.id));newCores.push(...giftaleNewCoreCards(c,before.learning.spells,after.learning.spells));rows.push({owner:c,name:c.name,delta:['hp','mp','power','defense'].map(k=>after[k]-before[k]),spells:after.learning.spells.filter(s=>!ids.has(s.id)).map(s=>learnName(s,after.learning))})}let hero=rows.find(r=>r.owner===(main||p))||rows[0],line=r=>r.name+'：'+(r.spells.length?'新習得 '+r.spells.join('、'):'新習得なし');queueGuide('レベルアップ！ Lv.'+old+' → '+p.level,[hero.name+'：HP +'+hero.delta[0]+' / MP +'+hero.delta[1]+' / 魔力 +'+hero.delta[2]+' / 防御 +'+hero.delta[3],line(hero),...rows.filter(r=>r!==hero).map(line),'経験値とレベルは仲間全員で共有します。']);giftaleCelebration('新たな魔法の才能が開花！',newCores)}return v}
@@ -568,8 +568,50 @@ function partyPanel(){partyStore();return '<div class="battle-deck">'+b.party.ma
 
 // Development cloud backup: optimistic revision check, never overwrite an unknown remote save.
 var giftaleStarting,giftaleCloudLastOK,giftaleTrackingStarted,giftaleCloudClient,giftaleCloudRevision,giftaleCloudUser,giftaleCloudTimer,giftaleCloudBusy,giftaleCloudConflict,giftaleCloudReady;
-function giftaleCloudSchedule(){if(giftaleResetting||!giftaleCloudReady||giftaleCloudConflict)return;clearTimeout(giftaleCloudTimer);giftaleCloudTimer=setTimeout(giftaleCloudFlush,1500)}
+var giftaleLocalSaved,giftaleLocalFailed,giftaleCloudInitTask,giftaleCloudRetryAt,giftaleCloudFailures,giftaleCloudConnecting,giftaleCloudRetryTimer;
+function giftaleSyncState(x){
+ if(x.failed)return ['error','端末保存失敗'];
+ if(x.conflict)return ['error','同期停止'];
+ if(!x.online)return ['local',x.local?'端末保存済み':'オフライン'];
+ if(x.busy||x.connecting)return ['pending','同期中'];
+ if(x.ready&&x.ok)return ['ok','同期済み'];
+ return ['local',x.local?'端末保存済み':'未同期'];
+}
+function giftaleSyncPaint(){
+ const el=document.getElementById('giftale-sync-status');if(!el)return;
+ const [state,label]=giftaleSyncState({failed:giftaleLocalFailed,conflict:giftaleCloudConflict,online:navigator.onLine!==false,local:giftaleLocalSaved,busy:giftaleCloudBusy,connecting:giftaleCloudConnecting,ready:giftaleCloudReady,ok:giftaleCloudLastOK});
+ if(el.dataset.state!==state)el.dataset.state=state;if(el.textContent!==label)el.textContent=label;
+}
+function giftaleCloudSchedule(){
+ giftaleSyncPaint();clearTimeout(giftaleCloudTimer);
+ if(giftaleResetting||!giftaleCloudReady||giftaleCloudConflict||giftaleLocalFailed||navigator.onLine===false)return;
+ giftaleCloudTimer=setTimeout(giftaleCloudFlush,Math.max(1500,(giftaleCloudRetryAt||0)-Date.now()));
+}
+function giftaleCloudBackoff(){
+ giftaleCloudFailures=(giftaleCloudFailures||0)+1;
+ giftaleCloudRetryAt=Date.now()+Math.min(60000,3000*2**Math.min(5,giftaleCloudFailures-1));
+}
+function giftaleCloudRecovered(){giftaleCloudFailures=0;giftaleCloudRetryAt=0;clearTimeout(giftaleCloudRetryTimer)}
+function giftaleCloudReconnect(force=false){
+ giftaleSyncPaint();
+ if(giftaleResetting||giftaleCloudConflict||navigator.onLine===false||sessionStorage.getItem('giftale-oauth-restore'))return;
+ if(!giftaleCloudReady&&['concept','gender'].includes(p.giftaleIntro)&&!accountSave.startPending)return;
+ if(force)giftaleCloudRecovered();
+ if(giftaleCloudReady){giftaleCloudSchedule();return}
+ if(giftaleCloudInitTask)return;
+ clearTimeout(giftaleCloudRetryTimer);
+ if(!force&&(giftaleCloudRetryAt||0)>Date.now()){giftaleCloudRetryTimer=setTimeout(()=>giftaleCloudReconnect(),giftaleCloudRetryAt-Date.now());return}
+ void giftaleCloudInit().then(()=>{if(giftaleCloudReady)giftaleReloadResumePage()});
+}
 async function giftaleCloudInit(force=false){
+ if(navigator.onLine===false)return;
+ if(giftaleCloudInitTask){await giftaleCloudInitTask;if(!force||giftaleCloudReady||giftaleCloudConflict)return}
+ if(giftaleCloudConflict||giftaleResetting)return;
+ giftaleCloudConnecting=true;giftaleSyncPaint();
+ const task=giftaleCloudInitOnce(force);giftaleCloudInitTask=task;
+ try{await task}finally{if(giftaleCloudInitTask===task)giftaleCloudInitTask=null;giftaleCloudConnecting=false;giftaleSyncPaint();if(!giftaleCloudReady&&!giftaleCloudConflict&&giftaleCloudRetryAt)giftaleCloudReconnect()}
+}
+async function giftaleCloudInitOnce(force=false){
  try{
  if(location.hostname==='xbentian6143-rgb.github.io'||!window.supabase)return;if(sessionStorage.getItem('giftale-oauth-restore')){await giftaleRestoreOAuth();return}if(!force&&!giftaleNewSave&&['concept','gender'].includes(p.giftaleIntro))return;if(!force&&giftaleNewSave&&!localStorage.getItem('giftale-dev-auth-v1'))return;
  giftaleCloudClient??=window.supabase.createClient(giftaleSupabaseUrl,giftaleSupabaseKey,{auth:{storageKey:'giftale-dev-auth-v1'}});
@@ -580,12 +622,12 @@ async function giftaleCloudInit(force=false){
  let q=await giftaleCloudClient.from('giftale_saves').select('revision,payload').eq('user_id',giftaleCloudUser).maybeSingle();if(q.error)throw q.error;
  let marker=JSON.parse(localStorage.getItem('giftale-dev-cloud-marker')||'null');
  if(q.data&&giftaleNewSave&&!force&&q.data.payload?.schemaVersion===1&&validCharacter(q.data.payload.characters?.[q.data.payload.activeCharacterId]?.progress)){localStorage.setItem(ACCOUNT_SAVE_KEY+'-pre-cloud-restore',JSON.stringify(accountSave));writeAccount(localStorage,q.data.payload);localStorage.setItem('giftale-dev-cloud-marker',JSON.stringify({user:giftaleCloudUser,revision:q.data.revision}));location.reload();return}if(q.data&&(!marker||marker.user!==giftaleCloudUser||marker.revision!==q.data.revision)){giftalePausePlay('別の端末の最新データがあります。');return}
- giftaleCloudRevision=q.data?.revision??0;if(!force&&!q.data&&['concept','gender'].includes(p.giftaleIntro))return;giftaleCloudReady=true;giftaleFunnelObserve();await giftaleRefreshDeveloperAccess();storeStart();if(!force)giftaleCloudSchedule();
- }catch(e){giftaleReleaseError('cloud');console.warn('Cloud backup unavailable; local save retained',e)}
+ giftaleCloudRevision=q.data?.revision??0;if(!force&&!q.data&&['concept','gender'].includes(p.giftaleIntro))return;giftaleCloudReady=true;giftaleCloudRecovered();giftaleSyncPaint();giftaleFunnelObserve();await giftaleRefreshDeveloperAccess();storeStart();if(!force)giftaleCloudSchedule();
+ }catch(e){if(navigator.onLine!==false){giftaleReleaseError('cloud');giftaleCloudBackoff();console.warn('Cloud backup unavailable; local save retained',e)}}
 }
 async function giftaleCloudFlush(){
- if(giftaleResetting||!giftaleCloudReady||giftaleCloudConflict)return;if(giftaleCloudBusy){giftaleCloudSchedule();return;}
- giftaleCloudBusy=true;giftaleCloudLastOK=false;
+ if(giftaleResetting||!giftaleCloudReady||giftaleCloudConflict||giftaleLocalFailed||navigator.onLine===false){giftaleSyncPaint();return}if(giftaleCloudBusy){giftaleCloudSchedule();return;}
+ giftaleCloudBusy=true;giftaleCloudLastOK=false;giftaleSyncPaint();
  try{
  let payload=JSON.parse(localStorage.getItem(ACCOUNT_SAVE_KEY));if(!payload)return;
  let revision=giftaleCloudRevision+1, row={payload,revision,updated_at:new Date().toISOString()};
@@ -593,14 +635,14 @@ async function giftaleCloudFlush(){
  let q=giftaleCloudRevision===0?await table.insert({...row,user_id:giftaleCloudUser}).select('revision').single():await table.update(row).eq('user_id',giftaleCloudUser).eq('revision',giftaleCloudRevision).select('revision').maybeSingle();
  if(q.error)throw q.error;
  if(!q.data){giftalePausePlay();return}
- giftaleCloudLastOK=true;friendDrain();giftaleCloudRevision=q.data.revision;localStorage.setItem('giftale-dev-cloud-marker',JSON.stringify({user:giftaleCloudUser,revision:giftaleCloudRevision}));
- if(JSON.stringify(payload)!==localStorage.getItem(ACCOUNT_SAVE_KEY))giftaleCloudSchedule();
- }catch(e){giftaleReleaseError('cloud');console.warn('Cloud backup pending',e);if(e.code==='42501')giftalePausePlay();else giftaleCloudSchedule()}finally{giftaleCloudBusy=false}
+ giftaleCloudRevision=q.data.revision;localStorage.setItem('giftale-dev-cloud-marker',JSON.stringify({user:giftaleCloudUser,revision:giftaleCloudRevision}));giftaleCloudRecovered();giftaleCloudLastOK=JSON.stringify(payload)===localStorage.getItem(ACCOUNT_SAVE_KEY);friendDrain();
+ if(!giftaleCloudLastOK)giftaleCloudSchedule();
+ }catch(e){if(navigator.onLine!==false){giftaleReleaseError('cloud');console.warn('Cloud backup pending',e);if(e.code==='42501')giftalePausePlay();else{giftaleCloudBackoff();giftaleCloudSchedule()}}}finally{giftaleCloudBusy=false;giftaleSyncPaint()}
 }
 var giftalePlaySession,giftalePlayPoll,giftalePlayPaused=false;
 async function giftaleClaimPlay(session){let token=session.access_token.split('.')[1].replace(/-/g,'+').replace(/_/g,'/');let sid=JSON.parse(atob(token)).session_id;if(!sid)throw Error('session missing');let q=await giftaleCloudClient.from('giftale_play_sessions').upsert({user_id:session.user.id,session_id:sid});if(q.error)throw q.error;giftalePlaySession=sid;if(!giftalePlayPoll){giftalePlayPoll=setInterval(giftaleCheckPlay,5000);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')giftaleCheckPlay()})}}
-async function giftaleCheckPlay(){if(!giftalePlaySession||giftalePlayPaused||!giftaleCloudReady)return;try{let q=await giftaleCloudClient.from('giftale_play_sessions').select('session_id').eq('user_id',giftaleCloudUser).maybeSingle();if(q.error)throw q.error;if(q.data?.session_id!==giftalePlaySession)giftalePausePlay()}catch(e){console.warn('play session check failed',e)}}
-function giftalePausePlay(message='別の端末でプレイが開始されました。'){if(giftalePlayPaused)return;giftalePlayPaused=true;giftaleCloudConflict=true;giftaleCloudReady=false;MVP_DEBUG=false;clearTimeout(giftaleCloudTimer);let d=document.createElement('dialog');d.className='guide-dialog';let h=document.createElement('h2');h.textContent=message;let t=document.createElement('p');t.textContent='この端末のプレイを停止しました。再開するとクラウドの最新データを読み込みます。未同期の進捗は反映されない場合があります。';let a=document.createElement('button');a.textContent='この端末でプレイを再開';a.onclick=async()=>{a.disabled=true;try{let {data,error}=await giftaleCloudClient.auth.getSession();if(error||!data.session)throw Error('session');await giftaleClaimPlay(data.session);let q=await giftaleCloudClient.from('giftale_saves').select('revision,payload').eq('user_id',data.session.user.id).single();if(q.error||!validCharacter(q.data?.payload?.characters?.[q.data.payload.activeCharacterId]?.progress))throw Error('save');localStorage.setItem(ACCOUNT_SAVE_KEY+'-pre-session-resume',JSON.stringify(accountSave));writeAccount(localStorage,q.data.payload);localStorage.setItem('giftale-dev-cloud-marker',JSON.stringify({user:data.session.user.id,revision:q.data.revision}));location.reload()}catch(e){alert('再開できません。通信を確認してください。');a.disabled=false}};d.append(h,t,a);d.addEventListener('cancel',e=>e.preventDefault());document.body.append(d);d.showModal()}
+async function giftaleCheckPlay(){if(navigator.onLine===false||!giftalePlaySession||giftalePlayPaused||!giftaleCloudReady)return;try{let q=await giftaleCloudClient.from('giftale_play_sessions').select('session_id').eq('user_id',giftaleCloudUser).maybeSingle();if(q.error)throw q.error;if(q.data?.session_id!==giftalePlaySession)giftalePausePlay()}catch(e){console.warn('play session check failed',e)}}
+function giftalePausePlay(message='別の端末でプレイが開始されました。'){if(giftalePlayPaused)return;giftalePlayPaused=true;giftaleCloudConflict=true;giftaleCloudReady=false;giftaleSyncPaint();MVP_DEBUG=false;clearTimeout(giftaleCloudTimer);let d=document.createElement('dialog');d.className='guide-dialog';let h=document.createElement('h2');h.textContent=message;let t=document.createElement('p');t.textContent='この端末のプレイを停止しました。再開するとクラウドの最新データを読み込みます。未同期の進捗は反映されない場合があります。';let a=document.createElement('button');a.textContent='この端末でプレイを再開';a.onclick=async()=>{a.disabled=true;try{let {data,error}=await giftaleCloudClient.auth.getSession();if(error||!data.session)throw Error('session');await giftaleClaimPlay(data.session);let q=await giftaleCloudClient.from('giftale_saves').select('revision,payload').eq('user_id',data.session.user.id).single();if(q.error||!validCharacter(q.data?.payload?.characters?.[q.data.payload.activeCharacterId]?.progress))throw Error('save');localStorage.setItem(ACCOUNT_SAVE_KEY+'-pre-session-resume',JSON.stringify(accountSave));writeAccount(localStorage,q.data.payload);localStorage.setItem('giftale-dev-cloud-marker',JSON.stringify({user:data.session.user.id,revision:q.data.revision}));location.reload()}catch(e){alert('再開できません。通信を確認してください。');a.disabled=false}};d.append(h,t,a);d.addEventListener('cancel',e=>e.preventDefault());document.body.append(d);d.showModal()}
 function giftaleAuthClient(){return giftaleCloudClient??=window.supabase.createClient(giftaleSupabaseUrl,giftaleSupabaseKey,{auth:{storageKey:'giftale-dev-auth-v1'}})}
 async function giftaleAccountDialog(){try{let client=giftaleAuthClient(),{data,error}=await client.auth.getUser();if(error)throw error;let linked=data.user?.identities?.some(x=>x.provider==='google');let d=document.createElement('dialog');d.className='guide-dialog';let h=document.createElement('h2');h.textContent='アカウント連携';let t=document.createElement('p');t.textContent=linked?'Google連携済み。機種変更時はタイトル画面から引き継げます。':'ゲストアカウントです。Googleと連携すると機種変更後も冒険を続けられます。';d.append(h,t);if(!linked){let a=document.createElement('button');a.textContent='Googleアカウントと連携';a.onclick=async()=>{a.disabled=true;try{if(!giftaleCloudReady||giftaleCloudConflict||giftaleCloudBusy)throw Error('同期を確認してください');save();clearTimeout(giftaleCloudTimer);await giftaleCloudFlush();if(!giftaleCloudLastOK)throw Error('保存できません');let q=await client.auth.linkIdentity({provider:'google',options:{redirectTo:location.origin+'/'}});if(q.error)throw q.error}catch(e){alert('連携できませんでした。通信状態や既存のGoogle連携を確認してください。');a.disabled=false}};d.append(a)}else{let a=document.createElement('button');a.textContent='別のGoogleアカウントに切り替え';a.onclick=()=>giftaleGoogleRestore();d.append(a)}let c=document.createElement('button');c.textContent='閉じる';c.onclick=()=>d.close();d.append(c);d.addEventListener('close',()=>d.remove());document.body.append(d);d.showModal()}catch(e){alert('アカウント情報を取得できません。通信を確認してください。')}}
 async function giftaleGoogleRestore(){if(!giftaleBetaGate(giftaleGoogleRestore))return;try{let client=giftaleAuthClient();if(!['concept','gender'].includes(p.giftaleIntro)||accountSave.startPending){let {data,error}=await client.auth.getUser();if(error||!data.user?.identities?.some(x=>x.provider==='google')){alert('現在の冒険を守るため、先にホームのアカウント設定からGoogle連携してください。');return}if(!confirm('別のGoogleアカウントに切り替えますか？'))return;if(!giftaleCloudReady||giftaleCloudConflict||giftaleCloudBusy)throw Error('同期未完了');save();clearTimeout(giftaleCloudTimer);await giftaleCloudFlush();if(!giftaleCloudLastOK)throw Error('保存失敗');giftaleCloudReady=false;}sessionStorage.setItem('giftale-oauth-restore','1');let q=await client.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.origin+'/',queryParams:{prompt:'select_account'}}});if(q.error)throw q.error}catch(e){sessionStorage.removeItem('giftale-oauth-restore');alert('Googleログインを開始できませんでした。')}}
@@ -640,7 +682,7 @@ function giftalePlayTracking(){if(giftaleTrackingStarted||['concept','gender'].i
  window.addEventListener('pagehide',()=>{tick(true);visible=false});
  window.addEventListener('pageshow',()=>{last=performance.now();visible=document.visibilityState==='visible'});
 }
-giftaleReleaseInstall();if(giftaleBetaProduction()&&p.giftaleIntro==='done'&&p.learning?.magicRevision!==2){giftaleUpgradeMagic();if(p.learning?.magicRevision===2){delete accountSave.resume;save();if(!p.betaMagicMigrationNotified){p.betaMagicMigrationNotified=true;save();queueGuide('魔法システムが更新されました','レベル・才能・攻略実績は維持しています。習得魔法と装備は新仕様に合わせて再構成され、個別の魔法熟練度・改良は初期化されます。')}}}giftaleRestoreResume();giftaleResumeReady=true;render();if(p.giftaleIntro==='done'){let titles=titleDiscover();save();if(titles.length)giftaleCelebration('称号獲得！',titles)}giftaleRefreshMaster();giftaleCloudInit().then(giftaleReloadResumePage);giftalePlayTracking();window.addEventListener('online',giftaleCloudSchedule);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')giftaleCloudSchedule()});
+giftaleReleaseInstall();if(giftaleBetaProduction()&&p.giftaleIntro==='done'&&p.learning?.magicRevision!==2){giftaleUpgradeMagic();if(p.learning?.magicRevision===2){delete accountSave.resume;save();if(!p.betaMagicMigrationNotified){p.betaMagicMigrationNotified=true;save();queueGuide('魔法システムが更新されました','レベル・才能・攻略実績は維持しています。習得魔法と装備は新仕様に合わせて再構成され、個別の魔法熟練度・改良は初期化されます。')}}}giftaleRestoreResume();giftaleResumeReady=true;render();if(p.giftaleIntro==='done'){let titles=titleDiscover();save();if(titles.length)giftaleCelebration('称号獲得！',titles)}giftaleRefreshMaster();giftaleCloudInit().then(giftaleReloadResumePage);giftalePlayTracking();window.addEventListener('online',()=>giftaleCloudReconnect(true));window.addEventListener('offline',()=>{clearTimeout(giftaleCloudTimer);clearTimeout(giftaleCloudRetryTimer);giftaleSyncPaint()});document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')giftaleCloudReconnect()});window.addEventListener('pageshow',()=>giftaleCloudReconnect());giftaleSyncPaint();
 function learningDebugPanel(){
 if(!MVP_DEBUG)return '';
 let l=p.learning;
