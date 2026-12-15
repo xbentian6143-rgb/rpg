@@ -1,0 +1,4 @@
+# v185-dev
+- Keep v184 account changes; add recovery chooser for previously mismatched sessions (e.g. Chrome after v182 incident), via isolated OAuth and explicit destination confirmation. No source cloud write on recovery. Offer retry when pending and offline.
+- v184 mock flows: nine assertions passed (destination preview before session change, missing destination preserves source guest, cancellation returns source, rebind does not unlink until confirmation, same account retained, no new identity means no unlink).
+- Dev DB migration giftale_preserve_account_and_existing_adventures added owner binding and existing completed character checks. Four invalid writes rejected, two valid writes accepted in a rolled-back test. No real identity changes or cloud save changes from tests. Real OAuth end-to-end not yet verified.

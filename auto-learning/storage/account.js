@@ -4,7 +4,7 @@ function validCharacter(p){return !!p&&Number.isInteger(p.level)&&p.level>=1&&['
 function characterId(){return 'char-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2)}
 function newAccount(p,id=characterId()){return {schemaVersion:1,account:{id:null},entitlements:{extraCharacterSlots:0,cosmetics:[]},settings:{theme:'default'},activeCharacterId:id,characters:{[id]:{id,appearance:{},progress:p}}}}
 function readAccount(store,create=fresh){let raw=store.getItem(ACCOUNT_SAVE_KEY);if(raw!==null){let a=JSON.parse(raw);if(a.schemaVersion!==1||!a.characters||!validCharacter(a.characters[a.activeCharacterId]?.progress))throw Error('Invalid or unsupported account save');return a}let old=store.getItem(LEGACY_SAVE_KEY),p=old===null?create():JSON.parse(old);if(!validCharacter(p))throw Error('Invalid legacy save');let a=newAccount(p);writeAccount(store,a);return a}
-function writeAccount(store,a){giftaleEnsureMemberIdentities(a);let raw=JSON.stringify(a),previous=store.getItem(ACCOUNT_SAVE_KEY);if(previous!==null&&previous!==raw)store.setItem(ACCOUNT_SAVE_KEY+'-backup',previous);store.setItem(ACCOUNT_SAVE_KEY,raw)}
+function writeAccount(store,a){giftaleEnsureMemberIdentities(a);let raw=JSON.stringify(a),previous=store.getItem(ACCOUNT_SAVE_KEY);if(previous!==null&&previous!==raw){let valid=false;try{let prior=JSON.parse(previous);valid=prior.schemaVersion===1&&validCharacter(prior.characters?.[prior.activeCharacterId]?.progress)}catch{}if(valid)store.setItem(ACCOUNT_SAVE_KEY+'-backup',previous);}store.setItem(ACCOUNT_SAVE_KEY,raw)}
 function recoverAccount(store){let raw=store.getItem(ACCOUNT_SAVE_KEY+'-backup');if(raw===null)throw Error('No backup');let a=JSON.parse(raw);if(a.schemaVersion!==1||!validCharacter(a.characters?.[a.activeCharacterId]?.progress))throw Error('Invalid backup');let damaged=store.getItem(ACCOUNT_SAVE_KEY);if(damaged!==null)store.setItem(ACCOUNT_SAVE_KEY+'-damaged',damaged);store.setItem(ACCOUNT_SAVE_KEY,raw);return a}
 function characterLimit(a){return 1+Math.max(0,Number.isInteger(a.entitlements.extraCharacterSlots)?a.entitlements.extraCharacterSlots:0)}
 function addCharacter(a,create=fresh,id=characterId()){if(Object.keys(a.characters).length>=characterLimit(a)||Object.hasOwn(a.characters,id))return false;a.characters[id]={id,appearance:{},progress:create()};return true}
@@ -28,4 +28,29 @@ function giftaleEnsureMemberIdentities(a){
   });
  }
  return a;
+}
+
+
+// Recovery archives belong in IndexedDB, not the small synchronous localStorage quota.
+// Only verified, committed copies of the explicitly recognized archive keys may be removed.
+function giftaleRecoveryDB(){return new Promise((resolve,reject)=>{const req=indexedDB.open('giftale-local-recovery-v1',1);req.onupgradeneeded=()=>{if(!req.result.objectStoreNames.contains('saves'))req.result.createObjectStore('saves',{keyPath:'key'})};req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error);req.onblocked=()=>reject(Error('recovery database blocked'))})}
+async function giftaleStoreRecoveryCopies(items,openDB=giftaleRecoveryDB){
+ if(!items.length)return;
+ const db=await openDB();
+ try{await new Promise((resolve,reject)=>{
+  const tx=db.transaction('saves','readwrite'),store=tx.objectStore('saves'),req=store.getAll();
+  tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error||Error('recovery write failed'));tx.onabort=()=>reject(tx.error||Error('recovery write aborted'));
+  req.onsuccess=()=>{try{
+   const rows=req.result,used=new Set(rows.map(x=>x.key)),raws=new Set(rows.map(x=>x.raw));
+   for(const item of items){if(raws.has(item.raw))continue;let key=item.key,n=0;while(used.has(key))key=item.key+'-copy-'+(++n);used.add(key);raws.add(item.raw);const put=store.put({key,raw:item.raw});put.onsuccess=()=>{const check=store.get(key);check.onsuccess=()=>{if(check.result?.raw!==item.raw)tx.abort()}}}
+  }catch(e){tx.abort()}};
+ })}finally{db.close()}
+}
+async function giftaleMigrateRecoveryArchives(storage=localStorage,openDB=giftaleRecoveryDB){
+ const prefix=ACCOUNT_SAVE_KEY+'-account-recovery-',extra=new Set([ACCOUNT_SAVE_KEY+'-pre-growth-v3',ACCOUNT_SAVE_KEY+'-pre-magic-v116',ACCOUNT_SAVE_KEY+'-damaged']),items=[];
+ for(let i=0;i<storage.length;i++){const key=storage.key(i);if(!key||(!key.startsWith(prefix)&&!extra.has(key)))continue;const raw=storage.getItem(key);if(raw!==null)items.push({key,raw})}
+ if(!items.length)return 0;
+ await giftaleStoreRecoveryCopies(items,openDB);
+ let moved=0;for(const {key,raw} of items){if(storage.getItem(key)===raw){storage.removeItem(key);moved++}}
+ return moved
 }
