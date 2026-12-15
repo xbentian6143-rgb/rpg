@@ -14,7 +14,7 @@ function giftaleFunnelPoint(current,step,done,battle,ids){
  if(current==='battle'&&battle&&!battle.tutorial&&ids[battle.id])stage='battle:'+ids[battle.id]+':'+(Number(battle.floor)+1);
  return {last_stage:/^[a-zA-Z0-9:_-]{1,100}$/.test(stage)?stage:'unknown',stage_rank:rank};
 }
-let giftaleFunnelAuthPending=null,giftaleFunnelPending=null,giftaleFunnelBusy=false,giftaleFunnelLast='',giftaleFunnelObservedAt=0;
+let giftaleFunnelAuthPending=null,giftaleFunnelPending=null,giftaleFunnelBusy=false,giftaleFunnelLast='',giftaleFunnelObservedAt=0,giftaleFunnelRetryAt=0;
 const giftaleFunnelSourceAtEntry=giftaleFunnelSource(location.search,document.referrer);
 function giftaleFunnelObserve(force=false){
  if(!giftaleBetaTrackingAllowed()||sessionStorage.getItem('giftale-oauth-restore')||!window.supabase||giftaleResetting||giftaleCloudConflict)return;
@@ -24,7 +24,7 @@ function giftaleFunnelObserve(force=false){
  if(!force&&key===giftaleFunnelLast&&!giftaleFunnelPending)return;
  if(force&&Date.now()-giftaleFunnelObservedAt<60000&&!giftaleFunnelPending)return;
  giftaleFunnelPending={point,key,early:screen==='intro'&&['concept','gender'].includes(introStep)&&!accountSave.startPending&&!p.serverDrawVersion};
- if(!giftaleFunnelBusy)void giftaleFunnelFlush();
+ if(!giftaleFunnelBusy&&(force||Date.now()>=giftaleFunnelRetryAt))void giftaleFunnelFlush();
 }
 async function giftaleFunnelFlush(){
  if(giftaleFunnelBusy||!giftaleFunnelPending||!giftaleBetaTrackingAllowed())return;
@@ -41,9 +41,9 @@ async function giftaleFunnelFlush(){
   const version=new URL(document.getElementById('giftale-game-script').src).searchParams.get('v')||'0';
   const q=await client.from('giftale_funnel').upsert({user_id:result.data.session.user.id,source:giftaleFunnelSourceAtEntry,...pending.point,version},{onConflict:'user_id'});
   if(q.error)throw q.error;
-  giftaleFunnelLast=pending.key;giftaleFunnelObservedAt=Date.now();ok=true;
+  giftaleFunnelLast=pending.key;giftaleFunnelObservedAt=Date.now();giftaleFunnelRetryAt=0;ok=true;
  }catch(e){console.warn('Funnel telemetry unavailable')}
- finally{giftaleFunnelBusy=false;if(!ok){giftaleFunnelPending??=pending}else if(giftaleFunnelPending&&giftaleFunnelPending.key!==giftaleFunnelLast){void giftaleFunnelFlush()}else giftaleFunnelPending=null}
+ finally{giftaleFunnelBusy=false;if(!ok){giftaleFunnelRetryAt=Date.now()+30000;giftaleFunnelPending??=pending}else if(giftaleFunnelPending&&giftaleFunnelPending.key!==giftaleFunnelLast){void giftaleFunnelFlush()}else giftaleFunnelPending=null}
 }
 window.addEventListener('online',()=>giftaleFunnelObserve(true));
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')giftaleFunnelObserve(true)});
