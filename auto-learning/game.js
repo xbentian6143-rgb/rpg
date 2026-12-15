@@ -1100,8 +1100,8 @@ function devMarketingPanel(){
  '<label>クリア記念 '+sel('dev-marketing-milestone',milestones.map(([id,c])=>[id,c.name+' / '+D[id][0]]))+'</label>'+btn('クリア演出',"devMarketingShow('milestone')")+
  '<label>ストーリー '+sel('dev-marketing-chapter',chapterTitles.map((n,i)=>[i+1,n]))+'</label>'+btn('章のストーリー',"devMarketingShow('chapter')")+
  '<div class="row">'+[2,3,4].map(ch=>btn('仲間加入 '+ch+'章','devMarketingStory('+ch+')',roster().length<ch-1)).join('')+btn('終章の会話','devMarketingStory(5)',!partyManagementUnlocked())+'</div>'+
- '<label>実際のゲーム画面 '+sel('dev-marketing-screen',[['home','ホーム'],['book','魔法書'],['dungeon','探索'],['dex','仲間']])+'</label>'+btn('画面を開く','devMarketingScreen()')+
- '<p class="muted">iPhone/iPadではコントロールセンターの画面収録を開始してから演出を再生してください。PCではOS標準の録画を使用できます。実際のプレイは通常のセーブ・実績に反映されます。</p>'+
+ '<label>実際のゲーム画面 '+sel('dev-marketing-screen',[['home','ホーム'],['book','魔法書'],['dungeon','探索'],['dex','仲間']])+'</label>'+btn('画面を開く','devMarketingScreen()')+btn('PCでゲーム画面を録画','devMarketingRecord()',!devMarketingRecordSupported())+
+ '<p class="muted">iPhone/iPadではコントロールセンターの画面収録を開始してから演出を再生してください。PCの対応ブラウザではゲームのタブを選んで録画（最長2分）。ブラウザの共有停止、または Alt+Shift+R で終了し、動画を保存できます。実際のプレイは通常のセーブ・実績に反映されます。</p>'+
  '<label>戦闘撮影（解放済みのストーリー探索） '+sel('dev-marketing-dungeon',D.slice(0,endgameStoryCount).map((d,i)=>[i,d[0]]).filter(([i])=>chapterAvailable(i)&&roster().length>=chapterSize(i)-1))+'</label>'+btn('戦闘を開始（開発環境）','devMarketingBattle()',!['develop.rpg-7gh.pages.dev','develop.giftale.games'].includes(location.hostname)));
 }
 function devMarketingCleanPreview(open){
@@ -1128,7 +1128,7 @@ function devMarketingShow(kind){
    d.querySelector('[data-replay]').onclick=play;d.querySelector('[data-loop]').onclick=e=>{if(timer){clearInterval(timer);timer=null}else{play();timer=setInterval(play,1000)}e.currentTarget.textContent='連続再生：'+(timer?'ON':'OFF')};d.addEventListener('close',()=>{if(timer)clearInterval(timer)},{once:true});play();
   });return}
   const spell=p.learning.spells.find(s=>s.core===a.id),card={kind:'magic',name:a.name+(a.id.startsWith('@')?'術式':'属性'),sub:spell?learnName(spell,p.learning):'',core:a.id,rare:a.tier==='rare',owner:giftalePlayerName(p.avatarName),description:giftaleMagicDescription(a)};
-  devMarketingCleanPreview(()=>giftaleCelebration('新しい魔法を習得！',[card]));return;
+  devMarketingCleanPreview(()=>giftaleCelebration('新たな魔法の才能が開花！',[card]));return;
  }
  if(kind==='title'){
   const t=titleLookup().get(get('title'));if(!t)return;
@@ -1145,4 +1145,39 @@ function devMarketingBattle(){
  const raw=document.getElementById('dev-marketing-dungeon')?.value;if(raw==null||raw==='')return;const id=Number(raw);
  if(!Number.isInteger(id)||id<0||id>=endgameStoryCount||!chapterAvailable(id)||roster().length<chapterSize(id)-1||!p.learningDeck.length)return;
  if(confirm('通常の開発用戦闘を開始します。プレイ状況は開発用セーブに反映されます。'))startBattleWithParty(id);
+}
+
+
+// Local-only browser tab recording. The user chooses the capture source; no upload.
+function devMarketingRecordSupported(){
+ return typeof MediaRecorder!=='undefined'&&typeof navigator.mediaDevices?.getDisplayMedia==='function';
+}
+var devMarketingRecording=false;
+async function devMarketingRecord(){
+ if(!devMarketingAllowed()||!devMarketingRecordSupported()||devMarketingRecording)return;
+ const target=document.getElementById('dev-marketing-screen')?.value;
+ if(!['home','book','dungeon','dex'].includes(target))return;
+ devMarketingRecording=true;
+ let stream,recorder,timer,stopKey;
+ const cleanup=()=>{clearTimeout(timer);if(stopKey)document.removeEventListener('keydown',stopKey);if(stream)for(const track of stream.getTracks())track.stop();devMarketingRecording=false};
+ try{
+  go(target);
+  stream=await navigator.mediaDevices.getDisplayMedia({video:true,audio:true});
+  if(!MVP_DEBUG){cleanup();return}
+  const supported=['video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm','video/mp4'].find(v=>MediaRecorder.isTypeSupported(v));
+  recorder=supported?new MediaRecorder(stream,{mimeType:supported}):new MediaRecorder(stream);
+  const chunks=[];
+  const stop=()=>{if(recorder.state!=='inactive')recorder.stop()};
+  recorder.addEventListener('dataavailable',e=>{if(e.data.size)chunks.push(e.data)});
+  recorder.addEventListener('stop',()=>{
+   cleanup();if(!chunks.length)return;
+   const type=recorder.mimeType||chunks[0].type||'video/webm',blob=new Blob(chunks,{type}),url=URL.createObjectURL(blob),ext=type.includes('mp4')?'mp4':'webm';
+   const d=devMarketingDialog('録画した動画','<p>動画は端末内で生成されました。アップロードは行っていません。</p><video controls playsinline style="width:100%;max-height:50dvh"></video><p><a data-download>動画を保存</a></p>');
+   d.querySelector('video').src=url;const link=d.querySelector('[data-download]');link.href=url;link.download='giftale-gameplay-'+Date.now()+'.'+ext;d.addEventListener('close',()=>URL.revokeObjectURL(url),{once:true});
+  },{once:true});
+  recorder.addEventListener('error',()=>{cleanup();alert('録画中にエラーが発生しました。OS標準の画面収録をご利用ください。')},{once:true});
+  for(const track of stream.getVideoTracks())track.addEventListener('ended',stop,{once:true});
+  stopKey=e=>{if(e.altKey&&e.shiftKey&&e.code==='KeyR'){e.preventDefault();stop()}};
+  document.addEventListener('keydown',stopKey);recorder.start(1000);timer=setTimeout(stop,120000);
+ }catch(e){cleanup();if(e.name!=='NotAllowedError'&&e.name!=='AbortError')alert('録画を開始できませんでした。OS標準の画面収録をご利用ください。')}
 }
