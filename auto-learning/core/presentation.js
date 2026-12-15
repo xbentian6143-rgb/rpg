@@ -13,7 +13,7 @@ const giftaleFxArt={
  dark:'<path d="M71 10A40 40 0 1 0 89 73A35 35 0 0 1 71 10Z"/><path d="M18 22L25 32M81 30L89 42"/>',
  poison:'<circle cx="30" cy="64" r="19"/><circle cx="65" cy="40" r="24"/><circle cx="28" cy="22" r="8"/><circle cx="76" cy="78" r="9"/>',
  crystal:'<path d="M50 8L71 34L64 76L50 94L36 76L29 34Z M50 8V94M29 34L71 34M7 63L22 48L29 73L15 88Z M76 50L93 63L85 88L71 75Z"/>',
- magnet:'<path d="M24 15V48Q24 77 50 77Q76 77 76 48V15M12 15H36M64 15H88M38 34H62M50 22V46"/><path d="M9 55Q0 89 50 96Q99 89 91 55"/>',
+ magnet:'<path d="M20 18H36V54A14 14 0 0 0 64 54V18H80V54A30 30 0 0 1 20 54Z" fill="#a9a4b7" stroke="#5c536c"/><path d="M20 18H36V36H20Z" fill="#ef6269" stroke="#ef6269"/><path d="M64 18H80V36H64Z" fill="#579be9" stroke="#579be9"/><path d="M28 12Q50 0 72 12M36 9Q50 4 64 9" stroke="#f58bbd"/><g fill="#fff" stroke="none" font-size="11" font-weight="bold" text-anchor="middle"><text x="28" y="31">N</text><text x="72" y="31">S</text></g>',
  sound:'<circle cx="50" cy="50" r="12"/><circle cx="50" cy="50" r="27"/><circle cx="50" cy="50" r="43"/>',
  gravity:'<ellipse cx="50" cy="50" rx="44" ry="20" transform="rotate(40 50 50)"/><ellipse cx="50" cy="50" rx="44" ry="20" transform="rotate(-40 50 50)"/><circle cx="50" cy="50" r="15" fill="#211839"/>',
  time:'<circle cx="50" cy="50" r="39"/><path d="M50 11V20M50 80V89M11 50H20M80 50H89M50 26V50L72 63"/>',
