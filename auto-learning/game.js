@@ -19,17 +19,11 @@ function giftaleCharacterBinding(a,b){const ap=a?.characters?.[a.activeCharacter
 function giftaleMarker(){try{return JSON.parse(localStorage.getItem('giftale-dev-cloud-marker')||'null')}catch{return null}}
 function giftaleOwnerMatches(a,uid,marker){return !!uid&&giftaleAccountOwner(a)===uid&&marker?.user===uid}
 function giftaleBindAccount(a,uid){a.account??={};a.account.id=uid;return a}
-function giftaleRecoveryDB(){return new Promise((resolve,reject)=>{const req=indexedDB.open('giftale-local-recovery-v1',1);req.onupgradeneeded=()=>{if(!req.result.objectStoreNames.contains('saves'))req.result.createObjectStore('saves',{keyPath:'key'})};req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error);req.onblocked=()=>reject(Error('recovery database blocked'))})}
 async function giftaleArchiveLocal(){
  const raw=localStorage.getItem(ACCOUNT_SAVE_KEY);if(!raw)return;
- const prefix=ACCOUNT_SAVE_KEY+'-account-recovery-';
- // Preserve old recovery copies; reuse identical copies instead of filling localStorage on retries.
- for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k?.startsWith(prefix)&&localStorage.getItem(k)===raw)return}
- const key=prefix+(giftaleMarker()?.user||'unknown')+'-'+Date.now();
- try{localStorage.setItem(key,raw);return}catch(e){if(e?.name!=='QuotaExceededError'&&e?.name!=='NS_ERROR_DOM_QUOTA_REACHED')throw e}
- // A full localStorage must not prevent recovery. Store only save data in IndexedDB, never authentication credentials.
- const db=await giftaleRecoveryDB();
- try{await new Promise((resolve,reject)=>{const tx=db.transaction('saves','readwrite'),store=tx.objectStore('saves'),req=store.openCursor();req.onsuccess=()=>{const cursor=req.result;if(!cursor){store.put({key,raw});return}if(cursor.value.raw===raw)return;cursor.continue()};tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error||Error('recovery archive failed'));tx.onabort=()=>reject(tx.error||Error('recovery archive aborted'))})}finally{db.close()}
+ const prefix=ACCOUNT_SAVE_KEY+'-account-recovery-',key=prefix+(giftaleMarker()?.user||'unknown')+'-'+Date.now();
+ // New archives are always stored separately from the active save.
+ await giftaleStoreRecoveryCopies([{key,raw}]);
 }
 function giftaleAuthFailureCode(e,stage){return e?.name==='QuotaExceededError'||e?.name==='NS_ERROR_DOM_QUOTA_REACHED'?'端末の保存容量（'+stage+'）':stage}
 async function giftaleInstallRemote(a,uid,revision){

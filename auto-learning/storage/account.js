@@ -29,3 +29,28 @@ function giftaleEnsureMemberIdentities(a){
  }
  return a;
 }
+
+
+// Recovery archives belong in IndexedDB, not the small synchronous localStorage quota.
+// Only verified, committed copies of the explicitly recognized archive keys may be removed.
+function giftaleRecoveryDB(){return new Promise((resolve,reject)=>{const req=indexedDB.open('giftale-local-recovery-v1',1);req.onupgradeneeded=()=>{if(!req.result.objectStoreNames.contains('saves'))req.result.createObjectStore('saves',{keyPath:'key'})};req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error);req.onblocked=()=>reject(Error('recovery database blocked'))})}
+async function giftaleStoreRecoveryCopies(items,openDB=giftaleRecoveryDB){
+ if(!items.length)return;
+ const db=await openDB();
+ try{await new Promise((resolve,reject)=>{
+  const tx=db.transaction('saves','readwrite'),store=tx.objectStore('saves'),req=store.getAll();
+  tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error||Error('recovery write failed'));tx.onabort=()=>reject(tx.error||Error('recovery write aborted'));
+  req.onsuccess=()=>{try{
+   const rows=req.result,used=new Set(rows.map(x=>x.key)),raws=new Set(rows.map(x=>x.raw));
+   for(const item of items){if(raws.has(item.raw))continue;let key=item.key,n=0;while(used.has(key))key=item.key+'-copy-'+(++n);used.add(key);raws.add(item.raw);const put=store.put({key,raw:item.raw});put.onsuccess=()=>{const check=store.get(key);check.onsuccess=()=>{if(check.result?.raw!==item.raw)tx.abort()}}}
+  }catch(e){tx.abort()}};
+ })}finally{db.close()}
+}
+async function giftaleMigrateRecoveryArchives(storage=localStorage,openDB=giftaleRecoveryDB){
+ const prefix=ACCOUNT_SAVE_KEY+'-account-recovery-',extra=new Set([ACCOUNT_SAVE_KEY+'-pre-growth-v3',ACCOUNT_SAVE_KEY+'-pre-magic-v116',ACCOUNT_SAVE_KEY+'-damaged']),items=[];
+ for(let i=0;i<storage.length;i++){const key=storage.key(i);if(!key||(!key.startsWith(prefix)&&!extra.has(key)))continue;const raw=storage.getItem(key);if(raw!==null)items.push({key,raw})}
+ if(!items.length)return 0;
+ await giftaleStoreRecoveryCopies(items,openDB);
+ let moved=0;for(const {key,raw} of items){if(storage.getItem(key)===raw){storage.removeItem(key);moved++}}
+ return moved
+}
