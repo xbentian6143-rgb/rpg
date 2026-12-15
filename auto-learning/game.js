@@ -838,7 +838,7 @@ async function giftaleRestoreOAuth(){
    if(!giftaleVerifySource(flow,data.user,row))throw Error('source owner mismatch');
    const added=giftaleAddedIdentity(data.user,flow);if(!added)throw Error('new identity missing');
    if(flow.mode==='link'){alert('Google連携が完了しました。');giftaleInstallRemote(row.payload,uid,row.revision);return}
-   giftaleRestoreGate('新しい連携先：'+giftaleAuthEmail(added)+'。同じ冒険であることを確認しました。以前のGoogle連携を解除しますか？',[['連携先の変更を確定',()=>giftaleFinishRebind(flow,added.id)],['両方の連携を残して戻る',giftaleReturnOriginal]]);return;
+   giftaleRestoreGate('現在の冒険（Lv.'+row.payload.characters[row.payload.activeCharacterId].progress.level+'）に '+giftaleAuthEmail(added)+' を新しく連携しました。現在は以前のGoogleアカウントからもログインできます。新しいGoogleアカウントだけを連携先として残しますか？ 冒険データはどちらを選んでも変わりません。',[['新しいGoogleアカウントだけを残す',()=>giftaleFinishRebind(flow,added.id)],['すべてのGoogle連携を残す',giftaleReturnOriginal]]);return;
   }
   if(data.user.is_anonymous)throw Error('legacy restore requires Google');
   const marker=giftaleMarker(),same=giftaleCharacterBinding(accountSave,row.payload);
