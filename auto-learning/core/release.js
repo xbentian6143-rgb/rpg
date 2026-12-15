@@ -18,8 +18,35 @@ function giftaleAchievementTheme(card){
  if(card.kind==='title'&&/^始まりの[4４四]人$/.test(card.name))return 'party';
  return '';
 }
+function giftaleAchievementNested(markup,x,y,w,h){
+ let m=markup.match(/<svg\b[^>]*viewBox="([^"]+)"[^>]*>([\s\S]*)<\/svg>/);return m?'<svg x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" viewBox="'+m[1]+'" shape-rendering="crispEdges">'+m[2]+'</svg>':'';
+}
+function giftaleMilestoneArt(card){
+ let id=card.dungeonId,stage=Number.isInteger(id)?endgameStage(id):null;
+ let tower=stage?.type==='tower'||/^(ソロ塔|共闘塔)/.test(card.name);
+ let gold='#e8d09a',frame='<circle cx="160" cy="150" r="122" fill="#b99a60" fill-opacity=".12" stroke="'+gold+'" stroke-width="3"/>';
+ let art='';
+ if(tower){
+ let floor=stage?.last||Number(card.name.match(/(\d+)F/)?.[1])||10,party=stage?.mode==='party'||card.name.startsWith('共闘塔');
+ art='<g fill="#4b5364" stroke="'+gold+'" stroke-width="4" stroke-linejoin="round"><path d="M94 225L105 79H91V48H111V64H130V48H150V64H170V48H190V64H209V48H229V79H215L226 225Z"/><path d="M145 225V185Q160 163 175 185V225M145 100H175V132H145Z"/><path d="M90 225H230"/></g>';
+ let members=[playerAvatar(),...(party?roster().slice(0,3).map(c=>c.appearance||avatarData(c.seed)):[])];let w=members.length===1?95:70;art+=members.map((a,i)=>giftaleAchievementNested(avatarSVG(a),160-members.length*w/2+i*w,190,w,105)).join('');
+ let count=floor>=100?5:floor>=50?3:floor>=20?2:1;for(let i=0;i<count;i++)art+='<circle cx="'+(160+(i-(count-1)/2)*22)+'" cy="25" r="6" fill="'+gold+'"/>';
+ }else{
+ let boss=stage?.boss&&typeof stage.boss==='string'?stage.boss:Number.isInteger(id)?D[id]?.[2]?.at(-1)?.[0]?.[0]:null;
+ if(!boss)return '';art=giftaleAchievementNested(monsterArt(boss),38,30,244,244);
+ }
+ return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 320">'+frame+art+'</svg>';
+}
+function giftaleTitleArt(card){
+ let id=card.titleId||'',style=id.match(/(?:^|-)(single|area|balanced|heavy|control|heal|guard|support|efficient|finish|position)(?:-|$)/)?.[1]||'';
+ let paths={single:'M160 65V255M65 160H255M160 105A55 55 0 1 0 160 215A55 55 0 1 0 160 105',area:'M160 75V245M75 160H245M100 100L220 220M220 100L100 220',balanced:'M160 70V240M85 115H235M85 115L55 190H115ZM235 115L205 190H265ZM120 240H200',heavy:'M95 220L210 105M175 70L245 140L215 170L145 100Z',control:'M80 100H240M80 160H240M80 220H240M120 80V120M200 140V180M140 200V240',heal:'M135 80H185V135H240V185H185V240H135V185H80V135H135Z',guard:'M160 65L230 95V165Q220 220 160 250Q100 220 90 165V95Z',support:'M160 65L180 140L255 160L180 180L160 255L140 180L65 160L140 140Z',efficient:'M175 65L100 175H155L145 255L225 135H170Z',finish:'M85 240L220 105M185 70L250 135M65 220L100 255',position:'M65 160H255M65 160L100 125M65 160L100 195M255 160L220 125M255 160L220 195'};
+ let d=paths[style]||'M160 75L230 105V170Q220 225 160 250Q100 225 90 170V105ZM160 110L175 145L215 150L185 175L195 215L160 195L125 215L135 175L105 150L145 145Z';
+ return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 320" fill="none" stroke="#e8d09a" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><circle cx="160" cy="160" r="135" fill="#b99a60" fill-opacity=".12" stroke-width="3"/><path d="'+d+'"/></svg>';
+}
 function giftaleAchievementArt(card){
  let theme=giftaleAchievementTheme(card);
+ if(!theme&&card.kind==='milestone')return giftaleMilestoneArt(card);
+ if(!theme&&card.kind==='title')return giftaleTitleArt(card);
  if(theme==='story')return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 320"><defs><radialGradient id="storySun"><stop stop-color="#fff7d4"/><stop offset="1" stop-color="#d8a84e" stop-opacity=".05"/></radialGradient></defs><circle cx="160" cy="125" r="118" fill="url(#storySun)"/><circle cx="160" cy="125" r="98" fill="none" stroke="#f5d68a" stroke-width="2"/><path d="M15 273 Q160 235 305 273 M40 284 Q160 254 280 284" fill="none" stroke="#d8b56a" stroke-width="3"/><path d="M160 268 Q148 203 160 125 M160 210 L90 147 M160 183 L229 120 M160 150 L125 74 M160 150 L190 67 M160 225 L245 178" fill="none" stroke="#eac778" stroke-width="12" stroke-linecap="round"/><g fill="#f5d68a" stroke="#fff0ba" stroke-width="2"><circle cx="88" cy="136" r="34"/><circle cx="122" cy="79" r="38"/><circle cx="190" cy="75" r="38"/><circle cx="229" cy="125" r="36"/><circle cx="244" cy="177" r="25"/><circle cx="160" cy="125" r="42"/></g><path d="M160 20 L166 35 L181 41 L166 47 L160 62 L154 47 L139 41 L154 35Z" fill="#fff8df"/></svg>';
  if(theme==='party'){
  let members=[playerAvatar(),...roster().slice(0,3).map(c=>c.appearance||avatarData(c.seed))];
@@ -55,7 +82,7 @@ function giftaleFileShareSupported(nav,file){
 function giftaleShareFileData(data,file){return {files:[file],text:data.text}}
 
 function giftaleShareOpen(data){
- let d=document.createElement('dialog');d.className='guide-dialog giftale-share-dialog';d.innerHTML='<h2 style="color:#79551f">冒険の記録を共有</h2><p class="muted">投稿は自動では行われません。画像と公開用テキストを確認してから共有できます。</p><div class="giftale-share-preview">画像を準備中…</div><button class="primary" style="color:#35291b!important;-webkit-text-fill-color:#35291b!important;background:#e8d09a!important;border-color:#b99a60!important" data-native disabled>画像付きでSNS共有（Xなど）</button><p class="muted" data-share-help role="status">画像を準備しています。</p><button data-save disabled>画像を保存</button><button data-x>Xで投稿文を開く（画像は手動添付）</button><button data-copy>投稿文をコピー</button><button data-close>閉じる</button>';
+ let d=document.createElement('dialog');d.className='guide-dialog giftale-share-dialog';d.innerHTML='<h2 style="color:var(--ink,#f0e4c9)">冒険の記録を共有</h2><p class="muted">投稿は自動では行われません。画像と公開用テキストを確認してから共有できます。</p><div class="giftale-share-preview">画像を準備中…</div><button class="primary" style="color:#35291b!important;-webkit-text-fill-color:#35291b!important;background:#e8d09a!important;border-color:#b99a60!important" data-native disabled>画像付きでSNS共有（Xなど）</button><p class="muted" data-share-help role="status">画像を準備しています。</p><button data-save disabled>画像を保存</button><button data-x>Xで投稿文を開く（画像は手動添付）</button><button data-copy>投稿文をコピー</button><button data-close>閉じる</button>';
  let preview=d.querySelector('.giftale-share-preview'),native=d.querySelector('[data-native]'),download=d.querySelector('[data-save]'),help=d.querySelector('[data-share-help]'),url='',file=null;
  d.querySelector('[data-x]').onclick=()=>window.open('https://twitter.com/intent/tweet?text='+encodeURIComponent(data.text),'_blank','noopener,noreferrer');
  d.querySelector('[data-copy]').onclick=async()=>{try{await navigator.clipboard.writeText(data.text);d.querySelector('[data-copy]').textContent='コピーしました'}catch{prompt('投稿文をコピーしてください',data.text)}};
@@ -71,9 +98,9 @@ function giftaleProfileShare(){
 }
 function giftaleMilestoneCard(id,first){
  if(!first)return null;let stage=endgameStage(id);
- if(stage?.type==='tower'&&stage.last%10===0)return {kind:'milestone',name:(stage.mode==='solo'?'ソロ塔':'共闘塔')+' '+stage.last+'F踏破',sub:'初回クリア',description:'新たな階層への挑戦を乗り越えた。',rare:true};
- if(stage?.type==='raid')return {kind:'milestone',name:'高難度探索 初回クリア',sub:'強敵への挑戦',description:'仲間とともに試練を乗り越えた。',rare:true};
- if(!stage&&id<endgameStoryCount&&(id+1)%3===0)return {kind:'milestone',name:id===endgameStoryCount-1?'物語クリア':'第'+((id+1)/3)+'章クリア',sub:'初回踏破',description:'自分の才能を見つける旅は続く。',rare:true};
+ if(stage?.type==='tower'&&stage.last%10===0)return {kind:'milestone',dungeonId:id,name:(stage.mode==='solo'?'ソロ塔':'共闘塔')+' '+stage.last+'F踏破',sub:'初回クリア',description:'新たな階層への挑戦を乗り越えた。',rare:true};
+ if(stage?.type==='raid')return {kind:'milestone',dungeonId:id,name:'高難度探索 初回クリア',sub:'強敵への挑戦',description:'仲間とともに試練を乗り越えた。',rare:true};
+ if(!stage&&id<endgameStoryCount&&(id+1)%3===0)return {kind:'milestone',dungeonId:id,name:id===endgameStoryCount-1?'物語クリア':'第'+((id+1)/3)+'章クリア',sub:'初回踏破',description:'自分の才能を見つける旅は続く。',rare:true};
  return null;
 }
 // Feedback is stored in the existing private cloud-save channel; no account tokens, URLs or stack traces are included.
