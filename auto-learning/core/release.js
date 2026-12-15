@@ -1,12 +1,12 @@
 function giftaleHosted(){return location.hostname==='develop.rpg-7gh.pages.dev'||giftaleBetaProduction()}
 function giftaleBetaProduction(){return ['rpg-7gh.pages.dev','giftale.games'].includes(location.hostname)}
-function giftaleBetaAccepted(){try{return localStorage.getItem('giftale-beta-terms-v1')==='accepted'}catch{return false}}
+function giftaleBetaAccepted(){try{return localStorage.getItem('giftale-beta-terms-v2')==='accepted'}catch{return false}}
 function giftaleBetaTrackingAllowed(){return giftaleHosted()&&(!giftaleBetaProduction()||giftaleBetaAccepted())}
 function giftaleBetaGate(next){
  if(!giftaleBetaProduction()||giftaleBetaAccepted())return true;
  if(document.querySelector('.giftale-beta-consent'))return false;
- let d=document.createElement('dialog');d.className='guide-dialog giftale-beta-consent';d.innerHTML='<h2 style="color:#79551f">Giftale βテスト版</h2><p>現在は無料のテスト版です。仕様変更・不具合・セーブの変更やリセットが発生する場合があります。</p><p>セーブ・プレイ状況・魔法使用状況・エラー件数・任意の不具合報告を、運営と品質改善のため記録します。Google連携は任意です。</p><p><a href="beta-info.html" target="_blank" rel="noopener">利用規約・プライバシーポリシー</a></p><button class="primary" style="color:#35291b!important;-webkit-text-fill-color:#35291b!important;background:#e8d09a!important;border-color:#b99a60!important" data-accept>規約を確認し、同意して続ける</button><button data-close>閉じる</button>';
- d.querySelector('[data-accept]').onclick=()=>{try{localStorage.setItem('giftale-beta-terms-v1','accepted')}catch{alert('端末の保存設定を確認してください');return}d.close();if(next)next()};
+ let d=document.createElement('dialog');d.className='guide-dialog giftale-beta-consent';d.innerHTML='<h2 style="color:#79551f">Giftale βテスト版</h2><p>現在は無料のテスト版です。仕様変更・不具合・セーブの変更やリセットが発生する場合があります。</p><p>セーブ・プレイ状況・魔法使用状況・エラー件数・任意の不具合報告を、運営と品質改善のため記録します。同意後は、流入元の分類と最終画面・到達段階も記録します。ゲーム開始前に匿名認証IDを発行する場合があります。Google連携は任意です。</p><p><a href="beta-info.html" target="_blank" rel="noopener">利用規約・プライバシーポリシー</a></p><button class="primary" style="color:#35291b!important;-webkit-text-fill-color:#35291b!important;background:#e8d09a!important;border-color:#b99a60!important" data-accept>規約を確認し、同意して続ける</button><button data-close>閉じる</button>';
+ d.querySelector('[data-accept]').onclick=()=>{try{localStorage.setItem('giftale-beta-terms-v2','accepted')}catch{alert('端末の保存設定を確認してください');return}d.close();if(next)next()};
  d.querySelector('[data-close]').onclick=()=>d.close();d.addEventListener('close',()=>d.remove());document.body.append(d);d.showModal();return false
 }
 function giftaleBetaInfoLink(){return giftaleBetaProduction()?'<div class="giftale-beta-footer"><strong>βテスト版・無料</strong><a href="beta-info.html" target="_blank" rel="noopener">利用規約・プライバシーポリシー</a></div>':''}
