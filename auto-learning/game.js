@@ -889,7 +889,7 @@ let l=p.learning;
 const table=(headers,rows)=>'<div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:12px;text-align:center"><thead><tr>'+headers.map(x=>'<th style="padding:5px;border-bottom:1px solid #b9a98a">'+x+'</th>').join('')+'</tr></thead><tbody>'+rows.map(row=>'<tr>'+row.map(x=>'<td style="padding:6px 3px;border-bottom:1px solid #ddd">'+x+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>';
 let sum=p.g.reduce((a,b)=>a+b,0),growth=p.g.map((x,i)=>[['HP','MP','魔力','防御力'][i],(100*x/sum).toFixed(1)+'%',(12*x/sum).toFixed(2)]);
 let h=panel('<h2>開発者情報（MVP専用）</h2><p>本番では非公開の内部数値です。</p>'+btn('ホームへ',"go('home')")+'<p>初期化すると現在の環境のキャラクターと抽選結果が削除されます。Google連携・フレンド関係は維持されます。</p>'+btn('クラウド含む初期化・新規抽選','resetGame()')+'<p>抽選シード：'+l.seed+'</p>');
-h+=panel('<h3>βテスト募集・広報</h3><p class="muted">スクリーンショットを選んで、X向けの募集投稿を作成します。投稿は手動です。</p>'+btn('β募集投稿を作る','giftaleBetaRecruitOpen()'));h+=devToolsPanel();let forecast=JSON.parse(JSON.stringify(l)),limit=Math.max(100,p.level+50);learningAdvance(forecast,limit);
+h+=panel('<h3>βテスト募集・広報</h3><p class="muted">スクリーンショットを選んで、X向けの募集投稿を作成します。投稿は手動です。</p>'+btn('β募集投稿を作る','giftaleBetaRecruitOpen()'));h+=devMarketingPanel();h+=devToolsPanel();let forecast=JSON.parse(JSON.stringify(l)),limit=Math.max(100,p.level+50);learningAdvance(forecast,limit);
 h+=panel('<h3>魔法習得予定</h3><p>Lv.'+limit+'までの習得予定。現在の抽選シードと習得ルールに基づきます。習得のないレベルは省略しています。</p>'+table(['習得Lv.','魔法名','属性・展開方式','予算','状態'],forecast.spells.map(s=>[s.level,esc(learnName(s,forecast)),esc(learnDef(s).name)+' / '+learnForms[s.form]+'系',s.budget,s.level<=p.level?'習得済み':'予定'])));
 const growthType=c=>{let names=['バランス型','個性型','特化型','極端型'],sum=c.g.reduce((a,b)=>a+b,0),max=Math.max(...c.g),ratio=max/sum,known=Number.isInteger(c.growthTier),tier=known?c.growthTier:ratio>=.65?3:ratio>=.45?2:c.g.every(v=>v>=.8&&v<=1.2)?0:1;return '<p>成長タイプ：<strong>'+names[tier]+'</strong>'+(known?'':'（成長配分からの推定）')+' / 最も高い適性：'+['HP','MP','魔力','防御力'][c.g.indexOf(max)]+'（'+(ratio*100).toFixed(1)+'%）</p>'};
 const growthRows=c=>{let total=c.g.reduce((a,b)=>a+b,0);return baseStatKeys.map((k,i)=>[['HP','MP','魔力','防御力'][i],c[k],c.g[i].toFixed(3),(100*c.g[i]/total).toFixed(1)+'%',(12*c.g[i]/total).toFixed(2)])};
@@ -900,8 +900,6 @@ const talent=v=>'<span style="color:'+(v>=90?'#21744a':v<30?'#a34b36':'inherit')
 for(let tier of ['basic','advanced','rare'])for(let [defs,active,label] of [[learningAttributes,l.active,'属性'],[learningArts,l.arts,'術式']]){let rows=defs.filter(a=>a.tier===tier&&a.id!=='@effectbuff'&&Array.isArray(l.talents[a.id])).map(a=>[esc(a.name),active.includes(a.id)?'○':'×',...l.talents[a.id].map(talent)]);h+=panel('<h3>'+({basic:'基本',advanced:'上位',rare:'希少'}[tier])+label+'</h3>'+table(['名称','適性','強度','空間','射程','効率'],rows))}
 h+=panel('<h3>属性・術式熟練度</h3>'+table(['名称','使用回数','倍率'],[...learningAttributes,...learningArts].filter(a=>l.active.includes(a.id)||l.arts.includes(a.id)).map(a=>{let u=p.uses[a.id]||0;return [esc(a.name),u,(1+.5*u/(u+50)).toFixed(3)+'倍']})));
 h+=panel('<h3>個別魔法熟練度・構築予算</h3>'+table(['魔法','予算','使用回数','倍率'],l.spells.map(s=>{let u=p.spellUses[s.id]||0;return [esc(learnName(s)),s.budget,u,(1+.5*u/(u+50)).toFixed(3)+'倍']})));
-h+=panel('<h3>ダンジョン・敵キャラクター一覧</h3><p>耐性は実際の戦闘で使用するダメージ倍率です。100%＝通常、0%＝無効、100%超＝弱点。特殊効果による補正は含みません。表は横にスクロールできます。</p>');
-for(let [di,d] of D.entries()){let rows=d[2].flatMap((floor,fi)=>floor.map(([name,hp,atk,pattern],ei)=>{let e={id:monsterId(name),name};return [String(fi+1)+'F',esc(name)+(fi===2&&ei===0?'（ボス）':''),hp,enemyAttack(name,atk),enemyRange(name),...learningAttributes.map(a=>{let i=['fire','water','wind','earth','thunder'].indexOf(a.id),v=resistance(e,i<0?a.id:String(i));return '<span style="color:'+(v>1?'#a34b36':v<1?'#21744a':'inherit')+';white-space:nowrap">'+Math.round(v*100)+'%</span>'})]}));h+=panel('<h3>第'+(di<6?'一':'二')+'章：'+esc(d[0])+' ★'+dungeonDisplayStars(di)+'</h3>'+table(['階','敵','HP','攻撃力','射程',...learningAttributes.map(a=>esc(a.name))],rows))}
 h+=panel('<h3>キャラクター生成テスト</h3>'+btn('再抽選','rerollGallery()')+avatarGallery());return h}
 
 function wardrobeOutfitItems(){return giftaleRecolorOutfits(giftaleAtelierOutfits(storyWardrobeOutfits([['冒険者服',0,'#344c78','#e1d4b5'],['白魔道士のローブ',1,'#ded9cb','#d7ad58'],['黒魔道士のローブ',1,'#35313f','#79628e'],['森の旅装',2,'#45634c','#b6b28a'],['赤の長衣',3,'#783c50','#d4b36c'],['砂漠の旅装',0,'#b58b53','#e7d5b3'],['星詠みのローブ',1,'#273b79','#e7c477'],['薔薇の魔道士服',1,'#923449','#efd7a7'],['月影の旅装',2,'#566178','#dce6ee'],['白銀の法衣',1,'#e7e8ed','#a5b8d5'],['紅蓮の鎧',0,'#873e43','#e3b56f'],['精霊の旅装',2,'#527d53','#b8d79d'],...endgameOutfits()]))) }
@@ -1085,4 +1083,66 @@ function giftaleReplayStory(ch){
  if(screen!=='dungeon'||endgameTab!=='story'||guideOpen)return;
  if(ch===5){if(partyManagementUnlocked())giftaleFinalScene(true);return}
  if(Number.isInteger(ch)&&ch>=2&&ch<=4&&roster().length>=ch-1)giftaleRecruitScene(ch,true);
+}
+
+
+// Developer marketing previews: no unlocks, rewards or progression changes.
+function devMarketingAllowed(){return MVP_DEBUG&&screen==='debug'&&!giftaleResetting&&!giftaleCloudConflict&&!guideOpen&&!guideQueue.length}
+function devMarketingOptions(list){return list.map(([id,label])=>'<option value="'+esc(String(id))+'">'+esc(String(label))+'</option>').join('')}
+function devMarketingMagicDefs(){return [...learningAttributes,...learningArts].filter(a=>!a.retired&&a.id!=='@effectbuff')}
+function devMarketingMilestones(){return D.map((_,i)=>[i,giftaleMilestoneCard(i,true)]).filter(x=>x[1])}
+function devMarketingPanel(){
+ const magic=devMarketingMagicDefs(),titles=[...titleLookup().values()],milestones=devMarketingMilestones();
+ const sel=(id,items)=>'<select id="'+id+'" style="width:100%">'+devMarketingOptions(items)+'</select>';
+ return panel('<h3>広報・素材撮影スタジオ</h3><p class="muted">演出をその場で再生。プレビューで才能・習得・称号・攻略実績は変更されません。撮影・共有は手動です。</p>'+
+ '<label>魔法・術式 '+sel('dev-marketing-magic',magic.map(a=>[a.id,a.name+' / '+({basic:'基本',advanced:'上位',rare:'希少'}[a.tier]||'')]))+'</label>'+btn('魔法習得ポップアップ',"devMarketingShow('magic')")+btn('エフェクト再生',"devMarketingShow('fx')")+
+ '<label>称号 '+sel('dev-marketing-title',titles.map(t=>[t.id,t.name]))+'</label>'+btn('称号獲得ポップアップ',"devMarketingShow('title')")+
+ '<label>クリア記念 '+sel('dev-marketing-milestone',milestones.map(([id,c])=>[id,c.name+' / '+D[id][0]]))+'</label>'+btn('クリア演出',"devMarketingShow('milestone')")+
+ '<label>ストーリー '+sel('dev-marketing-chapter',chapterTitles.map((n,i)=>[i+1,n]))+'</label>'+btn('章のストーリー',"devMarketingShow('chapter')")+
+ '<div class="row">'+[2,3,4].map(ch=>btn('仲間加入 '+ch+'章','devMarketingStory('+ch+')',roster().length<ch-1)).join('')+btn('終章の会話','devMarketingStory(5)',!partyManagementUnlocked())+'</div>'+
+ '<label>実際のゲーム画面 '+sel('dev-marketing-screen',[['home','ホーム'],['book','魔法書'],['dungeon','探索'],['dex','仲間']])+'</label>'+btn('画面を開く','devMarketingScreen()')+
+ '<p class="muted">iPhone/iPadではコントロールセンターの画面収録を開始してから演出を再生してください。PCではOS標準の録画を使用できます。実際のプレイは通常のセーブ・実績に反映されます。</p>'+
+ '<label>戦闘撮影（解放済みのストーリー探索） '+sel('dev-marketing-dungeon',D.slice(0,endgameStoryCount).map((d,i)=>[i,d[0]]).filter(([i])=>chapterAvailable(i)&&roster().length>=chapterSize(i)-1))+'</label>'+btn('戦闘を開始（開発環境）','devMarketingBattle()',!['develop.rpg-7gh.pages.dev','develop.giftale.games'].includes(location.hostname)));
+}
+function devMarketingCleanPreview(open){
+ if(!devMarketingAllowed())return;
+ let style=document.getElementById('dev-marketing-clean-style');
+ if(!style){style=document.createElement('style');style.id='dev-marketing-clean-style';style.textContent='body.dev-marketing-clean main,body.dev-marketing-clean #nav{visibility:hidden}body.dev-marketing-clean dialog::backdrop{background:rgba(15,23,42,.25)}';document.head.append(style)}
+ document.body.classList.add('dev-marketing-clean');
+ const cleanup=()=>document.body.classList.remove('dev-marketing-clean');
+ try{open();let d=[...document.querySelectorAll('dialog[open]')].at(-1);if(d)d.addEventListener('close',cleanup,{once:true});else cleanup()}catch(e){cleanup();alert('プレビューを表示できませんでした。');console.error(e)}
+}
+function devMarketingDialog(title,html){
+ const d=document.createElement('dialog');d.className='guide-dialog';d.style.width='min(92vw,480px)';
+ d.innerHTML='<h2>'+esc(title)+'</h2>'+html+'<button class="primary" data-dev-close>閉じる</button>';
+ d.querySelector('[data-dev-close]').onclick=()=>d.close();d.addEventListener('close',()=>d.remove(),{once:true});document.body.append(d);d.showModal();return d;
+}
+function devMarketingShow(kind){
+ if(!devMarketingAllowed())return;
+ const get=id=>document.getElementById('dev-marketing-'+id)?.value;
+ if(kind==='magic'||kind==='fx'){
+  const a=devMarketingMagicDefs().find(v=>v.id===get('magic'));if(!a)return;
+  if(kind==='fx'){devMarketingCleanPreview(()=>{
+   const d=devMarketingDialog(a.name+'の魔法','<div data-dev-fx style="display:grid;place-items:center;height:240px;background:radial-gradient(ellipse,#405064,#202936);border-radius:12px"></div><div class="row"><button data-replay>もう一度再生</button><button data-loop>連続再生：OFF</button></div>');
+   const box=d.querySelector('[data-dev-fx]');let timer=null;const play=()=>{box.innerHTML=giftaleFxSvg(a.id);const svg=box.querySelector('svg');if(svg){svg.style.width='180px';svg.style.height='180px';svg.style.animation='giftaleSymbolPulse .65s ease-out both'}};
+   d.querySelector('[data-replay]').onclick=play;d.querySelector('[data-loop]').onclick=e=>{if(timer){clearInterval(timer);timer=null}else{play();timer=setInterval(play,1000)}e.currentTarget.textContent='連続再生：'+(timer?'ON':'OFF')};d.addEventListener('close',()=>{if(timer)clearInterval(timer)},{once:true});play();
+  });return}
+  const spell=p.learning.spells.find(s=>s.core===a.id),card={kind:'magic',name:a.name+(a.id.startsWith('@')?'術式':'属性'),sub:spell?learnName(spell,p.learning):'',core:a.id,rare:a.tier==='rare',owner:giftalePlayerName(p.avatarName),description:giftaleMagicDescription(a)};
+  devMarketingCleanPreview(()=>giftaleCelebration('新しい魔法を習得！',[card]));return;
+ }
+ if(kind==='title'){
+  const t=titleLookup().get(get('title'));if(!t)return;
+  const card={kind:'title',titleId:t.id,name:t.name,owner:giftalePlayerName(p.avatarName),rare:t.min>=300||t.id.startsWith('bond-'),description:giftaleTitleDescription(t),sub:t.id.startsWith('bond-')?'冒険の証':'戦い方の証'};
+  devMarketingCleanPreview(()=>giftaleCelebration('称号獲得！',[card]));return;
+ }
+ if(kind==='milestone'){const id=Number(get('milestone')),card=devMarketingMilestones().find(x=>x[0]===id)?.[1];if(card)devMarketingCleanPreview(()=>giftaleCelebration('冒険の記念',[card]));return}
+ if(kind==='chapter'){const ch=Number(get('chapter'));if(ch>=1&&ch<=chapterTitles.length)devMarketingCleanPreview(()=>devMarketingDialog(ch===5?'終章':'第'+chapterNumbers[ch-1]+'章','<div class="chapter-story"><h2>'+esc(chapterTitles[ch-1])+'</h2><p>'+esc(chapterStories[ch-1])+'</p></div>'))}
+}
+function devMarketingStory(ch){if(!devMarketingAllowed())return;if(ch===5){if(partyManagementUnlocked())devMarketingCleanPreview(()=>giftaleFinalScene(true));return}if(ch>=2&&ch<=4&&roster().length>=ch-1)devMarketingCleanPreview(()=>giftaleRecruitScene(ch,true))}
+function devMarketingScreen(){if(!devMarketingAllowed())return;const s=document.getElementById('dev-marketing-screen')?.value;if(['home','book','dungeon','dex'].includes(s))go(s)}
+function devMarketingBattle(){
+ if(!devMarketingAllowed()||!['develop.rpg-7gh.pages.dev','develop.giftale.games'].includes(location.hostname))return;
+ const raw=document.getElementById('dev-marketing-dungeon')?.value;if(raw==null||raw==='')return;const id=Number(raw);
+ if(!Number.isInteger(id)||id<0||id>=endgameStoryCount||!chapterAvailable(id)||roster().length<chapterSize(id)-1||!p.learningDeck.length)return;
+ if(confirm('通常の開発用戦闘を開始します。プレイ状況は開発用セーブに反映されます。'))startBattleWithParty(id);
 }
