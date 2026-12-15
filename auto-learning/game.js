@@ -1,9 +1,19 @@
 const A=['火','水','風','土','雷'], S=['△','○','◇','□','☆'], F=[['高威力単体',1.25,1.4,0],['低燃費単体',1,.8,0],['安定範囲',.85,1.1,1],['安定単体',.85,1.05,0],['高威力範囲',1.35,1.8,1]], M=[[1,1],[1.4,1.5],[.9,.7],[1.2,1.1],[.6,.4],[2,2.8]];
 const names={'01':'蒸気','02':'爆発','03':'溶岩','04':'光','12':'氷','13':'植物','14':'霧','23':'砂','24':'嵐','34':'磁力','012':'熱波','013':'生命','014':'プラズマ','023':'灰燼','024':'太陽','034':'金属','123':'結晶','124':'吹雪','134':'毒','234':'重力'};
 const icons=['🔥','💧','🌪️','🪨','⚡'], compositeIcons={'01':'♨️','02':'💥','03':'🌋','04':'☀️','12':'❄️','13':'🌿','14':'🌫️','23':'🏜️','24':'⛈️','34':'🧲','012':'🌡️','013':'🌱','014':'🔆','023':'🌑','024':'🌞','034':'⚙️','123':'💎','124':'🌨️','134':'☠️','234':'🌀'}, iconFor=k=>compositeIcons[k]||icons[+k]||'?', name=k=>iconFor(k)+' '+(names[k]||A[+k]);
-const GIFTALE_RESTORE_KEY='giftale-oauth-pending-v2';
+const GIFTALE_RESTORE_KEY='giftale-oauth-pending-v2',GIFTALE_SWITCH_AUTH='giftale-switch-auth-v1';
+var giftaleSwitchClientInstance,giftaleAuthActionBusy;
+function giftaleAuthFlow(){try{const x=JSON.parse(localStorage.getItem(GIFTALE_RESTORE_KEY)||'null');return x&&typeof x==='object'?x:null}catch{return null}}
+function giftaleSetAuthFlow(flow){localStorage.setItem(GIFTALE_RESTORE_KEY,JSON.stringify(flow));sessionStorage.setItem('giftale-oauth-restore','1')}
+function giftaleClearSwitchSession(){giftaleSwitchClientInstance?.auth.stopAutoRefresh?.();localStorage.removeItem(GIFTALE_SWITCH_AUTH);localStorage.removeItem(GIFTALE_SWITCH_AUTH+'-code-verifier');giftaleSwitchClientInstance=null}
+function giftaleSwitchClient(){return giftaleSwitchClientInstance??=window.supabase.createClient(giftaleSupabaseUrl,giftaleSupabaseKey,{auth:{storageKey:GIFTALE_SWITCH_AUTH,autoRefreshToken:false,detectSessionInUrl:true}})}
+function giftaleGoogleIdentities(user){return (Array.isArray(user?.identities)?user.identities:[]).filter(x=>x?.provider==='google'&&typeof x.id==='string'&&x.id)}
+function giftaleAddedIdentity(user,flow){const ids=giftaleGoogleIdentities(user);if(user?.id!==flow?.sourceUser||!Array.isArray(flow.oldIds))return null;const added=ids.filter(x=>!flow.oldIds.includes(x.id));return added.length===1?added[0]:null}
+function giftaleAuthEmail(identity){return [identity?.identity_data?.email,identity?.email].find(x=>typeof x==='string'&&x.trim())?.trim()||'メールアドレス不明'}
+function giftaleRemoteAllowed(a,uid){return !!(a?.schemaVersion===1&&a.characters&&Object.values(a.characters).every(c=>validCharacter(c.progress))&&validCharacter(a.characters[a.activeCharacterId]?.progress)&&(!giftaleAccountOwner(a)||giftaleAccountOwner(a)===uid))}
+
 function giftaleRestorePending(){return !!(localStorage.getItem(GIFTALE_RESTORE_KEY)||sessionStorage.getItem('giftale-oauth-restore'))}
-function giftaleClearRestore(){localStorage.removeItem(GIFTALE_RESTORE_KEY);sessionStorage.removeItem('giftale-oauth-restore')}
+function giftaleClearRestore(){localStorage.removeItem(GIFTALE_RESTORE_KEY);sessionStorage.removeItem('giftale-oauth-restore');giftaleClearSwitchSession()}
 function giftaleAccountOwner(a){return typeof a?.account?.id==='string'&&a.account.id?a.account.id:null}
 function giftaleCharacterBinding(a,b){const ap=a?.characters?.[a.activeCharacterId]?.progress,bp=b?.characters?.[b.activeCharacterId]?.progress;return !!ap&&!!bp&&a.activeCharacterId===b.activeCharacterId&&String(ap.learning?.seed)===String(bp.learning?.seed)}
 function giftaleMarker(){try{return JSON.parse(localStorage.getItem('giftale-dev-cloud-marker')||'null')}catch{return null}}
@@ -11,18 +21,19 @@ function giftaleOwnerMatches(a,uid,marker){return !!uid&&giftaleAccountOwner(a)=
 function giftaleBindAccount(a,uid){a.account??={};a.account.id=uid;return a}
 function giftaleArchiveLocal(){const raw=localStorage.getItem(ACCOUNT_SAVE_KEY);if(raw){const key=ACCOUNT_SAVE_KEY+'-account-recovery-'+(giftaleMarker()?.user||'unknown')+'-'+Date.now();localStorage.setItem(key,raw)}}
 function giftaleInstallRemote(a,uid,revision){
- if(a?.schemaVersion!==1||!a.characters||!Object.values(a.characters).every(c=>validCharacter(c.progress))||!validCharacter(a.characters[a.activeCharacterId]?.progress))throw Error('invalid remote');
+ if(!giftaleRemoteAllowed(a,uid))throw Error('invalid remote');
  if(giftaleAccountOwner(a)&&giftaleAccountOwner(a)!==uid)throw Error('remote owner mismatch');
  giftaleArchiveLocal();giftaleResetting=true;giftaleCloudReady=false;giftaleCloudLastOK=false;clearTimeout(giftaleCloudTimer);clearTimeout(giftaleCloudRetryTimer);
  try{writeAccount(localStorage,giftaleBindAccount(a,uid));localStorage.setItem('giftale-dev-cloud-marker',JSON.stringify({user:uid,revision}));giftaleClearRestore();location.reload()}catch(e){giftaleResetting=false;giftaleCloudConflict=true;throw e}
 }
-function giftaleRestoreGate(message='Google認証後の冒険データを確認しています。'){
+function giftaleRestoreGate(message='Google認証後の冒険データを確認しています。',actions=[]){
  giftaleCloudReady=false;giftaleCloudLastOK=false;clearTimeout(giftaleCloudTimer);clearTimeout(giftaleCloudRetryTimer);giftaleSyncPaint();
- document.body.dataset.screen='intro';const app=document.getElementById('app');app.replaceChildren();
- const box=document.createElement('section');box.className='giftale-panel';const title=document.createElement('h2');title.textContent='冒険データの引き継ぎ';const p=document.createElement('p');p.textContent=message;box.append(title,p);
- const retry=document.createElement('button');retry.textContent='Googleアカウントを選び直す';retry.onclick=()=>giftaleGoogleRestore(true);box.append(retry);
+ document.body.dataset.screen='intro';const app=document.getElementById('app');app.replaceChildren();document.getElementById('nav').replaceChildren();document.getElementById('stats').replaceChildren();
+ const box=document.createElement('section');box.className='giftale-panel';const title=document.createElement('h2');title.textContent=giftaleAuthFlow()?.mode==='rebind'?'Google連携先の変更':giftaleAuthFlow()?.mode==='link'?'Googleアカウント連携':'冒険データの引き継ぎ';const p=document.createElement('p');p.textContent=message;box.append(title,p);
+ for(const [label,handler] of actions){const button=document.createElement('button');button.textContent=label;button.onclick=async()=>{if(giftaleAuthActionBusy)return;giftaleAuthActionBusy=true;for(const b of box.querySelectorAll('button'))b.disabled=true;try{await handler()}finally{giftaleAuthActionBusy=false;for(const b of box.querySelectorAll('button'))b.disabled=false}};box.append(button)}
  const link=document.createElement('a');link.href='./recovery.html';link.target='_blank';link.rel='noopener';link.textContent='端末のセーブを保護する';link.style.color='#e9cc8e';box.append(link);app.append(box);
 }
+
 const giftaleNewSave=localStorage.getItem(ACCOUNT_SAVE_KEY)===null&&localStorage.getItem(LEGACY_SAVE_KEY)===null;let accountSave;try{accountSave=readAccount(localStorage)}catch(error){if(typeof confirm!=='function'||!confirm('セーブデータを読み込めません。直前のバックアップから復旧しますか？'))throw error;accountSave=recoverAccount(localStorage)}let p=accountSave.characters[accountSave.activeCharacterId].progress;if(giftaleNewSave)p.giftaleIntro='concept';let screen='home', draft={attrs:[0],f:1,effect:'',mods:[0,0,0,0,0]}, count=1,result=null,b=null,filter='',target=0;
 for(let ch of Object.values(accountSave.characters)){migrateRecordIds(ch.progress);migrateSpellIds(ch.progress)}var giftaleResetting=false,giftaleResumeReady=false,giftaleFlowActive=false;const save=()=>{if(giftaleResetting||giftaleFlowActive||giftaleRestorePending())return;if(giftaleResumeReady){refreshLendBuild();accountSave.resume=giftaleCaptureResume();}try{writeAccount(localStorage,accountSave);giftaleLocalSaved=true;giftaleLocalFailed=false;giftaleCloudLastOK=false}catch(e){giftaleLocalFailed=true;giftaleSyncPaint();throw e}giftaleCloudSchedule()};save();
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -672,7 +683,7 @@ var giftalePlaySession,giftalePlayPoll,giftalePlayPaused=false;
 async function giftaleClaimPlay(session){let token=session.access_token.split('.')[1].replace(/-/g,'+').replace(/_/g,'/');let sid=JSON.parse(atob(token)).session_id;if(!sid)throw Error('session missing');let q=await giftaleCloudClient.from('giftale_play_sessions').upsert({user_id:session.user.id,session_id:sid});if(q.error)throw q.error;giftalePlaySession=sid;if(!giftalePlayPoll){giftalePlayPoll=setInterval(giftaleCheckPlay,5000);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')giftaleCheckPlay()})}}
 async function giftaleCheckPlay(){if(navigator.onLine===false||!giftalePlaySession||giftalePlayPaused||!giftaleCloudReady)return;try{let q=await giftaleCloudClient.from('giftale_play_sessions').select('session_id').eq('user_id',giftaleCloudUser).maybeSingle();if(q.error)throw q.error;if(q.data?.session_id!==giftalePlaySession)giftalePausePlay()}catch(e){console.warn('play session check failed',e)}}
 function giftalePausePlay(message='別の端末でプレイが開始されました。'){if(giftalePlayPaused)return;giftalePlayPaused=true;giftaleCloudConflict=true;giftaleCloudReady=false;giftaleSyncPaint();MVP_DEBUG=false;clearTimeout(giftaleCloudTimer);let d=document.createElement('dialog');d.className='guide-dialog';let h=document.createElement('h2');h.textContent=message;let t=document.createElement('p');t.textContent='この端末のプレイを停止しました。再開するとクラウドの最新データを読み込みます。未同期の進捗は反映されない場合があります。';let a=document.createElement('button');a.textContent='この端末でプレイを再開';a.onclick=async()=>{a.disabled=true;try{let {data,error}=await giftaleCloudClient.auth.getSession();if(error||!data.session)throw Error('session');await giftaleClaimPlay(data.session);let q=await giftaleCloudClient.from('giftale_saves').select('revision,payload').eq('user_id',data.session.user.id).single();if(q.error||!validCharacter(q.data?.payload?.characters?.[q.data.payload.activeCharacterId]?.progress))throw Error('save');if(data.session.user.id!==giftaleCloudUser||!giftaleCharacterBinding(accountSave,q.data.payload))throw Error('account mismatch');giftaleInstallRemote(q.data.payload,data.session.user.id,q.data.revision)}catch(e){alert('再開できません。通信を確認してください。');a.disabled=false}};d.append(h,t,a);d.addEventListener('cancel',e=>e.preventDefault());document.body.append(d);d.showModal()}
-function giftaleAuthClient(){return giftaleCloudClient??=window.supabase.createClient(giftaleSupabaseUrl,giftaleSupabaseKey,{auth:{storageKey:'giftale-dev-auth-v1'}})}
+function giftaleAuthClient(){return giftaleCloudClient??=window.supabase.createClient(giftaleSupabaseUrl,giftaleSupabaseKey,{auth:{storageKey:'giftale-dev-auth-v1',detectSessionInUrl:giftaleAuthFlow()?.mode!=='switch'}})}
 // Account protection reminders: once per selected milestone, account-wide.
 var giftaleLinkKnownUser,giftaleLinkKnownState;
 function giftaleLinkMilestone(id){return ({2:'chapter1',8:'chapter3',14:'final'})[id]||null}
@@ -680,7 +691,7 @@ function giftaleLinkUserState(user){
  if(!user?.id||!Array.isArray(user.identities))return 'unknown';
  return user.identities.some(x=>x.provider==='google')?'linked':'guest';
 }
-function giftaleLinkHomeLabel(){return giftaleLinkKnownUser===giftaleCloudUser&&giftaleLinkKnownState==='guest'?'未連携・冒険データを守る':giftaleLinkKnownUser===giftaleCloudUser&&giftaleLinkKnownState==='linked'?'Google連携済み':giftaleSyncStatus()}
+function giftaleLinkHomeLabel(){return giftaleLinkKnownUser===giftaleCloudUser&&giftaleLinkKnownState==='guest'?'未連携・冒険データを守る':giftaleLinkKnownUser===giftaleCloudUser&&giftaleLinkKnownState==='linked'?'Google連携済み':'連携状況を確認'}
 function giftaleLinkRememberUser(user){
  giftaleLinkKnownUser=user?.id;giftaleLinkKnownState=giftaleLinkUserState(user);
  const label=document.getElementById('giftale-account-link-status');if(label)label.textContent=giftaleLinkHomeLabel();
@@ -705,51 +716,128 @@ function giftaleLinkReminderDialog(d,title,milestone){
  (accountSave.linkReminderSeenV1??={})[milestone]=true;
  try{save()}catch(e){console.warn('Link reminder receipt could not be saved')}
 }
-async function giftaleLinkGoogle(button,other=null){
- button.disabled=true;if(other)other.disabled=true;
- try{
-  if(navigator.onLine===false||!giftaleCloudReady||giftaleCloudConflict||giftaleCloudBusy)throw Error('同期を確認してください');
-  const client=giftaleAuthClient(),{data,error}=await client.auth.getUser();
-  if(error||data.user?.id!==giftaleCloudUser)throw Error('アカウントを確認してください');
-  giftaleLinkRememberUser(data.user);
-  if(giftaleLinkKnownState==='linked'){button.textContent='Google連携済み';if(other)other.disabled=false;return}
-  if(giftaleLinkKnownState!=='guest')throw Error('アカウントを確認してください');
-  save();clearTimeout(giftaleCloudTimer);await giftaleCloudFlush();
-  if(!giftaleCloudLastOK)throw Error('保存できません');
-  const q=await client.auth.linkIdentity({provider:'google',options:{redirectTo:location.origin+'/'}});
-  if(q.error)throw q.error;
-  // Supabase redirects on success. Keep cancel available if the browser blocks navigation.
-  if(other)other.disabled=false;button.disabled=false;
- }catch(e){alert('連携できませんでした。通信状態や既存のGoogle連携を確認してください。');button.disabled=false;if(other)other.disabled=false}
+async function giftaleLinkGoogle(button,other=null){button.disabled=true;if(other)other.disabled=true;try{await giftaleBeginLink('link')}finally{button.disabled=false;if(other)other.disabled=false}}
+async function giftalePrepareAuthSource(){
+ const client=giftaleAuthClient(),{data,error}=await client.auth.getUser();if(error||!data.user||data.user.id!==giftaleCloudUser)throw Error('認証先が一致しません');
+ if(!giftaleCloudReady||giftaleCloudConflict||giftaleCloudBusy||giftaleRestorePending())throw Error('同期を確認してください');
+ save();clearTimeout(giftaleCloudTimer);await giftaleCloudFlush();
+ if(!giftaleCloudLastOK||!giftaleOwnerMatches(accountSave,data.user.id,giftaleMarker()))throw Error('保存できません');
+ const q=await client.from('giftale_saves').select('revision,payload').eq('user_id',data.user.id).maybeSingle();if(q.error||!q.data||!giftaleRemoteAllowed(q.data.payload,data.user.id)||!giftaleCharacterBinding(accountSave,q.data.payload))throw Error('元の冒険を確認できません');
+ return {client,user:data.user,revision:q.data.revision};
 }
+function giftaleStartAuthFlow(flow){giftaleArchiveLocal();giftaleSetAuthFlow(flow);giftaleRestoreGate();guideQueue.length=0;for(const d of document.querySelectorAll('dialog[open]'))d.close()}
+async function giftaleBeginLink(mode){
+ if(!giftaleBetaGate(()=>giftaleBeginLink(mode)))return;
+ try{
+  const {client,user,revision}=await giftalePrepareAuthSource(),ids=giftaleGoogleIdentities(user);
+  if(mode==='link'&&ids.length||mode==='rebind'&&!ids.length)throw Error('連携状況が変わりました');
+  if(mode==='rebind'&&!confirm('現在の冒険を維持したまま、未使用のGoogleアカウントに連携先を変更します。新しい連携の確認ができるまで古い連携は解除しません。続けますか？'))return;
+  giftaleStartAuthFlow({mode,sourceUser:user.id,sourceCharacter:accountSave.activeCharacterId,sourceRevision:revision,oldIds:ids.map(x=>x.id)});
+  const q=await client.auth.linkIdentity({provider:'google',options:{redirectTo:location.origin+'/',queryParams:{prompt:'select_account'}}});
+  if(q.error)throw q.error;
+ }catch(e){if(giftaleRestorePending())giftaleAuthFailure('連携を開始できませんでした。既に別の冒険に使われているGoogleアカウントは連携できません。');else alert('連携を開始できません。同期状況を確認してください。')}
+}
+
 function giftaleGoogleEmails(user){
  if(!Array.isArray(user?.identities))return [];
  return [...new Set(user.identities.filter(x=>x?.provider==='google').map(x=>[x.identity_data?.email,x.email].find(v=>typeof v==='string'&&v.trim())?.trim()).filter(Boolean))];
 }
-async function giftaleAccountDialog(){try{let client=giftaleAuthClient(),{data,error}=await client.auth.getUser();if(error||!data.user)throw error||Error('user missing');giftaleLinkRememberUser(data.user);let linked=giftaleLinkUserState(data.user)==='linked';let d=document.createElement('dialog');d.className='guide-dialog';let h=document.createElement('h2');h.textContent='アカウント連携';let t=document.createElement('p');t.textContent=linked?'Google連携済み。機種変更時はタイトル画面から引き継げます。':'ゲストアカウントです。Googleと連携すると機種変更やブラウザデータ消失時にも、保存済みの冒険を引き継げます。連携は任意です。';d.append(h,t);if(linked){const info=document.createElement('div');info.className='giftale-linked-email';const label=document.createElement('small');label.textContent='連携中のGoogleアカウント';info.append(label);const emails=giftaleGoogleEmails(data.user);for(const email of emails.length?emails:['メールアドレスを取得できませんでした']){const line=document.createElement('div');line.textContent=email;info.append(line)}d.append(info)}let c=document.createElement('button');c.textContent='閉じる';c.onclick=()=>d.close();if(!linked){let a=document.createElement('button');a.textContent='Googleアカウントと連携';a.onclick=()=>giftaleLinkGoogle(a,c);d.append(a)}else{let a=document.createElement('button');a.textContent='別のGoogleアカウントに切り替え';a.onclick=()=>giftaleGoogleRestore();d.append(a)}d.append(c);d.addEventListener('close',()=>d.remove());document.body.append(d);d.showModal()}catch(e){alert('アカウント情報を取得できません。通信を確認してください。')}}
+async function giftaleAccountDialog(){
+ try{
+  const client=giftaleAuthClient(),{data,error}=await client.auth.getUser();if(error||!data.user)throw error||Error('user missing');if(data.user.id!==giftaleCloudUser||!giftaleOwnerMatches(accountSave,data.user.id,giftaleMarker()))throw Error('owner mismatch');
+  giftaleLinkRememberUser(data.user);const linked=giftaleLinkUserState(data.user)==='linked',d=document.createElement('dialog');d.className='guide-dialog giftale-account-dialog';
+  const h=document.createElement('h2');h.textContent='アカウント連携';const t=document.createElement('p');t.textContent=linked?'Google連携済み':'未連携のゲストアカウントです。';d.append(h,t);
+  if(linked){const info=document.createElement('div');info.className='giftale-linked-email';const label=document.createElement('small');label.textContent='連携中のGoogleアカウント';info.append(label);for(const email of giftaleGoogleEmails(data.user)){const line=document.createElement('div');line.textContent=email;info.append(line)}if(!giftaleGoogleEmails(data.user).length)info.append(document.createTextNode('メールアドレスを取得できませんでした'));d.append(info)}
+  function option(label,desc,handler){const a=document.createElement('button');a.textContent=label;const s=document.createElement('small');s.textContent=desc;a.append(s);a.onclick=async()=>{if(giftaleAuthActionBusy)return;giftaleAuthActionBusy=true;for(const b of d.querySelectorAll('button'))b.disabled=true;try{await handler()}finally{giftaleAuthActionBusy=false;for(const b of d.querySelectorAll('button'))b.disabled=false}};d.append(a)}
+  option(linked?'連携先メールアドレスを変更':'今の冒険をGoogleに連携',linked?'現在の冒険はそのまま。未使用のGoogleアカウントに付け替えます。':'現在の冒険はそのまま。新しいGoogleアカウントに紐づけます。',()=>giftaleBeginLink(linked?'rebind':'link'));
+  option('別の冒険データに切り替え','別のGoogleアカウントに保存されている冒険を読み込みます。元のクラウドデータは残ります。',()=>giftaleGoogleRestore());
+  const c=document.createElement('button');c.textContent='閉じる';c.onclick=()=>d.close();d.append(c);d.addEventListener('cancel',e=>{if(giftaleAuthActionBusy)e.preventDefault()});d.addEventListener('close',()=>d.remove());document.body.append(d);d.showModal();
+ }catch(e){alert('アカウント情報を取得できません。同期状況を確認してください。')}
+}
 async function giftaleGoogleRestore(retry=false){
  if(!giftaleBetaGate(()=>giftaleGoogleRestore(retry)))return;
- try{const client=giftaleAuthClient();
- if(!retry&&!giftaleRestorePending()&&(!['concept','gender'].includes(p.giftaleIntro)||accountSave.startPending)){
-  const {data,error}=await client.auth.getUser();if(error||!data.user?.identities?.some(x=>x.provider==='google')){alert('現在の冒険を守るため、先にホームのアカウント設定からGoogle連携してください。');return}
-  if(!confirm('別のGoogleアカウントの冒険に切り替えますか？'))return;
-  if(!giftaleCloudReady||giftaleCloudConflict||giftaleCloudBusy)throw Error('同期未完了');
-  save();clearTimeout(giftaleCloudTimer);await giftaleCloudFlush();if(!giftaleCloudLastOK)throw Error('保存失敗');
- }
- localStorage.setItem(GIFTALE_RESTORE_KEY,'1');sessionStorage.setItem('giftale-oauth-restore','1');giftaleArchiveLocal();giftaleRestoreGate();
- for(const d of document.querySelectorAll('dialog[open]'))d.close();
- const q=await client.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.origin+'/',queryParams:{prompt:'select_account'}}});if(q.error)throw q.error;
- }catch(e){if(giftaleRestorePending())giftaleRestoreGate('Googleログインを開始できませんでした。選び直してください。');else alert('Googleログインを開始できませんでした。同期状態をご確認ください。')}
+ try{
+  let flow=giftaleAuthFlow();
+  if(!retry||flow?.mode!=='switch'){
+   const hasAdventure=!['concept','gender'].includes(p.giftaleIntro)||accountSave.startPending;
+   let sourceUser=null,sourceRevision=null,sourceCharacter=null,guest=false;
+   if(hasAdventure){
+    const prepared=await giftalePrepareAuthSource();sourceUser=prepared.user.id;sourceRevision=prepared.revision;sourceCharacter=accountSave.activeCharacterId;guest=giftaleGoogleIdentities(prepared.user).length===0;
+    if(!confirm(guest?'別のGoogleアカウントの冒険を読み込みます。現在のゲスト冒険はサーバーに残りますが、Google未連携のまま切り替えると後から戻れなくなる場合があります。先に連携することをおすすめします。続けますか？':'別のGoogleアカウントの冒険を読み込みます。現在の冒険はサーバーに保持されます。続けますか？'))return;
+   }
+   flow={mode:'switch',sourceUser,sourceRevision,sourceCharacter,guest};
+  }
+  giftaleClearSwitchSession();giftaleStartAuthFlow(flow);
+  const q=await giftaleSwitchClient().auth.signInWithOAuth({provider:'google',options:{redirectTo:location.origin+'/',queryParams:{prompt:'select_account'}}});if(q.error)throw q.error;
+ }catch(e){if(giftaleRestorePending())giftaleAuthFailure('Googleログインを開始できませんでした。');else alert('切り替えを開始できません。同期状況を確認してください。')}
+}
+async function giftaleReadAuthSave(client,uid){const q=await client.from('giftale_saves').select('revision,payload').eq('user_id',uid).maybeSingle();if(q.error)throw q.error;if(!q.data||!giftaleRemoteAllowed(q.data.payload,uid))throw Error('保存済みの冒険がありません');return q.data}
+function giftaleVerifySource(flow,user,row){return !!flow?.sourceUser&&user?.id===flow.sourceUser&&accountSave.activeCharacterId===flow.sourceCharacter&&giftaleCharacterBinding(accountSave,row.payload)&&(!giftaleAccountOwner(accountSave)||giftaleAccountOwner(accountSave)===user.id)}
+async function giftaleReturnOriginal(){
+ try{
+  const flow=giftaleAuthFlow();if(!flow)throw Error('no flow');
+  if(!flow.sourceUser&&flow.mode==='switch'){giftaleClearRestore();location.reload();return}
+  const client=giftaleAuthClient(),{data,error}=await client.auth.getUser();if(error||data.user?.id!==flow.sourceUser)throw Error('source authentication mismatch');
+  const row=await giftaleReadAuthSave(client,data.user.id);if(!giftaleVerifySource(flow,data.user,row))throw Error('source mismatch');
+  giftaleInstallRemote(row.payload,data.user.id,row.revision);
+ }catch(e){giftaleAuthFailure('元の冒険を安全に確認できません。端末のデータを保護して運営にご連絡ください。',false)}
+}
+function giftaleAuthFailure(message,allowReturn=true){
+ const flow=giftaleAuthFlow(),actions=[];
+ if(flow?.mode==='switch')actions.push(['別のGoogleアカウントを選ぶ',()=>giftaleGoogleRestore(true)]);
+ if(flow&&allowReturn)actions.push(['元の冒険に戻る',giftaleReturnOriginal]);
+ if(!flow)actions.push(['Googleアカウントを選び直す',async()=>{try{const client=giftaleAuthClient();const {error}=await client.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.origin+'/',queryParams:{prompt:'select_account'}}});if(error)throw error}catch(e){giftaleAuthFailure('Googleログインを開始できませんでした。')}}]);
+ giftaleRestoreGate(message+' サーバーの冒険データは変更していません。',actions);
+}
+async function giftaleCommitSwitch(flow,temp,uid){
+ // The destination is fetched again immediately before changing the main authentication session.
+ const {data:u,error:ue}=await temp.auth.getUser();if(ue||u.user?.id!==uid||u.user.is_anonymous)throw Error('destination changed');
+ const row=await giftaleReadAuthSave(temp,uid),same=giftaleCharacterBinding(accountSave,row.payload);
+ if(flow.sourceUser&&((flow.sourceUser===uid&&!same)||(flow.sourceUser!==uid&&same)))throw Error('character ownership mismatch');
+ const {data,error}=await temp.auth.getSession();if(error||data.session?.user?.id!==uid)throw Error('destination session mismatch');
+ const main=giftaleAuthClient(),s=await main.auth.setSession({access_token:data.session.access_token,refresh_token:data.session.refresh_token});
+ if(s.error||s.data.user?.id!==uid)throw Error('main session mismatch');
+ const verified=await main.auth.getUser();if(verified.error||verified.data.user?.id!==uid)throw Error('main verification failed');
+ giftaleInstallRemote(row.payload,uid,row.revision);
+}
+async function giftaleFinishRebind(flow,addedId){
+ try{
+  const client=giftaleAuthClient();let result=await client.auth.getUser();if(result.error||result.data.user?.id!==flow.sourceUser)throw Error('identity owner changed');
+  let row=await giftaleReadAuthSave(client,flow.sourceUser);if(!giftaleVerifySource(flow,result.data.user,row))throw Error('source save mismatch');
+  let added=giftaleAddedIdentity(result.data.user,flow);if(!added||added.id!==addedId)throw Error('new identity missing');
+  // Keep the verified replacement identity on every unlink operation.
+  for(const oldId of flow.oldIds){result=await client.auth.getUser();if(result.error||result.data.user?.id!==flow.sourceUser||!giftaleGoogleIdentities(result.data.user).some(x=>x.id===addedId))throw Error('replacement not verified');const old=giftaleGoogleIdentities(result.data.user).find(x=>x.id===oldId);if(!old)continue;const q=await client.auth.unlinkIdentity(old);if(q.error)throw q.error}
+  result=await client.auth.getUser();if(result.error||result.data.user?.id!==flow.sourceUser||!giftaleGoogleIdentities(result.data.user).some(x=>x.id===addedId)||giftaleGoogleIdentities(result.data.user).some(x=>flow.oldIds.includes(x.id)))throw Error('unlink incomplete');
+  row=await giftaleReadAuthSave(client,flow.sourceUser);if(!giftaleVerifySource(flow,result.data.user,row))throw Error('source save changed');
+  alert('連携先を変更しました。冒険データはそのままです。');giftaleInstallRemote(row.payload,flow.sourceUser,row.revision);
+ }catch(e){giftaleAuthFailure('連携先変更を完了できませんでした。新しい連携が追加されている場合があります。残っている連携は削除せず確認してください。');}
 }
 async function giftaleRestoreOAuth(){
  giftaleRestoreGate();
- try{const client=giftaleAuthClient(),{data,error}=await client.auth.getUser();if(error||!data.user||data.user.is_anonymous)throw Error('認証失敗');
- const uid=data.user.id,q=await client.from('giftale_saves').select('revision,payload').eq('user_id',uid).maybeSingle();if(q.error||!q.data)throw Error('復元データなし');
- const marker=giftaleMarker(),same=giftaleCharacterBinding(accountSave,q.data.payload);
- if(marker?.user&&((marker.user!==uid&&same)||(marker.user===uid&&!same)))throw Error('キャラクター所有者不一致');
- giftaleInstallRemote(q.data.payload,uid,q.data.revision);
- }catch(e){giftaleCloudConflict=true;giftaleRestoreGate('冒険データを安全に復元できませんでした。端末のデータは保持しています。アカウントを選び直すか、運営にご連絡ください。')}
+ const flow=giftaleAuthFlow();
+ try{
+  if(flow?.mode==='switch'){
+   const temp=giftaleSwitchClient(),{data,error}=await temp.auth.getUser();if(error||!data.user||data.user.is_anonymous||!giftaleGoogleIdentities(data.user).length)throw Error('destination authentication failed');
+   const uid=data.user.id,row=await giftaleReadAuthSave(temp,uid),same=giftaleCharacterBinding(accountSave,row.payload);
+   if(flow.sourceUser&&((flow.sourceUser===uid&&!same)||(flow.sourceUser!==uid&&same)))throw Error('character ownership mismatch');
+   const level=row.payload.characters[row.payload.activeCharacterId].progress.level;
+   giftaleRestoreGate('切り替え先：'+giftaleGoogleEmails(data.user).join('、')+' ／ Lv.'+level+'。この冒険を端末に読み込みますか？ 元のクラウドデータには上書きしません。',[['この冒険に切り替える',async()=>{try{await giftaleCommitSwitch(flow,temp,uid)}catch(e){giftaleAuthFailure('切り替えを完了できませんでした。')}}],['元の冒険に戻る',giftaleReturnOriginal]]);return;
+  }
+  const client=giftaleAuthClient(),{data,error}=await client.auth.getUser();if(error||!data.user)throw Error('認証失敗');
+  const uid=data.user.id,row=await giftaleReadAuthSave(client,uid);
+  if(flow?.mode==='link'||flow?.mode==='rebind'){
+   if(!giftaleVerifySource(flow,data.user,row))throw Error('source owner mismatch');
+   const added=giftaleAddedIdentity(data.user,flow);if(!added)throw Error('new identity missing');
+   if(flow.mode==='link'){alert('Google連携が完了しました。');giftaleInstallRemote(row.payload,uid,row.revision);return}
+   giftaleRestoreGate('新しい連携先：'+giftaleAuthEmail(added)+'。同じ冒険であることを確認しました。以前のGoogle連携を解除しますか？',[['連携先の変更を確定',()=>giftaleFinishRebind(flow,added.id)],['両方の連携を残して戻る',giftaleReturnOriginal]]);return;
+  }
+  if(data.user.is_anonymous)throw Error('legacy restore requires Google');
+  const marker=giftaleMarker(),same=giftaleCharacterBinding(accountSave,row.payload);
+  if(marker?.user&&((marker.user!==uid&&same)||(marker.user===uid&&!same)))throw Error('キャラクター所有者不一致');
+  giftaleRestoreGate('復元する冒険：Lv.'+row.payload.characters[row.payload.activeCharacterId].progress.level,[['この冒険を読み込む',()=>giftaleInstallRemote(row.payload,uid,row.revision)]]);
+ }catch(e){giftaleCloudConflict=true;giftaleAuthFailure(flow?.mode==='switch'?'切り替え先の保存済み冒険を確認できませんでした。未登録のGoogleアカウントには移行しません。':flow?'新しい連携を確認できませんでした。既に別の冒険に使われているGoogleアカウントには付け替えできません。':'冒険データを安全に復元できませんでした。')}
 }
+
 function achievementAdd(c,key,n=1){if(!c||!Number.isFinite(n)||n<0)return;c.achievementStats??={};let a=c.achievementStats.counters??={};a[key]=(a[key]||0)+n}
 function achievementMax(c,key,n){if(!c||!Number.isFinite(n)||n<0)return;c.achievementStats??={};let a=c.achievementStats.maxima??={};a[key]=Math.max(a[key]||0,n)}
 function giftaleRunCount(c,id,key){c.achievementStats??={};let a=c.achievementStats;a.dungeons??={};let d=a.dungeons[id]??={};d[key]=(d[key]||0)+1}

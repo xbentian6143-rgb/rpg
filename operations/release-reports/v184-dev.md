@@ -1,0 +1,4 @@
+# v184-dev
+- Selected title description inherits selected title foreground color.
+- Distinguish Google identity link/rebind from loading a separate adventure. Switch authenticates in temporary SDK session; read/validate destination save and confirm before installing session and local save. Unknown destination does not replace source session. Source guest warns about subsequent recovery. Link/rebind uses linkIdentity with same source UID and verified save; old identity removed only after verified new Google identity and explicit confirmation. Existing identity collision fails closed. No direct edits to auth.users or copying local payload to destination. 
+- Syntax checks and 10 helper/static assertions passed; browser OAuth, multiple Google identities, actual unlink, cancellation, and deploy remain unverified. Production unchanged.
