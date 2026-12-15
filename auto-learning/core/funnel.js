@@ -17,7 +17,7 @@ function giftaleFunnelPoint(current,step,done,battle,ids){
 let giftaleFunnelAuthPending=null,giftaleFunnelPending=null,giftaleFunnelBusy=false,giftaleFunnelLast='',giftaleFunnelObservedAt=0,giftaleFunnelRetryAt=0;
 const giftaleFunnelSourceAtEntry=giftaleFunnelSource(location.search,document.referrer);
 function giftaleFunnelObserve(force=false){
- if(navigator.onLine===false||!giftaleBetaTrackingAllowed()||sessionStorage.getItem('giftale-oauth-restore')||!window.supabase||giftaleResetting||giftaleCloudConflict)return;
+ if(navigator.onLine===false||!giftaleBetaTrackingAllowed()||(localStorage.getItem('giftale-oauth-pending-v2')||sessionStorage.getItem('giftale-oauth-restore'))||!window.supabase||giftaleResetting||giftaleCloudConflict)return;
  const point=giftaleFunnelPoint(screen,introStep,p.giftaleIntro==='done',b,dungeonIds);
  if(point.last_stage==='intro:title'&&!p.serverDrawVersion&&!giftaleCloudReady)return;
  const key=point.last_stage+':'+point.stage_rank;
@@ -37,7 +37,7 @@ async function giftaleFunnelFlush(){
    giftaleFunnelAuthPending=(async()=>{let x=await client.auth.getSession();if(x.error)throw x.error;if(!x.data.session)x=await client.auth.signInAnonymously();if(x.error)throw x.error;return x})();
    try{result=await giftaleFunnelAuthPending}finally{giftaleFunnelAuthPending=null}
   }else result=await client.auth.getSession();
-  if(result.error||!result.data.session||sessionStorage.getItem('giftale-oauth-restore'))return;
+  if(result.error||!result.data.session||(localStorage.getItem('giftale-oauth-pending-v2')||sessionStorage.getItem('giftale-oauth-restore')))return;
   const version=new URL(document.getElementById('giftale-game-script').src).searchParams.get('v')||'0';
   const q=await client.from('giftale_funnel').upsert({user_id:result.data.session.user.id,source:giftaleFunnelSourceAtEntry,...pending.point,version},{onConflict:'user_id'});
   if(q.error)throw q.error;
