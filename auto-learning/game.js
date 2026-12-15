@@ -573,13 +573,14 @@ async function giftaleCloudInit(force=false){
  try{
  if(location.hostname==='xbentian6143-rgb.github.io'||!window.supabase)return;if(sessionStorage.getItem('giftale-oauth-restore')){await giftaleRestoreOAuth();return}if(!force&&!giftaleNewSave&&['concept','gender'].includes(p.giftaleIntro))return;if(!force&&giftaleNewSave&&!localStorage.getItem('giftale-dev-auth-v1'))return;
  giftaleCloudClient??=window.supabase.createClient(giftaleSupabaseUrl,giftaleSupabaseKey,{auth:{storageKey:'giftale-dev-auth-v1'}});
+ if(giftaleFunnelAuthPending)await giftaleFunnelAuthPending.catch(()=>{});
  let {data,error}=await giftaleCloudClient.auth.getSession();if(error)throw error;
  if(!data.session){if(!force&&['concept','gender'].includes(p.giftaleIntro)&&!accountSave.startPending)return;let result=await giftaleCloudClient.auth.signInAnonymously();if(result.error)throw result.error;data=result.data}
  giftaleCloudUser=data.session.user.id;await giftaleClaimPlay(data.session);
  let q=await giftaleCloudClient.from('giftale_saves').select('revision,payload').eq('user_id',giftaleCloudUser).maybeSingle();if(q.error)throw q.error;
  let marker=JSON.parse(localStorage.getItem('giftale-dev-cloud-marker')||'null');
  if(q.data&&giftaleNewSave&&!force&&q.data.payload?.schemaVersion===1&&validCharacter(q.data.payload.characters?.[q.data.payload.activeCharacterId]?.progress)){localStorage.setItem(ACCOUNT_SAVE_KEY+'-pre-cloud-restore',JSON.stringify(accountSave));writeAccount(localStorage,q.data.payload);localStorage.setItem('giftale-dev-cloud-marker',JSON.stringify({user:giftaleCloudUser,revision:q.data.revision}));location.reload();return}if(q.data&&(!marker||marker.user!==giftaleCloudUser||marker.revision!==q.data.revision)){giftalePausePlay('別の端末の最新データがあります。');return}
- giftaleCloudRevision=q.data?.revision??0;if(!force&&!q.data&&['concept','gender'].includes(p.giftaleIntro))return;giftaleCloudReady=true;await giftaleRefreshDeveloperAccess();storeStart();if(!force)giftaleCloudSchedule();
+ giftaleCloudRevision=q.data?.revision??0;if(!force&&!q.data&&['concept','gender'].includes(p.giftaleIntro))return;giftaleCloudReady=true;giftaleFunnelObserve();await giftaleRefreshDeveloperAccess();storeStart();if(!force)giftaleCloudSchedule();
  }catch(e){giftaleReleaseError('cloud');console.warn('Cloud backup unavailable; local save retained',e)}
 }
 async function giftaleCloudFlush(){
@@ -618,6 +619,7 @@ function giftaleAnalyticsEvent(kind,id){
 }
 function giftaleAnalyticsScreen(){
  if(!giftaleBetaTrackingAllowed())return;
+ giftaleFunnelObserve();
  if(['concept','gender'].includes(p.giftaleIntro))return;
  const key=screen==='intro'?'intro:'+introStep:screen;
  const a=accountSave.analyticsV1??={milestones:{},runs:{},tutorial:{},screens:{}};

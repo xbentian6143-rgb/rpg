@@ -1,0 +1,9 @@
+# v176 development verification / 2026-12-15
+- DB: development only. Apply migrations in timestamp order before deploying code. Production not changed.
+- SQL transaction with synthetic users verified owner/current session save, revision jump rejection, malformed payload rejection, cross-user insert rejection, stale session update rejection and previous backup. Transaction rolled back.
+- Funnel SQL transaction verified insert/upsert, first source and maximum rank preservation, cross-user write/read rejection. Transaction rolled back.
+- Existing restrictive policies confirmed on both DBs; no policies removed.
+- Admin-only previous snapshot is one previous changed payload, not a disaster recovery backup. Account deletion cascades. Before production, verify storage capacity, full off-site backups and restore drill. Restore by admin only after account verification; preserve current payload before restoring; advance revision, invalidate prior play session and coordinate with user.
+- Funnel: counts consented anonymous/account IDs, not unique people. No pre-consent impressions or raw URLs. A best-effort write may be lost if page closes immediately; inactive last stage is a proxy, not exact abandonment. D1/D7/D30 based on existing saved play days, not visitor intent. Guest signup before selection may increase Auth usage; monitor quota and abuse. Do not enforce gameplay based on telemetry.
+- Release gate: execute JS tests, current browser smoke (title/consent, draw, save, OAuth, offline and two devices), low-end iOS/Android real-device tests and actual Cloudflare deployment check before main merge. No browser/device tests claimed here.
+- Rollback frontend commit if necessary. For DB rollback disable only new triggers after assessing current saves, retain backup table and data; do not delete snapshots.
