@@ -1,3 +1,3 @@
 Giftale development deployment check
-Version: v194-dev
+Version: v195-dev
 Environment: develop

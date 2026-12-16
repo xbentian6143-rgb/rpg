@@ -13,15 +13,8 @@ assert.equal(ctx.giftaleSpellWorkshopCreate({...progress,learning:{spells:spells
 progress.spellWorkshopV1=w;
 assert.equal(ctx.giftaleSpellWorkshopCreate(progress),null);
 assert.equal(ctx.giftaleSpellWorkshopState(progress),w);
-for(const [key,step] of [['viewed','view'],['equipped','equip'],['tuned','tune']]){
- assert.equal(ctx.giftaleSpellWorkshopStep(w),step);w[key]=true;
-}
-assert.equal(ctx.giftaleSpellWorkshopStep(w),'complete');
 w.dismissed=true;assert.equal(ctx.giftaleSpellWorkshopState(progress),null);
-const deck=spells.slice(0,6).map(s=>s.id),ids=spells.map(s=>s.id);
-assert.deepEqual(plain(ctx.giftaleBookSwappedDeck(deck,ids,'new1','base2')),['base0','base1','new1','base3','base4','base5']);
-assert.deepEqual(deck,['base0','base1','base2','base3','base4','base5']);
-for(const [d,i,o] of [[deck,'base0','base2'],[deck,'unknown','base2'],[deck,'new1','unknown'],[deck.slice(0,5),'new1','base2'],[[...deck.slice(0,5),'base0'],'new1','base2']])assert.equal(ctx.giftaleBookSwappedDeck(d,ids,i,o),null);
+// v195 replaces direct swap with ordinary equipment controls; the new deck-plan regression is in workshop-v195.cjs.
 const spell={id:'new1',level:2,budget:10,core:'fire',form:'basic',shape:'point',target:'enemy',stats:{strength:2,efficiency:1,range:0,area:0,duration:0}};
 const patch={},example=ctx.giftaleWorkshopTuneExample(spell,patch);
 assert.deepEqual(plain(example.patch),{delta:{strength:-1,efficiency:1}});
@@ -34,4 +27,4 @@ ctx.learningTuneSave(state,spell.id,example.patch);
 assert.equal(ctx.learningEffectiveSpell(state,spell.id).stats.efficiency,2);
 assert.equal(spell.stats.efficiency,1);
 assert.equal(ctx.giftaleWorkshopTuneExample({...spell,budget:0},{}),null);
-console.log('Workshop gating, progress, swap and draft tuning tests passed');
+console.log('Workshop gating and draft tuning tests passed');

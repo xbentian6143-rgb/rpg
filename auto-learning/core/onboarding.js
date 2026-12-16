@@ -39,13 +39,20 @@ function giftaleSpellWorkshopState(progress){
  if(!w||w.dismissed||!Array.isArray(w.spellIds)||!w.spellIds.some(id=>progress.learning?.spells?.some(s=>s.id===id)))return null;
  return w;
 }
-function giftaleSpellWorkshopStep(w){
- return !w?.viewed?'view':!w.equipped?'equip':!w.tuned?'tune':'complete';
-}
-// Atomic swap: no transient empty slot, duplicate spell, or unknown spell.
-function giftaleBookSwappedDeck(deck,ownedIds,incoming,outgoing){
- if(!Array.isArray(deck)||deck.length!==6||new Set(deck).size!==6||!deck.every(id=>ownedIds.includes(id))||!ownedIds.includes(incoming)||deck.includes(incoming)||!deck.includes(outgoing))return null;
- return deck.map(id=>id===outgoing?incoming:id);
+// Read the real deck and current spell performance; never mutate state to advance the guide.
+function giftaleWorkshopDeckPlan(progress,w,performance){
+ if(!w?.viewed)return {step:'view',ids:[]};
+ if(w.equipped&&w.tuned)return {step:'complete',ids:[]};
+ const deck=progress.learningDeck||[],spells=progress.learning?.spells||[],owned=new Set(spells.map(s=>s.id));
+ const learned=w.spellIds.filter(id=>owned.has(id)),equippedNew=learned.filter(id=>deck.includes(id));
+ const chosen=w.equipped?(equippedNew.includes(w.equippedId)?w.equippedId:equippedNew[0]):null;
+ if(chosen)return {step:'tune',ids:[chosen]};
+ const available=learned.filter(id=>!deck.includes(id));
+ if(!available.length&&equippedNew.length)return {step:'tune',ids:[equippedNew[0]]};
+ if(deck.length<6)return {step:'equip',ids:available};
+ const basics=['fire','water','wind','earth','thunder'].map(core=>spells.find(s=>s.core===core&&s.level===1&&s.form==='basic')).filter(s=>s&&deck.includes(s.id));
+ const scored=basics.map(s=>{const c=performance(s);return {id:s.id,ratio:c.damage/Math.max(0.000001,c.mp)}}).filter(x=>!Number.isNaN(x.ratio)).sort((a,b)=>a.ratio-b.ratio);
+ return scored.length?{step:'remove',ids:[scored[0].id],basic:true}:{step:'remove',ids:deck.filter(id=>owned.has(id)),basic:false};
 }
 // An optional, validated draft example. Never automatically save a tune.
 function giftaleWorkshopTuneExample(spell,patch){
