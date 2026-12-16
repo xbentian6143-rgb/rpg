@@ -476,13 +476,13 @@ function giftaleWorkshopSpotlightUpdate(){
   giftaleWorkshopSpotlightKey=key;
   targets[0].scrollIntoView({block:'center',inline:'nearest',behavior:'instant'});
  }
- const width=window.innerWidth,height=window.innerHeight,vv=window.visualViewport,top=Math.max(0,vv?.offsetTop||0),nav=document.getElementById('nav'),navRect=nav?.getBoundingClientRect();
+ const width=document.documentElement.clientWidth,height=document.documentElement.clientHeight,vv=window.visualViewport,top=Math.max(0,vv?.offsetTop||0),nav=document.getElementById('nav'),navRect=nav?.getBoundingClientRect();
  const bottom=Math.max(top+40,Math.min(height,(vv?.height||height)+top,navRect?.height?navRect.top:height)-5);
  const clip=(r,pad=4)=>({l:Math.max(2,r.left-pad),t:Math.max(top+2,r.top-pad),r:Math.min(width-2,r.right+pad),b:Math.min(bottom,r.bottom+pad)});
  const visible=targets.map(el=>({el,raw:el.getBoundingClientRect()})).map(x=>({...x,rect:clip(x.raw)})).filter(x=>x.rect.r-x.rect.l>10&&x.rect.b-x.rect.t>16);
  const current=visible.find(x=>x.raw.top>=top+4&&x.raw.bottom<=bottom)||visible[0];
  let root=document.getElementById('giftale-workshop-spotlight');
- if(!root){root=document.createElement('aside');root.id='giftale-workshop-spotlight';root.className='spell-spotlight';root.innerHTML='<svg class="spell-spotlight-shade" aria-hidden="true"><path class="spell-spotlight-mask" fill-rule="evenodd"></path><g class="spell-spotlight-rings"></g><path class="spell-spotlight-arrow"></path></svg><div class="spell-spotlight-bubble" role="status"><p></p><button type="button" class="spell-spotlight-skip" onclick="giftaleWorkshopDismiss()">案内を終了</button></div>';document.body.append(root)}
+ if(!root){root=document.createElement('aside');root.id='giftale-workshop-spotlight';root.className='spell-spotlight';root.innerHTML='<svg class="spell-spotlight-shade" aria-hidden="true" preserveAspectRatio="none"><path class="spell-spotlight-mask" fill-rule="evenodd"></path><g class="spell-spotlight-rings"></g><path class="spell-spotlight-arrow"></path></svg><div class="spell-spotlight-bubble" role="status"><p></p><button type="button" class="spell-spotlight-skip" onclick="giftaleWorkshopDismiss()">案内を終了</button></div>';document.body.append(root)}
  const name=id=>{const s=p.learning.spells.find(s=>s.id===id);return s?learnName(s,p.learning):'魔法'};
  const msg=plan.step==='remove'?(plan.basic?'基礎5属性の中で威力÷MPが最も低い「'+name(plan.ids[0])+'」を装備解除してみよう。':'装備中の魔法を1つ解除して、空き枠を作ろう。'):plan.step==='equip'?'空いた枠に、冒険で覚えた好きな魔法を1つ装備してみよう。':'装備した「'+name(plan.ids[0])+'」の改良を押してみよう。';
  const bubble=root.querySelector('.spell-spotlight-bubble'),message=bubble.querySelector('p');
@@ -506,14 +506,20 @@ function giftaleWorkshopSpotlightUpdate(){
  let y=top+12,above=false;
  if(current){
   const r=current.rect,h=bubble.offsetHeight,spaceAbove=r.t-top,spaceBelow=bottom-r.b;
-  above=spaceBelow<h+25&&spaceAbove>=spaceBelow;
-  y=above?r.t-h-18:r.b+18;y=Math.max(top+8,Math.min(bottom-h-3,y));
-  // Prefer the bubble below a card so its stats remain visible; the arrow points at the real button.
-  const targetX=Math.max(r.l+8,Math.min(r.r-8,horizontal+bubble.offsetWidth/2)),targetY=above?r.t-2:r.b+2;
-  const startX=Math.max(horizontal+15,Math.min(horizontal+bubble.offsetWidth-15,targetX)),startY=above?y+h:y;
-  const direction=above?1:-1;
-  if((above&&startY<targetY-5)||(!above&&startY>targetY+5))arrow.setAttribute('d','M'+startX+' '+startY+'L'+targetX+' '+targetY+'M'+(targetX-5)+' '+(targetY-7*direction)+'L'+targetX+' '+targetY+'L'+(targetX+5)+' '+(targetY-7*direction));
-  else arrow.setAttribute('d','');
+  const card=plan.step==='equip'?current.el.closest('.spell-book-card')?.getBoundingClientRect():null;
+  // If there's room, put the bubble before the spell card, not on another spell's details.
+  const beforeCard=card&&card.top-top>=h+25;
+  above=!!beforeCard||spaceBelow<h+25&&spaceAbove>=spaceBelow;
+  y=beforeCard?card.top-h-13:above?r.t-h-18:r.b+18;y=Math.max(top+8,Math.min(bottom-h-3,y));
+  if(beforeCard){
+   const targetX=r.l-2,targetY=(r.t+r.b)/2,rail=Math.max(3,card.left-6),startX=horizontal+13,startY=y+h;
+   arrow.setAttribute('d','M'+startX+' '+startY+'L'+rail+' '+(startY+8)+'V'+targetY+'H'+targetX+'M'+(targetX-6)+' '+(targetY-5)+'L'+targetX+' '+targetY+'L'+(targetX-6)+' '+(targetY+5));
+  }else{
+   const targetX=(r.l+r.r)/2,targetY=above?r.t-2:r.b+2;
+   const startX=Math.max(horizontal+15,Math.min(horizontal+bubble.offsetWidth-15,targetX)),startY=above?y+h:y,direction=above?1:-1;
+   if((above&&startY<targetY-5)||(!above&&startY>targetY+5))arrow.setAttribute('d','M'+startX+' '+startY+'L'+targetX+' '+targetY+'M'+(targetX-5)+' '+(targetY-7*direction)+'L'+targetX+' '+targetY+'L'+(targetX+5)+' '+(targetY-7*direction));
+   else arrow.setAttribute('d','');
+  }
  }else arrow.setAttribute('d','');
  bubble.style.top=y+'px';
 }
