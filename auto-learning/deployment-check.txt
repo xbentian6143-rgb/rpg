@@ -1,3 +1,4 @@
 Giftale deployment check
-Version: v202
-GA4 and Dawn story-clear reward
+Version: v203-dev
+Environment: develop
+Official X links and consent-gated click measurement

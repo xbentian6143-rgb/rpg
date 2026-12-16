@@ -11,6 +11,60 @@ function giftaleBetaGate(next){
 }
 function giftaleBetaInfoLink(){return giftaleHosted()?'<div class="giftale-beta-footer"><strong>βテスト版・無料</strong><a href="beta-info.html" target="_blank" rel="noopener">利用規約・プライバシーポリシー</a><button type="button" onclick="giftaleGAPreferences()">アクセス解析設定</button></div>':''}
 
+// Official X: optional links and consent-gated analytics. No follow verification.
+const giftaleOfficialXHandle='GiftaleGames';
+const giftaleOfficialXPlaces=['home','chapter1','story'];
+const giftaleOfficialXSent=new Set();
+let giftaleOfficialXObserver=null;
+function giftaleOfficialXUrl(){return 'https://x.com/'+giftaleOfficialXHandle}
+function giftaleOfficialXTrack(place,action){
+ if(!giftaleOfficialXPlaces.includes(place)||!['view','click'].includes(action))return false;
+ if(action==='click')giftaleOfficialXTrack(place,'view');
+ const key='official_x_'+place+'_'+action;
+ if(giftaleOfficialXSent.has(key))return true;
+ if(window.giftaleGAEvent?.(key)===true){giftaleOfficialXSent.add(key);return true}
+ return false
+}
+function giftaleOfficialXLink(place,label='公式Xを見る',preview=false){
+ if(!giftaleOfficialXPlaces.includes(place))return '';
+ return '<a class="giftale-official-x-link" href="'+giftaleOfficialXUrl()+'" target="_blank" rel="noopener noreferrer" '+(preview?'':'data-official-x="'+place+'" onclick="giftaleOfficialXTrack(\''+place+'\',\'click\')"')+'><span aria-hidden="true">𝕏</span> '+esc(label)+' <span aria-hidden="true">↗</span></a>'
+}
+function giftaleOfficialXWatch(){
+ giftaleOfficialXObserver?.disconnect();giftaleOfficialXObserver=null;
+ const nodes=document.querySelectorAll('[data-official-x]');if(!nodes.length||!('IntersectionObserver' in window))return;
+ giftaleOfficialXObserver=new IntersectionObserver(entries=>{
+  for(const entry of entries)if(entry.isIntersecting&&entry.intersectionRatio>=.5&&entry.target.isConnected){
+   if(giftaleOfficialXTrack(entry.target.dataset.officialX,'view'))giftaleOfficialXObserver?.unobserve(entry.target)
+  }
+ },{threshold:.5});
+ nodes.forEach(el=>giftaleOfficialXObserver.observe(el))
+}
+window.addEventListener('giftale-ga-consent-change',giftaleOfficialXWatch);
+function giftaleOfficialXHome(){
+ return '<section class="giftale-official-x-home"><div><strong>Giftale 公式X</strong><small>アップデートや開発のお知らせ</small></div>'+giftaleOfficialXLink('home')+'</section>'
+}
+function giftaleOfficialXPromptEligible(){
+ return giftaleBetaTrackingAllowed()&&!giftaleRestorePending()&&!giftaleResetting&&!accountSave.officialXPromptV1&&!!p.records?.[dungeonIds[2]]&&!p.records?.['world-tree']
+}
+function giftaleOfficialXPromptCheck(){
+ if(!giftaleOfficialXPromptEligible()||guideQueue.some(x=>x[1]?.officialXPrompt&&x[1].owner===accountSave))return;
+ queueGuide('冒険を楽しんでいただけていますか？',{officialXPrompt:true,owner:accountSave})
+}
+function giftaleOfficialXPromptPreview(){
+ if(MVP_DEBUG&&!giftaleBetaProduction())queueGuide('冒険を楽しんでいただけていますか？',{officialXPrompt:true,owner:accountSave,preview:true})
+}
+function giftaleOfficialXPromptDialog(d,body){
+ if(body.owner!==accountSave||(!body.preview&&!giftaleOfficialXPromptEligible())){showNextGuide();return}
+ d.className='guide-dialog giftale-official-x-dialog';
+ d.innerHTML='<div class="giftale-official-x-emblem" aria-hidden="true">𝕏</div><h2>冒険を楽しんでいただけていますか？</h2><p>Giftaleは現在、個人で開発を続けています。</p><p>公式Xでは、新コンテンツやアップデート情報をお届けしています。フォローして応援いただけると、開発の励みになります！</p>'+giftaleOfficialXLink('chapter1','公式Xを見る',!!body.preview)+'<button type="button" data-x-dismiss>今はしない</button>';
+ d.querySelector('[data-x-dismiss]').onclick=()=>d.close();
+ d.querySelector('.giftale-official-x-link').addEventListener('click',()=>setTimeout(()=>{if(d.open)d.close()},0));
+ d.addEventListener('close',()=>{d.remove();guideOpen=false;giftaleOfficialXWatch();showNextGuide()});
+ document.body.append(d);guideOpen=true;d.showModal();
+ if(!body.preview){accountSave.officialXPromptV1=true;save()}
+ giftaleOfficialXWatch()
+}
+
 // v153: explicit, user-initiated sharing and bounded release feedback. GA4 is separately opt-in via ga4.js.
 function giftaleShareUrl(){return 'https://giftale.games/'}
 function giftaleAchievementTheme(card){
@@ -57,7 +111,7 @@ function giftaleAchievementArt(card){
 }
 function giftaleSharePayload(title,card,art){
  let achievementTheme=giftaleAchievementTheme(card); art=achievementTheme?giftaleAchievementArt(card):art;
- return {title:String(title),name:String(card.name||''),sub:String(card.sub||''),description:String(card.description||''),owner:String(card.owner||''),achievementTheme,art:art||'',text:[title,card.name,card.sub,'#Giftale #ギフテイル',giftaleShareUrl()].filter(Boolean).join('\n')};
+ return {title:String(title),name:String(card.name||''),sub:String(card.sub||''),description:String(card.description||''),owner:String(card.owner||''),achievementTheme,art:art||'',text:[title,card.name,card.sub,'#Giftale #ギフテイル','@'+giftaleOfficialXHandle,giftaleShareUrl()].filter(Boolean).join('\n')};
 }
 function giftaleShareSvgImage(markup){
  let parsed=new DOMParser().parseFromString(markup,'text/html'),svg=parsed.querySelector('svg');
