@@ -115,14 +115,14 @@ function titleCatalog(){
   for(let style of titleStyles)for(let i=0;i<titleGrades.length;i++)out.push({id:'v4-'+prefix.id+'-'+style.id+'-'+i,name:prefix.name+'の'+style.names[i],min:Math.max(prefix.min,titleGrades[i])});
  }
  for(let d of titleSpecials)out.push({...d,id:'v4-special-'+d.id});
- for(let [id,name,min] of giftaleBondTitles)out.push({id:'bond-'+id,name,min});return titleCatalogCache=out;
+ for(let [id,name,min] of giftaleBondTitles)out.push({id:'bond-'+id,name,min});out.push({id:'beta-dawn-pioneer',name:'黎明の開拓者',min:5001,limited:true});return titleCatalogCache=out;
 }
 var titleLookupCache;
 function titleLookup(){return titleLookupCache??=new Map(titleCatalog().map(d=>[d.id,d]))}
 function titleMigrate(c){
  if(c.titleSchemaVersion===4)return false;
  // One-time dev rebalance: discard obsolete V3 titles, never change gameplay or cast records.
- c.titleUnlocked=[];c.titleEquipped='';c.titleSchemaVersion=4;return true;
+ c.titleUnlocked=c.dawnRewardV1?.earned?['beta-dawn-pioneer']:[];c.titleEquipped=c.titleUnlocked.includes(c.titleEquipped)?c.titleEquipped:'';c.titleSchemaVersion=4;return true;
 }
 function titleDiscoverFor(c){
  titleMigrate(c);
@@ -145,7 +145,7 @@ function titleDiscoverFor(c){
  let a=c.bondAchievements||{},f=Object.values(a.friends||{});for(let [id,ok] of [['story',a.story],['tower50',a.tower>=50],['tower100',a.tower>=100],['raids',a.raids?.length>=5],['friends',f.length>=10],['ally',f.some(n=>n>=100)]]){let key='bond-'+id;if(ok&&!owned.includes(key)){owned.push(key);messages.push(titleLookup().get(key).name)}}return messages;
 }
 function titleDiscover(){let cards=[];for(let c of [p,...roster()]){let before=new Set(c.titleSchemaVersion===4?c.titleUnlocked||[]:[]);titleDiscoverFor(c);for(let id of c.titleUnlocked||[]){if(before.has(id))continue;let t=titleLookup().get(id);if(t)cards.push({kind:'title',titleId:id,name:t.name,owner:c===p?giftalePlayerName(p.avatarName):c.name,rare:t.min>=300||id.startsWith('bond-'),description:giftaleTitleDescription(t),sub:id.startsWith('bond-')?'冒険の証':'戦い方の証'})}}return cards}
-function giftaleTitleDescription(t){let id=t.id,style=titleStyles.find(s=>id.startsWith('v4-intro-'+s.id)||new RegExp('-'+s.id+'-[012]$').test(id)),desc={single:'一撃を研ぎ澄まし、狙った敵を確実に仕留める',area:'広範囲の魔法で戦場を切り開く',balanced:'単体と範囲の魔法を戦況に応じて使い分ける',heavy:'強大な魔力で敵を圧倒する',control:'敵の行動を妨げ、戦況を操る',heal:'傷ついた仲間を癒し、命をつなぐ',guard:'防御の力で仲間を守る',support:'支援の魔法で仲間の力を引き出す',efficient:'限られた魔力を巧みに使いこなす',finish:'敵にとどめを刺し、勝利をつかむ',position:'位置を操り、戦場を自在に動かす'},special={'v4-special-sacrifice':'己の命を削りながらも魔法を使い続ける','v4-special-survivor':'窮地に立たされても勝利を諦めない','v4-special-mana':'魔力の流れを自在に操る','v4-special-ally-healer':'仲間の命を幾度も救う','v4-special-art-master':'多彩な術式で戦局を導く','bond-story':'最初の四人で世界樹の頂へ到達した','bond-tower50':'最初の四人で共鳴の塔50階を踏破した','bond-tower100':'最初の四人で共鳴の塔100階を踏破した','bond-raids':'最初の四人で五つの高難度探索を制した','bond-friends':'十人の異なるフレンドと勝利を分かち合った','bond-ally':'同じフレンドと百回の勝利を重ねた'};let prefix=titlePrefixes().find(x=>id.startsWith('v4-'+x.id+'-'));return (special[id]||(prefix?prefix.name+'の力を活かし、':'')+(desc[style?.id]||'魔法の道を歩み続ける'))+'者に贈られる称号。'}
+function giftaleTitleDescription(t){if(t.id==='beta-dawn-pioneer')return '黎明期の世界で、世界樹の頂に到達した冒険者だけに贈られるβテスト限定の称号。';let id=t.id,style=titleStyles.find(s=>id.startsWith('v4-intro-'+s.id)||new RegExp('-'+s.id+'-[012]$').test(id)),desc={single:'一撃を研ぎ澄まし、狙った敵を確実に仕留める',area:'広範囲の魔法で戦場を切り開く',balanced:'単体と範囲の魔法を戦況に応じて使い分ける',heavy:'強大な魔力で敵を圧倒する',control:'敵の行動を妨げ、戦況を操る',heal:'傷ついた仲間を癒し、命をつなぐ',guard:'防御の力で仲間を守る',support:'支援の魔法で仲間の力を引き出す',efficient:'限られた魔力を巧みに使いこなす',finish:'敵にとどめを刺し、勝利をつかむ',position:'位置を操り、戦場を自在に動かす'},special={'v4-special-sacrifice':'己の命を削りながらも魔法を使い続ける','v4-special-survivor':'窮地に立たされても勝利を諦めない','v4-special-mana':'魔力の流れを自在に操る','v4-special-ally-healer':'仲間の命を幾度も救う','v4-special-art-master':'多彩な術式で戦局を導く','bond-story':'最初の四人で世界樹の頂へ到達した','bond-tower50':'最初の四人で共鳴の塔50階を踏破した','bond-tower100':'最初の四人で共鳴の塔100階を踏破した','bond-raids':'最初の四人で五つの高難度探索を制した','bond-friends':'十人の異なるフレンドと勝利を分かち合った','bond-ally':'同じフレンドと百回の勝利を重ねた'};let prefix=titlePrefixes().find(x=>id.startsWith('v4-'+x.id+'-'));return (special[id]||(prefix?prefix.name+'の力を活かし、':'')+(desc[style?.id]||'魔法の道を歩み続ける'))+'者に贈られる称号。'}
 
 function titleName(c){if(c!==p&&!partyManagementUnlocked()){let t=(c.titleUnlocked||[]).map(id=>titleLookup().get(id)).filter(Boolean).sort((a,b)=>b.min-a.min)[0];return t?.name||''}return (c.titleUnlocked||[]).includes(c.titleEquipped)?titleLookup().get(c.titleEquipped)?.name||'':''}
 function giftaleTitledName(c){let name=titleName(c);return (name?'<span class="character-title">'+esc(name)+'</span> ':'')+'<span class="character-name">'+esc(c===p?giftalePlayerName(p.avatarName):c.name)+'</span>'}
