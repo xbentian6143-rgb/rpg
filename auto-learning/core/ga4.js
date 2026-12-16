@@ -2,7 +2,7 @@
 (function(){
 'use strict';
 const ID='G-YKP92GH191',KEY='giftale-ga4-consent-v1',PROD=location.hostname==='giftale.games',PREVIEW=location.hostname==='develop.rpg-7gh.pages.dev';
-const allowed=new Set(['game_start','character_start','initial_draw','tutorial_start','tutorial_complete','tutorial_loss','dungeon_attempt','dungeon_clear','dungeon_defeat','dungeon_retreat','spell_equip','spell_tune','story_clear']);
+const allowed=new Set(['game_start','character_start','initial_draw','tutorial_start','tutorial_complete','tutorial_loss','dungeon_attempt','dungeon_clear','dungeon_defeat','dungeon_retreat','spell_equip','spell_tune','story_clear','official_x_home_view','official_x_home_click','official_x_chapter1_view','official_x_chapter1_click','official_x_story_view','official_x_story_click']);
 let loaded=false,seen=new Set();
 function choice(){try{return localStorage.getItem(KEY)}catch{return null}}
 function safeUrl(){try{const u=new URL(location.href);return !u.hash&&![...u.searchParams.keys()].some(k=>/^(code|state|access_token|refresh_token|id_token|token|email|error|error_description)$/i.test(k))}catch{return false}}
@@ -31,7 +31,7 @@ function setChoice(value){
  try{localStorage.setItem(KEY,value)}catch{return}
  if(value==='yes'){if(loaded){window['ga-disable-'+ID]=false;tag()('consent','update',{analytics_storage:'granted'})}start()}
  else if(loaded){window['ga-disable-'+ID]=true;tag()('consent','update',{analytics_storage:'denied'})}
- document.getElementById('giftale-ga-preferences')?.remove();
+ document.getElementById('giftale-ga-preferences')?.remove();window.dispatchEvent(new Event('giftale-ga-consent-change'));
 }
 function preferences(){
  if(!PROD&&!PREVIEW)return;
@@ -46,7 +46,7 @@ function preferences(){
 }
 window.giftaleGAPreferences=preferences;
 window.giftaleGAEvent=function(name,dungeon){
- try{if(!allowed.has(name)||!start())return;const params={};if(typeof dungeon==='string'&&/^[a-z0-9-]{1,64}$/.test(dungeon))params.dungeon_id=dungeon;tag()('event',name,params)}catch{}
+ try{if(!allowed.has(name)||!start())return false;const params={};if(typeof dungeon==='string'&&/^[a-z0-9-]{1,64}$/.test(dungeon))params.dungeon_id=dungeon;tag()('event',name,params);return true}catch{return false}
 };
 window.giftaleGAMark=function(stage){
  const name=({concept:'game_start',character_start:'character_start',tutorial_start:'tutorial_start'})[stage];
