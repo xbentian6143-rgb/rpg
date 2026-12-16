@@ -27,3 +27,36 @@ function giftaleTutorialCoach(ch,b){
 function giftaleFirstAdventure(progress){
  return progress?.giftaleIntro==='done'&&!Object.values(progress.records||{}).some(Boolean);
 }
+
+// First-cave workshop is character-scoped. Existing cleared saves are not migrated.
+function giftaleSpellWorkshopCreate(progress){
+ if(progress.spellWorkshopV1||progress.records?.['grass-cave']||progress.giftaleIntro!=='done')return null;
+ const spellIds=(progress.learning?.spells||[]).filter(s=>s.level>1).map(s=>s.id);
+ return spellIds.length?{spellIds,viewed:false,equipped:false,tuned:false,dismissed:false}:null;
+}
+function giftaleSpellWorkshopState(progress){
+ const w=progress?.spellWorkshopV1;
+ if(!w||w.dismissed||!Array.isArray(w.spellIds)||!w.spellIds.some(id=>progress.learning?.spells?.some(s=>s.id===id)))return null;
+ return w;
+}
+function giftaleSpellWorkshopStep(w){
+ return !w?.viewed?'view':!w.equipped?'equip':!w.tuned?'tune':'complete';
+}
+// Atomic swap: no transient empty slot, duplicate spell, or unknown spell.
+function giftaleBookSwappedDeck(deck,ownedIds,incoming,outgoing){
+ if(!Array.isArray(deck)||deck.length!==6||new Set(deck).size!==6||!deck.every(id=>ownedIds.includes(id))||!ownedIds.includes(incoming)||deck.includes(incoming)||!deck.includes(outgoing))return null;
+ return deck.map(id=>id===outgoing?incoming:id);
+}
+// An optional, validated draft example. Never automatically save a tune.
+function giftaleWorkshopTuneExample(spell,patch){
+ const fields=learningTuneFields(spell);
+ if(!fields.includes('efficiency'))return null;
+ for(const from of ['strength','range','area','duration']){
+  if(!fields.includes(from))continue;
+  const next=JSON.parse(JSON.stringify(patch||{}));next.delta??={};
+  next.delta[from]=(next.delta[from]||0)-1;
+  next.delta.efficiency=(next.delta.efficiency||0)+1;
+  try{learningTunePreview(spell,next);return {patch:next,from}}catch{}
+ }
+ return null;
+}
