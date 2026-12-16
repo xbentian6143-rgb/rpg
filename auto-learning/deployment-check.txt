@@ -1,4 +1,4 @@
 Giftale deployment check
-Version: v203-dev
+Version: v204-dev
 Environment: develop
-Official X links and consent-gated click measurement
+Stripe sandbox checkout (requires restricted test key and webhook secret)
