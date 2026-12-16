@@ -473,13 +473,14 @@ function giftaleIntroSpotlightPlan(){
  const get=selector=>[...document.querySelectorAll(selector)].filter(el=>!el.disabled);
  const step=screen==='battle'?giftaleTutorialGuideStep(p,b,b?.tutorial&&b.phase==='magic'&&canCastSelected()):giftaleIntroEntryStep(p,screen);
  if(!step)return null;
- let targets=[],msg='',group=null,compact=false;
+ let targets=[],msg='',group=null,compact=false,preferred=null,variant='';
  if(step==='move'){
   group=document.querySelector('.battle-board');compact=true;
-  const reach=new Set(playerReach(b).map(v=>v.x+','+v.y));
+  const cells=playerReach(b),reach=new Set(cells.map(v=>v.x+','+v.y));
   targets=get('[data-tutorial-cell]').filter(el=>reach.has(el.dataset.tutorialCell));
+  const example=giftaleTutorialNearestCell(b,cells);if(example)preferred=targets.find(el=>el.dataset.tutorialCell===example.x+','+example.y);
   if(!targets.length){targets=get('.move-phase-actions button[onclick="skipMove()"]');group=null;}
-  msg=reach.size?'緑色のマスを選んで移動しよう。最大2マス移動できるよ。':'移動できるマスがない時は「移動しない」を押そう。';
+  msg=reach.size?'緑色のマスを選んで敵に近づこう。最大2マス移動できるよ。':'移動できるマスがない時は「移動しない」を押そう。';
  }else if(step==='spell'){
   targets=get('.battle-deck .battle-spell');group=document.querySelector('.battle-deck');compact=true;
   msg='装備している魔法から、使ってみたい魔法を選ぼう。';
@@ -487,7 +488,18 @@ function giftaleIntroSpotlightPlan(){
   group=document.querySelector('.battle-board');compact=true;
   targets=get('[data-tutorial-cell]').filter(el=>{const [x,y]=el.dataset.tutorialCell.split(',').map(Number);return giftaleCanCastAt({x,y})});
   msg='青い射程内のマスを選ぼう。オレンジ色が効果範囲だよ。';
-  if(!targets.length){targets=get('.battle-deck .battle-spell');group=document.querySelector('.battle-deck');msg='この魔法は今発動できないよ。別の魔法を選んでみよう。'}
+  if(!targets.length){targets=get('.battle-deck .battle-spell');group=document.querySelector('.battle-deck');msg='この魔法は今発動できないよ。別の魔法を選んでみよう。';variant='unusable'}
+  else {
+   const ch=battleChar(),attack=learningBattlePreview(ch,b,b.selected).c.attack;
+   if(attack){
+    preferred=targets.find(el=>{const [x,y]=el.dataset.tutorialCell.split(',').map(Number),{cells}=learningBattlePreview(ch,b,b.selected,{x,y});return b.enemies.some(e=>e.hp>0&&cells.some(v=>v.x===e.x&&v.y===e.y))});
+    if(!preferred){
+     targets=[...get('.battle-actions button[onclick="undoMove()"]'),...get('.battle-deck .battle-spell')];
+     group=null;preferred=targets[0];variant='out-of-range';
+     msg='敵まで届かないよ。移動取消で近づくか、別の魔法を選んでみよう。';
+    }
+   }
+  }
  }else if(step==='cast'){
   targets=get('.battle-actions button[onclick="cast(b.selected)"]');
   msg='オレンジ色の効果範囲を確認して「魔法発動」を押そう。';
@@ -497,7 +509,7 @@ function giftaleIntroSpotlightPlan(){
   targets=get('.giftale-dungeon-card button[onclick="start(0)"]');
   msg='最初のダンジョン「草原の洞窟」に挑戦してみよう。';
  }
- return targets.length?{step,targets,msg,key:'intro:'+step,group,compact,dismiss:'giftaleIntroGuideDismiss()'}:null;
+ return targets.length?{step,targets,msg,key:'intro:'+step+':'+variant,group,compact,preferred,dismiss:'giftaleIntroGuideDismiss()'}:null;
 }
 function giftaleWorkshopSpotlightUpdate(){
  if(document.querySelector('dialog[open]')){giftaleWorkshopSpotlightClear();return}
@@ -513,7 +525,7 @@ function giftaleWorkshopSpotlightUpdate(){
   }
  }
  if(!config){giftaleWorkshopSpotlightClear();giftaleWorkshopSpotlightKey='';return}
- const {step,targets,msg,key,group,compact,dismiss}=config;
+ const {step,targets,msg,key,group,compact,preferred,dismiss}=config;
  if(key!==giftaleWorkshopSpotlightKey){
   giftaleWorkshopSpotlightKey=key;
   (group||targets[0]).scrollIntoView({block:'center',inline:'nearest',behavior:'instant'});
@@ -553,10 +565,11 @@ function giftaleWorkshopSpotlightUpdate(){
  let y=top+12,above=false;
  if(current){
   let r=current.rect;const h=bubble.offsetHeight,gr=group?.getBoundingClientRect();
-  const beforeGroup=gr&&gr.top-top>=h+26,afterGroup=gr&&bottom-gr.bottom>=h+26;
+  const beforeGroup=gr&&gr.top-top>=h+16,afterGroup=gr&&bottom-gr.bottom>=h+20;
   if(beforeGroup)r=visible.reduce((a,z)=>z.rect.t<a.t?z.rect:a,r);
   else if(afterGroup)r=visible.reduce((a,z)=>z.rect.b>a.b?z.rect:a,r);
   const spaceAbove=r.t-top,spaceBelow=bottom-r.b;
+  const focused=visible.find(v=>v.el===preferred);
   const card=step==='equip'?current.el.closest('.spell-book-card')?.getBoundingClientRect():null;
   // If there's room, put the bubble before the spell card, not on another spell's details.
   const beforeCard=card&&card.top-top>=h+25;
@@ -566,7 +579,7 @@ function giftaleWorkshopSpotlightUpdate(){
    const targetX=r.l-2,targetY=(r.t+r.b)/2,rail=Math.max(3,card.left-6),startX=horizontal+13,startY=y+h;
    arrow.setAttribute('d','M'+startX+' '+startY+'L'+rail+' '+(startY+8)+'V'+targetY+'H'+targetX+'M'+(targetX-6)+' '+(targetY-5)+'L'+targetX+' '+targetY+'L'+(targetX-6)+' '+(targetY+5));
   }else{
-   const targetX=(r.l+r.r)/2,targetY=above?r.t-2:r.b+2;
+   const a=focused?.rect||r,targetX=(a.l+a.r)/2,targetY=above?a.t-2:a.b+2;
    const startX=Math.max(horizontal+15,Math.min(horizontal+bubble.offsetWidth-15,targetX)),startY=above?y+h:y,direction=above?1:-1;
    if((above&&startY<targetY-5)||(!above&&startY>targetY+5))arrow.setAttribute('d','M'+startX+' '+startY+'L'+targetX+' '+targetY+'M'+(targetX-5)+' '+(targetY-7*direction)+'L'+targetX+' '+targetY+'L'+(targetX+5)+' '+(targetY-7*direction));
    else arrow.setAttribute('d','');
@@ -574,7 +587,7 @@ function giftaleWorkshopSpotlightUpdate(){
  }else arrow.setAttribute('d','');
  bubble.style.top=y+'px';
 }
-window.addEventListener('scroll',giftaleWorkshopSpotlightSchedule,{passive:true});window.addEventListener('resize',giftaleWorkshopSpotlightSchedule);window.visualViewport?.addEventListener('resize',giftaleWorkshopSpotlightSchedule);window.visualViewport?.addEventListener('scroll',giftaleWorkshopSpotlightSchedule);document.addEventListener('close',giftaleWorkshopSpotlightSchedule,true);
+document.addEventListener('scroll',giftaleWorkshopSpotlightSchedule,{capture:true,passive:true});window.addEventListener('resize',giftaleWorkshopSpotlightSchedule);window.visualViewport?.addEventListener('resize',giftaleWorkshopSpotlightSchedule);window.visualViewport?.addEventListener('scroll',giftaleWorkshopSpotlightSchedule);document.addEventListener('close',giftaleWorkshopSpotlightSchedule,true);
 function giftaleBookContext(){let lend=screen==='friendLend'&&friendLendDraft,owner=lend?friendLendOwner():screen==='companionMagic'?roster()[joinedCompanionIndex]:p,build=owner===p?p:companionBuild(owner.seed,p.level);return {lend:!!lend,owner,build,deck:lend?friendLendDraft.deck:build.learningDeck,spells:build.learning.spells.filter(s=>!lend||friendLendable(s))}}
 function giftaleBookAction(name,id){return name+'('+esc(JSON.stringify(id))+')'}
 function giftaleBookToggle(id){

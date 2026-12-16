@@ -7,6 +7,13 @@ function giftaleTutorialGuideStep(progress,b,canCast){
  if(!flags.picked)return 'spell';
  return flags.aimed&&canCast?'cast':'aim';
 }
+// Point to a sensible example while keeping every legal choice available.
+function giftaleTutorialNearestCell(b,cells){
+ const enemies=b.enemies.filter(e=>e.hp>0);
+ if(!enemies.length||!cells.length)return null;
+ const d=v=>Math.min(...enemies.map(e=>Math.abs(v.x-e.x)+Math.abs(v.y-e.y)));
+ return cells.reduce((a,z)=>d(z)<d(a)?z:a);
+}
 function giftaleIntroEntryStep(progress,screen){
  if(progress?.introGuideV1?.dismissed||!giftaleFirstAdventure(progress)||(progress.achievementStats?.dungeons?.['grass-cave']?.attempts||0)>0)return null;
  return screen==='home'?'explore':screen==='dungeon'?'cave':null;

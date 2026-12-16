@@ -19,6 +19,7 @@ p.introGuideV1.dismissed=false;
 p.achievementStats={dungeons:{'grass-cave':{attempts:1}}};assert.equal(entry('home'),null);assert.equal(entry('dungeon'),null);
 delete p.achievementStats;p.records['grass-cave']={level:3};assert.equal(entry('home'),null);
 delete p.records['grass-cave'];delete p.introGuideV1;assert.equal(entry('dungeon'),'cave'); // old save before first dungeon
+assert.deepEqual(JSON.parse(JSON.stringify(ctx.giftaleTutorialNearestCell({enemies:[{x:3,y:2,hp:35}]},[{x:3,y:6},{x:3,y:3},{x:2,y:5}]))),{x:3,y:3});
 const game=fs.readFileSync('auto-learning/game.js','utf8');
 assert.ok(!game.includes('giftaleHint('));assert.ok(!game.includes('おすすめのマス'));assert.ok(game.includes('if(b.tutorial)giftaleIntroCastMark()'));
 assert.ok(game.includes("targets=get('.battle-deck .battle-spell')"));
