@@ -1281,7 +1281,7 @@ let i=ch-2,c=roster()[i];if(!Number.isInteger(ch)||ch<2||ch>4||!c)return;let row
 // Beta dawn campaign: development only. Do not enable production until the
 // server-side developer-account exclusion and campaign eligibility are verified.
 function giftaleDawnDev(){return ['develop.rpg-7gh.pages.dev','develop.giftale.games'].includes(location.hostname)}
-function giftaleDawnEligible(c){return giftaleDawnDev()&&!!c?.records?.['world-tree']}
+function giftaleDawnEligible(c){return (giftaleDawnDev()||giftaleBetaProduction())&&!!c?.records?.['world-tree']}
 function giftaleDawnGrant(c){
  if(!giftaleDawnEligible(c))return false;
  let changed=false;

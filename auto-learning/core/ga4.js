@@ -54,5 +54,5 @@ window.giftaleGAMark=function(stage){
 };
 function init(){if(!PROD&&!PREVIEW||!safeUrl())return;if(choice()==='yes')start();else if(choice()!=='no')preferences()}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
-window.addEventListener('storage',e=>{if(e.key!==KEY)return;if(choice()==='yes')start();else if(loaded){window['ga-disable-'+ID]=true;tag()('consent','update',{analytics_storage:'denied'})}});
+window.addEventListener('storage',e=>{if(e.key!==KEY)return;if(choice()==='yes'){if(loaded){window['ga-disable-'+ID]=false;tag()('consent','update',{analytics_storage:'granted'})}start()}else if(loaded){window['ga-disable-'+ID]=true;tag()('consent','update',{analytics_storage:'denied'})}});
 })();
