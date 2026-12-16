@@ -1,0 +1,7 @@
+# v193 development verification
+- Optional tutorial coaching recommends a reachable tile, an affordable damaging spell, a valid target and cast. Normal controls and checkpoint format remain compatible; no combat balance changes.
+- Tutorial help is inline; first-adventure CTA immediately starts Grass Cave (exploration list remains optional). No tutorial Google modal; eligible guests receive the first-dungeon-clear reminder instead. Existing tutorial reminder receipts suppress duplicates.
+- Consent-gated funnel records bounded stage names and first-touch HTTP(S) referrer hostname only. Existing unknown attribution is intentionally not retroactively guessed. No path, query, port, IP, or full URL is transmitted. Consent-less anonymous title-only views cannot be measured by the account funnel.
+- JST visit-day markers support D1/D3/D7 mature new-cohort calculations without counting continuously open pages at midnight. Older users without first-day marker excluded from new cohort.
+- Development migration: giftale_funnel_onboarding_referrer. Rollback-only synthetic RLS, first-source/hostname preservation, stage union, input validation, and legacy-client checks passed. Unit tests: funnel-v176, funnel-v193, local-save-v176, JS syntax.
+- No production schema or branch changes. Before promotion, apply the identical tracked migration to production only after authorization; verify actual deployed mobile flow, refresh/restore and real Google flow. Local Chromium executable unavailable; browser verification is separate from code push.
