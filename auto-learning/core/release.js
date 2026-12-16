@@ -9,9 +9,9 @@ function giftaleBetaGate(next){
  d.querySelector('[data-accept]').onclick=()=>{try{localStorage.setItem('giftale-beta-terms-v2','accepted')}catch{alert('端末の保存設定を確認してください');return}d.close();if(next)next()};
  d.querySelector('[data-close]').onclick=()=>d.close();d.addEventListener('close',()=>d.remove());document.body.append(d);d.showModal();return false
 }
-function giftaleBetaInfoLink(){return giftaleBetaProduction()?'<div class="giftale-beta-footer"><strong>βテスト版・無料</strong><a href="beta-info.html" target="_blank" rel="noopener">利用規約・プライバシーポリシー</a></div>':''}
+function giftaleBetaInfoLink(){return giftaleHosted()?'<div class="giftale-beta-footer"><strong>βテスト版・無料</strong><a href="beta-info.html" target="_blank" rel="noopener">利用規約・プライバシーポリシー</a><button type="button" onclick="giftaleGAPreferences()">アクセス解析設定</button></div>':''}
 
-// v153: explicit, user-initiated sharing and bounded release feedback. No external analytics SDK.
+// v153: explicit, user-initiated sharing and bounded release feedback. GA4 is separately opt-in via ga4.js.
 function giftaleShareUrl(){return 'https://giftale.games/'}
 function giftaleAchievementTheme(card){
  if(card.kind==='milestone'&&card.name==='物語クリア')return 'story';
