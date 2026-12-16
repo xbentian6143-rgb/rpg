@@ -1,0 +1,17 @@
+const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
+const ctx=vm.createContext({URL,URLSearchParams,location:{hostname:'develop.rpg-7gh.pages.dev',search:''},document:{referrer:'',addEventListener(){}},window:{addEventListener(){}}});
+vm.runInContext(fs.readFileSync('auto-learning/core/funnel.js','utf8'),ctx);
+for(const [url,want] of [['https://www.freem.ne.jp/game/walk/123?search=secret','freem.ne.jp'],['https://indie.gamewith.jp/articles/abc','indie.gamewith.jp'],['https://www.note.com/user/private','note.com'],['https://giftale.games/path',null],['https://develop.rpg-7gh.pages.dev/path',null],['https://127.0.0.1/path',null],['file:///test',null],['',null]])assert.equal(ctx.giftaleFunnelReferrerHost(url),want);
+assert.equal(ctx.giftaleFunnelPoint('intro','genderConfirm',false,null,[]).stage_rank,2);
+vm.runInContext(fs.readFileSync('auto-learning/core/onboarding.js','utf8'),ctx);
+const b={tutorial:true,phase:'move',pos:{x:3,y:5},deck:['fire'],selected:'fire',mp:10};
+assert.equal(ctx.giftaleTutorialGuideStep({},b,false),'move');
+b.phase='magic';
+assert.equal(ctx.giftaleTutorialGuideStep({},b,true),'spell');
+b.tutorialGuide={picked:true};assert.equal(ctx.giftaleTutorialGuideStep({},b,true),'aim');
+b.tutorialGuide.aimed=true;assert.equal(ctx.giftaleTutorialGuideStep({},b,true),'cast');
+assert.equal(ctx.giftaleTutorialGuideStep({},b,false),'aim');
+assert.equal(ctx.giftaleFirstAdventure({giftaleIntro:'done',records:{}}),true);
+assert.equal(ctx.giftaleFirstAdventure({giftaleIntro:'done',records:{'grass-cave':{count:1}}}),false);
+assert.equal(ctx.giftaleFirstAdventure({giftaleIntro:'reveal',records:{}}),false);
+console.log('17 assertions passed');
