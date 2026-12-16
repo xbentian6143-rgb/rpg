@@ -29,6 +29,7 @@ const giftaleFunnelSourceAtEntry=giftaleFunnelSource(location.search,document.re
 const giftaleFunnelHostAtEntry=giftaleFunnelReferrerHost(document.referrer);
 function giftaleFunnelMark(stage){
  if(!giftaleFunnelStages.includes(stage)||!giftaleBetaTrackingAllowed()||giftaleResetting||giftaleCloudConflict||giftaleRestorePending())return;
+ window.giftaleGAMark?.(stage);
  const a=accountSave.analyticsV1??={milestones:{},runs:{},tutorial:{},screens:{}};
  (a.onboarding??={})[stage]??=new Date().toISOString();
 }
