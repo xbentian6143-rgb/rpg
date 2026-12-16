@@ -61,3 +61,9 @@ function giftaleWorkshopTuneExample(spell,patch){
  }
  return null;
 }
+
+// Convert a control into scroll-content coordinates, clamping only at the overlay
+// boundary (never the viewport). Scrolling shifts both rect and origin by the same amount.
+function giftaleSpotlightLocalRect(rect,origin,width,height,pad=0){
+ return {l:Math.max(0,rect.left-origin.left-pad),t:Math.max(0,rect.top-origin.top-pad),r:Math.min(width,rect.right-origin.left+pad),b:Math.min(height,rect.bottom-origin.top+pad)};
+}
