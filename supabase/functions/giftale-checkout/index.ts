@@ -31,7 +31,8 @@ async function getSession(o:any){
  return stripe!.checkout.sessions.create({
   mode:"payment",ui_mode:"hosted_page",integration_identifier:"giftale_checkout_wmzbkqpt",
   line_items:[{price_data:{currency:"jpy",unit_amount:o.amount,product_data:{name:o.product_name}},quantity:1}],
-  adaptive_pricing:{enabled:false},client_reference_id:o.id,
+  // Giftale uses direct Stripe Payments and a fixed JPY price, not Managed Payments (MoR).
+  managed_payments:{enabled:false},adaptive_pricing:{enabled:false},client_reference_id:o.id,
   metadata:{giftale_order:o.id,giftale_uid:o.uid},
   payment_intent_data:{metadata:{giftale_order:o.id,giftale_uid:o.uid}},
   success_url:DEV+"/?giftale_checkout=return",cancel_url:DEV+"/?giftale_checkout=cancel"
