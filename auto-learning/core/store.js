@@ -30,17 +30,31 @@ async function storeStripeHistory(){
   let q=await storeStripeCall('status');await storeRefresh(true);storeCatalog=await storeRPC('catalog');
   let h=await storeStripeCall('history'),d=document.createElement('dialog');storeMessage='';d.className='guide-dialog';
   d.innerHTML='<h2>テスト購入履歴</h2>'+((h.orders||[]).map(o=>'<p>'+esc(o.product_name)+' / ¥'+Number(o.amount)+' / '+esc(storeStripeStatusLabel(o.status))+'</p>').join('')||'<p>購入履歴はありません。</p>')+(q.order?.status==='pending'?'<p>決済待ちの注文があります。</p>'+(q.url?'<button data-resume>決済を再開</button><button data-cancel>未完了注文を取り消す</button>':'<p>決済結果を確認中です。</p>'):'')+'<button data-close>閉じる</button>';
-  d.querySelector('[data-close]').onclick=()=>d.close();let resume=d.querySelector('[data-resume]');if(resume)resume.onclick=()=>storeStripeRedirect(q.url);
+  d.querySelector('[data-close]').onclick=()=>d.close();let resume=d.querySelector('[data-resume]');if(resume)resume.onclick=()=>storeStripeRedirect(q.url,q.order);
   let cancel=d.querySelector('[data-cancel]');if(cancel)cancel.onclick=async()=>{if(!confirm('未完了のテスト注文を取り消しますか？'))return;cancel.disabled=true;try{let r=await storeStripeCall('cancel',{order:q.order.id});storeMessage=storeStripeStatusLabel(r.order?.status);d.close();await storeOpen('shop')}catch(e){cancel.disabled=false;alert(e.message)}};
   d.addEventListener('close',()=>d.remove());document.body.append(d);d.showModal()
  }catch(e){storeMessage=e.message}finally{storeBusy=false;if(screen==='shop')render()}
 }
-function storeStripeRedirect(url){let u=new URL(url);if(u.protocol!=='https:'||u.hostname!=='checkout.stripe.com')throw Error('決済URLが不正です');location.assign(u.href)}
+function storeStripeRedirect(url,order){let u=new URL(url);if(u.protocol!=='https:'||u.hostname!=='checkout.stripe.com')throw Error('決済URLが不正です');if(order?.id)try{sessionStorage.setItem('giftale-stripe-return',JSON.stringify({id:order.id,uid:giftaleCloudUser}))}catch{}location.assign(u.href)}
+function storePurchaseComplete(order){
+ if(order?.status!=='paid'||screen!=='shop')return;
+ let x=storeCatalog.find(x=>x.id===order.product_id),theme=x?.kind==='theme',d=document.createElement('dialog');d.className='guide-dialog purchase-complete';
+ let art=x?(theme?storeThemePreview(x.asset,true):x.kind==='bundle'?avatarSVG(storeTryAppearance(x),true):wardrobePartSVG(playerAvatar(),x.kind,['legColor','shoeColor'].includes(x.kind)?x.asset:Number(x.asset))):'';
+ d.innerHTML='<div class="purchase-mark" aria-hidden="true">✓</div><h2>購入完了</h2>'+(art?'<div class="purchase-art">'+art+'</div>':'')+'<h3>'+esc(order.product_name)+'</h3><p class="muted">テスト決済 ¥'+Number(order.amount)+' ／ 入手済み</p><div class="purchase-actions">'+(x?'<button class="purchase-primary" data-wardrobe>'+(theme?'テーマ設定へ':'着せ替えへ')+'</button>':'')+'<button data-continue>買い物を続ける</button></div>';
+ d.querySelector('[data-continue]').onclick=()=>d.close();let goTo=d.querySelector('[data-wardrobe]');if(goTo)goTo.onclick=()=>{d.close();if(theme)go('themes');else playerAppearanceEdit()};
+ d.addEventListener('close',()=>d.remove());document.body.append(d);d.showModal()
+}
 async function storeStripeReturn(){
  if(storeCheckoutReturnHandled||!storeStripeDev()||!storeAvailable())return;
- let u=new URL(location.href);if(!['return','cancel'].includes(u.searchParams.get('giftale_checkout')))return;
+ let u=new URL(location.href),mode=u.searchParams.get('giftale_checkout');if(!['return','cancel'].includes(mode))return;
+ let saved;try{saved=JSON.parse(sessionStorage.getItem('giftale-stripe-return')||'null')}catch{}
+ let id=saved?.uid===giftaleCloudUser?saved.id:null;
  storeCheckoutReturnHandled=true;u.searchParams.delete('giftale_checkout');history.replaceState(null,'',u.href);
- await storeOpen('shop');await storeStripeHistory()
+ await storeOpen('shop');if(screen!=='shop')return;
+ if(!id){await storeStripeHistory();return}
+ storeBusy=true;let order;try{let q=await storeStripeCall('status',{order:id});await storeRefresh(true);storeCatalog=await storeRPC('catalog');order=q.order;storeMessage=order?.status==='paid'?'':mode==='cancel'?'決済画面から戻りました。購入履歴から再確認できます。':'決済状況：'+storeStripeStatusLabel(order?.status);try{sessionStorage.removeItem('giftale-stripe-return')}catch{}}
+ catch(e){storeMessage=e.message}finally{storeBusy=false;if(screen==='shop')render()}
+ if(mode==='return'&&order?.status==='paid')storePurchaseComplete(order)
 }
 function storeStart(){if(!storeEnabled())return;if(!storePoll){storePoll=setInterval(()=>{if(document.visibilityState==='visible')storeRefresh()},5000);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')storeRefresh()});window.addEventListener('online',storeRefresh)}storeRefresh();storeStripeReturn()}
 function storeDate(v){let d=new Date(v);return Number.isFinite(d.getTime())?d.toLocaleDateString('ja-JP',{timeZone:'Asia/Tokyo'}):''}
@@ -84,7 +98,7 @@ async function storeBuy(i){
  let price=Number(x.effective_price??x.price_yen);if(price<50){storeMessage='最低決済金額は50円です';storeDetailRender();return}
  if(!confirm(x.name+'をStripeでテスト購入しますか？ ¥'+price+'。実際の支払いは発生しません。'))return;
  storeBusy=true;if(storeDetailDialog)storeDetailRender();
- try{let q=await storeStripeCall('start',{product:x.id,expected_amount:price});if(q.url){storeStripeRedirect(q.url);return}await storeRefresh(true);storeCatalog=await storeRPC('catalog');storeMessage=storeStripeStatusLabel(q.order?.status)}
+ try{let q=await storeStripeCall('start',{product:x.id,expected_amount:price});if(q.url){storeStripeRedirect(q.url,q.order);return}await storeRefresh(true);storeCatalog=await storeRPC('catalog');storeMessage=storeStripeStatusLabel(q.order?.status)}
  catch(e){storeMessage=e.message}finally{storeBusy=false;if(screen==='shop')render()}
 }
 
