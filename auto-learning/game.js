@@ -26,11 +26,11 @@ async function giftaleArchiveLocal(){
  await giftaleStoreRecoveryCopies([{key,raw}]);
 }
 function giftaleAuthFailureCode(e,stage){return e?.name==='QuotaExceededError'||e?.name==='NS_ERROR_DOM_QUOTA_REACHED'?'端末の保存容量（'+stage+'）':stage}
-async function giftaleInstallRemote(a,uid,revision){
+async function giftaleInstallRemote(a,uid,revision,linkComplete=false){
  if(!giftaleRemoteAllowed(a,uid))throw Error('invalid remote');
  if(giftaleAccountOwner(a)&&giftaleAccountOwner(a)!==uid)throw Error('remote owner mismatch');
  await giftaleArchiveLocal();giftaleResetting=true;giftaleCloudReady=false;giftaleCloudLastOK=false;clearTimeout(giftaleCloudTimer);clearTimeout(giftaleCloudRetryTimer);
- try{const bound=giftaleBindAccount(a,uid);try{writeAccount(localStorage,bound)}catch(e){if(e?.name!=='QuotaExceededError'&&e?.name!=='NS_ERROR_DOM_QUOTA_REACHED')throw e;/* Source is already safely archived. Preserve any existing rolling backup and replace only the current save. */giftaleEnsureMemberIdentities(bound);localStorage.setItem(ACCOUNT_SAVE_KEY,JSON.stringify(bound))}localStorage.setItem('giftale-dev-cloud-marker',JSON.stringify({user:uid,revision}));giftaleClearRestore();location.reload()}catch(e){giftaleResetting=false;giftaleCloudConflict=true;throw e}
+ try{const bound=giftaleBindAccount(a,uid);try{writeAccount(localStorage,bound)}catch(e){if(e?.name!=='QuotaExceededError'&&e?.name!=='NS_ERROR_DOM_QUOTA_REACHED')throw e;/* Source is already safely archived. Preserve any existing rolling backup and replace only the current save. */giftaleEnsureMemberIdentities(bound);localStorage.setItem(ACCOUNT_SAVE_KEY,JSON.stringify(bound))}localStorage.setItem('giftale-dev-cloud-marker',JSON.stringify({user:uid,revision}));giftaleClearRestore();if(linkComplete&&!window.giftalePwa?.markLinkComplete(uid))alert('Google連携が完了しました。');location.reload()}catch(e){giftaleResetting=false;giftaleCloudConflict=true;throw e}
 }
 function giftaleRestoreGate(message='Google認証後の冒険データを確認しています。',actions=[]){
  if(!actions.length&&giftaleCloudConflict&&giftaleRestorePending()&&!giftaleAuthFlow())actions=[['Googleアカウントを選び直す',giftaleRecoverChoose]];
@@ -449,7 +449,7 @@ function giftaleFirstAdventureCard(){
 }
 
 function queueGuide(title,body){guideQueue.push([title,body]);if(!giftaleFlowActive&&(!b||b.done||!b.busy))showNextGuide()}
-function showNextGuide(){if(guideOpen||!guideQueue.length||!document.createElement)return;let [title,body]=guideQueue.shift(),d=document.createElement('dialog');giftaleAudio.guide(title);d.className='guide-dialog';if(body?.spellWorkshop){giftaleWorkshopClearDialog(d,title,body.message);return}if(body?.dungeonResult){giftaleDungeonResultDialog(d,title,body);return}if(body?.linkReminder){giftaleLinkReminderDialog(d,title,body.linkReminder);return}if(body?.officialXPrompt){giftaleOfficialXPromptDialog(d,body);return}if(body?.pioneerReview){pioneerReviewDialog(d,body);return}if(body?.dawnReward){giftaleDawnDialog(d,body);return}if(body?.scene){giftaleSceneDialog(d,title,body);return}if(body?.celebration){giftaleCelebrationDialog(d,title,body);return}let heading=document.createElement('h2');heading.textContent=title;let content=document.createElement(Array.isArray(body)?'ul':'p');if(Array.isArray(body)){content.className='guide-help-list';for(let item of body){let li=document.createElement('li');li.textContent=item;content.append(li)}}else content.textContent=body;let close=document.createElement('button');close.textContent='閉じる';close.className='primary';close.onclick=()=>d.close();d.append(heading,content,close);document.body.append(d);guideOpen=true;d.addEventListener('close',()=>{d.remove();guideOpen=false;showNextGuide()});d.showModal()}
+function showNextGuide(){if(guideOpen||!guideQueue.length||!document.createElement)return;let [title,body]=guideQueue.shift(),d=document.createElement('dialog');giftaleAudio.guide(title);d.className='guide-dialog';if(body?.spellWorkshop){giftaleWorkshopClearDialog(d,title,body.message);return}if(body?.dungeonResult){giftaleDungeonResultDialog(d,title,body);return}if(body?.linkReminder){giftaleLinkReminderDialog(d,title,body.linkReminder);return}if(body?.officialXPrompt){giftaleOfficialXPromptDialog(d,body);return}if(body?.pioneerReview){pioneerReviewDialog(d,body);return}if(body?.dawnReward){giftaleDawnDialog(d,body);return}if(body?.scene){giftaleSceneDialog(d,title,body);return}if(body?.celebration){giftaleCelebrationDialog(d,title,body);return}if(body?.pwaLinked){guideOpen=true;if(window.giftalePwa?.open(true,{afterLink:true,onClose:()=>{guideOpen=false;showNextGuide()}}))return;guideOpen=false;body='Googleアカウントとの連携が完了しました。冒険データを引き継げるようになりました。'}let heading=document.createElement('h2');heading.textContent=title;let content=document.createElement(Array.isArray(body)?'ul':'p');if(Array.isArray(body)){content.className='guide-help-list';for(let item of body){let li=document.createElement('li');li.textContent=item;content.append(li)}}else content.textContent=body;let close=document.createElement('button');close.textContent='閉じる';close.className='primary';close.onclick=()=>d.close();d.append(heading,content,close);document.body.append(d);guideOpen=true;d.addEventListener('close',()=>{d.remove();guideOpen=false;showNextGuide()});d.showModal()}
 function openHelp(){if(screen==='battle'&&b?.tutorial){queueGuide('操作・仕組み',['緑色のマスをタップすると最大2マス移動できます。','装備魔法を選び、青い射程内のマスを指定します。オレンジ色は効果範囲です。','魔法発動を押すか、指定した同じマスを素早く2回タップすると発動します。移動取消や待機もできます。']);return}if(helpText[screen])queueGuide('操作・仕組み',helpText[screen])}
 function firstGuide(){if(!helpText[screen]||screen==='debug')return;p.guideSeen??={};let key=screen==='battle'&&b?.tutorial?'tutorial':screen;if(!p.guideSeen[key]){p.guideSeen[key]=true;save();if(key==='tutorial'||key==='battle'&&b?.id===0&&giftaleFirstAdventure(p)&&p.guideSeen.tutorial||giftaleFirstAdventure(p)&&['home','dungeon'].includes(key)||giftaleSpellWorkshopState(p)&&['book','lab'].includes(key))return;openHelp()}}
 function giftaleCanCastAt(aim){
@@ -469,7 +469,7 @@ if(screen==='companionMagic')h=managementPicker('magic',roster()[joinedCompanion
 if(screen==='dungeon')h=giftaleWorkshopEntryCard()+explorationPage();if(screen==='story')h=chapterIntro();
 if(screen==='battle'){h=panel('<h2>'+(b.tutorial?'はじまりの訓練':D[b.id][0]+' · '+(endgameStage(b.id)?.type==='tower'?endgameStage(b.id).first+b.floor:b.floor+1)+'F')+' · TURN '+b.turn+' '+speedControl()+' <button class="compact-help" aria-label="操作・仕組み" onclick="openHelp()">?</button><button class="compact-help" aria-label="音量設定" onclick="giftaleAudio.open()">♪</button></h2>'+(b.party?partyPanel():'')+battleStage());if(b.done)h+=panel('<h2>'+(b.win?'攻略成功！':'探索終了')+'</h2>'+(b.win?'':'<p>経験値と熟練度は保持されます。</p>')+btn('探索一覧へ',"b=null;go('dungeon')"));else if(b.phase==='magic'){let live=b.enemies.filter(e=>e.hp>0);h+=panel('<div class="battle-deck-title">装備魔法 '+b.deck.length+'種</div><div class="battle-deck">'+b.deck.map((id,i)=>{let s=learnView(id),c=calc(s);return '<button class="battle-spell" style="outline:'+(b.selected===id?'2px solid gold':'none')+'" '+(!c||c.mp>b.mp||b.busy||!canPayHP(battleChar(),b,c)?'disabled ':'')+'onclick="pickGrid('+i+')"><span style="color:'+battleColors[s.attrs[0]]+'">'+learnIcon(s)+'</span><strong>'+esc(s.name)+'</strong><small>'+(c?(shapes[shapeOf(s)])+' / 射程 '+rangeOf(s)+'<br>'+(c.attack?'威力 '+c.d+' / ':'')+'MP '+c.mp+learnRecovery(c,battleChar(),true):'発動不可')+'</small></button>'}).join('')+'</div>');}h+=panel(giftaleFirstCaveUtilityPrompt()+'<div class="battle-utilities">'+btn('戦闘ログ','showBattleLog()')+btn('図鑑','giftaleBattleDexOpen()',b.busy||giftaleFlowActive||b.tutorial)+(b.done?'':btn('撤退','giftaleConfirmRetreat()',b.busy||giftaleFlowActive))+'</div>')}
 if(screen==='dex')h=companionPage();if(screen==='appearance')h=managementPicker('wardrobe',p)+appearancePage();if(screen==='companionAppearance')h=managementPicker('wardrobe',roster()[companionAppearanceDraft?.i])+companionAppearancePage();
-if(screen==='collection')h=giftaleCollectionPage();document.getElementById('app').innerHTML=h+(screen==='home'?giftaleOfficialXHome()+pioneerMugenHome()+giftaleBetaInfoLink():'');let newWardrobe=document.querySelector('.wardrobe-items');if(newWardrobe&&oldWardrobeTab===newWardrobe.dataset.tab&&oldWardrobeScreen===screen)newWardrobe.scrollTop=oldWardrobeScroll;giftaleOfficialXWatch();giftalePersistResume();giftalePostClearGuide();firstGuide();if(screen==='home'&&!giftaleFlowActive){giftaleDawnCheck();giftaleOfficialXPromptCheck();pioneerReviewPromptCheck();}giftaleWorkshopSpotlightSchedule();if(screen==='home'&&giftaleBetaProduction()&&!giftaleBetaAccepted()&&!giftaleBetaGate.shown){giftaleBetaGate.shown=true;giftaleBetaGate(()=>{giftaleAnalyticsScreen();save()})}}
+if(screen==='collection')h=giftaleCollectionPage();document.getElementById('app').innerHTML=h+(screen==='home'?giftaleOfficialXHome()+pioneerMugenHome()+giftaleBetaInfoLink()+(window.giftalePwa?.homeMarkup()||''):'');let newWardrobe=document.querySelector('.wardrobe-items');if(newWardrobe&&oldWardrobeTab===newWardrobe.dataset.tab&&oldWardrobeScreen===screen)newWardrobe.scrollTop=oldWardrobeScroll;giftaleOfficialXWatch();giftalePersistResume();giftalePostClearGuide();firstGuide();if(screen==='home'&&!giftaleFlowActive){giftaleDawnCheck();giftaleOfficialXPromptCheck();pioneerReviewPromptCheck();}giftaleWorkshopSpotlightSchedule();giftalePwaLinkCompleteCheck();if(screen==='home'&&giftaleBetaProduction()&&!giftaleBetaAccepted()&&!giftaleBetaGate.shown){giftaleBetaGate.shown=true;giftaleBetaGate(()=>{giftaleAnalyticsScreen();save()})}}
 const learnEffectNames={voidWeak:'耐性無効化',resonance:'共鳴',ccCooldown:'行動不能耐性',field:'持続ダメージ床',gravity:'重力',time:'時間',space:'空間',life:'生命',interrupt:'詠唱妨害',root:'拘束',cure:'治癒',supply:'魔力供給',teamboost:'戦意強化',teamguard:'集団防御',effectbuff:'効果強化',mpbuff:'消費軽減'};
 const learnShapeNames={point:'単点',line:'直線',fan:'扇形',square:'四角',cross:'十字',diamond:'ひし形',ring:'リング'};
 const learnForms={basic:'基礎',emission:'放出',area:'範囲',aura:'周囲',placement:'設置'};
@@ -699,8 +699,30 @@ function learnBookDeck(){let x=giftaleBookContext(),n=x.build;return panel('<div
 function learnBook(){let x=giftaleBookContext(),w=!x.lend&&x.owner===p?giftaleSpellWorkshopState(p):null;if(learnBookMode==='new'&&(!w?.viewed||w.equipped&&w.tuned))learnBookMode='all';if(learnBookMode==='new'&&w)return learnBookDeck()+'<h2>冒険で覚えた魔法</h2><div id="learn-book-results">'+learnBookRows()+'</div>';let defs=[...learningAttributes,...learningArts].filter(a=>x.spells.some(s=>s.core===a.id));if(learnBookCore!=='all'&&!defs.some(a=>a.id===learnBookCore))learnBookCore='all';return learnBookDeck()+panel('<h2>魔法を探す</h2>'+choices('属性・術式',[['all','すべて'],...defs.map(a=>[a.id,esc(a.name)])],learnBookCore,k=>"learnBookCore='"+k+"';render()")+choices('表示',[['all','すべて'],['deck','装備中のみ']],learnBookMode,k=>"learnBookMode='"+k+"';render()")+'<label>検索 <input id="learn-book-search" type="search" placeholder="魔法名・属性・形状" value="'+esc(learnBookQuery).replace(/"/g,'&quot;')+'" oninput="learnBookFilter(\'query\',this.value)" style="width:100%;box-sizing:border-box"></label>'+btn('絞り込み解除',"learnBookCore='all';learnBookMode='all';learnBookQuery='';render()"))+'<h2>習得済み魔法</h2><div id="learn-book-results">'+learnBookRows()+'</div>'}
 let learnEditId=null,learnPatch={};
 function learnEdit(id){learnEditId=id;learnPatch=JSON.parse(JSON.stringify(p.learning.tuning?.[id]||{}));go('lab')}
-function learnAdjust(k,d){learnPatch.delta??={};let v=(learnPatch.delta[k]||0)+d;learnPatch.delta[k]=v;render()}
-function learnShape(k){learnPatch.shape=k;render()}
+function giftaleWorkshopTrack(stage,repeat=false){
+ if(!giftaleBetaTrackingAllowed()||giftaleResetting||giftaleCloudConflict||giftaleRestorePending())return;
+ const analytics=accountSave.analyticsV1??={milestones:{},runs:{},tutorial:{},screens:{}};
+ if(giftaleWorkshopRecord(analytics,stage,new Date().toISOString(),repeat))try{save()}catch(e){console.warn('Workshop telemetry save deferred')}
+}
+function giftaleWorkshopGuideActive(spell){
+ const w=giftaleSpellWorkshopState(p),plan=w&&giftaleWorkshopPlan();
+ return !!(spell&&w?.viewed&&giftaleTutorialCompleteReady()&&!giftaleTuneReturn&&plan?.step==='tune'&&plan.ids.includes(spell.id));
+}
+function giftaleWorkshopGuided(spell){
+ return giftaleWorkshopGuideActive(spell)?giftaleWorkshopGuidedPlan(spell,p.learning.tuning?.[spell.id]||{},learnPatch):null;
+}
+function giftaleWorkshopGuidedAdjust(){
+ const spell=p.learning.spells.find(s=>s.id===learnEditId),plan=giftaleWorkshopGuided(spell);
+ if(!plan||plan.step==='review')return;
+ learnPatch=plan.step==='lower'?plan.down:plan.up;
+ giftaleWorkshopTrack(plan.step);render();
+}
+function giftaleWorkshopTrackManualError(){
+ if(!giftaleTutorialCompleteReady())return;
+ try{learningTunePreview(p.learning.spells.find(s=>s.id===learnEditId),learnPatch)}catch{giftaleWorkshopTrack('adjust_error',true)}
+}
+function learnAdjust(k,d){learnPatch.delta??={};let v=(learnPatch.delta[k]||0)+d;learnPatch.delta[k]=v;giftaleWorkshopTrackManualError();render()}
+function learnShape(k){learnPatch.shape=k;giftaleWorkshopTrackManualError();render()}
 function giftaleWorkshopDraftChanged(spell){
  if(!spell)return false;
  try{let before=learningEffectiveSpell(p.learning,spell.id),after=learningTunePreview(spell,learnPatch);return before.shape!==after.shape||JSON.stringify(before.stats)!==JSON.stringify(after.stats)||spell.shape!==after.shape||JSON.stringify(spell.stats)!==JSON.stringify(after.stats)}catch{return false}
@@ -711,10 +733,17 @@ function giftaleFinishWorkshop(){
  p.tutorialCompleteV2=true;learnBookMode='all';giftaleTuneReturn='';screen='book';
  titleMigrate(p);let owned=p.titleUnlocked??=[];if(!owned.includes('tutorial-original-traveler'))owned.push('tutorial-original-traveler');
 }
+function giftalePwaOpen(){window.giftalePwa?.open(giftaleLinkKnownUser===giftaleCloudUser&&giftaleLinkKnownState==='linked')}
+function giftalePwaLinkCompleteCheck(){
+ if(!giftaleCloudReady||giftaleCloudConflict||giftaleResetting||giftaleRestorePending()||giftaleFlowActive||['battle','intro'].includes(screen)||!giftaleCloudUser||giftaleLinkKnownUser!==giftaleCloudUser||giftaleLinkKnownState!=='linked')return;
+ if(window.giftalePwa?.takeLinkComplete(giftaleCloudUser))queueGuide('Google連携が完了しました！',{pwaLinked:true});
+}
 function learnCommit(){
  let before=learningEffectiveSpell(p.learning,learnEditId),eligible=giftaleTutorialCompleteReady();
- let after=learningTuneSave(p.learning,learnEditId,learnPatch),changed=before.shape!==after.shape||JSON.stringify(before.stats)!==JSON.stringify(after.stats),completed=eligible;
- if(completed)giftaleFinishWorkshop();
+ if(eligible)giftaleWorkshopTrack('save_attempt',true);
+ let after;try{after=learningTuneSave(p.learning,learnEditId,learnPatch)}catch(e){if(eligible)giftaleWorkshopTrack('save_error',true);queueGuide('改良を保存できませんでした。',giftaleTuneError(e));return}
+ let changed=before.shape!==after.shape||JSON.stringify(before.stats)!==JSON.stringify(after.stats),completed=eligible;
+ if(completed){giftaleFinishWorkshop();giftaleWorkshopTrack('saved')}
  achievementAdd(p,'magicTuneSaves');if(changed)window.giftaleGAEvent?.('spell_tune');save();render();if(!completed)queueGuide('改良を保存しました。',changed?'魔法の性能に反映されました。':'現在の性能を保存しました。');
  if(completed)giftaleCelebration('チュートリアル完了！',[{kind:'title',titleId:'tutorial-original-traveler',name:'原初の旅人',sub:'称号獲得！',description:'Giftaleの黎明期を共に歩んだ、原初のプレイヤーにのみ贈られるβテスト限定の称号。',color:'#e9bf70',rare:false}]);
  if(completed)queueGuide('さあ、あなただけの冒険へ！','これでチュートリアルは終了です。探索に出てレベルを上げ、新しい魔法を覚え、装備や改良で自分だけの戦い方を見つけましょう。そして次の探索へ。冒険を重ねるほど、あなたの個性が広がっていきます。');
@@ -725,11 +754,63 @@ function giftaleWorkshopExampleApply(){
  const spell=p.learning.spells.find(s=>s.id===learnEditId),w=giftaleSpellWorkshopState(p);if(!spell||!w||w.tuned||learnBookMode!=='new'||giftaleWorkshopPlan()?.step!=='tune'||!giftaleWorkshopPlan().ids.includes(learnEditId))return;
  const example=giftaleWorkshopTuneExample(spell,learnPatch);if(!example)return;learnPatch=example.patch;render();
 }
-function giftaleWorkshopLabTip(spell){
- const w=giftaleSpellWorkshopState(p);if(!w?.viewed||!giftaleTutorialCompleteReady()||learnBookMode!=='new'||giftaleWorkshopPlan()?.step!=='tune'||!giftaleWorkshopPlan().ids.includes(spell.id))return '';
- return giftaleInlineSpotlightPrompt('−と＋で魔法の性能を調整できるよ。強化する分だけ別の性能を下げよう。変更しなくてもOK！ 下の「改良を保存」を押してチュートリアルを終えよう。');
+const giftaleWorkshopFieldNames={strength:'効果強度',efficiency:'消費効率',range:'射程',area:'範囲',duration:'持続時間'};
+function giftaleTuneComparison(before,after,ch,error=''){
+ const val=v=>v===undefined||v===null?'—':esc(v);
+ const row=(label,key,lowerBetter=false)=>{
+  const x=before[key],y=after?.[key],changed=after&&x!==y,good=changed&&(lowerBetter?y<x:y>x);
+  return '<tr><th scope="row">'+label+'</th><td class="tune-old">'+val(x)+'</td><td class="tune-arrow" aria-hidden="true">→</td><td class="tune-new'+(changed?' '+(good?'tune-gain':'tune-loss'):'')+'">'+val(y)+'</td></tr>';
+ };
+ const a=learnRecovery(before,ch),z=after?learnRecovery(after,ch):'';
+ return '<section class="tune-comparison" data-workshop-summary aria-label="性能比較"><table><thead><tr><th scope="col">性能</th><th scope="col">改良前</th><th aria-hidden="true"></th><th scope="col">改良後</th></tr></thead><tbody>'+
+ (before.attack||after?.attack?row('威力','damage'):'')+row('消費MP','mp',true)+(before.hpCost||after?.hpCost?row('最大HP消費','hpCost',true):'')+row('射程','range')+row('範囲（マス）','tiles')+row('持続（ターン）','duration')+'</tbody></table>'+
+ (error?'<p class="tune-error" role="status">'+esc(error)+'</p>':'')+
+ (a||z?'<div class="tune-effects">'+(a===z?z:'<div><small>追加効果・改良前</small>'+a+'</div><div><small>追加効果・改良後</small>'+(after?z:'<p>—</p>')+'</div>')+'</div>':'')+'</section>';
 }
-function learnLab(){if(!learnEditId)return panel('<h2>改良する魔法を選択</h2>'+p.learning.spells.map(s=>btn(esc(learnName(s)),"learnEdit('"+s.id+"')")).join(''));let s=p.learning.spells.find(s=>s.id===learnEditId),c,error;try{c=learningPerformance(p.learning,learningTunePreview(s,learnPatch),p)}catch(e){error=giftaleTuneError(e)}return panel('<h2>'+esc(learnName(s))+'</h2><p class="muted">'+esc(learnMeta(s))+'</p><p>習得時の性能を基準に調整します。強化する分だけ別の性能を下げてください。</p>'+(Object.values(s.stats).every(v=>v===0)?'<p>初期ポイントが0でも、強度や効率を下げて他の性能を強化できます。</p>':'')+btn('魔法書に戻る','giftaleBookBack()')+giftaleWorkshopLabTip(s)+choices('形状',learningShape[s.form].map(k=>[k,learnShapeNames[k]]),learnPatch.shape||s.shape,k=>"learnShape('"+k+"')")+learningTuneFields(s).map(k=>'<p data-workshop-adjust>'+({strength:'効果強度',efficiency:'消費効率',range:'射程',area:'範囲',duration:'持続時間'}[k])+' '+btn('−',"learnAdjust('"+k+"',-1)")+' ' +((learnPatch.delta?.[k]||0)>0?'+':'')+(learnPatch.delta?.[k]||0)+' '+btn('＋',"learnAdjust('"+k+"',1)")+'</p>').join('')+'<p data-workshop-summary>'+(c?(c.attack?'威力 '+c.damage+' / ':'')+'消費MP '+c.mp+' / 射程 '+c.range+' / 範囲 '+c.tiles+' / 持続 '+c.duration+'ターン':esc(error))+'</p>'+(c?learnRecovery(c):'')+ '<div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;text-align:center;margin-top:12px">'+btn('改良を保存','learnCommit()',!c).replace('<button','<button data-workshop-save')+btn('初期性能に戻す','learnResetConfirm()')+'</div>')}
+function giftaleTuneAdjustRows(spell,patch,action){
+ return '<div class="tune-adjustments">'+learningTuneFields(spell).map(k=>{
+  const name=giftaleWorkshopFieldNames[k],n=patch.delta?.[k]||0;
+  return '<div class="tune-adjust-row" data-workshop-adjust><span class="tune-field">'+esc(name)+'</span><div class="tune-stepper"><button type="button" aria-label="'+esc(name)+'を1下げる" onclick="'+action+"('"+k+"',-1)"+'">−</button><output aria-label="'+esc(name)+'の調整値" class="'+(n?'tune-delta':'')+'">'+(n>0?'+':'')+n+'</output><button type="button" aria-label="'+esc(name)+'を1上げる" onclick="'+action+"('"+k+"',1)"+'">＋</button></div></div>';
+ }).join('')+'</div>';
+}
+function giftaleTuneEditor(spell,patch,owner,adjust,shape,commit,reset,tip=''){
+ const before=learningPerformance(owner.learning,learningEffectiveSpell(owner.learning,spell.id),owner);let after,error;
+ try{after=learningPerformance(owner.learning,learningTunePreview(spell,patch),owner)}catch(e){error=giftaleTuneError(e)}
+ const forms=learningShape[spell.form];
+ return panel('<div class="tune-editor"><div class="tune-heading"><div><h2>'+esc(learnName(spell,owner.learning))+'</h2><p class="muted">'+esc(learnMeta(spell))+'</p></div>'+btn('魔法書に戻る','giftaleBookBack()')+'</div>'+
+ tip+giftaleTuneComparison(before,after,owner,error)+'<h3 class="tune-section-heading">性能の調整</h3><p class="tune-hint">強化する分だけ、別の性能を下げてください。</p>'+giftaleTuneAdjustRows(spell,patch,adjust)+
+ (forms.length>1?'<div class="tune-shapes">'+choices('形状',forms.map(k=>[k,learnShapeNames[k]]),patch.shape||spell.shape,k=>shape+"('"+k+"')")+'</div>':'')+
+ '<div class="tune-actions">'+btn('初期性能に戻す',reset)+('<button type="button" class="primary" data-workshop-save '+(!after?'disabled ':'')+'onclick="'+commit+'">改良を保存</button>')+'</div></div>');
+}
+
+function giftaleWorkshopGuidedLab(spell,plan){
+ const name=k=>giftaleWorkshopFieldNames[k],base=learningEffectiveSpell(p.learning,spell.id),current=learningTunePreview(spell,learnPatch);
+ const a=learningPerformance(p.learning,base,p),z=learningPerformance(p.learning,current,p);
+ const header='<div class="tune-heading"><div><h2>'+esc(learnName(spell))+'</h2><p class="muted">'+esc(learnMeta(spell))+'</p></div>'+btn('魔法書に戻る','giftaleBookBack()')+'</div>';
+ const step=plan.step;
+ if(step!=='review'){
+  const field=step==='lower'?plan.from:plan.to,delta=step==='lower'?-1:1;
+  const msg=step==='lower'?'強化するためのポイントを作ろう。':'空いたポイントで別の性能を強化しよう。';
+  return panel('<div class="tune-editor">'+header+'<div class="spell-workshop-callout tune-guided"><h3>初めての改良 '+(step==='lower'?'1 / 3':'2 / 3')+'</h3><p>'+esc(msg)+'</p><div class="tune-adjust-row"><span class="tune-field">'+esc(name(field))+'</span><span class="tune-guided-value">'+current.stats[field]+' → '+(current.stats[field]+delta)+'</span><button type="button" class="primary" aria-label="'+esc(name(field))+(delta<0?'を1下げる':'を1上げる')+'" onclick="giftaleWorkshopGuidedAdjust()">'+(delta<0?'−1':'＋1')+'</button></div></div>'+giftaleTuneComparison(a,z,p)+'</div>');
+ }
+ giftaleWorkshopTrack('review');
+ return panel('<div class="tune-editor">'+header+'<div class="spell-workshop-callout tune-guided"><h3>初めての改良 3 / 3</h3><p>改良前と比べてみよう。確認できたら保存しよう！</p></div>'+giftaleTuneComparison(a,z,p)+'<button type="button" class="primary tune-save" data-workshop-save onclick="learnCommit()">改良を保存</button></div>');
+}
+function giftaleWorkshopLabTip(spell){
+ return giftaleWorkshopGuideActive(spell)?giftaleInlineSpotlightPrompt('この魔法は自由に調整できます。変更しなくてもOK！ 下の「改良を保存」を押してチュートリアルを終えよう。'):'';
+}
+function learnLab(){
+ if(!learnEditId)return panel('<h2>改良する魔法を選択</h2>'+p.learning.spells.map(s=>btn(esc(learnName(s)),"learnEdit('"+s.id+"')")).join(''));
+ const s=p.learning.spells.find(s=>s.id===learnEditId);if(!s)return panel(btn('魔法書に戻る','giftaleBookBack()'));
+ if(giftaleTutorialCompleteReady())giftaleWorkshopTrack('open');
+ const guided=giftaleWorkshopGuided(s);if(guided)return giftaleWorkshopGuidedLab(s,guided);
+ if(giftaleWorkshopGuideActive(s)&&!giftaleWorkshopGuidedPlan(s,p.learning.tuning?.[s.id]||{},p.learning.tuning?.[s.id]||{})){
+  try{const c=learningPerformance(p.learning,learningTunePreview(s,learnPatch),p),before=learningPerformance(p.learning,learningEffectiveSpell(p.learning,s.id),p);giftaleWorkshopTrack('example_unavailable');giftaleWorkshopTrack('review');
+   return panel('<div class="tune-editor"><div class="tune-heading"><div><h2>'+esc(learnName(s))+'</h2><p class="muted">'+esc(learnMeta(s))+'</p></div>'+btn('魔法書に戻る','giftaleBookBack()')+'</div><div class="spell-workshop-callout tune-guided"><h3>初めての改良</h3><p>この魔法では性能を2項目で再配分できません。今回は現在の性能で保存して、冒険を続けよう。</p></div>'+giftaleTuneComparison(before,c,p)+'<button type="button" class="primary tune-save" data-workshop-save onclick="learnCommit()">改良を保存</button></div>');
+  }catch{}
+ }
+ return giftaleTuneEditor(s,learnPatch,p,'learnAdjust','learnShape','learnCommit()','learnResetConfirm()',giftaleWorkshopLabTip(s));
+}
 helpText.home='レベルアップで魔法を自動習得します。魔法書で装備し、魔法書で改良できます。';helpText.lab='習得魔法の性能を再配分します。';helpText.book='習得魔法から最大6種類を装備します。';
 
 
@@ -788,7 +869,7 @@ function companionTuneOpen(i,id){if(!partyManagementUnlocked()||!roster()[i])ret
 function companionTuneAdjust(k,d){let t=companionTuneDraft;if(!t)return;t.patch.delta??={};t.patch.delta[k]=(t.patch.delta[k]||0)+d;render()}
 function companionTuneShape(k){if(companionTuneDraft){companionTuneDraft.patch.shape=k;render()}}
 function companionTuneCommit(reset=false){let t=companionTuneDraft,c=t&&roster()[t.i];if(!partyManagementUnlocked()||!c)return;let n=companionBuild(c.seed,p.level);try{if(reset)learningTuneReset(n.learning,t.id);else learningTuneSave(n.learning,t.id,t.patch);c.magicTuning=JSON.parse(JSON.stringify(n.learning.tuning||{}));if(reset)t.patch={};save();render();queueGuide(reset?'改良を初期化しました。':'改良を保存しました。',reset?'習得時の性能に戻しました。':'仲間の魔法の性能に反映されました。')}catch(e){alert(e.message)}}
-function companionTunePage(){let t=companionTuneDraft,owner=t&&roster()[t.i];if(!partyManagementUnlocked()||!owner)return panel(btn('戻る',"go('dex')"));let n=companionBuild(owner.seed,p.level),s=n.learning.spells.find(s=>s.id===t.id);if(!s)return panel(btn('魔法書に戻る','giftaleBookBack()'));let c,error;try{c=learningPerformance(n.learning,learningTunePreview(s,t.patch),n)}catch(e){error=giftaleTuneError(e)}return panel('<h2>'+esc(learnName(s,n.learning))+'</h2><p class="muted">'+esc(learnMeta(s))+'</p><p>習得時の性能を基準に調整します。強化する分だけ別の性能を下げてください。</p>'+(Object.values(s.stats).every(v=>v===0)?'<p>初期ポイントが0でも、強度や効率を下げて他の性能を強化できます。</p>':'')+btn('魔法書に戻る','giftaleBookBack()')+choices('形状',learningShape[s.form].map(k=>[k,learnShapeNames[k]]),t.patch.shape||s.shape,k=>"companionTuneShape('"+k+"')")+learningTuneFields(s).map(k=>'<p>'+({strength:'効果強度',efficiency:'消費効率',range:'射程',area:'範囲',duration:'持続時間'}[k])+' '+btn('−',"companionTuneAdjust('"+k+"',-1)")+' ' +((t.patch.delta?.[k]||0)>0?'+':'')+(t.patch.delta?.[k]||0)+' '+btn('＋',"companionTuneAdjust('"+k+"',1)")+'</p>').join('')+'<p>'+(c?(c.attack?'威力 '+c.damage+' / ':'')+'消費MP '+c.mp+' / 射程 '+c.range+' / 範囲 '+c.tiles+' / 持続 '+c.duration+'ターン':esc(error))+'</p>'+(c?learnRecovery(c,n):'')+ '<div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;text-align:center;margin-top:12px">'+btn('改良を保存','companionTuneCommit()',!c)+btn('初期性能に戻す','giftaleCompanionResetConfirm()')+'</div>')}
+function companionTunePage(){let t=companionTuneDraft,owner=t&&roster()[t.i];if(!partyManagementUnlocked()||!owner)return panel(btn('戻る',"go('dex')"));let n=companionBuild(owner.seed,p.level),s=n.learning.spells.find(s=>s.id===t.id);if(!s)return panel(btn('魔法書に戻る','giftaleBookBack()'));return giftaleTuneEditor(s,t.patch,n,'companionTuneAdjust','companionTuneShape','companionTuneCommit()','giftaleCompanionResetConfirm()')}
 function giftaleCompanionResetConfirm(){if(confirm('この魔法の改良を取り消し、習得時の性能に戻しますか？'))companionTuneCommit(true)}
 
 function companionBuild(seed,level,isolated=false){let owner=isolated?null:roster().find(c=>c.seed===seed),n={level,achievementStats:owner?(owner.achievementStats??={}):{},uses:owner?(owner.uses??={}):{},spellUses:owner?(owner.spellUses??={}):{},learning:learningCreate(seed)};rebuildBaseStats(n,learningRandom(seed^0x63c52b8e));learningAdvance(n.learning,level);retireEffectBuff(n);if(owner&&partyManagementUnlocked()&&owner.magicTuning)n.learning.tuning=JSON.parse(JSON.stringify(owner.magicTuning));if(owner&&partyManagementUnlocked()&&Array.isArray(owner.manualDeck)){let d=[...new Set(owner.manualDeck)].filter(id=>n.learning.spells.some(s=>s.id===id)).slice(0,6);if(d.length){n.learningDeck=d;return n}}n.learningDeck=learningAutoDeck(n);return n}
@@ -988,7 +1069,7 @@ async function giftaleCloudInitOnce(force=false){
  if(q.data&&marker.revision!==q.data.revision){await giftaleClaimPlay(data.session);giftalePausePlay('別の端末の最新データがあります。');return}
  if(!q.data&&(giftaleAccountOwner(accountSave)&&giftaleAccountOwner(accountSave)!==giftaleCloudUser||marker?.user&&marker.user!==giftaleCloudUser||p.giftaleIntro==='done')){giftaleCloudConflict=true;localStorage.setItem(GIFTALE_RESTORE_KEY,'1');giftaleRestoreGate('現在の認証先に対応するクラウドデータが見つかりません。端末の冒険は保持しています。');return}
  await giftaleClaimPlay(data.session);giftaleBindAccount(accountSave,giftaleCloudUser);writeAccount(localStorage,accountSave);localStorage.setItem('giftale-dev-cloud-marker',JSON.stringify({user:giftaleCloudUser,revision:q.data?.revision??0}));
- giftaleCloudRevision=q.data?.revision??0;if(!force&&!q.data&&['concept','gender'].includes(p.giftaleIntro))return;giftaleCloudReady=true;giftaleCloudRecovered();giftaleSyncPaint();giftaleFunnelObserve();await giftaleRefreshDeveloperAccess();storeStart();await pioneerOnCloudReady();if(!force)giftaleCloudSchedule();
+ giftaleCloudRevision=q.data?.revision??0;if(!force&&!q.data&&['concept','gender'].includes(p.giftaleIntro))return;giftaleCloudReady=true;giftaleCloudRecovered();giftaleSyncPaint();giftaleFunnelObserve();await giftaleRefreshDeveloperAccess();storeStart();await pioneerOnCloudReady();giftalePwaLinkCompleteCheck();if(!force)giftaleCloudSchedule();
  }catch(e){if(navigator.onLine!==false){giftaleReleaseError('cloud');giftaleCloudBackoff();console.warn('Cloud backup unavailable; local save retained',e)}}
 }
 async function giftaleCloudFlush(){
@@ -1162,7 +1243,7 @@ async function giftaleRestoreOAuth(){
   if(flow?.mode==='link'||flow?.mode==='rebind'){
    if(!giftaleVerifySource(flow,data.user,row))throw Error('source owner mismatch');
    const added=giftaleAddedIdentity(data.user,flow);if(!added)throw Error('new identity missing');
-   if(flow.mode==='link'){alert('Google連携が完了しました。');await giftaleInstallRemote(row.payload,uid,row.revision);return}
+   if(flow.mode==='link'){await giftaleInstallRemote(row.payload,uid,row.revision,true);return}
    giftaleRestoreGate('現在の冒険（Lv.'+row.payload.characters[row.payload.activeCharacterId].progress.level+'）に '+giftaleAuthEmail(added)+' を新しく連携しました。現在は以前のGoogleアカウントからもログインできます。新しいGoogleアカウントだけを連携先として残しますか？ 冒険データはどちらを選んでも変わりません。',[['新しいGoogleアカウントだけを残す',()=>giftaleFinishRebind(flow,added.id)],['すべてのGoogle連携を残す',giftaleReturnOriginal]]);return;
   }
   if(data.user.is_anonymous)throw Error('legacy restore requires Google');

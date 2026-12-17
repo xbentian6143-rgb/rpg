@@ -1,0 +1,22 @@
+const vm=require('node:vm'),fs=require('node:fs'),assert=require('node:assert/strict'),path=require('node:path');
+const dir=path.join(__dirname,'../auto-learning/core');
+const c=vm.createContext({});vm.runInContext("const learningAttributes=[{id:'fire',effect:'none'},{id:'ice',effect:'freeze'}],learningArts=[{id:'@mana',effect:'mana'}];const learningShape={basic:['point'],aura:['square']};",c);
+for(const file of ['learning-tuning.js','onboarding.js'])vm.runInContext(fs.readFileSync(path.join(dir,file),'utf8'),c);
+vm.runInContext(`
+const a={id:'a',core:'fire',form:'basic',shape:'point',target:'enemy',budget:10,stats:{strength:1,efficiency:0,range:1,area:0,duration:0}};
+const plan=giftaleWorkshopGuidedPlan(a,{},{}); if(plan.step!=='lower'||plan.from!=='efficiency'||plan.to!=='strength')throw Error('wrong first step');
+if(giftaleWorkshopGuidedPlan(a,{},plan.down).step!=='raise'||giftaleWorkshopGuidedPlan(a,{},plan.up).step!=='review')throw Error('resume failed');
+learningTunePreview(a,plan.down);learningTunePreview(a,plan.up);
+if(a.stats.efficiency!==0||a.stats.strength!==1)throw Error('base mutated');
+const fixed={...a,core:'@mana',fixedStrength:true,target:'self',form:'basic',stats:{...a.stats}};
+if(giftaleWorkshopGuidedPlan(fixed,{},{} )!==null)throw Error('fallback missing');
+const aura={...fixed,form:'aura',shape:'square',stats:{...a.stats,area:1}};
+const taper=giftaleWorkshopGuidedPlan(aura,{},{});if(!taper)throw Error('fixed strength with area blocked');learningTunePreview(aura,taper.down);learningTunePreview(aura,taper.up);
+if(giftaleWorkshopGuidedPlan({...a,budget:1},{},{})!==null)throw Error('invalid low budget plan');
+if(giftaleWorkshopGuidedPlan(a,{},{delta:{strength:-1}})!==null)throw Error('existing custom draft overwritten');
+const analytics={};if(!giftaleWorkshopRecord(analytics,'open','t1')||giftaleWorkshopRecord(analytics,'open','t2'))throw Error('open duplicate');
+giftaleWorkshopRecord(analytics,'save_error','t2',true);giftaleWorkshopRecord(analytics,'save_error','t3',true);
+if(analytics.workshopV1.save_error.count!==2||analytics.workshopV1.save_error.firstAt!=='t2'||analytics.workshopV1.save_error.lastAt!=='t3')throw Error('telemetry counter');
+if(giftaleWorkshopRecord(analytics,'unknown','t4'))throw Error('unsupported event');
+`,c);
+console.log('PASS: deterministic valid steps, reload, fixed strength, fallback, base preservation, telemetry dedupe and errors');

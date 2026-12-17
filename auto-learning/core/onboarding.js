@@ -86,3 +86,30 @@ function giftaleFirstCaveGuideCompleteUtility(progress,b,stage){
  if(!['dex','log'].includes(stage)||giftaleFirstCaveGuideStep(progress,b,false,false)!==stage)return false;
  (progress.firstCaveGuideV1??={})[stage+'Seen']=true;return true;
 }
+
+// The initial example is a reversible draft, derived from the saved spell. Each
+// intermediate and final state must pass the same validator as ordinary tuning.
+function giftaleWorkshopGuidedPlan(spell,basePatch={},currentPatch={}){
+ const fields=learningTuneFields(spell),order=['efficiency','strength','range','area','duration'];
+ const adjust=(patch,key,delta)=>{const next=JSON.parse(JSON.stringify(patch));next.delta??={};next.delta[key]=(next.delta[key]||0)+delta;return next};
+ const signature=patch=>{const s=learningTunePreview(spell,patch);return JSON.stringify([s.shape,s.stats])};
+ try{
+  const base=signature(basePatch),current=signature(currentPatch);
+  for(const from of order.filter(k=>fields.includes(k)))for(const to of ['strength','efficiency','range','area','duration'].filter(k=>k!==from&&fields.includes(k))){
+   const down=adjust(basePatch,from,-1),up=adjust(down,to,1);let d,u;
+   try{d=signature(down);u=signature(up)}catch{continue}
+   if(u===base||d===base||u===d)continue;
+   const step=current===base?'lower':current===d?'raise':current===u?'review':null;
+   // Always choose the same deterministic pair, including after reloading a draft.
+   return step?{step,from,to,down,up}:null;
+  }
+ }catch{}
+ return null;
+}
+const giftaleWorkshopStages=['open','lower','raise','review','example_unavailable','adjust_error','save_attempt','save_error','saved'];
+function giftaleWorkshopRecord(analytics,stage,at,repeat=false){
+ if(!giftaleWorkshopStages.includes(stage))return false;
+ const w=analytics.workshopV1??={};
+ if(w[stage]&&!repeat)return false;
+ const prior=w[stage];w[stage]={firstAt:prior?.firstAt||at,lastAt:at,count:Math.min(10000,(prior?.count||0)+1)};return true;
+}

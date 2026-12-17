@@ -1,4 +1,4 @@
 Giftale deployment check
-Version: v217-dev
-Environment: develop
-Non-skippable tutorials and dungeon clear summaries
+Version: v227
+Environment: production release
+PWA guidance, guided spell tuning, telemetry, compact comparison
