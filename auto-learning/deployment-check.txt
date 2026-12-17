@@ -1,4 +1,4 @@
 Giftale deployment check
-Version: v204-dev
+Version: v210-dev
 Environment: develop
-Stripe sandbox checkout (requires restricted test key and webhook secret)
+Wardrobe navigation and Stripe purchase history fix
