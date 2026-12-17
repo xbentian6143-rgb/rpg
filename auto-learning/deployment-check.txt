@@ -1,4 +1,4 @@
 Giftale deployment check
-Version: v227
+Version: v228
 Environment: production release
-PWA guidance, guided spell tuning, telemetry, compact comparison
+Magic circle laboratory, personal best rankings and initial spell transfer
