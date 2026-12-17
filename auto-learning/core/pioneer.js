@@ -30,7 +30,19 @@ async function pioneerOnCloudReady(){if(!pioneerEnabled())return;try{let code=lo
 async function pioneerAction(op,arg={},sync=false){if(pioneerBusy)return false;pioneerBusy=true;pioneerError='';if(screen==='pioneer')render();try{await pioneerCall(op,arg,sync);return true}catch(e){pioneerError='通信または達成状況をご確認ください。少し待って更新してください。';console.warn('Pioneer campaign',e);return false}finally{pioneerBusy=false;if(screen==='pioneer')render()}}
 function pioneerOpen(){go('pioneer');if(screen==='pioneer')pioneerAction('status',{},true)}
 function pioneerVisit(){pioneerAction('x_visit')}
-function pioneerClaim(reward){pioneerAction('claim',{reward},true)}
+async function pioneerClaim(reward){
+ const before=pioneerState(),uid=before.uid;
+ if(pioneerBusy||!uid||!pioneerRewards.includes(reward)||before.claimed?.includes(reward))return;
+ const success=await pioneerAction('claim',{reward},true),after=pioneerState();
+ if(!success||after.uid!==uid||!after.claimed?.includes(reward))return;
+ const labels={hat:'頭装備',outfit:'上衣',legColor:'下衣',shoeColor:'靴',cape:'背中',held:'持ち物',aura:'限定オーラ'};
+ const cards=pioneerParts.filter(x=>x[3]===reward).map(([kind,v,name])=>({
+  kind:kind==='aura'?'aura':'loot',name,rare:true,color:'#c0a169',sub:labels[kind]+' / 原初の旅人シリーズ',
+  description:kind==='aura'?'原初の旅人の装備をすべて集めた証。旅路を照らすささやかな灯火。':'Giftaleの黎明期を共に歩んだ旅人に贈られる、βテスト限定装備。',
+  origin:'原初の旅人キャンペーン',...(kind==='aura'?{aura:v,complete:true}:{part:{kind,v}})
+ }));
+ giftaleCelebration(reward==='aura'?'オーラ獲得！':'衣装獲得！',cards);
+}
 function pioneerCount(){return pioneerRewards.filter(x=>pioneerState().claimed?.includes(x)).length}
 function pioneerHomeCard(){if(!pioneerEnabled())return '';return '<section class="pioneer-banner"><div><strong>βテスター限定　原初の旅人</strong><small>開拓者の装備を集めよう　'+pioneerCount()+' / 6</small></div><button onclick="pioneerOpen()">キャンペーン ↗</button></section>'}
 function pioneerPage(){
