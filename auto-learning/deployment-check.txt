@@ -1,4 +1,4 @@
 Giftale deployment check
-Version: v219-dev
+Version: v220-dev
 Environment: develop
-Optional PWA installation and safe account handoff guidance
+PWA guidance after verified Google linkage
