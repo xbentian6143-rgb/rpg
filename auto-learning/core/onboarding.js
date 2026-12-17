@@ -75,9 +75,14 @@ function giftaleFirstCaveGuideEligible(progress,b){
 function giftaleFirstCaveGuideStep(progress,b,attackTarget,flowActive){
  if(!giftaleFirstCaveGuideEligible(progress,b)||b.busy||flowActive)return null;
  const guide=progress.firstCaveGuideV1||{};
- if(guide.hit)return guide.utilitiesDismissed?null:'utilities';
+ if(guide.hit){if(guide.utilitiesDismissed)return null;if(!guide.dexSeen)return 'dex';if(!guide.logSeen)return 'log';return null;}
  return attackTarget&&!guide.resistanceDismissed?'resistance':null;
 }
 function giftaleFirstCaveGuideHit(progress,b){
  if(giftaleFirstCaveGuideEligible(progress,b))(progress.firstCaveGuideV1??={}).hit=true;
+}
+
+function giftaleFirstCaveGuideCompleteUtility(progress,b,stage){
+ if(!['dex','log'].includes(stage)||giftaleFirstCaveGuideStep(progress,b,false,false)!==stage)return false;
+ (progress.firstCaveGuideV1??={})[stage+'Seen']=true;return true;
 }

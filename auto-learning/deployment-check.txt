@@ -1,4 +1,4 @@
 Giftale deployment check
-Version: v215-dev
+Version: v216-dev
 Environment: develop
-Hide beta friend registration and lending; preserve NPC party selection and existing data
+Sequential cave bestiary and log spotlight; save-only workshop completion and closing guide
