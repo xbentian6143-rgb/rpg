@@ -842,7 +842,9 @@ function giftaleSyncPaint(){
  const [state,label]=giftaleSyncState({failed:giftaleLocalFailed,conflict:giftaleCloudConflict,online:navigator.onLine!==false,local:giftaleLocalSaved,busy:giftaleCloudBusy,connecting:giftaleCloudConnecting,ready:giftaleCloudReady,ok:giftaleCloudLastOK});
  if(el.dataset.state!==state)el.dataset.state=state;if(el.textContent!==label)el.textContent=label;
 }
-// The initial draw endpoint refuses any existing cloud save without a draw.\n// Keep onboarding and referral metadata local until the server draw has succeeded.\nfunction giftaleDrawPending(){return !p.serverDrawVersion&&(accountSave.startPending===true||['concept','gender'].includes(p.giftaleIntro))}
+// The initial draw endpoint refuses any existing cloud save without a draw.
+// Keep onboarding and referral metadata local until the server draw has succeeded.
+function giftaleDrawPending(){return !p.serverDrawVersion&&(accountSave.startPending===true||['concept','gender'].includes(p.giftaleIntro))}
 function giftaleCloudSchedule(){
  giftaleSyncPaint();clearTimeout(giftaleCloudTimer);
  if(giftaleDrawPending()||giftaleResetting||giftaleRestorePending()||!giftaleCloudReady||giftaleCloudConflict||giftaleLocalFailed||navigator.onLine===false)return;
