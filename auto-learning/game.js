@@ -842,9 +842,10 @@ function giftaleSyncPaint(){
  const [state,label]=giftaleSyncState({failed:giftaleLocalFailed,conflict:giftaleCloudConflict,online:navigator.onLine!==false,local:giftaleLocalSaved,busy:giftaleCloudBusy,connecting:giftaleCloudConnecting,ready:giftaleCloudReady,ok:giftaleCloudLastOK});
  if(el.dataset.state!==state)el.dataset.state=state;if(el.textContent!==label)el.textContent=label;
 }
+// The initial draw endpoint refuses any existing cloud save without a draw.\n// Keep onboarding and referral metadata local until the server draw has succeeded.\nfunction giftaleDrawPending(){return !p.serverDrawVersion&&(accountSave.startPending===true||['concept','gender'].includes(p.giftaleIntro))}
 function giftaleCloudSchedule(){
  giftaleSyncPaint();clearTimeout(giftaleCloudTimer);
- if(giftaleResetting||giftaleRestorePending()||!giftaleCloudReady||giftaleCloudConflict||giftaleLocalFailed||navigator.onLine===false)return;
+ if(giftaleDrawPending()||giftaleResetting||giftaleRestorePending()||!giftaleCloudReady||giftaleCloudConflict||giftaleLocalFailed||navigator.onLine===false)return;
  giftaleCloudTimer=setTimeout(giftaleCloudFlush,Math.max(1500,(giftaleCloudRetryAt||0)-Date.now()));
 }
 function giftaleCloudBackoff(){
@@ -893,7 +894,7 @@ async function giftaleCloudInitOnce(force=false){
  }catch(e){if(navigator.onLine!==false){giftaleReleaseError('cloud');giftaleCloudBackoff();console.warn('Cloud backup unavailable; local save retained',e)}}
 }
 async function giftaleCloudFlush(){
- if(giftaleResetting||giftaleRestorePending()||!giftaleCloudReady||giftaleCloudConflict||giftaleLocalFailed||navigator.onLine===false){giftaleSyncPaint();return}if(giftaleCloudBusy){giftaleCloudSchedule();return;}
+ if(giftaleDrawPending()||giftaleResetting||giftaleRestorePending()||!giftaleCloudReady||giftaleCloudConflict||giftaleLocalFailed||navigator.onLine===false){giftaleSyncPaint();return}if(giftaleCloudBusy){giftaleCloudSchedule();return;}
  giftaleCloudBusy=true;giftaleCloudLastOK=false;giftaleSyncPaint();
  try{
  let payload=JSON.parse(localStorage.getItem(ACCOUNT_SAVE_KEY));if(!payload)return;let auth=await giftaleCloudClient.auth.getSession();if(auth.error)throw auth.error;if(giftaleRestorePending()||!giftaleCloudReady||!giftaleOwnerMatches(payload,auth.data.session?.user?.id,giftaleMarker())||auth.data.session?.user?.id!==giftaleCloudUser){giftaleCloudConflict=true;localStorage.setItem(GIFTALE_RESTORE_KEY,'1');giftaleRestoreGate('認証先が変わったため保存を停止しました。Googleアカウントを選び直してください。');return}
