@@ -5,6 +5,7 @@ const giftaleAudio=(()=>{
  let settings={...defaults};try{let x=JSON.parse(localStorage.getItem(key)||'null');if(x)settings={bgm:clamp(x.bgm??30),se:clamp(x.se??50),mute:x.mute===true}}catch(e){}
  // Eight bars each; melody pairs are MIDI pitch and duration in beats. 0 is a rest.
  const tracks={
+ lab:{bpm:72,chords:[[57,60,64],[53,57,64],[55,59,62],[52,56,59],[57,60,67],[53,57,60],[50,53,57],[52,56,59]],melody:[[76,2,72,1,74,1],[77,1,81,2,76,1],[79,2,74,2],[71,1,76,2,0,1],[81,2,79,1,76,1],[77,2,72,2],[74,1,77,2,74,1],[76,2,71,1,0,1]]},
  title:{bpm:76,chords:[[57,60,64],[53,57,60],[60,64,67],[55,59,62],[57,60,64],[53,57,60],[50,53,57],[52,56,59]],melody:[[76,1,72,1,74,1,76,1],[77,2,76,1,72,1],[79,1,76,1,74,1,72,1],[71,2,74,2],[76,1,81,1,79,1,76,1],[77,2,72,2],[74,1,77,1,76,1,74,1],[71,2,72,1,0,1]]},
  home:{bpm:96,chords:[[60,64,67],[55,59,62],[57,60,64],[53,57,60],[60,64,67],[52,55,59],[53,57,60],[55,59,62]],melody:[[72,1,76,1,79,1,76,1],[74,1,71,1,67,2],[69,1,72,1,76,1,79,1],[77,2,76,1,72,1],[72,1,76,1,84,1,79,1],[76,1,74,1,71,2],[72,1,74,1,77,1,76,1],[74,2,71,1,0,1]]},
  explore:{bpm:94,chords:[[57,60,64],[55,59,62],[53,57,60],[52,55,59],[57,60,64],[60,64,67],[50,53,57],[52,56,59]],melody:[[69,1,72,1,76,2],[74,1,71,1,67,2],[69,1,72,1,77,2],[76,2,71,2],[72,1,76,1,81,1,79,1],[76,2,74,1,72,1],[74,1,77,1,74,2],[71,1,76,1,68,1,0,1]]},
@@ -13,7 +14,7 @@ const giftaleAudio=(()=>{
  story:{bpm:82,chords:[[60,64,67],[57,60,64],[53,57,60],[55,59,62],[52,55,59],[57,60,64],[53,57,60],[55,59,62]],melody:[[76,2,74,1,72,1],[69,2,72,2],[77,2,76,1,72,1],[74,3,0,1],[71,1,76,1,79,2],[81,2,76,2],[77,1,76,1,72,2],[74,2,71,1,0,1]]},
  ending:{bpm:88,chords:[[60,64,67],[55,59,62],[57,60,64],[53,57,60],[60,64,67],[55,59,62],[53,57,60],[55,59,62]],melody:[[72,1,76,1,79,2],[74,1,79,1,83,2],[81,2,76,1,72,1],[77,3,0,1],[84,2,79,1,76,1],[83,2,79,2],[81,1,77,1,76,1,72,1],[74,2,79,1,0,1]]}
  };
- const labels={title:'旅のはじまり',home:'帰る場所',explore:'未知なる道',battle:'魔法の戦い',boss:'立ちはだかる者',story:'出会い',ending:'新たな旅立ち'};
+ const labels={lab:'魔法陣研究所',title:'旅のはじまり',home:'帰る場所',explore:'未知なる道',battle:'魔法の戦い',boss:'立ちはだかる者',story:'出会い',ending:'新たな旅立ち'};
  let ctx=null,master=null,bgm=null,se=null,musicBus=null,timer=null,desired='title',override=null,playing=null,next=0,bar=0,duckUntil=0,fxRef=null,fxCells=0,fxImpact='',lastBattle=null,lastStep='',lastSE={},visible=document.visibilityState!=='hidden',activated=false;
  const freq=m=>440*Math.pow(2,(m-69)/12);
  const now=()=>ctx.currentTime;
@@ -40,6 +41,26 @@ const giftaleAudio=(()=>{
   if(kind==='tap')voice(se,84,t,.055,.045,'sine',79);
   else if(kind==='move')voice(se,57,t,.08,.065,'triangle',50);
   else if(kind==='charge')toneSeq([[60,.09],[67,.09],[72,.16]],t,.09,'sine');
+  else if(kind==='lab-charge'){toneSeq([[48,.23,55],[60,.22,67],[72,.25,84]],t,.11,'sine');noise(se,t,.68,.065,2400)}
+  else if(kind==='lab-cast'){
+    if(core==='thunder'){noise(se,t,.075,.24,7500);noise(se,t+.09,.65,.22,190);noise(se,t+.16,.16,.16,3800);voice(se,37,t,.75,.25,'triangle',24)}
+    else if(['fire','lava','blast'].includes(core)){noise(se,t,.5,.22,1300);voice(se,50,t,.42,.15,'triangle',34);for(let i=0;i<5;i++)noise(se,t+i*.065,.065,.09,3700)}
+    else if(core==='water'){noise(se,t,.46,.11,1300);for(let i=0;i<6;i++)voice(se,81+(i%3)*4,t+i*.064,.15,.12,'sine',65+i)}
+    else if(core==='ice'||core==='crystal'){toneSeq([[91,.1],[84,.12],[88,.18],[96,.27]],t,.105,'sine');noise(se,t+.18,.18,.12,5600)}
+    else if(core==='wind'||core==='sound'){noise(se,t,.5,.14,2700);voice(se,60,t,.4,.13,'sine',90);if(core==='sound')voice(se,72,t+.13,.32,.12,'triangle',76)}
+    else if(core==='earth'){noise(se,t,.35,.2,450);voice(se,39,t,.45,.22,'triangle',27);noise(se,t+.18,.16,.1,1800)}
+    else if(core==='magnet'){voice(se,50,t,.35,.13,'square',72);voice(se,75,t+.08,.3,.07,'sine',44);noise(se,t+.2,.16,.09,3000)}
+    else if(core==='poison'){for(let i=0;i<5;i++)voice(se,49+i*3,t+i*.075,.18,.12,'sine',37+i*2);noise(se,t,.45,.09,1600)}
+    else if(['light','life','plant'].includes(core)){toneSeq([[72,.12],[76,.12],[79,.15],[84,.3]],t,.14,'sine');if(core==='plant'||core==='life')noise(se,t+.14,.3,.075,2600)}
+    else if(core==='time'){for(let i=0;i<5;i++)voice(se,84-i*2,t+i*.09,.065,.13,'triangle');voice(se,52,t,.45,.11,'sine',65)}
+    else if(core==='gravity'){voice(se,40,t,.65,.23,'sine',23);noise(se,t,.48,.13,340);voice(se,58,t+.08,.42,.09,'triangle',35)}
+    else if(core==='space'){voice(se,57,t,.48,.13,'sine',88);voice(se,81,t+.1,.45,.1,'sine',47);noise(se,t,.4,.09,1800)}
+    else if(core==='void'||core==='dark'){voice(se,47,t,.55,.21,'triangle',28);voice(se,70,t+.06,.36,.11,'sine',46);noise(se,t+.09,.4,.12,750)}
+    else toneSeq([[60,.15],[72,.2]],t,.13);
+  }
+  else if(kind==='lab-impact'){if(core==='thunder'){noise(se,t,.09,.23,6800);noise(se,t,.45,.18,180);voice(se,32,t,.5,.19,'sine',24)}else if(core==='water'){noise(se,t,.32,.16,2200);toneSeq([[79,.06,64],[87,.12,68]],t,.1,'sine')}else if(['earth','gravity','blast','lava'].includes(core)){noise(se,t,.45,.2,550);voice(se,36,t,.4,.2,'triangle',23)}else{noise(se,t,.25,.14,1600);voice(se,55,t,.24,.13,'triangle',36)}}
+  else if(kind==='lab-failure'){noise(se,t,.08,.25,6500);noise(se,t+.05,.65,.23,400);voice(se,38,t,.65,.22,'triangle',19);toneSeq([[72,.11,57],[54,.18,41],[40,.28,28]],t,.09)}
+  else if(kind==='lab-advanced'||kind==='lab-rare'){let notes=kind==='lab-rare'?[[60,.16],[67,.16],[72,.16],[79,.16],[84,.22],[88,.38],[96,.58]]:[[67,.14],[72,.14],[76,.18],[84,.45]];toneSeq(notes,t,.13,'sine');voice(se,48,t,.95,.12,'sine');if(kind==='lab-rare')voice(se,55,t,.95,.08,'triangle');if(musicBus){musicBus.gain.cancelScheduledValues(t);musicBus.gain.setTargetAtTime(.28,t,.05);musicBus.gain.setTargetAtTime(1,t+1.65,.18)}}
   else if(kind==='cast'){if(['fire','blast','lava'].includes(core)){noise(se,t,.24,.15,950);voice(se,57,t,.18,.12,'triangle',42)}else if(['water','ice'].includes(core))toneSeq([[84,.1],[79,.12],[88,.16]],t,.13,'sine');else if(['wind','sound'].includes(core)){noise(se,t,.22,.09,2300);voice(se,76,t,.22,.11,'sine',91)}else if(['earth','crystal','gravity'].includes(core)){voice(se,45,t,.25,.18,'triangle',32);noise(se,t,.2,.1,650)}else if(['thunder','magnet'].includes(core)){noise(se,t,.17,.15,4200);toneSeq([[81,.055],[69,.065],[88,.08]],t,.09,'square')}else if(['light','life','plant'].includes(core)||core.startsWith('@'))toneSeq([[72,.1],[76,.1],[79,.2]],t,.12,'sine');else toneSeq([[60,.1,48],[67,.14,55]],t,.14,'triangle')}
   else if(kind==='hit'||kind==='hurt'){noise(se,t,.12,kind==='hurt'?.14:.11,kind==='hurt'?700:1600);voice(se,kind==='hurt'?48:60,t,.11,.13,'triangle',kind==='hurt'?35:43)}
   else if(kind==='enemy')voice(se,45,t,.16,.12,'triangle',55);
@@ -56,3 +77,4 @@ const giftaleAudio=(()=>{
  document.addEventListener('visibilitychange',visibility);window.addEventListener('pagehide',()=>{visible=false;stopMusic();if(ctx)ctx.suspend().catch(()=>{})});window.addEventListener('pageshow',()=>{visible=document.visibilityState!=='hidden';unlock()});
  return {screen,scene,observe,guide,effect,open,updateButton,settings:()=>({...settings}),tracks};
 })();
+
