@@ -42,3 +42,32 @@ body[data-screen=battle] main{height:100dvh;display:flex;flex-direction:column;o
 .battle-stage .stairs-next{color:#29251f!important;background:#fff!important;width:100%;font-weight:700;margin-top:4px}.battle-enemies{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:3px;max-height:none;overflow:visible;margin:3px 0}.enemy-card{display:flex;align-items:center;gap:3px;background:#ffffff12;border:1px solid #ffffff30;border-radius:5px;padding:2px;min-width:0}.enemy-thumb{width:25px;flex:0 0 25px;line-height:0}.enemy-info{min-width:0;flex:1;display:grid;grid-template-columns:1fr auto;gap:1px 3px;align-items:center}.enemy-info strong{font-size:10px;overflow-wrap:anywhere;line-height:1.1}.enemy-info>span{font-size:10px;white-space:nowrap}.enemy-hp{grid-column:1/-1;height:4px;background:#15151e;border-radius:3px;overflow:hidden}.enemy-hp i{display:block;height:100%;background:#e58a78}.enemy-info>div:last-child{grid-column:1/-1}.enemy-info>div:last-child:empty{display:none}.enemy-info>div:last-child span{font-size:9px;padding:0 2px!important}.enemy-number{position:absolute;top:1px;left:1px;background:#252331;color:white;font-size:10px;line-height:12px;min-width:12px;border-radius:2px;z-index:2}.battle-board button:has(.enemy-number) svg{height:90%;width:90%!important}.battle-stage .phase-actions button{color:#29251f;background:#fff;font-size:12px}.battle-stage .phase-actions button:first-child{background:#f1cf81}
 
 .battle-board .cell-fx{animation-duration:calc(.6s / var(--battle-speed,1))}.battle-board .enemy-fx,.battle-board .attack-source{animation-duration:calc(.4s / var(--battle-speed,1))}.battle-board .damage-fx{animation-duration:calc(.6s / var(--battle-speed,1))}body[data-screen=battle] h2 select{float:right;font-size:12px;padding:2px 4px}
+
+/* Live spell tuning: compact comparison and consistent, thumb-sized steppers. */
+.tune-editor{display:grid;gap:10px;min-width:0;--tune-good:#a8e0bc;--tune-bad:#ffb4ac}
+body[data-world=parchment] .tune-editor,body[data-world=holy] .tune-editor{--tune-good:#23683c;--tune-bad:#a22f2b}
+.tune-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0}
+.tune-heading>div{min-width:0}.tune-heading h2{margin:0 0 4px;line-height:1.3}.tune-heading p{margin:0}
+.tune-heading>button{flex:none;min-width:0;min-height:44px;padding:6px 9px;font-size:12px;margin:0}
+.tune-comparison{border:1px solid var(--panel-border);border-radius:10px;background:var(--page);padding:5px 10px;min-width:0}
+.tune-comparison table{width:100%;border-collapse:collapse;table-layout:fixed;font-variant-numeric:tabular-nums}
+.tune-comparison th,.tune-comparison td{padding:5px 2px;line-height:1.35;text-align:right;vertical-align:middle}
+.tune-comparison thead th{font-size:11px;color:var(--muted);font-weight:600}
+.tune-comparison th:first-child{width:43%;text-align:left}.tune-comparison th:nth-child(2){width:22%}.tune-comparison th:nth-child(3){width:11%}.tune-comparison th:nth-child(4){width:24%}
+.tune-comparison tbody tr{border-top:1px solid var(--panel-border)}
+.tune-comparison tbody th{font-size:13px;font-weight:500}.tune-old{font-size:15px;color:var(--muted)}.tune-arrow{font-size:14px;color:var(--muted);text-align:center!important}.tune-new{font-size:17px;font-weight:700}
+.tune-new.tune-gain{color:var(--tune-good)}.tune-new.tune-loss{color:var(--tune-bad)}
+.tune-effects{font-size:12px;border-top:1px solid var(--panel-border);padding-top:5px;display:grid;gap:5px}.tune-effects small{color:var(--muted)}.tune-effects p{margin:2px 0 5px;line-height:1.45}
+.tune-error{color:var(--tune-bad);font-size:13px;margin:5px 0}
+.tune-section-heading{margin:0;font-size:15px}.tune-hint{margin:-5px 0 0;font-size:12px;color:var(--muted)}
+.tune-adjustments{border:1px solid var(--panel-border);border-radius:10px;padding:0 9px;min-width:0}
+.tune-adjust-row{display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0;padding:5px 0}
+.tune-adjust-row+.tune-adjust-row{border-top:1px solid var(--panel-border)}
+.tune-field{flex:1;min-width:0;font-size:14px;font-weight:600;line-height:1.3}
+.tune-stepper{display:grid;grid-template-columns:44px minmax(28px,38px) 44px;gap:3px;align-items:center;flex:none;font-variant-numeric:tabular-nums}
+.tune-stepper>button{width:44px;min-width:44px;height:44px;padding:0;margin:0!important;display:grid;place-items:center;font-size:23px;line-height:1;font-weight:600;background:var(--page);color:var(--ink)}
+.tune-stepper output{text-align:center;font-size:16px;font-weight:700;color:var(--muted)}.tune-stepper output.tune-delta{color:var(--accent)}
+.tune-shapes>div{margin:0!important}.tune-shapes strong{font-size:13px}.tune-shapes .row{display:grid;grid-template-columns:repeat(auto-fit,minmax(64px,1fr));gap:5px}
+.tune-actions{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:8px}.tune-actions button,.tune-save{margin:0!important;width:100%;min-height:44px;font-size:14px}
+.tune-guided.spell-workshop-callout{margin:0}.tune-guided .tune-adjust-row{padding:0}.tune-guided-value{white-space:nowrap;font-variant-numeric:tabular-nums;color:var(--muted);font-size:14px}.tune-guided .tune-adjust-row>button{width:58px;min-width:58px;padding:0;margin:0;font-size:18px}
+@media(max-width:340px){.tune-comparison{padding:4px 6px}.tune-comparison tbody th{font-size:12px}.tune-stepper{grid-template-columns:44px 26px 44px;gap:2px}.tune-heading>button{font-size:11px;padding:5px}.tune-guided-value{font-size:12px}}

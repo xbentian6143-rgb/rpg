@@ -1,4 +1,4 @@
 Giftale deployment check
-Version: v225-dev
+Version: v226-dev
 Environment: develop
-Guided first spell tuning and step telemetry
+Compact spell tuning controls and live before/after comparison
