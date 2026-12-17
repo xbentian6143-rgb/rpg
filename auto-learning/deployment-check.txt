@@ -1,4 +1,4 @@
 Giftale deployment check
-Version: v217-dev
+Version: v219-dev
 Environment: develop
-Non-skippable tutorials and dungeon clear summaries
+Optional PWA installation and safe account handoff guidance
