@@ -85,11 +85,11 @@ function giftaleRuneAnalyze(raw){
  return{parts:neat,features:{hash,circles,triangles,squares,loops,lines,vertices,advanced,rare,coherent,nested:nested.length,inner:inner.length}};
 }
 function giftaleRuneDescriptor(d){
- if(!d||d.version!==2)return null;const a=giftaleRuneAnalyze(d.strokes);if(a.reason)return null;return{version:2,hash:a.features.hash,strokes:d.strokes};
+ if(!d||![2,3].includes(d.version))return null;const a=giftaleRuneAnalyze(d.strokes);if(a.reason)return null;return{version:d.version,hash:a.features.hash,strokes:d.strokes};
 }
 function giftaleRuneGenerate(input){
  const d=giftaleRuneDescriptor(input);if(!d)throw Error('invalid rune');
- const f=giftaleRuneAnalyze(d.strokes).features,eligible=learningAttributes.filter(a=>!['space','life'].includes(a.effect)),roll=f.hash%100;
+ const f=giftaleRuneAnalyze(d.strokes).features,eligible=learningAttributes.filter(a=>a.effect!=='space'&&(d.version>=3||a.effect!=='life')),roll=f.hash%100;
  // No rare outcome without the full nested, diverse-symbol structure.
  let tier=f.rare&&roll<1?'rare':f.advanced&&roll<30?'advanced':'basic';
  const pool=eligible.filter(a=>a.tier===tier),a=pool[(f.hash>>>8)%pool.length];
