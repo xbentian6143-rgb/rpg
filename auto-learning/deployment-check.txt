@@ -1,4 +1,4 @@
 Giftale deployment check
-Version: v226-dev
-Environment: develop
-Compact spell tuning controls and live before/after comparison
+Version: v228
+Environment: production release
+Magic circle laboratory, personal best rankings and initial spell transfer
