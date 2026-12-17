@@ -67,3 +67,22 @@ function giftaleWorkshopTuneExample(spell,patch){
 function giftaleSpotlightLocalRect(rect,origin,width,height,pad=0){
  return {l:Math.max(0,rect.left-origin.left-pad),t:Math.max(0,rect.top-origin.top-pad),r:Math.min(width,rect.right-origin.left+pad),b:Math.min(height,rect.bottom-origin.top+pad)};
 }
+
+// First real dungeon, not the standalone slime tutorial. Optional tips never gate combat.
+function giftaleFirstCaveGuideEligible(progress,b){
+ return !!(progress?.giftaleIntro==='done'&&b&&b.id===0&&!b.tutorial&&!b.done&&!progress.records?.['grass-cave']);
+}
+function giftaleFirstCaveGuideStep(progress,b,attackTarget,flowActive){
+ if(!giftaleFirstCaveGuideEligible(progress,b)||b.busy||flowActive)return null;
+ const guide=progress.firstCaveGuideV1||{};
+ if(guide.hit){if(guide.utilitiesDismissed)return null;if(!guide.dexSeen)return 'dex';if(!guide.logSeen)return 'log';return null;}
+ return attackTarget&&!guide.resistanceDismissed?'resistance':null;
+}
+function giftaleFirstCaveGuideHit(progress,b){
+ if(giftaleFirstCaveGuideEligible(progress,b))(progress.firstCaveGuideV1??={}).hit=true;
+}
+
+function giftaleFirstCaveGuideCompleteUtility(progress,b,stage){
+ if(!['dex','log'].includes(stage)||giftaleFirstCaveGuideStep(progress,b,false,false)!==stage)return false;
+ (progress.firstCaveGuideV1??={})[stage+'Seen']=true;return true;
+}

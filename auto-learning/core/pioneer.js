@@ -30,6 +30,31 @@ async function pioneerOnCloudReady(){if(!pioneerEnabled())return;try{let code=lo
 async function pioneerAction(op,arg={},sync=false){if(pioneerBusy)return false;pioneerBusy=true;pioneerError='';if(screen==='pioneer')render();try{await pioneerCall(op,arg,sync);return true}catch(e){pioneerError='通信または達成状況をご確認ください。少し待って更新してください。';console.warn('Pioneer campaign',e);return false}finally{pioneerBusy=false;if(screen==='pioneer')render()}}
 function pioneerOpen(){go('pioneer');if(screen==='pioneer')pioneerAction('status',{},true)}
 function pioneerVisit(){pioneerAction('x_visit')}
+const pioneerMugenUrl='https://freegame-mugen.jp/browser/game_16761.html';
+function pioneerMugenVisit(){if(pioneerState().mugenVisited)return;return pioneerAction('mugen_visit')}
+function pioneerMugenLink(label='夢現の掲載ページを見る'){return '<a class="pioneer-link" href="'+pioneerMugenUrl+'" target="_blank" rel="noopener noreferrer" onclick="pioneerMugenVisit()">'+esc(label)+' ↗</a>'}
+function pioneerMugenHome(){return pioneerEnabled()?'<section class="pioneer-banner"><div><strong>Giftaleの感想を届ける</strong><small>フリーゲーム夢現・レビューは任意です</small></div>'+pioneerMugenLink('夢現を見る')+'</section>':''}
+function pioneerReviewDay(){return new Date(Date.now()+9*3600000).toISOString().slice(0,10)}
+function pioneerReviewDays(){const s=accountSave.playStats||{};return new Set([...Object.keys(s.days||{}).filter(k=>s.days[k]===true),...Object.keys(s.visitDaysV1||{}).filter(k=>s.visitDaysV1[k]===true)]).size}
+function pioneerReviewEligible(){
+ if(!pioneerEnabled()||!giftaleCloudReady||giftaleCloudConflict||giftaleResetting||giftaleRestorePending()||navigator.onLine===false||screen!=='home'||!p.records?.[dungeonIds[5]])return false;
+ const r=accountSave.pioneerReviewPromptV1||{};if(r.clicked||r.count>=2)return false;
+ return !r.count||(r.day!==pioneerReviewDay()&&pioneerReviewDays()>=3);
+}
+function pioneerReviewPromptCheck(){
+ if(guideOpen||guideQueue.length||document.querySelector('dialog[open]')||!pioneerReviewEligible())return;
+ queueGuide('冒険の感想を聞かせてください',{pioneerReview:true,owner:accountSave});
+}
+function pioneerReviewDialog(d,body){
+ if(body.owner!==accountSave||!pioneerReviewEligible()){showNextGuide();return}
+ d.className='guide-dialog giftale-link-reminder';
+ d.innerHTML='<div class="giftale-link-emblem" aria-hidden="true">✦</div><h2>冒険の感想を聞かせてください</h2><p>ここまでGiftaleを遊んでいただき、ありがとうございます。</p><p>面白かった点や改善してほしい点を、フリーゲーム夢現で教えていただけると開発の励みになります。</p><p>登録不要でレビューできます。感想・評価は自由で、投稿は任意です。</p>'+pioneerMugenLink('夢現で感想を書く')+'<button type="button" data-review-later>今はしない</button>';
+ d.querySelector('[data-review-later]').onclick=()=>d.close();
+ d.querySelector('a').addEventListener('click',()=>{if(body.owner===accountSave){accountSave.pioneerReviewPromptV1.clicked=true;save()}setTimeout(()=>{if(d.open)d.close()},0)});
+ d.addEventListener('close',()=>{d.remove();guideOpen=false;showNextGuide()},{once:true});
+ document.body.append(d);guideOpen=true;try{d.showModal()}catch(e){d.remove();guideOpen=false;showNextGuide();return}
+ const prior=accountSave.pioneerReviewPromptV1||{};accountSave.pioneerReviewPromptV1={count:(prior.count||0)+1,day:pioneerReviewDay(),clicked:false};save();
+}
 async function pioneerClaim(reward){
  const before=pioneerState(),uid=before.uid;
  if(pioneerBusy||!uid||!pioneerRewards.includes(reward)||before.claimed?.includes(reward))return;
@@ -46,11 +71,11 @@ async function pioneerClaim(reward){
 function pioneerCount(){return pioneerRewards.filter(x=>pioneerState().claimed?.includes(x)).length}
 function pioneerHomeCard(){if(!pioneerEnabled())return '';return '<section class="pioneer-banner"><div><strong>βテスター限定　原初の旅人</strong><small>開拓者の装備を集めよう　'+pioneerCount()+' / 6</small></div><button onclick="pioneerOpen()">キャンペーン ↗</button></section>'}
 function pioneerPage(){
- const s=pioneerState(),n=pioneerCount(),done=r=>s.claimed?.includes(r),days=s.days||0,ready=[s.xVisited,days>=3,s.chapter1,days>=7||s.referrals>=1,s.surveyDone,pioneerRewards.slice(0,5).every(done)];
+ const s=pioneerState(),n=pioneerCount(),done=r=>s.claimed?.includes(r),days=s.days||0,ready=[s.xVisited,days>=3,s.mugenVisited,days>=7||s.referrals>=1,s.surveyDone,pioneerRewards.slice(0,5).every(done)];
  const labels=['帽子','旅装','脚衣・革靴','マント','ランタン','オーラ'];
- const tasks=['公式Xを見に行く','累計3日間プレイ（'+Math.min(days,3)+' / 3日）','第1章をクリア','累計7日間プレイ（'+Math.min(days,7)+' / 7日）または紹介した新規プレイヤー1人が最初の魔法の改良まで完了（'+Math.min(s.referrals||0,1)+' / 1人）','アンケートに回答（5問・約1分）','他の5つの報酬をすべて獲得'];
- const action=['<a class="pioneer-link" href="https://x.com/giftalegames" target="_blank" rel="noopener noreferrer" onclick="pioneerVisit()">公式Xを見に行く ↗</a>','','','<button onclick="pioneerShare()" '+(!s.code||pioneerBusy?'disabled':'')+'>紹介リンクをコピー</button>','<button onclick="pioneerSurvey()" '+(s.surveyDone||pioneerBusy||!s.uid?'disabled':'')+'>アンケートに回答する</button>',''];
- return '<section class="pioneer-page"><button onclick="go(\'home\')">← ホーム</button><h2>原初の旅人</h2><p class="muted">Giftaleの黎明期を共に歩む、旅人たちへ。βテスト参加記念の限定装備です。</p><div class="pioneer-hero">'+avatarSVG(pioneerPreview(playerAvatar()))+'<div><strong>原初の旅人シリーズ</strong><p>古道を切り開く開拓者の旅装。</p><progress value="'+n+'" max="6"></progress><p>'+n+' / 6 報酬獲得</p><small>プレビュー・能力値への影響なし</small></div></div><button onclick="pioneerAction(\'status\',{},true)" '+(pioneerBusy?'disabled':'')+'>進捗を更新</button>'+(pioneerBusy?'<p class="muted">確認中…</p>':'')+(pioneerError?'<p role="alert">'+esc(pioneerError)+'</p>':'')+pioneerRewards.map((r,i)=>'<article class="pioneer-task"><div><strong>'+labels[i]+'</strong><span class="pioneer-status">'+(done(r)?'✓ 獲得済み':ready[i]?'達成済み':'未達成')+'</span></div><p>'+tasks[i]+'</p>'+(done(r)?'':action[i]+'<button onclick="pioneerClaim(\''+r+'\')" '+(!ready[i]||pioneerBusy||!s.uid?'disabled':'')+'>報酬を受け取る</button>')+'</article>').join('')+'<p class="muted">公式Xのフォローは任意です。これまでのプレイ日数・攻略状況も対象です。報酬は着せ替えから装備できます。キャンペーン参加状況・紹介の達成記録・任意のアンケート回答は報酬判定と品質改善に使用します。<a href="beta-info.html" target="_blank" rel="noopener">プライバシーポリシー</a></p></section>';
+ const tasks=['公式Xを見に行く','累計3日間プレイ（'+Math.min(days,3)+' / 3日）','フリーゲーム夢現の掲載ページを見に行く（レビューは任意）','累計7日間プレイ（'+Math.min(days,7)+' / 7日）または紹介した新規プレイヤー1人が最初の魔法の改良まで完了（'+Math.min(s.referrals||0,1)+' / 1人）','アンケートに回答（5問・約1分）','他の5つの報酬をすべて獲得'];
+ const action=['<a class="pioneer-link" href="https://x.com/giftalegames" target="_blank" rel="noopener noreferrer" onclick="pioneerVisit()">公式Xを見に行く ↗</a>','',pioneerMugenLink('夢現を見に行く'),'<button onclick="pioneerShare()" '+(!s.code||pioneerBusy?'disabled':'')+'>紹介リンクをコピー</button>','<button onclick="pioneerSurvey()" '+(s.surveyDone||pioneerBusy||!s.uid?'disabled':'')+'>アンケートに回答する</button>',''];
+ return '<section class="pioneer-page"><button onclick="go(\'home\')">← ホーム</button><h2>原初の旅人</h2><p class="muted">Giftaleの黎明期を共に歩む、旅人たちへ。βテスト参加記念の限定装備です。</p><div class="pioneer-hero">'+avatarSVG(pioneerPreview(playerAvatar()))+'<div><strong>原初の旅人シリーズ</strong><p>古道を切り開く開拓者の旅装。</p><progress value="'+n+'" max="6"></progress><p>'+n+' / 6 報酬獲得</p><small>プレビュー・能力値への影響なし</small></div></div><button onclick="pioneerAction(\'status\',{},true)" '+(pioneerBusy?'disabled':'')+'>進捗を更新</button>'+(pioneerBusy?'<p class="muted">確認中…</p>':'')+(pioneerError?'<p role="alert">'+esc(pioneerError)+'</p>':'')+pioneerRewards.map((r,i)=>'<article class="pioneer-task"><div><strong>'+labels[i]+'</strong><span class="pioneer-status">'+(done(r)?'✓ 獲得済み':ready[i]?'達成済み':'未達成')+'</span></div><p>'+tasks[i]+'</p>'+(done(r)?'':action[i]+'<button onclick="pioneerClaim(\''+r+'\')" '+(!ready[i]||pioneerBusy||!s.uid?'disabled':'')+'>報酬を受け取る</button>')+'</article>').join('')+'<p class="muted">公式Xのフォロー・夢現のレビューは任意です。これまでのプレイ日数・攻略状況も対象です。報酬は着せ替えから装備できます。キャンペーン参加状況・紹介の達成記録・任意のアンケート回答は報酬判定と品質改善に使用します。<a href="beta-info.html" target="_blank" rel="noopener">プライバシーポリシー</a></p></section>';
 }
 async function pioneerShare(){let code=pioneerState().code;if(!code)return;let u=new URL(location.href);u.search='';u.hash='';u.searchParams.set('ref',code);try{await navigator.clipboard.writeText(u.href);alert('紹介リンクをコピーしました。')}catch{prompt('紹介リンクをコピーしてください',u.href)}}
 const pioneerQuestions=[

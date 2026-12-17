@@ -1,4 +1,4 @@
 Giftale deployment check
-Version: v213-dev
+Version: v217-dev
 Environment: develop
-Clarify Original Traveler beta-exclusive title description
+Non-skippable tutorials and dungeon clear summaries
