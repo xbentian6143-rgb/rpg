@@ -1,4 +1,4 @@
-// Beta campaign is enabled on the development host only until launch is approved.
+// Beta campaign is available on the hosted development and production environments.
 const pioneerID=9001;
 const pioneerParts=[
  ['hat',pioneerID,'原初の旅人の帽子','hat'],['outfit',pioneerID,'原初の旅人の旅装','outfit'],
@@ -6,7 +6,7 @@ const pioneerParts=[
  ['cape',pioneerID,'原初の旅人のマント','cape'],['held',pioneerID,'原初の旅人のランタン','held'],['aura',pioneerID,'原初の灯火','aura']
 ];
 const pioneerRewards=['hat','outfit','lower','cape','held','aura'];
-function pioneerEnabled(){return location.hostname==='develop.rpg-7gh.pages.dev'}
+function pioneerEnabled(){return giftaleHosted()}
 function pioneerPart(k,v){return pioneerParts.find(x=>x[0]===k&&x[1]===v)}
 function pioneerState(){let x=typeof accountSave!=='undefined'&&accountSave?.pioneerV1;return x&&x.uid===giftaleAccountOwner(accountSave)?x:{}}
 function pioneerOwned(k,v){let x=pioneerPart(k,v);return !!x&&pioneerState().claimed?.includes(x[3])===true}
@@ -50,7 +50,7 @@ function pioneerPage(){
  const labels=['帽子','旅装','脚衣・革靴','マント','ランタン','オーラ'];
  const tasks=['公式Xを見に行く','累計3日間プレイ（'+Math.min(days,3)+' / 3日）','第1章をクリア','累計7日間プレイ（'+Math.min(days,7)+' / 7日）または紹介した新規プレイヤー1人が最初の魔法の改良まで完了（'+Math.min(s.referrals||0,1)+' / 1人）','アンケートに回答（5問・約1分）','他の5つの報酬をすべて獲得'];
  const action=['<a class="pioneer-link" href="https://x.com/giftalegames" target="_blank" rel="noopener noreferrer" onclick="pioneerVisit()">公式Xを見に行く ↗</a>','','','<button onclick="pioneerShare()" '+(!s.code||pioneerBusy?'disabled':'')+'>紹介リンクをコピー</button>','<button onclick="pioneerSurvey()" '+(s.surveyDone||pioneerBusy||!s.uid?'disabled':'')+'>アンケートに回答する</button>',''];
- return '<section class="pioneer-page"><button onclick="go(\'home\')">← ホーム</button><h2>原初の旅人</h2><p class="muted">Giftaleの黎明期を共に歩む、旅人たちへ。βテスト参加記念の限定装備です。</p><div class="pioneer-hero">'+avatarSVG(pioneerPreview(playerAvatar()))+'<div><strong>原初の旅人シリーズ</strong><p>古道を切り開く開拓者の旅装。</p><progress value="'+n+'" max="6"></progress><p>'+n+' / 6 報酬獲得</p><small>プレビュー・能力値への影響なし</small></div></div><button onclick="pioneerAction(\'status\',{},true)" '+(pioneerBusy?'disabled':'')+'>進捗を更新</button>'+(pioneerBusy?'<p class="muted">確認中…</p>':'')+(pioneerError?'<p role="alert">'+esc(pioneerError)+'</p>':'')+pioneerRewards.map((r,i)=>'<article class="pioneer-task"><div><strong>'+labels[i]+'</strong><span class="pioneer-status">'+(done(r)?'✓ 獲得済み':ready[i]?'達成済み':'未達成')+'</span></div><p>'+tasks[i]+'</p>'+(done(r)?'':action[i]+'<button onclick="pioneerClaim(\''+r+'\')" '+(!ready[i]||pioneerBusy||!s.uid?'disabled':'')+'>報酬を受け取る</button>')+'</article>').join('')+'<p class="muted">公式Xのフォローは任意です。これまでのプレイ日数・攻略状況も対象です。報酬は着せ替えから装備できます。</p></section>';
+ return '<section class="pioneer-page"><button onclick="go(\'home\')">← ホーム</button><h2>原初の旅人</h2><p class="muted">Giftaleの黎明期を共に歩む、旅人たちへ。βテスト参加記念の限定装備です。</p><div class="pioneer-hero">'+avatarSVG(pioneerPreview(playerAvatar()))+'<div><strong>原初の旅人シリーズ</strong><p>古道を切り開く開拓者の旅装。</p><progress value="'+n+'" max="6"></progress><p>'+n+' / 6 報酬獲得</p><small>プレビュー・能力値への影響なし</small></div></div><button onclick="pioneerAction(\'status\',{},true)" '+(pioneerBusy?'disabled':'')+'>進捗を更新</button>'+(pioneerBusy?'<p class="muted">確認中…</p>':'')+(pioneerError?'<p role="alert">'+esc(pioneerError)+'</p>':'')+pioneerRewards.map((r,i)=>'<article class="pioneer-task"><div><strong>'+labels[i]+'</strong><span class="pioneer-status">'+(done(r)?'✓ 獲得済み':ready[i]?'達成済み':'未達成')+'</span></div><p>'+tasks[i]+'</p>'+(done(r)?'':action[i]+'<button onclick="pioneerClaim(\''+r+'\')" '+(!ready[i]||pioneerBusy||!s.uid?'disabled':'')+'>報酬を受け取る</button>')+'</article>').join('')+'<p class="muted">公式Xのフォローは任意です。これまでのプレイ日数・攻略状況も対象です。報酬は着せ替えから装備できます。キャンペーン参加状況・紹介の達成記録・任意のアンケート回答は報酬判定と品質改善に使用します。<a href="beta-info.html" target="_blank" rel="noopener">プライバシーポリシー</a></p></section>';
 }
 async function pioneerShare(){let code=pioneerState().code;if(!code)return;let u=new URL(location.href);u.search='';u.hash='';u.searchParams.set('ref',code);try{await navigator.clipboard.writeText(u.href);alert('紹介リンクをコピーしました。')}catch{prompt('紹介リンクをコピーしてください',u.href)}}
 const pioneerQuestions=[

@@ -1,4 +1,4 @@
 Giftale deployment check
-Version: v211-dev
+Version: v212-dev
 Environment: develop
-Illustrated wardrobe and verified purchase completion
+Beta release with purchase disabled in production
