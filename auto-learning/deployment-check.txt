@@ -1,4 +1,4 @@
 Giftale deployment check
-Version: v226-dev
-Environment: develop
-Compact spell tuning controls and live before/after comparison
+Version: v227
+Environment: production release
+PWA guidance, guided spell tuning, telemetry, compact comparison
