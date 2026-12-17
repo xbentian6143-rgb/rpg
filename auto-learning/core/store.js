@@ -5,7 +5,7 @@ function storeAvailable(){return storeEnabled()&&giftaleCloudReady&&!giftaleClou
 async function storeRPC(op,arg={}){if(giftaleBetaProduction()&&op==='buy_test')throw Error('βテスト中は購入できません');if(!storeAvailable())throw Error('クラウド同期を確認してください');let q=await giftaleCloudClient.rpc('giftale_store',{op,arg});if(q.error)throw Error(q.error.message);return q.data}
 function storeBadge(n,id){return '<span class="home-notice-badge" id="'+id+'"'+(n>0?'':' hidden')+' aria-label="'+(Number(n)||0)+'件">'+(n>99?'99+':Number(n)||0)+'</span>'}
 function storeOwn(id){return storeEnabled()&&storeOwner===giftaleCloudUser&&!!storeSummary?.owned?.includes(id)}
-function storeOutfitAllowed(v){let ordinary=storyWardrobeItem('outfit',v);if(ordinary)return storyWardrobeOwned(ordinary);let part=endgamePart('outfit',v);if(part)return endgameLootOwned(p,part);return Number.isInteger(v)&&v>=0&&(storeOwn(({6:'outfit-star',7:'outfit-rose',8:'outfit-moon'})[v])||v>=9&&cosmeticParts('outfit').some(x=>x.v===v&&storeOwn(x.id)))}
+function storeOutfitAllowed(v){if(pioneerPart('outfit',v))return pioneerOwned('outfit',v);let ordinary=storyWardrobeItem('outfit',v);if(ordinary)return storyWardrobeOwned(ordinary);let part=endgamePart('outfit',v);if(part)return endgameLootOwned(p,part);return Number.isInteger(v)&&v>=0&&(storeOwn(({6:'outfit-star',7:'outfit-rose',8:'outfit-moon'})[v])||v>=9&&cosmeticParts('outfit').some(x=>x.v===v&&storeOwn(x.id)))}
 function storeOutfitChoices(){let items=wardrobeOutfitItems(),ids=Object.keys(items).map(Number).filter(storeOutfitAllowed);return wardrobeRow('衣装','outfit',ids,ids.map(i=>items[i][0]))+(storeEnabled()?'<p class="muted">入手済みの衣装のみ表示しています。</p>':'')}
 const giftaleWorldThemes=[["classic","標準"],["abyss","深淵"],["stars","星詠み"],["parchment","古代魔導書"],["sakura","東方幻想"],["holy","白銀の神殿"],["forest","精霊の森"],["ocean","蒼海の王国"],["flame","紅蓮の帝国"],["frost","氷雪の城"],["clockwork","機巧都市"],["dream","夢幻の庭"],["aurora","極光の夜"]];
 function storeThemeAllowed(v){return giftaleWorldThemes.some(([k])=>k===v)&&(['classic','abyss'].includes(v)||storeOwn('theme-'+v))}
@@ -95,7 +95,7 @@ cosmeticSets.push(...[{"id":"atelier-armor-silver","name":"銀青の騎士","par
 
 function giftaleAtelierPart(k,v){return giftaleAtelier.find(x=>x.parts.some(p=>p[0]===k&&p[1]===v))}
 function giftaleAtelierOutfits(items){for(const x of giftaleAtelier){let p=x.parts[0];items[p[1]]=[p[2],x.style,x.c,x.t]}return items}
-function giftaleAtelierOpenHair(v){let f=giftaleAtelierPart('hat',v)?.family;return f==='ninja'||f==='martial'}
+function giftaleAtelierOpenHair(v){if(pioneerPart('hat',v))return true;let f=giftaleAtelierPart('hat',v)?.family;return f==='ninja'||f==='martial'}
 function giftaleAtelierCape(a,R,P){let x=giftaleAtelierPart('cape',a.cape);if(!x)return false;let {family:f,c,d,t}=x,o='#292631';
  if(f==='ninja'){P('29,25 39,22 48,28 50,39 43,36 36,29 31,31',o);P('32,26 39,24 46,29 47,35 43,33 36,27',d);P('33,28 42,32 46,43 39,39 36,31',c)}
  else if(f==='ritual'){P('13,25 35,25 43,41 38,45 31,37 17,37 10,45 5,41',o);P('14,27 34,27 40,40 38,42 31,34 17,34 10,42 8,40',c);R(10,38,4,2,d);R(34,38,4,2,d)}
@@ -173,11 +173,11 @@ function storeGridCards(){let shown=storeCatalog.filter(storeVisible);if(storeFi
 
 function cosmeticPartProductId(t,k){return k==='outfit'&&['star','rose','moon'].includes(t.id)?'outfit-'+t.id:t.id+'-'+k}
 function cosmeticParts(k){return cosmeticSets.flatMap(t=>t.parts.filter(x=>x[0]===k).map(([kind,v,name])=>({id:cosmeticPartProductId(t,kind),v,name})))}
-function cosmeticAllowed(k,v){let ordinary=storyWardrobeItem(k,v);if(ordinary)return storyWardrobeOwned(ordinary);let part=endgamePart(k,v);if(part)return endgameLootOwned(p,part);let x=cosmeticParts(k).find(x=>x.v===v);return x?storeOwn(x.id):k==='aura'||k==='outfit'&&storeOutfitAllowed(v)}
+function cosmeticAllowed(k,v){if(pioneerPart(k,v))return pioneerOwned(k,v);let ordinary=storyWardrobeItem(k,v);if(ordinary)return storyWardrobeOwned(ordinary);let part=endgamePart(k,v);if(part)return endgameLootOwned(p,part);let x=cosmeticParts(k).find(x=>x.v===v);return x?storeOwn(x.id):k==='aura'||k==='outfit'&&storeOutfitAllowed(v)}
 function cosmeticSetOwned(t){return t.parts.every(([k,v])=>storeOwn(cosmeticPartProductId(t,k)))}
 function cosmeticSetAppearance(a,t){return {...a,hat:0,cape:0,accessory:0,held:0,...Object.fromEntries(t.parts.map(([k,v])=>[k,v]))}}
 function cosmeticEquipSet(i){let t=cosmeticSets[i];if(!t||!cosmeticSetOwned(t))return;if(screen==='friendWardrobe'&&friendLendDraft)friendLendDraft.appearance=cosmeticSetAppearance(friendLendDraft.appearance,t);else if(screen==='companionAppearance'&&companionAppearanceDraft)companionAppearanceDraft.next=cosmeticSetAppearance(companionAppearanceDraft.next,t);else if(screen==='appearance'){let a=cosmeticSetAppearance(playerAvatar(),t);if(!wardrobeTransfer(a,p))return;p.avatarAppearance=a;save()}else return;render()}
-function cosmeticWardrobeRow(label,k,values,names){let extra=[...cosmeticParts(k).filter(x=>storeOwn(x.id)),...endgameOwnedParts(k)];return wardrobeRow(label,k,[...values,...extra.map(x=>x.v)],[...names,...extra.map(x=>x.name)])}
+function cosmeticWardrobeRow(label,k,values,names){let extra=[...cosmeticParts(k).filter(x=>storeOwn(x.id)),...endgameOwnedParts(k),...pioneerOwnedParts(k)];return wardrobeRow(label,k,[...values,...extra.map(x=>x.v)],[...names,...extra.map(x=>x.name)])}
 function cosmeticSetWardrobe(a){let rows=cosmeticSets.map((t,i)=>cosmeticSetOwned(t)?panel('<div class="store-preview">'+avatarSVG(cosmeticSetAppearance(a,t),true)+'</div><strong>'+esc(t.name)+'セット</strong>'+btn('一括装着','cosmeticEquipSet('+i+')')):'').filter(Boolean);return rows.length?'<div class="store-grid">'+rows.join('')+'</div>':'<p class="muted">全パーツを入手したセットがここに表示されます。</p>'}
 const storePartLabels={bundle:'セット',outfit:'上衣',legColor:'下衣',shoeColor:'靴',hat:'帽子',cape:'マント',accessory:'装飾',held:'持ち物'};
 function storeSubSet(v){if(!(v in storePartLabels))return;storeSub=v;render()}
