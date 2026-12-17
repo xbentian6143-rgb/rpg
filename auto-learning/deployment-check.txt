@@ -1,4 +1,4 @@
 Giftale deployment check
-Version: v216-dev
+Version: v217-dev
 Environment: develop
-Sequential cave bestiary and log spotlight; save-only workshop completion and closing guide
+Non-skippable tutorials and dungeon clear summaries
