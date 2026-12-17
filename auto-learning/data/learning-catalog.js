@@ -2,7 +2,7 @@
 const learningAttributes=[
 ['fire','火','🔥','basic',''],['water','水','💧','basic',''],['wind','風','🌪️','basic',''],['earth','土','🪨','basic',''],['thunder','雷','⚡','basic',''],
 ['blast','爆発','💥','advanced','push'],['ice','氷','❄️','advanced','freeze'],['lava','溶岩','🌋','advanced','burn'],['plant','植物','🌿','advanced','root'],['light','光','☀️','advanced','heal'],['dark','闇','🌑','advanced','blind'],['poison','毒','☠️','advanced','poison'],['crystal','結晶','💎','advanced','shield'],['magnet','磁力','🧲','advanced','pull'],['sound','音','🔊','advanced','resonance'],
-['gravity','重力','🌀','rare','gravity'],['time','時間','⏳','rare','time'],['space','空間','🌌','rare','space'],['life','生命','🌱','rare','life'],['void','虚無','🔆','rare','pierce']
+['gravity','重力','🌀','rare','gravity'],['time','時間','⏳','rare','time'],['space','空間','🌌','rare','space'],['life','生命','🌱','rare','life'],['void','虚無','🟣','rare','pierce']
 ].map(([id,name,icon,tier,effect])=>({id,name,icon,tier,effect}));
 const learningArts=[
 ['heal','HP回復','basic',2,'self'],['mana','MP回復','basic',2,'self'],['guard','防御強化','advanced',4,'ally'],['boost','威力強化','advanced',6,'ally'],['weak','攻撃弱体','advanced',7,'enemy'],
