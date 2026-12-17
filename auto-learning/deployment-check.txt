@@ -1,4 +1,4 @@
 Giftale deployment check
-Version: v214-dev
+Version: v215-dev
 Environment: develop
-First-cave resistance, battle log and bestiary guidance; non-overlapping magic tuning guidance
+Hide beta friend registration and lending; preserve NPC party selection and existing data
