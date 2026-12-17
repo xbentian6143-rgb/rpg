@@ -1,4 +1,4 @@
 Giftale deployment check
-Version: v213-dev
+Version: v214-dev
 Environment: develop
-Clarify Original Traveler beta-exclusive title description
+First-cave resistance, battle log and bestiary guidance; non-overlapping magic tuning guidance
