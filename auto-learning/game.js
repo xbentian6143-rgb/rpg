@@ -701,8 +701,30 @@ function learnBookDeck(){let x=giftaleBookContext(),n=x.build;return panel('<div
 function learnBook(){let x=giftaleBookContext(),w=!x.lend&&x.owner===p?giftaleSpellWorkshopState(p):null;if(learnBookMode==='new'&&(!w?.viewed||w.equipped&&w.tuned))learnBookMode='all';if(learnBookMode==='new'&&w)return learnBookDeck()+'<h2>冒険で覚えた魔法</h2><div id="learn-book-results">'+learnBookRows()+'</div>';let defs=[...learningAttributes,...learningArts].filter(a=>x.spells.some(s=>s.core===a.id));if(learnBookCore!=='all'&&!defs.some(a=>a.id===learnBookCore))learnBookCore='all';return learnBookDeck()+panel('<h2>魔法を探す</h2>'+choices('属性・術式',[['all','すべて'],...defs.map(a=>[a.id,esc(a.name)])],learnBookCore,k=>"learnBookCore='"+k+"';render()")+choices('表示',[['all','すべて'],['deck','装備中のみ']],learnBookMode,k=>"learnBookMode='"+k+"';render()")+'<label>検索 <input id="learn-book-search" type="search" placeholder="魔法名・属性・形状" value="'+esc(learnBookQuery).replace(/"/g,'&quot;')+'" oninput="learnBookFilter(\'query\',this.value)" style="width:100%;box-sizing:border-box"></label>'+btn('絞り込み解除',"learnBookCore='all';learnBookMode='all';learnBookQuery='';render()"))+'<h2>習得済み魔法</h2><div id="learn-book-results">'+learnBookRows()+'</div>'}
 let learnEditId=null,learnPatch={};
 function learnEdit(id){learnEditId=id;learnPatch=JSON.parse(JSON.stringify(p.learning.tuning?.[id]||{}));go('lab')}
-function learnAdjust(k,d){learnPatch.delta??={};let v=(learnPatch.delta[k]||0)+d;learnPatch.delta[k]=v;render()}
-function learnShape(k){learnPatch.shape=k;render()}
+function giftaleWorkshopTrack(stage,repeat=false){
+ if(!giftaleBetaTrackingAllowed()||giftaleResetting||giftaleCloudConflict||giftaleRestorePending())return;
+ const analytics=accountSave.analyticsV1??={milestones:{},runs:{},tutorial:{},screens:{}};
+ if(giftaleWorkshopRecord(analytics,stage,new Date().toISOString(),repeat))try{save()}catch(e){console.warn('Workshop telemetry save deferred')}
+}
+function giftaleWorkshopGuideActive(spell){
+ const w=giftaleSpellWorkshopState(p),plan=w&&giftaleWorkshopPlan();
+ return !!(spell&&w?.viewed&&giftaleTutorialCompleteReady()&&!giftaleTuneReturn&&plan?.step==='tune'&&plan.ids.includes(spell.id));
+}
+function giftaleWorkshopGuided(spell){
+ return giftaleWorkshopGuideActive(spell)?giftaleWorkshopGuidedPlan(spell,p.learning.tuning?.[spell.id]||{},learnPatch):null;
+}
+function giftaleWorkshopGuidedAdjust(){
+ const spell=p.learning.spells.find(s=>s.id===learnEditId),plan=giftaleWorkshopGuided(spell);
+ if(!plan||plan.step==='review')return;
+ learnPatch=plan.step==='lower'?plan.down:plan.up;
+ giftaleWorkshopTrack(plan.step);render();
+}
+function giftaleWorkshopTrackManualError(){
+ if(!giftaleTutorialCompleteReady())return;
+ try{learningTunePreview(p.learning.spells.find(s=>s.id===learnEditId),learnPatch)}catch{giftaleWorkshopTrack('adjust_error',true)}
+}
+function learnAdjust(k,d){learnPatch.delta??={};let v=(learnPatch.delta[k]||0)+d;learnPatch.delta[k]=v;giftaleWorkshopTrackManualError();render()}
+function learnShape(k){learnPatch.shape=k;giftaleWorkshopTrackManualError();render()}
 function giftaleWorkshopDraftChanged(spell){
  if(!spell)return false;
  try{let before=learningEffectiveSpell(p.learning,spell.id),after=learningTunePreview(spell,learnPatch);return before.shape!==after.shape||JSON.stringify(before.stats)!==JSON.stringify(after.stats)||spell.shape!==after.shape||JSON.stringify(spell.stats)!==JSON.stringify(after.stats)}catch{return false}
@@ -720,8 +742,10 @@ function giftalePwaLinkCompleteCheck(){
 }
 function learnCommit(){
  let before=learningEffectiveSpell(p.learning,learnEditId),eligible=giftaleTutorialCompleteReady();
- let after=learningTuneSave(p.learning,learnEditId,learnPatch),changed=before.shape!==after.shape||JSON.stringify(before.stats)!==JSON.stringify(after.stats),completed=eligible;
- if(completed)giftaleFinishWorkshop();
+ if(eligible)giftaleWorkshopTrack('save_attempt',true);
+ let after;try{after=learningTuneSave(p.learning,learnEditId,learnPatch)}catch(e){if(eligible)giftaleWorkshopTrack('save_error',true);queueGuide('改良を保存できませんでした。',giftaleTuneError(e));return}
+ let changed=before.shape!==after.shape||JSON.stringify(before.stats)!==JSON.stringify(after.stats),completed=eligible;
+ if(completed){giftaleFinishWorkshop();giftaleWorkshopTrack('saved')}
  achievementAdd(p,'magicTuneSaves');if(changed)window.giftaleGAEvent?.('spell_tune');save();render();if(!completed)queueGuide('改良を保存しました。',changed?'魔法の性能に反映されました。':'現在の性能を保存しました。');
  if(completed)giftaleCelebration('チュートリアル完了！',[{kind:'title',titleId:'tutorial-original-traveler',name:'原初の旅人',sub:'称号獲得！',description:'Giftaleの黎明期を共に歩んだ、原初のプレイヤーにのみ贈られるβテスト限定の称号。',color:'#e9bf70',rare:false}]);
  if(completed)queueGuide('さあ、あなただけの冒険へ！','これでチュートリアルは終了です。探索に出てレベルを上げ、新しい魔法を覚え、装備や改良で自分だけの戦い方を見つけましょう。そして次の探索へ。冒険を重ねるほど、あなたの個性が広がっていきます。');
@@ -732,11 +756,31 @@ function giftaleWorkshopExampleApply(){
  const spell=p.learning.spells.find(s=>s.id===learnEditId),w=giftaleSpellWorkshopState(p);if(!spell||!w||w.tuned||learnBookMode!=='new'||giftaleWorkshopPlan()?.step!=='tune'||!giftaleWorkshopPlan().ids.includes(learnEditId))return;
  const example=giftaleWorkshopTuneExample(spell,learnPatch);if(!example)return;learnPatch=example.patch;render();
 }
-function giftaleWorkshopLabTip(spell){
- const w=giftaleSpellWorkshopState(p);if(!w?.viewed||!giftaleTutorialCompleteReady()||learnBookMode!=='new'||giftaleWorkshopPlan()?.step!=='tune'||!giftaleWorkshopPlan().ids.includes(spell.id))return '';
- return giftaleInlineSpotlightPrompt('−と＋で魔法の性能を調整できるよ。強化する分だけ別の性能を下げよう。変更しなくてもOK！ 下の「改良を保存」を押してチュートリアルを終えよう。');
+const giftaleWorkshopFieldNames={strength:'効果強度',efficiency:'消費効率',range:'射程',area:'範囲',duration:'持続時間'};
+function giftaleWorkshopGuidedLab(spell,plan){
+ const name=k=>giftaleWorkshopFieldNames[k],base=learningEffectiveSpell(p.learning,spell.id),current=learningTunePreview(spell,learnPatch);
+ const header='<h2>'+esc(learnName(spell))+'</h2><p class="muted">'+esc(learnMeta(spell))+'</p>';
+ const back=btn('魔法書に戻る','giftaleBookBack()');
+ const step=plan.step;
+ if(step!=='review'){
+  const field=step==='lower'?plan.from:plan.to,delta=step==='lower'?-1:1;
+  const msg=step==='lower'?'強化するためのポイントを作ろう。'+name(field)+'を1下げてみよう。':'空いたポイントで別の性能を強化しよう。'+name(field)+'を1上げてみよう。';
+  return panel(header+'<div class="spell-workshop-callout"><h3>初めての改良 '+(step==='lower'?'1 / 3':'2 / 3')+'</h3><p>'+esc(msg)+'</p><p><strong>'+esc(name(field))+'　'+current.stats[field]+' → '+(current.stats[field]+delta)+'</strong></p>'+btn(name(field)+(delta<0?'を −1':'を ＋1'),'giftaleWorkshopGuidedAdjust()')+'</div>'+back);
+ }
+ giftaleWorkshopTrack('review');
+ const a=learningPerformance(p.learning,base,p),z=learningPerformance(p.learning,current,p);
+ const row=(label,x,y)=>'<p>'+esc(label)+'　<strong>'+esc(x)+' → '+esc(y)+'</strong></p>';
+ const metrics=(a.attack&&z.attack?row('威力',a.damage,z.damage):'')+row('消費MP',a.mp,z.mp)+row('射程',a.range,z.range)+row('範囲',a.tiles,z.tiles)+row('持続',a.duration,z.duration);
+ return panel(header+'<div class="spell-workshop-callout"><h3>初めての改良 3 / 3</h3><p>性能が変化したよ！ 習得した魔法は、こうして自分の戦い方に合わせられる。</p>'+row(name(plan.from),base.stats[plan.from],current.stats[plan.from])+row(name(plan.to),base.stats[plan.to],current.stats[plan.to])+'<hr>'+metrics+learnRecovery(z)+'<button type="button" class="primary" data-workshop-save onclick="learnCommit()">改良を保存</button></div>'+back);
 }
-function learnLab(){if(!learnEditId)return panel('<h2>改良する魔法を選択</h2>'+p.learning.spells.map(s=>btn(esc(learnName(s)),"learnEdit('"+s.id+"')")).join(''));let s=p.learning.spells.find(s=>s.id===learnEditId),c,error;try{c=learningPerformance(p.learning,learningTunePreview(s,learnPatch),p)}catch(e){error=giftaleTuneError(e)}return panel('<h2>'+esc(learnName(s))+'</h2><p class="muted">'+esc(learnMeta(s))+'</p><p>習得時の性能を基準に調整します。強化する分だけ別の性能を下げてください。</p>'+(Object.values(s.stats).every(v=>v===0)?'<p>初期ポイントが0でも、強度や効率を下げて他の性能を強化できます。</p>':'')+btn('魔法書に戻る','giftaleBookBack()')+giftaleWorkshopLabTip(s)+choices('形状',learningShape[s.form].map(k=>[k,learnShapeNames[k]]),learnPatch.shape||s.shape,k=>"learnShape('"+k+"')")+learningTuneFields(s).map(k=>'<p data-workshop-adjust>'+({strength:'効果強度',efficiency:'消費効率',range:'射程',area:'範囲',duration:'持続時間'}[k])+' '+btn('−',"learnAdjust('"+k+"',-1)")+' ' +((learnPatch.delta?.[k]||0)>0?'+':'')+(learnPatch.delta?.[k]||0)+' '+btn('＋',"learnAdjust('"+k+"',1)")+'</p>').join('')+'<p data-workshop-summary>'+(c?(c.attack?'威力 '+c.damage+' / ':'')+'消費MP '+c.mp+' / 射程 '+c.range+' / 範囲 '+c.tiles+' / 持続 '+c.duration+'ターン':esc(error))+'</p>'+(c?learnRecovery(c):'')+ '<div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;text-align:center;margin-top:12px">'+btn('改良を保存','learnCommit()',!c).replace('<button','<button data-workshop-save')+btn('初期性能に戻す','learnResetConfirm()')+'</div>')}
+function giftaleWorkshopLabTip(spell){
+ return giftaleWorkshopGuideActive(spell)?giftaleInlineSpotlightPrompt('この魔法は自由に調整できます。変更しなくてもOK！ 下の「改良を保存」を押してチュートリアルを終えよう。'):'';
+}
+function learnLab(){if(!learnEditId)return panel('<h2>改良する魔法を選択</h2>'+p.learning.spells.map(s=>btn(esc(learnName(s)),"learnEdit('"+s.id+"')")).join(''));let s=p.learning.spells.find(s=>s.id===learnEditId),c,error;if(giftaleTutorialCompleteReady())giftaleWorkshopTrack('open');const guided=giftaleWorkshopGuided(s);if(guided)return giftaleWorkshopGuidedLab(s,guided);if(giftaleWorkshopGuideActive(s)&&!giftaleWorkshopGuidedPlan(s,p.learning.tuning?.[s.id]||{},p.learning.tuning?.[s.id]||{})){
+  try{const c=learningPerformance(p.learning,learningTunePreview(s,learnPatch),p);giftaleWorkshopTrack('example_unavailable');giftaleWorkshopTrack('review');
+   return panel('<h2>'+esc(learnName(s))+'</h2><div class="spell-workshop-callout"><h3>初めての改良</h3><p>この魔法では性能を2項目で再配分できません。今回は現在の性能で保存して、冒険を続けよう。</p><p>消費MP '+c.mp+' / 射程 '+c.range+' / 範囲 '+c.tiles+'</p>'+learnRecovery(c)+'<button type="button" class="primary" onclick="learnCommit()">改良を保存</button></div>'+btn('魔法書に戻る','giftaleBookBack()'));
+  }catch{}
+ }try{c=learningPerformance(p.learning,learningTunePreview(s,learnPatch),p)}catch(e){error=giftaleTuneError(e)}return panel('<h2>'+esc(learnName(s))+'</h2><p class="muted">'+esc(learnMeta(s))+'</p><p>習得時の性能を基準に調整します。強化する分だけ別の性能を下げてください。</p>'+(Object.values(s.stats).every(v=>v===0)?'<p>初期ポイントが0でも、強度や効率を下げて他の性能を強化できます。</p>':'')+btn('魔法書に戻る','giftaleBookBack()')+giftaleWorkshopLabTip(s)+choices('形状',learningShape[s.form].map(k=>[k,learnShapeNames[k]]),learnPatch.shape||s.shape,k=>"learnShape('"+k+"')")+learningTuneFields(s).map(k=>'<p data-workshop-adjust>'+({strength:'効果強度',efficiency:'消費効率',range:'射程',area:'範囲',duration:'持続時間'}[k])+' '+btn('−',"learnAdjust('"+k+"',-1)")+' ' +((learnPatch.delta?.[k]||0)>0?'+':'')+(learnPatch.delta?.[k]||0)+' '+btn('＋',"learnAdjust('"+k+"',1)")+'</p>').join('')+'<p data-workshop-summary>'+(c?(c.attack?'威力 '+c.damage+' / ':'')+'消費MP '+c.mp+' / 射程 '+c.range+' / 範囲 '+c.tiles+' / 持続 '+c.duration+'ターン':esc(error))+'</p>'+(c?learnRecovery(c):'')+ '<div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;text-align:center;margin-top:12px">'+btn('改良を保存','learnCommit()',!c).replace('<button','<button data-workshop-save')+btn('初期性能に戻す','learnResetConfirm()')+'</div>')}
 helpText.home='レベルアップで魔法を自動習得します。魔法書で装備し、魔法書で改良できます。';helpText.lab='習得魔法の性能を再配分します。';helpText.book='習得魔法から最大6種類を装備します。';
 
 

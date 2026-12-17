@@ -1,4 +1,4 @@
 Giftale deployment check
-Version: v220-dev
+Version: v225-dev
 Environment: develop
-PWA guidance after verified Google linkage
+Guided first spell tuning and step telemetry
