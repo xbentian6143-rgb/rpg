@@ -1,4 +1,4 @@
 Giftale deployment check
-Version: v212-dev
+Version: v213-dev
 Environment: develop
-Beta release with purchase disabled in production
+Clarify Original Traveler beta-exclusive title description

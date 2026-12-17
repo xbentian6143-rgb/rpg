@@ -674,7 +674,7 @@ function learnCommit(){
  let after=learningTuneSave(p.learning,learnEditId,learnPatch),changed=before.shape!==after.shape||JSON.stringify(before.stats)!==JSON.stringify(after.stats),completed=eligible&&modified;
  if(completed)giftaleFinishWorkshop();
  achievementAdd(p,'magicTuneSaves');if(changed)window.giftaleGAEvent?.('spell_tune');save();render();queueGuide('改良を保存しました。','魔法の性能に反映されました。');
- if(completed)giftaleCelebration('チュートリアル完了！',[{kind:'title',titleId:'tutorial-original-traveler',name:'原初の旅人',sub:'称号獲得！',description:'チュートリアルはここまで。探索と魔法の改良を繰り返し、どんどん冒険を進めていこう！',color:'#e9bf70',rare:false}]);
+ if(completed)giftaleCelebration('チュートリアル完了！',[{kind:'title',titleId:'tutorial-original-traveler',name:'原初の旅人',sub:'称号獲得！',description:'Giftaleの黎明期を共に歩んだ、原初のプレイヤーにのみ贈られるβテスト限定の称号。',color:'#e9bf70',rare:false}]);
 }
 function learnResetConfirm(){let d=document.createElement('dialog');d.className='guide-dialog';d.innerHTML='<h2>初期化しますか？</h2><p>この魔法の改良を取り消し、習得時の性能に戻します。</p><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><button onclick="this.closest(\'dialog\').close()">キャンセル</button><button class="primary" id="learn-reset-ok">初期化する</button></div>';document.body.append(d);d.addEventListener('close',()=>d.remove());d.querySelector('#learn-reset-ok').onclick=()=>{learningTuneReset(p.learning,learnEditId);achievementAdd(p,'magicTuneResets');learnPatch={};save();d.close();render();queueGuide('初期化しました。','習得時の性能に戻しました。')};d.showModal()}
 function giftaleTuneError(e){return ({'stat out of bounds':'これ以上調整できません。','construction budget exceeded':'強化するには、同じ分だけ別の性能ポイントを下げてください。','tuning limit':'変化量が多すぎます。','invalid adjustment':'変化量が多すぎます。','shape outside form':'同じ展開方式の形状だけに変更できます。'})[e.message]||'この組み合わせでは改良できません。'}
