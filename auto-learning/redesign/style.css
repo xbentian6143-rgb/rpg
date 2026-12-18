@@ -7,3 +7,4 @@ body{font-size:1rem}.shell{max-width:900px}.top{margin-bottom:12px}.badge{font-s
 @keyframes surge{0%,100%{transform:translateX(-6px);opacity:.5}50%{transform:translateX(11px);opacity:1}}@keyframes impact{from{transform:translateY(8px);opacity:.3}to{transform:translateY(0);opacity:1}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
 @media(min-width:720px){.battle-layout{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr)}}
+.potential-list{display:grid;gap:8px;margin:10px 0}.potential-entry{display:flex;align-items:start;gap:10px;background:#142230;border:1px solid #41596a;border-radius:9px;padding:11px}.potential-icon{color:#86d1a4;font-size:1.2rem}.potential-entry .small{margin-top:4px}.potential-entry b{color:#dce9d9}details summary{cursor:pointer}

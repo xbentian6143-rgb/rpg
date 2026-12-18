@@ -1,7 +1,7 @@
-// Giftale redesign v2: first-dungeon sandbox. No production or network state.
-// model.js supplies Giftale's existing seeded RNG, growth distribution and name catalogue.
+// Giftale redesign v3: first-dungeon sandbox. No production or network state.
+// model.js supplies Giftale's existing seeded RNG, name catalogue.
 // New normalized combat balance is intentionally isolated from the live game's formulas.
-const RD_VERSION=2,RD_KEY='giftale-redesign-preview-v2';
+const RD_VERSION=3,RD_KEY='giftale-redesign-preview-v3';
 const RD_ELEMENTS={
  plant:{name:'植物',icon:'🌿',color:'#83cc91',theme:'成長と拘束',intro:'蔓や根を操り、敵の動きを封じる力。',rival:'thunder',jobs:['bow','sword'],initial:'bind'},
  thunder:{name:'雷',icon:'⚡',color:'#f7d56c',theme:'瞬発力と速度',intro:'雷を放出し、強力な一撃を与える力。',rival:'earth',jobs:['shield','spear'],initial:'bolt'},
@@ -22,32 +22,32 @@ const RD_RIVALS={
  earth:{name:'ガラン',line:'土の魔法が得意だ。岩で攻撃することも、守ることもできる。',show:'地面から岩の槍が突き出し、魔物を退ける。',return:'岩壁を作れるようになった。君とは違う戦い方になりそうだな。',learn:'岩壁'}
 };
 // Each spell has a distinct action: damage, weapon enchantment, group control,
-// healing, or terrain. Costs/damage are normalized before individual aptitude.
+// healing, or terrain. Fixed base performance; only selected upgrades and combat buffs modify it.
 const RD_SPELLS={
- bind:{el:'plant',name:'束縛の蔓',kind:'hit',damage:35,mp:14,range:3,shape:'point',effect:'root',duration:1,role:'control',desc:'敵にダメージを与え、次の移動を封じる。'},
- thorn:{el:'plant',name:'樹槍',kind:'hit',damage:62,mp:17,range:3,shape:'point',role:'attack',desc:'鋭い樹槍で敵を貫く。'},
- roots:{el:'plant',name:'根の領域',kind:'hit',damage:31,mp:20,range:3,shape:'cross',effect:'root',duration:1,role:'control',desc:'十字5マスに根を伸ばし、敵を拘束する。'},
+ bind:{el:'plant',name:'束縛の蔓',kind:'hit',damage:35,mp:20,range:3,shape:'point',effect:'root',duration:1,role:'control',desc:'敵にダメージを与え、次の移動を封じる。'},
+ thorn:{el:'plant',name:'樹槍',kind:'hit',damage:62,mp:24,range:3,shape:'point',role:'attack',desc:'鋭い樹槍で敵を貫く。'},
+ roots:{el:'plant',name:'根の領域',kind:'hit',damage:31,mp:26,range:3,shape:'cross',effect:'root',duration:1,role:'control',desc:'十字5マスに根を伸ばし、敵を拘束する。'},
  treewall:{el:'plant',name:'樹壁',kind:'wall',damage:0,mp:13,range:3,shape:'wall2',duration:2,role:'defense',desc:'2マスの壁を作る。敵の移動と射線を阻む。'},
  regen:{el:'plant',name:'生命の息吹',kind:'heal',damage:0,mp:15,range:3,shape:'cross',duration:2,amount:23,role:'support',desc:'範囲内の味方を即時回復し、さらに次のターンも回復。'},
- plantcoat:{el:'plant',name:'蔓纏い',kind:'coat',damage:17,mp:13,range:0,shape:'self',effect:'root',role:'control',desc:'武器に蔓を纏わせる。次の3回の武器攻撃に追加ダメージと拘束。'},
- bolt:{el:'thunder',name:'雷撃',kind:'hit',damage:58,mp:16,range:4,shape:'point',role:'attack',desc:'遠方の敵に雷を落とす。'},
+ plantcoat:{el:'plant',name:'蔓纏い',kind:'coat',damage:15,mp:15,range:0,shape:'point',effect:'root',role:'control',desc:'武器に蔓を纏わせ、同時に攻撃。初撃に拘束、その後2回の武器攻撃にも追加威力。'},
+ bolt:{el:'thunder',name:'雷撃',kind:'hit',damage:58,mp:25,range:4,shape:'point',role:'attack',desc:'遠方の敵に雷を落とす。'},
  palm:{el:'thunder',name:'雷掌',kind:'hit',damage:84,mp:18,range:1,shape:'point',role:'attack',desc:'至近距離で雷を解き放つ強烈な一撃。'},
- chain:{el:'thunder',name:'連鎖雷撃',kind:'hit',damage:42,mp:21,range:3,shape:'chain',role:'attack',desc:'指定した敵から距離2以内の敵へ最大3体まで連鎖。'},
- paralyze:{el:'thunder',name:'麻痺雷',kind:'hit',damage:40,mp:18,range:3,shape:'point',effect:'paralyze',chance:.5,duration:1,role:'control',desc:'ダメージを与え、50%の確率で次の行動を封じる。'},
+ chain:{el:'thunder',name:'連鎖雷撃',kind:'hit',damage:42,mp:27,range:3,shape:'chain',role:'attack',desc:'指定した敵から距離2以内の敵へ最大3体まで連鎖。'},
+ paralyze:{el:'thunder',name:'麻痺雷',kind:'hit',damage:40,mp:23,range:3,shape:'point',effect:'paralyze',chance:.5,duration:1,role:'control',desc:'ダメージを与え、50%の確率で次の行動を封じる。'},
  lightningbody:{el:'thunder',name:'雷装',kind:'buff',damage:0,mp:14,range:0,shape:'self',duration:3,role:'support',effect:'haste',desc:'3ターン、移動力+1・攻撃威力+40%。'},
- thundercoat:{el:'thunder',name:'雷纏い',kind:'coat',damage:22,mp:14,range:0,shape:'self',effect:'shock',role:'attack',desc:'武器に雷を纏わせる。次の3回の武器攻撃に高い追加ダメージ。'},
- blade:{el:'wind',name:'風刃',kind:'hit',damage:37,mp:12,range:4,shape:'point',effect:'push',distance:1,role:'control',desc:'遠距離攻撃。敵を自分から1マス押し出す。'},
- vacuum:{el:'wind',name:'真空刃',kind:'hit',damage:55,mp:14,range:5,shape:'point',role:'attack',desc:'長射程から鋭い風の一撃。'},
- tornado:{el:'wind',name:'旋風',kind:'hit',damage:33,mp:23,range:3,shape:'square',role:'attack',desc:'四角9マスに竜巻を発生させる。'},
- gale:{el:'wind',name:'暴風',kind:'hit',damage:29,mp:18,range:3,shape:'cross',effect:'push',distance:2,role:'control',desc:'十字範囲の敵をまとめて2マス吹き飛ばす。'},
+ thundercoat:{el:'thunder',name:'雷纏い',kind:'coat',damage:22,mp:18,range:0,shape:'point',effect:'shock',role:'attack',desc:'武器に雷を纏わせ、同時に攻撃。初撃を含む3回の武器攻撃に追加威力。'},
+ blade:{el:'wind',name:'風刃',kind:'hit',damage:37,mp:18,range:4,shape:'point',effect:'push',distance:1,role:'control',desc:'遠距離攻撃。敵を自分から1マス押し出す。'},
+ vacuum:{el:'wind',name:'真空刃',kind:'hit',damage:55,mp:26,range:5,shape:'point',role:'attack',desc:'長射程から鋭い風の一撃。'},
+ tornado:{el:'wind',name:'旋風',kind:'hit',damage:33,mp:29,range:3,shape:'square',role:'attack',desc:'四角9マスに竜巻を発生させる。'},
+ gale:{el:'wind',name:'暴風',kind:'hit',damage:29,mp:23,range:3,shape:'cross',effect:'push',distance:2,role:'control',desc:'十字範囲の敵をまとめて2マス吹き飛ばす。'},
  tailwind:{el:'wind',name:'追い風',kind:'buff',damage:0,mp:12,range:0,shape:'team',duration:3,role:'support',effect:'windwalk',desc:'自身と仲間の移動力を3ターン+2。'},
- windcoat:{el:'wind',name:'風纏い',kind:'coat',damage:13,mp:11,range:0,shape:'self',effect:'windreach',role:'control',desc:'次の3回の武器攻撃は射程+1、追加ダメージと1マス押し出し。'},
- rock:{el:'earth',name:'岩槍',kind:'hit',damage:62,mp:15,range:2,shape:'point',role:'attack',desc:'近距離から岩を突き出す。'},
- fissure:{el:'earth',name:'地割れ',kind:'hit',damage:45,mp:18,range:3,shape:'line',role:'attack',desc:'指定方向の直線3マスを攻撃する。'},
+ windcoat:{el:'wind',name:'風纏い',kind:'coat',damage:12,mp:13,range:0,shape:'point',effect:'windreach',role:'control',desc:'風を纏わせ同時に攻撃。初撃に1マス押し出し、初撃を含む3回の武器攻撃は射程+1・追加威力。'},
+ rock:{el:'earth',name:'岩槍',kind:'hit',damage:62,mp:19,range:2,shape:'point',role:'attack',desc:'近距離から岩を突き出す。'},
+ fissure:{el:'earth',name:'地割れ',kind:'hit',damage:45,mp:24,range:3,shape:'line',role:'attack',desc:'指定方向の直線3マスを攻撃する。'},
  rockwall:{el:'earth',name:'岩壁',kind:'wall',damage:0,mp:16,range:3,shape:'wall3',duration:3,role:'defense',desc:'直線3マスに耐久力の高い壁を生成。'},
  rockarmor:{el:'earth',name:'岩装',kind:'buff',damage:0,mp:13,range:3,shape:'cross',duration:3,role:'defense',effect:'guard',desc:'範囲内の味方の被ダメージを3ターン40%軽減。'},
- prison:{el:'earth',name:'岩牢',kind:'hit',damage:35,mp:17,range:3,shape:'point',effect:'root',duration:2,role:'control',desc:'敵を岩で囲い、2ターンの移動を封じる。'},
- earthcoat:{el:'earth',name:'岩纏い',kind:'coat',damage:18,mp:13,range:0,shape:'self',effect:'stoneguard',role:'defense',desc:'次の3回の武器攻撃に追加ダメージ。攻撃のたび次の被ダメージを40%軽減。'}
+ prison:{el:'earth',name:'岩牢',kind:'hit',damage:35,mp:20,range:3,shape:'point',effect:'root',duration:2,role:'control',desc:'敵を岩で囲い、2ターンの移動を封じる。'},
+ earthcoat:{el:'earth',name:'岩纏い',kind:'coat',damage:15,mp:15,range:0,shape:'point',effect:'stoneguard',role:'defense',desc:'岩を纏わせ同時に攻撃。初撃を含む3回の武器攻撃に追加威力、攻撃のたび次の被ダメージを40%軽減。'}
 };
 const RD_SHAPES={point:'単点',cross:'十字5マス',square:'四角9マス',line:'直線',chain:'最大3体連鎖',wall2:'壁2マス',wall3:'壁3マス',self:'自身',team:'味方全員'};
 const RD_ROLES={attack:'攻撃',control:'妨害',defense:'防御',support:'支援'};
@@ -59,12 +59,13 @@ const clamp=(v,min,max)=>Math.min(max,Math.max(min,v));
 function rdRandom(r){r.randomState=(Math.imul(r.randomState,1664525)+1013904223)>>>0;return r.randomState/4294967296}
 function rdNew(seed,gender='男',forced=null){
  const rand=learningRandom(seed),elements=Object.keys(RD_ELEMENTS),el=elements.includes(forced)?forced:elements[Math.floor(rand()*elements.length)],e=RD_ELEMENTS[el];
- const growthOwner={},g=drawGrowthWeights(learningRandom(seed^0x63c52b8e),growthOwner);
- const v=g.map(x=>Math.round(86+56*x));v[0]+=400-v.reduce((a,b)=>a+b,0);
- const talent=Array.from({length:4},()=>Math.floor(35+rand()*66));talent[Math.floor(rand()*4)]=92+Math.floor(rand()*9);
- const aptitude=Object.fromEntries(Object.keys(RD_ROLES).map(k=>[k,Math.floor(30+rand()*71)]));aptitude[RD_SPELLS[e.initial].role]=Math.max(65,aptitude[RD_SPELLS[e.initial].role]);
+ // Innate talent is a set of learnable applications, never numeric quality.
+ const candidates=Object.keys(RD_SPELLS).filter(id=>RD_SPELLS[id].el===el&&id!==e.initial&&RD_SPELLS[id].kind!=='coat');
+ const coat=Object.keys(RD_SPELLS).find(id=>RD_SPELLS[id].el===el&&RD_SPELLS[id].kind==='coat');
+ const first=candidates.splice(Math.floor(rand()*candidates.length),1)[0],second=candidates.splice(Math.floor(rand()*candidates.length),1)[0];
+ const potential=[coat,first,second];
  const job=e.jobs[Math.floor(rand()*e.jobs.length)],gender2=rand()<.5?'男':'女',names=giftaleCompanionNames(gender2),name=names[Math.floor(rand()*names.length)]||'旅の冒険者',j=RD_JOBS[job];
- const hero={id:'hero',name:'あなた',gender,el,hp:v[0],maxHp:v[0],mp:v[1],maxMp:v[1],power:v[2],defense:v[3],pos:{x:2,y:5},effects:{},weapon:'sword',level:1,talent,aptitude,spells:[e.initial],mastery:{[e.initial]:0},improved:{},coat:null};
+ const hero={id:'hero',name:'あなた',gender,el,hp:100,maxHp:100,mp:100,maxMp:100,power:100,defense:100,pos:{x:2,y:5},effects:{},weapon:'sword',level:1,potential,spells:[e.initial],mastery:{[e.initial]:0},improved:{},coat:null};
  const ally={id:'ally',name,gender:gender2,job,hp:j.hp,maxHp:j.hp,damage:j.damage+Math.floor(rand()*5)-2,pos:{x:4,y:5},effects:{}};
  return {version:RD_VERSION,seed:seed>>>0,randomState:(seed^0xa5a5c3c3)>>>0,phase:'reveal',gender,el,hero,ally,rival:e.rival,floor:-1,joined:false,round:1,step:'move',selected:null,aim:null,origin:null,enemies:[],walls:[],log:[],stats:{damage:0,weaponDamage:0,allyDamage:0,control:0,healing:0,blocked:0,enchantedHits:0,spells:0},training:[],trainingRound:0,clears:0,enhanced:false,testing:!!forced,replay:false};
 }
@@ -72,10 +73,11 @@ function rdPerf(r,id){
  const h=r.hero;
  if(id==='weapon'){const w=RD_WEAPONS[h.weapon],coat=h.coat&&h.coat.hits>0?h.coat:null,buffed=h.effects.haste?1.4:1;return {...w,kind:'weapon',shape:'point',mp:0,damage:Math.round(w.damage*h.power/100*buffed),bonus:coat?.bonus||0,range:w.range+(coat?.effect==='windreach'?1:0),desc:coat?'魔法付与：残り'+coat.hits+'回。'+coat.name:w.desc}}
  const s=RD_SPELLS[id];if(!s)return null;
- const t=h.talent,a=h.aptitude[s.role],up=h.improved[id]||{},area=['cross','square','line','chain','wall2','wall3','team'].includes(s.shape),factor=(.86+.20*t[0]/100+.08*a/100)*(area?(.90+.20*t[1]/100):1)*h.power/100;
+ const up=h.improved[id]||{},factor=h.power/100;
  const strength=s.damage?Math.max(1,Math.round(s.damage*factor*(h.effects.haste&&s.kind==='hit'?1.4:1)*(1+.22*(up.damage||0)))):0;
- const mp=Math.max(1,Math.round(s.mp*(1.13-.24*t[3]/100)*(1-.16*(up.mp||0))));
- return {...s,damage:strength,mp,range:s.range+(s.range>1&&t[2]>=90?1:0)+(up.range||0),amount:s.amount?Math.round(s.amount*factor*(1+.22*(up.damage||0))):0,enhanced:!!h.improved[id]};
+ const mp=Math.max(1,Math.round(s.mp*(1-.16*(up.mp||0))));
+ const w=RD_WEAPONS[h.weapon],range=s.kind==='coat'?w.range+(s.effect==='windreach'?1:0):s.range+(up.range||0),charges=s.kind==='coat'?3+(up.charges||0):0;
+ return {...s,desc:s.kind==='coat'?s.desc.replace('3回',charges+'回').replace('その後2回','その後'+(charges-1)+'回'):s.desc,damage:strength,mp,range,charges,baseDamage:s.kind==='coat'?Math.round(w.damage*factor*(h.effects.haste?1.4:1)):0,amount:s.amount?Math.round(s.amount*factor*(1+.22*(up.damage||0))):0,enhanced:!!h.improved[id]};
 }
 function rdParty(r){return r.joined?[r.hero,r.ally]:[r.hero]}
 function rdLog(r,s){r.log.unshift(s);if(r.log.length>80)r.log.length=80}
@@ -111,9 +113,9 @@ function rdBoardCells(r,id,aim,pos=r.hero.pos){
  return cells.filter(v=>rdInside(v.x,v.y)&&(p.kind==='wall'||!rdBlocked(r,v.x,v.y)));
 }
 function rdPreview(r,id,aim,pos=r.hero.pos){
- const p=rdPerf(r,id);if(!p||!r.hero.hp||p.mp>r.hero.mp)return {p,cells:[],targets:[],allies:[],valid:false};
+ const p=rdPerf(r,id);if(!p||!r.hero.hp||p.mp>r.hero.mp||(id!=='weapon'&&!r.hero.spells.includes(id))||(p.kind==='coat'&&r.hero.coat?.hits>0))return {p,cells:[],targets:[],allies:[],valid:false};
  const cells=rdBoardCells(r,id,aim,pos),targets=r.enemies.filter(e=>e.hp>0&&cells.some(v=>rdSame(v,e.pos))),allies=rdParty(r).filter(u=>u.hp>0&&cells.some(v=>rdSame(v,u.pos)));
- const valid=cells.length>0&&(['hit','weapon'].includes(p.kind)?targets.length>0:p.kind==='heal'||p.kind==='buff'?allies.length>0:p.kind==='coat'?!r.hero.coat||r.hero.coat.hits<3:true);
+ const valid=cells.length>0&&(['hit','weapon','coat'].includes(p.kind)?targets.length>0:p.kind==='heal'||p.kind==='buff'?allies.length>0:true);
  return {p,cells,targets,allies,valid};
 }
 function rdCreateEnemy(id,name,hp,damage,range,move,x,y,kind='melee'){return {id,name,hp,maxHp:hp,damage,range,move,pos:{x,y},kind,effects:{},warning:null}}
@@ -148,16 +150,24 @@ function rdPush(r,e,origin,d){
 }
 function rdStatus(r,e,eff,n){if(!e.hp)return;if(e.kind==='boss'&&eff==='paralyze'&&e.effects.ccCooldown)return;e.effects[eff]=Math.max(e.effects[eff]||0,n);if(e.kind==='boss'&&eff==='paralyze')e.effects.ccCooldown=3;r.stats.control++;rdLog(r,e.name+(eff==='root'?'：移動不能':'：行動不能')+'（'+n+'ターン）')}
 function rdHeal(r,u,amount){if(!u.hp)return;const a=Math.min(u.maxHp-u.hp,amount);u.hp+=a;r.stats.healing+=a;if(a){rdLog(r,u.name+' HP+'+a);r.last.push({...u.pos,value:'+'+a,kind:'heal'})}}
+function rdWeaponHit(r,e,base,first=false){
+ const coat=r.hero.coat;
+ rdHurt(r,e,base,'hero','weapon');
+ if(!coat||!coat.hits)return;
+ r.stats.enchantedHits++;
+ if(e.hp){rdHurt(r,e,coat.bonus,'hero','magic');if(first&&coat.effect==='root')rdStatus(r,e,'root',1);if(first&&coat.effect==='windreach'&&e.hp)rdPush(r,e,r.hero.pos,1)}
+ if(coat.effect==='stoneguard')r.hero.effects.ward=1;
+ coat.hits--;rdLog(r,coat.name+'：残り'+coat.hits+'回');if(!coat.hits)r.hero.coat=null;
+}
 function rdCast(r,id,aim){
  if(r.phase!=='battle'||r.step!=='act')return false;
  const {p,cells,targets,allies,valid}=rdPreview(r,id,aim);if(!valid)return false;r.last=[];r.hero.mp-=p.mp;
  if(id!=='weapon'){r.stats.spells++;r.hero.mastery[id]=(r.hero.mastery[id]||0)+1;rdLog(r,'あなた：'+p.name+'（MP −'+p.mp+'）')}
  if(p.kind==='weapon'){
-  const e=targets[0],coat=r.hero.coat;rdHurt(r,e,p.damage,'hero','weapon');
-  if(coat&&coat.hits){r.stats.enchantedHits++;if(e.hp){rdHurt(r,e,coat.bonus,'hero','magic');if(coat.effect==='root')rdStatus(r,e,'root',1);if(coat.effect==='windreach'&&e.hp)rdPush(r,e,r.hero.pos,1)}if(coat.effect==='stoneguard')r.hero.effects.ward=1;coat.hits--;rdLog(r,coat.name+'：残り'+coat.hits+'回');if(!coat.hits)r.hero.coat=null}
+  rdWeaponHit(r,targets[0],p.damage);
  }else if(p.kind==='hit'){
   for(const e of targets){rdHurt(r,e,p.damage);if(!e.hp)continue;if(p.effect==='root')rdStatus(r,e,'root',p.duration);if(p.effect==='paralyze'&&rdRandom(r)<p.chance)rdStatus(r,e,'paralyze',1);if(p.effect==='push')rdPush(r,e,p.shape==='point'?r.hero.pos:aim,p.distance)}
- }else if(p.kind==='coat'){r.hero.coat={name:p.name,hits:3,bonus:p.damage,effect:p.effect};rdLog(r,'武器に'+RD_ELEMENTS[r.el].name+'の魔力を付与した。')}
+ }else if(p.kind==='coat'){r.hero.coat={name:p.name,hits:p.charges,bonus:p.damage,effect:p.effect};rdLog(r,'武器に'+RD_ELEMENTS[r.el].name+'の魔力を付与し、そのまま攻撃！');rdWeaponHit(r,targets[0],p.baseDamage,true)}
  else if(p.kind==='wall'){for(const v of cells)r.walls.push({...v,hp:p.el==='earth'?50:35,turns:p.duration+1,element:p.el});rdLog(r,'壁を'+cells.length+'マスに生成した。')}
  else if(p.kind==='heal'){for(const u of allies){rdHeal(r,u,p.amount);u.effects.regen={amount:p.amount,turns:1};}}
  else if(p.kind==='buff'){for(const u of allies){u.effects[p.effect]=p.duration+1;rdLog(r,u.name+'：'+p.name+'（'+p.duration+'ターン）')}}
@@ -221,11 +231,7 @@ function rdEndTurn(r){
  rdTick(r);r.round++;r.step='move';r.selected=null;r.aim=null;r.origin=null;
 }
 function rdTrainingOptions(r){
- const ids=Object.keys(RD_SPELLS).filter(id=>RD_SPELLS[id].el===r.el&&!r.hero.spells.includes(id));
- const rank=id=>{const s=RD_SPELLS[id],area=['cross','square','line','chain','wall2','wall3','team'].includes(s.shape);return r.hero.aptitude[s.role]+(area?r.hero.talent[1]*.24:r.hero.talent[0]*.16+r.hero.talent[2]*.08)+(r.hero.weapon==='sword'&&s.range===1?13:0)+(r.hero.weapon==='bow'&&s.range>=4?9:0)+(r.ally.job==='bow'&&['root','push'].includes(s.effect)?8:0)};const sorted=ids.slice().sort((a,b)=>rank(b)-rank(a)||a.localeCompare(b));
- // Always show a weapon enchantment if not already known; two other aptitudes.
- const coat=sorted.find(id=>RD_SPELLS[id].kind==='coat'),hit=sorted.find(id=>RD_SPELLS[id].kind==='hit'),utility=sorted.find(id=>!['hit','coat'].includes(RD_SPELLS[id].kind));
- return [...new Set([coat,hit,utility,...sorted].filter(Boolean))].slice(0,3)
+ return r.hero.potential.filter(id=>!r.hero.spells.includes(id));
 }
 function rdWin(r){
  r.hero.effects={};r.hero.coat=null;r.ally.effects={};
@@ -238,10 +244,11 @@ function rdLearn(r,id){
  if(r.phase!=='training'||!r.training.includes(id)||r.hero.spells.includes(id))return false;r.hero.spells.push(id);r.hero.mastery[id]=0;r.lastLearned=id;r.phase='stairs';return true
 }
 function rdEnhance(r,id,goal){
- if(r.phase!=='enhance'||!r.hero.spells.includes(id)||!['damage','mp','range'].includes(goal))return false;
- const p=rdPerf(r,id);if(goal==='damage'&&!p.damage&&!p.amount||goal==='range'&&(!p.range||p.range>=6))return false;
+ if(r.phase!=='enhance'||!r.hero.spells.includes(id)||!['damage','mp','range','charges'].includes(goal))return false;
+ const p=rdPerf(r,id);if(goal==='damage'&&!p.damage&&!p.amount||goal==='range'&&(p.kind==='coat'||!p.range||p.range>=6)||goal==='charges'&&p.kind!=='coat')return false;
  r.hero.improved[id]={[goal]:1};r.enhanced=true;r.phase='clear';return true
 }
+function rdChangeWeapon(r,id){if(r.phase==='battle'||!RD_WEAPONS[id])return false;r.hero.weapon=id;r.hero.coat=null;return true}
 function rdContinue(r){
  if(r.phase==='reveal')r.phase='weapon';
  else if(r.phase==='weapon')r.phase='rival';
