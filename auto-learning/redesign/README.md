@@ -1,25 +1,17 @@
-# Giftale 序盤再設計 v4 — 属性・鍛錬・効果強度
+# Giftale redesign prototype v5 — はじまりの冒険
 
-既存 Giftale 本番／develop／Supabase とは接続しない独立したプレイテスト版。前回の preview site を更新。セーブは新しい localStorage キー giftale-redesign-preview-v4 に保存され、旧プレビューのキーは削除せず移行しない。
+Isolated ten-minute adventure prototype. No production services, Supabase, network saves, or existing production assets changed. Open dist/index.html from a static server, or use the existing private Site. Save key giftale-redesign-preview-v5 is separate from all previous prototypes.
 
-## 体験範囲
+## Flow
+Awakening (one of four randomly assigned elements; sword or bow), rescue skirmish with an injured autonomous ally, recruit ally, meet a different-element rival, learn one of three innate options, choose rescue or hunt, cave skirmish, guardian boss, personalized result card. No time limit; 10 minutes is a target. Rescue requires releasing the captive and eliminating enemies; hunt has an extra ranged enemy and higher boss HP. Once enemies are defeated, walk freely to the captive. Each battle restores HP/MP. Failure retries the same encounter. After the first ending, a single spell may be strengthened and the same character can accept a new quest in the existing dungeon. No full RPG continuation yet.
 
-- 植物・雷・風・土の4属性。4種類の初期魔法と各5種類の派生魔法（合計24）。Giftale由来のシード乱数と仲間名称カタログを利用。主人公のHP/MP/魔力/防御は全員100。数値としての才能を撤廃し、覚醒時に初期魔法と武器付与系1つ、その他の応用4種類から2つを固定。鍛錬の候補はこの範囲に限定される。
-- 剣（威力25・射程1）と弓（威力16・射程4）を選択。武器攻撃はMP0、戦闘外で持ち替え可。武器付与は消費MPを一度支払い、その場で対象に武器攻撃。初撃を含む3回の攻撃に追加効果。植物：初撃拘束、雷：高威力、風：射程延長・初撃押し出し、土：各攻撃で防御。残り回数がある間は再付与不可。
-- 初期魔法のMPは植物20、雷25、風18、土19。攻撃魔法のMPを調整し、武器攻撃・付与との使い分けを促す。
-- 異属性のNPCライバルとの短い演出・会話、単独初戦、自動操作の武器使いの加入、共通の洞窟3階層、クリア後のライバル再会。4職業（剣士、弓使い、槍使い、盾使い）のAI。主人公行動後に再判断し、危険範囲回避、射線、職業別位置・攻撃を評価。
-- 1Fと2Fクリア時にLv上昇・鍛錬を選び、最大3魔法。3Fクリア後に魔法を一つ強化し、同じ才能で再挑戦可。付与魔法の強化では持続回数増加などを選べる。
-- 妨害魔法は威力と独立した効果強度（拘束力・麻痺力・押出力）。敵の基礎抵抗力は体格・種類ごとに30〜120。対象への最初の妨害魔法で抵抗力を記憶し、以降は発動前に追加効果の予測を表示する。初めての敵は？？？。前回の効果結果には発動時点の抵抗力と実際の効果を表示する。
-- 拘束強度／抵抗力が150%以上なら移動不能2ターン、100%以上なら1ターン、未満なら鈍足（移動力−1〜2、最低移動力1）。麻痺力／抵抗力が100%以上なら行動不能1ターン、未満なら攻撃力低下40%×強度／抵抗力（四捨五入、最低1%）。押し出しは基礎距離×強度／抵抗力（倍率上限2、距離上限3、切り捨て）、0なら鈍足。壁・他のユニットで短縮する場合は結果を記録。完全拘束・麻痺の後2ターンは一時抵抗力2倍。純攻撃魔法の威力は影響されない。
-- 壁強度＝壁HP、回復力＝回復HP、強化力・防護力は味方の実際の強化量に反映。味方への効果は抵抗力で軽減されず、固定持続ターンを表示。効果強度強化は基礎値の40%（5刻み切り上げ）を加算する。威力とMPは変わらない。強化は従来通り初回洞窟クリア後に1回。ボスの通常移動力を1から2に調整し、鈍足が実際に効くようにした。
-- 7×7盤面、最大2マス移動、MP集中・防御・状態異常・壁生成と破壊・回復・支援・予告攻撃。階層間で全回復。敗北しても同じ階層から再挑戦できる。
-- 検証目的でタイトルの「検証用：覚醒属性を指定する」から属性を選択可能。通常の開始はランダム。
+## Combat
+- C model: spells never directly inflict HP damage. Damage comes from sword (30, range 1), bow (19, range 4), or ally physical attacks. Enchantment applies alongside the first weapon attack and enhances three attacks total, paying MP just once.
+- Four initial spells: plant bind (18 MP, strength 60), thunder charge (18 MP, 50% for two attacks), wind gust (16 MP, strength 75, pushes up to 3), earth guard (18 MP, 50% for two incoming hits). Each element has four derived spells; three offered (one guaranteed coat, two randomized).
+- Ally acts after hero: choose reachable firing/attacking position, prioritize kills, avoid boss warnings when feasible. Job, name, appearance, personality randomized within compatibility constraints. Shield protects adjacent hero. AI is heuristic, not guaranteed optimal. Control resistance is deterministic, with discovered resistance preview and temporary resistance after full incapacitation.
+- Victory statistics track actual HP damage, actual extra weapon/ally damage, control, displacement, actual HP healing and magic prevention, walls, and turns. Results are not rarity or rank. Statistics include retry activity.
+- PNG card drawn with canvas; X intent opens a text draft, copy writes text to clipboard, image save downloads PNG, optional native file sharing when supported. The private prototype does not include any public URL in shared text. No social posting performed.
+- Emoji sprites and simplified scene art are placeholders for prototype testing.
 
-## 検証
-
-Site checkout: `node tests/redesign.test.cjs`
-GitHub checkout: `node auto-learning/redesign/tests/redesign.test.cjs`
-
-生成400件、4属性×6通りの潜在派生構成×2武器の48攻略（全クリア）、24魔法の発動、8種類の属性・武器の付与組み合わせ、鍛錬制約、回数強化、戦闘内外の持ち替えを検証。抵抗力・効果の22項目、15魔法の効果強度強化検証を追加。ブラウザで植物属性の覚醒、初戦で抵抗力未判明→抵抗力45判明・移動不能1ターン→一時抵抗力90・鈍足の予測を確認。自動攻略は実プレイヤーによる面白さや難易度評価を保証しない。
-
-独立UI、絵文字・簡略演出、暫定バランス。既存の本編・クラウドセーブ・課金・魔法陣ミニゲーム未接続。属性ダメージ倍率としての耐性は引き続き省略（効果抵抗のみ実装）。広範囲の改良／構築予算の再配分は未解放。熟練度は使用回数を記録し、初回クリア時に1回の強化を行う。
+## Tests
+Run `node tests/redesign.test.cjs` in this directory. Checks 400 generated characters, 48 deterministic adventure routes (4 elements × 2 weapons × 2 objectives × 3 training-option pools), individual casts of all 20 spells, 4 simultaneous coats, effect resistance/discovery and charge-buff behavior. Scripted tactics are not human timing or enjoyment testing.
