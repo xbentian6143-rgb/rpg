@@ -14,7 +14,7 @@ function giftaleTutorialNearestCell(b,cells){
  const d=v=>Math.min(...enemies.map(e=>Math.abs(v.x-e.x)+Math.abs(v.y-e.y)));
  return cells.reduce((a,z)=>d(z)<d(a)?z:a);
 }
-function giftaleIntroEntryStep(progress,screen){
+function giftaleIntroEntryStep(progress,screen){return null;
  if(progress?.introGuideV1?.dismissed||!giftaleFirstAdventure(progress)||(progress.achievementStats?.dungeons?.['grass-cave']?.attempts||0)>0)return null;
  return screen==='home'?'explore':screen==='dungeon'?'cave':null;
 }
@@ -23,7 +23,7 @@ function giftaleFirstAdventure(progress){
 }
 
 // First-cave workshop is character-scoped. Existing cleared saves are not migrated.
-function giftaleSpellWorkshopCreate(progress){
+function giftaleSpellWorkshopCreate(progress){return null;
  if(progress.spellWorkshopV1||progress.records?.['grass-cave']||progress.giftaleIntro!=='done')return null;
  const spellIds=(progress.learning?.spells||[]).filter(s=>s.level>1).map(s=>s.id);
  return spellIds.length?{spellIds,viewed:false,equipped:false,tuned:false,dismissed:false}:null;

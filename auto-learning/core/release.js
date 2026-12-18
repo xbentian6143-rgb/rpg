@@ -1,5 +1,5 @@
-function giftaleHosted(){return location.hostname==='develop.rpg-7gh.pages.dev'||giftaleBetaProduction()}
-function giftaleBetaProduction(){return ['rpg-7gh.pages.dev','giftale.games'].includes(location.hostname)}
+function giftaleHosted(){return false /* isolated redesign: no network features */}
+function giftaleBetaProduction(){return false}
 function giftaleBetaAccepted(){try{return localStorage.getItem('giftale-beta-terms-v2')==='accepted'}catch{return false}}
 function giftaleBetaTrackingAllowed(){return giftaleHosted()&&(!giftaleBetaProduction()||giftaleBetaAccepted())}
 function giftaleBetaGate(next){
@@ -66,7 +66,7 @@ function giftaleOfficialXPromptDialog(d,body){
 }
 
 // v153: explicit, user-initiated sharing and bounded release feedback. GA4 is separately opt-in via ga4.js.
-function giftaleShareUrl(){return 'https://giftale.games/'}
+function giftaleShareUrl(){return ''}
 function giftaleAchievementTheme(card){
  if(card.kind==='milestone'&&card.name==='物語クリア')return 'story';
  if(card.kind==='title'&&/^始まりの[4４四]人$/.test(card.name))return 'party';
@@ -111,7 +111,7 @@ function giftaleAchievementArt(card){
 }
 function giftaleSharePayload(title,card,art){
  let achievementTheme=giftaleAchievementTheme(card); art=achievementTheme?giftaleAchievementArt(card):art;
- return {title:String(title),name:String(card.name||''),sub:String(card.sub||''),description:String(card.description||''),owner:String(card.owner||''),achievementTheme,art:art||'',text:[title,card.name,card.sub,'#Giftale #ギフテイル','@'+giftaleOfficialXHandle,giftaleShareUrl()].filter(Boolean).join('\n')};
+ return {title:String(title),name:String(card.name||''),sub:String(card.sub||''),description:String(card.description||''),owner:String(card.owner||''),achievementTheme,art:art||'',text:[title,card.name,card.sub,'#Giftale #ギフテイル','検証版',giftaleShareUrl()].filter(Boolean).join('\n')};
 }
 function giftaleShareSvgImage(markup){
  let parsed=new DOMParser().parseFromString(markup,'text/html'),svg=parsed.querySelector('svg');
@@ -143,7 +143,7 @@ function giftaleShareOpen(data){
  d.querySelector('[data-close]').onclick=()=>d.close();d.addEventListener('close',()=>{if(url)URL.revokeObjectURL(url);d.remove()});document.body.append(d);d.showModal();
  giftaleSharePng(data).then(blob=>{if(!d.open)return;url=URL.createObjectURL(blob);let img=document.createElement('img');img.src=url;img.alt=data.name+'の共有カード';preview.replaceChildren(img);file=new File([blob],'giftale-card.png',{type:'image/png'});download.disabled=false;native.disabled=!giftaleFileShareSupported(navigator,file);help.textContent=native.disabled?'このブラウザでは画像共有に非対応です。画像を保存し、Xの投稿画面で添付してください。':'共有先の一覧でXを選択してください。Xが投稿文を受け取らない場合は、投稿文をコピーして貼り付けてください。';const mobile=/iPhone|iPad|iPod|Android/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);const canPhotoShare=mobile&&giftaleFileShareSupported(navigator,file);download.textContent=mobile?'写真に保存':'画像を保存';download.onclick=async()=>{if(canPhotoShare){try{await navigator.share({files:[file]})}catch(e){if(e.name!=='AbortError')help.textContent='画像を長押しして写真に保存してください。'}return}if(mobile){help.textContent='上の画像を長押しして「写真に保存」または「画像を保存」を選択してください。';return}let a=document.createElement('a');a.href=url;a.download=file.name;a.click()};native.onclick=async()=>{try{await navigator.share(giftaleShareFileData(data,file))}catch(e){if(e.name!=='AbortError')help.textContent='画像共有ができませんでした。画像保存とXの投稿文を開く機能をご利用ください。'}}}).catch(()=>{preview.textContent='画像を生成できませんでした。投稿文は共有できます。';help.textContent='投稿文コピーまたはXの投稿画面をご利用ください。'});
 }
-function giftaleInitialShare(){let spell=p.learning.spells[5],a=spell&&learnDef(spell);if(a)giftaleShareOpen(giftaleSharePayload('最初に目覚めた魔法',{name:learnName(spell),sub:a.name+'属性',description:'自分の才能を見つける旅が始まる。'},giftaleFxSvg(a.id)))}
+function giftaleInitialShare(){let spell=p.learning.spells[0],a=spell&&learnDef(spell);if(a)giftaleShareOpen(giftaleSharePayload('最初に目覚めた魔法',{name:learnName(spell),sub:a.name+'属性',description:'自分の才能を見つける旅が始まる。'},giftaleFxSvg(a.id)))}
 function giftaleProfileShare(){
  let names=Object.entries(p.achievementStats?.styleV1?.byCore||{}).sort((a,b)=>(b[1].casts||0)-(a[1].casts||0)).slice(0,3).map(([k])=>[...learningAttributes,...learningArts].find(a=>a.id===k)?.name).filter(Boolean);
  let title=titleName(p)||'冒険者',solo=p.soloTowerBest||0,party=0;
