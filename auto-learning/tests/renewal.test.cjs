@@ -3,7 +3,7 @@ const root=fs.existsSync(path.join(__dirname,'../dist'))?path.join(__dirname,'..
 const c=vm.createContext({console,Math,JSON,Set,Map});
 for(const f of ['data/definitions.js','core/geometry.js','data/learning-catalog.js','core/learning.js','core/learning-tuning.js','core/learning-performance.js','core/renewal.js','core/battle.js','core/turn-flow.js'])vm.runInContext(fs.readFileSync(path.join(root,f),'utf8'),c,{filename:f});
 const result=vm.runInContext(`(()=>{
- let primaries=new Set(),counts={},minDamage=Infinity,maxMp=0,minRange=Infinity,tuneCounts={},advanced=0;
+ let primaries=new Set(),counts={},minDamage=Infinity,maxMp=0,minRange=Infinity,tuneCounts={},advanced=0,awakened={},rare=0,maxAwakeningMp=0,minAwakeningDamage=Infinity;
  const check=(v,msg)=>{if(!v)throw Error(msg)};
  for(let seed=1;seed<=300;seed++){
   const s=learningCreate(seed),again=learningCreate(seed);check(JSON.stringify(s)===JSON.stringify(again),'determinism '+seed);
@@ -17,16 +17,20 @@ const result=vm.runInContext(`(()=>{
   check(JSON.stringify(os)===JSON.stringify(renewalOptions(s,s.spells[0])),'fixed options');
   for(const option of os){let v=learningTunePreview(s.spells[0],option.patch);check(renewalValidPatch(s,s.spells[0],option.patch),'validator');renewalApplyTuning(s,s.spells[0],option.patch);check(learningEffectiveSpell(s,s.spells[0].id).stats.strength===v.stats.strength,'apply')}
   renewalApplyTuning(s,s.spells[0],{});check(!s.tuning?.[s.spells[0].id],'reset');
-  const learnt=learningAdvance(s,2);check(learnt.some(x=>x.core!==s.renewalPrimary),'new lvl2 spell');
+  const learnt=learningAdvance(s,2),awaken=learnt.find(x=>!x.core.startsWith('@'));
+  check(learnt.length===2&&learnt.some(x=>x.core==='@mana')&&awaken?.core===s.renewalSecondary,'new lvl2 spell');
+  const def=learningAttributes.find(a=>a.id===awaken.core),value=learningPerformance(s,awaken);
+  check(def.tier!=='basic'&&def.id!=='space'&&value.attack&&value.effect&&value.range>=2&&value.mp<=40&&value.damage>=25,'viable special awakening '+seed);
+  awakened[def.id]=(awakened[def.id]||0)+1;rare+=def.tier==='rare';maxAwakeningMp=Math.max(maxAwakeningMp,value.mp);minAwakeningDamage=Math.min(minAwakeningDamage,value.damage);
   check(new Set(s.spells.map(x=>x.id)).size===s.spells.length,'unique ids');learningAdvance(s,8);check(s.processedLevel===8,'level progression');advanced++;
  }
- return {generated:300,attributes:primaries.size,counts,minDamage,maxMp,minRange,tuneCounts,advanced};
+ return {generated:300,attributes:primaries.size,counts,minDamage,maxMp,minRange,tuneCounts,advanced,awakened,rare,maxAwakeningMp,minAwakeningDamage};
 })()`,c);
-console.log(result);assert.equal(result.generated,300);assert.ok(result.attributes>=8);
+console.log(result);assert.equal(result.generated,300);assert.equal(result.attributes,5);assert.ok(Object.keys(result.awakened).length>=8);assert.ok(result.rare>0);
 
 assert.equal(vm.runInContext("(()=>{let won=false;clearFloor({tutorial:true,id:0,floor:0},{end(v){won=v}});return won})()",c),true);
 
-// V2: the two attributes are fixed permanently, learn levels are deterministic,
+// V3: the two attributes are fixed permanently, learn levels are deterministic,
 // and shared survival arts plus unique, eligible speciality arts remain available.
 const progress=vm.runInContext(`(()=>{
  const check=(v,msg)=>{if(!v)throw Error(msg)};
@@ -35,7 +39,8 @@ const progress=vm.runInContext(`(()=>{
  for(let seed=1;seed<=120;seed++){
   const s=learningCreate(seed),pair=s.active.join(',');
   check(s.active.length===2&&new Set(s.active).size===2,'two cores '+seed);
-  check(learningAttributes.find(a=>a.id===s.renewalPrimary).tier!=='basic','advanced initial '+seed);
+  check(learningAttributes.find(a=>a.id===s.renewalPrimary).tier==='basic','basic initial '+seed);
+  check(learningAttributes.find(a=>a.id===s.renewalSecondary).tier!=='basic','special second '+seed);
   check(s.spells.filter(v=>v.core==='@heal').length===1,'heal');
   learningAdvance(s,2);check(s.spells.filter(v=>v.core==='@mana').length===1,'mana');check(s.spells.some(v=>v.core===s.renewalSecondary),'second core');
   const again=learningCreate(seed);for(let lv=2;lv<=50;lv++){let before=again.spells.length;learningAdvance(again,lv);let n=again.spells.length-before;if(lv===2)check(n===2,'level 2 '+seed);else if(!valid.has(lv))check(n===0,'unexpected acquisition '+seed+' '+lv);else {check(n<=1,'too many '+seed+' '+lv);if(!n)misses++;}}
@@ -74,3 +79,13 @@ console.log({compatibleCandidates:companions});assert.equal(companions,600);
 assert.ok(!game.includes('この属性の得意分野'));
 const card=game.slice(game.indexOf('function renewalCandidateCard('),game.indexOf('function renewalOpeningCard('));
 assert.ok(!card.includes('learningPerformance')&&!card.includes('renewalSpellCard')&&!card.includes('属性'));
+
+const compatibility=vm.runInContext(`(()=>{for(let seed=1;seed<=120;seed++){
+ const s=learningCreate(seed,false,2),old=JSON.stringify(s);
+ if(s.renewalOpeningVersion===3||learningAttributes.find(a=>a.id===s.renewalPrimary).tier==='basic'||learningAttributes.find(a=>a.id===s.renewalSecondary).tier!=='basic')throw Error('legacy opening changed '+seed);
+ const ch={learning:s,level:1};
+ if(renewalUpgradeCharacter(ch)||JSON.stringify(ch.learning)!==old)throw Error('existing save changed');
+ learningAdvance(s,8);const again=learningCreate(seed,false,2);learningAdvance(again,8);
+ if(JSON.stringify(s)!==JSON.stringify(again))throw Error('old generation unstable');
+ }return 120})()`,c);
+console.log({legacyV2:compatibility});assert.equal(compatibility,120);

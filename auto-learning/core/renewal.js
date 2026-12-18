@@ -1,15 +1,18 @@
-// Giftale renewal V2: deterministic opening spell kit and fixed, reversible tuning options.
+// Giftale renewal V3: deterministic opening spell kit and fixed, reversible tuning options.
 // This layer uses the existing learningPerformance and learningTunePreview validators.
 const renewalFieldNames={strength:'威力・効果',efficiency:'消費軽減',range:'射程',area:'範囲',duration:'持続'};
 const renewalTalentIndex={strength:0,efficiency:3,range:2,area:1,duration:-1};
 function renewalHash(s){let n=2166136261;for(const c of String(s))n=Math.imul(n^c.charCodeAt(0),16777619);return n>>>0}
-function renewalInitialSpells(state,legacyOpening=false){
+function renewalInitialSpells(state,legacyOpening=false,openingVersion=3){
  const r=learningRandom(state.seed^0x51ea71f1);
- // Retain each character's original attribute/talent draw; learn only one of its special attributes at birth.
+ // V3 begins with a basic element. Keep the previous opening generator for existing companions.
  const original=state.spells.find(s=>s.level===1&&!s.core.startsWith('@')&&learningAttributes.find(a=>a.id===s.core)?.tier!=='basic');
  const pool=learningAttributes.filter(a=>state.active.includes(a.id)&&a.tier!=='basic'&&a.id!=='space');
  const fallback=legacyOpening?learningAttributes.filter(a=>state.active.includes(a.id)&&a.tier==='basic'):learningAttributes.filter(a=>a.tier==='advanced'&&learningMean(state.talents[a.id])>=45);
- const a=pool.find(a=>a.id===original?.core)||learningPick(pool.length?pool:fallback.length?fallback:learningAttributes.filter(a=>a.tier==='advanced'),a=>1+learningMean(state.talents[a.id]),r);
+ const a=openingVersion===3
+  ?learningPick(learningAttributes.filter(a=>a.tier==='basic'),a=>1+learningMean(state.talents[a.id]),r)
+  :pool.find(a=>a.id===original?.core)||learningPick(pool.length?pool:fallback.length?fallback:learningAttributes.filter(a=>a.tier==='advanced'),a=>1+learningMean(state.talents[a.id]),r);
+ if(openingVersion===3)state.renewalOpeningVersion=3;
  const talent=state.talents[a.id],baseCost=a.tier==='basic'?3:a.tier==='advanced'?5:7;
  const mk=(form,shape,stats,budget)=>({core:a.id,level:1,form,shape,budget,stats:{strength:0,efficiency:0,range:0,area:0,duration:0,...stats},target:'enemy'});
  // Fixed construction budget, with talent-dependent distribution and a minimum usable reach/damage/MP envelope.
@@ -47,7 +50,13 @@ function renewalInitialSpells(state,legacyOpening=false){
 // The original seed and talent distribution are retained. Only the two usable attack cores remain.
 function renewalLevelRandom(state,level){return learningRandom((state.seed^Math.imul(level,0x9e3779b9)^(state.magicRevision===2?0x116b2d4f:0))>>>0)}
 function renewalSecondaryDraw(state,r=renewalLevelRandom(state,2)){
- const choices=learningAttributes.filter(a=>a.tier==='basic'&&a.id!==state.renewalPrimary);
+ let choices;
+ if(state.renewalOpeningVersion===3){
+  // Draw from the character's original upper/rare talent pool. Space is not an early attack option.
+  choices=learningAttributes.filter(a=>state.active.includes(a.id)&&a.tier!=='basic'&&a.id!=='space');
+  if(!choices.length)choices=learningAttributes.filter(a=>a.tier==='advanced'&&learningMean(state.talents[a.id])>=45);
+  if(!choices.length)choices=learningAttributes.filter(a=>a.tier==='advanced');
+ }else choices=learningAttributes.filter(a=>a.tier==='basic'&&a.id!==state.renewalPrimary);
  return learningPick(choices,a=>1+learningMean(state.talents[a.id]),r).id;
 }
 function renewalLimitAttributes(state){
@@ -55,10 +64,26 @@ function renewalLimitAttributes(state){
  const primary=state.renewalPrimary||state.spells.find(s=>!s.core.startsWith('@'))?.core;
  state.renewalPrimary=primary;
  const learned=state.spells.find(s=>s.level===2&&!s.core.startsWith('@')&&s.core!==primary);
- state.renewalSecondary=learned?.core||renewalSecondaryDraw(state);
+ state.renewalSecondary=learned?.core||state.renewalSecondary||renewalSecondaryDraw(state);
  state.active=[primary,state.renewalSecondary];
  state.renewalVersion=2;
  return state;
+}
+// Lv2 awakening must be usable in the next battle, not only a costly short-range novelty.
+function renewalAwakeningSpell(state,a,level,r){
+ for(let i=0;i<100;i++){
+  const s=learningCandidate(state,a,level,r);if(!s)continue;
+  const v=learningPerformance(state,s);
+  if(v.attack&&v.effect&&v.range>=2&&v.damage>=25&&v.mp<=40)return s;
+ }
+ const base=a.tier==='advanced'?5:7,choices=[];
+ for(let budget=12;!choices.length&&budget<=18;budget++)for(let strength=0;strength<=8;strength++)for(let range=0;range<=5;range++){
+  const efficiency=budget-base-strength-range;if(efficiency<0||efficiency>8)continue;
+  const s={core:a.id,level,form:'basic',shape:'point',budget,stats:{strength,efficiency,range,area:0,duration:0},target:'enemy'},v=learningPerformance(state,s);
+  if(v.damage>=25&&v.range>=2&&v.mp<=40)choices.push(s);
+ }
+ if(choices.length)return learningPick(choices,()=>1,r);
+ return null;
 }
 function renewalLearningLevel(level){
  return level>=1&&(level<=5||level<=15&&(level-5)%2===0||level<=30&&level>15&&(level-15)%3===0||level>30&&(level-30)%4===0);
