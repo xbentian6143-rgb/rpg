@@ -114,6 +114,16 @@ function rdPerf(r,id){
  return {...s,desc:s.kind==='coat'?s.desc.replace('3回',charges+'回').replace('その後2回','その後'+(charges-1)+'回'):s.desc,damage:strength,mp,range,charges,baseDamage:s.kind==='coat'?Math.round(w.damage*factor*rdAttackFactor(h)):0,effectStrength,amount:s.kind==='heal'?effectStrength:0,enhanced:!!h.improved[id]};
 }
 function rdParty(r){return r.phase==='battle'||r.joined?[r.hero,r.ally]:[r.hero]}
+const rdTimelines=new WeakMap();
+function rdBeginTimeline(r){const list=[];rdTimelines.set(r,list);return list}
+function rdFinishTimeline(r){const list=rdTimelines.get(r)||[];rdTimelines.delete(r);return list}
+function rdRecord(r,event){
+ const list=rdTimelines.get(r);if(!list)return;
+ const state=JSON.parse(JSON.stringify(r));state.phase='battle';state.last=[];
+ list.push({state,...JSON.parse(JSON.stringify(event))});
+}
+function rdActionTarget(u,text,type='effect'){return {x:u.pos.x,y:u.pos.y,text,type,id:u.id,hp:u.hp,maxHp:u.maxHp,unit:u}}
+function rdMovementEvent(r,u,from,actor){if(rdSame(from,u.pos))return;rdRecord(r,{actor,kind:'move',title:u.name+'が移動',detail:rdDist(from,u.pos)+'マス移動',source:from,move:{id:u.id,from,to:{...u.pos}},targets:[]})}
 function rdLog(r,s){r.log.unshift(s);if(r.log.length>80)r.log.length=80}
 function rdTerrain(r,x,y){return r.walls.find(w=>w.x===x&&w.y===y)}
 function rdBlocked(r,x,y){return !rdInside(x,y)||!!rdTerrain(r,x,y)}
@@ -155,7 +165,7 @@ function rdPreview(r,id,aim,pos=r.hero.pos){
 function rdCreateEnemy(id,name,hp,damage,range,move,x,y,kind='melee'){return {id,name,hp,maxHp:hp,damage,range,move,pos:{x,y},kind,resistance:RD_RESISTANCE[name]||(kind==='boss'?120:kind==='guard'?80:50),effects:{},warning:null}}
 function rdEnemyIcon(e){return e.kind==='boss'?'🗿':e.kind==='ranged'?'👁️':e.kind==='guard'?'🪨':'👹'}
 function rdStartFloor(r,floor){
- r.floor=floor;r.phase='battle';r.round=1;r.step='move';r.origin=null;r.selected=null;r.aim=null;r.log=[];r.effectReports=[];r.fields=[];r.walls=[];r.last=[];
+ r.floor=floor;r.phase='battle';r.round=1;r.step='move';r.origin=null;r.selected=null;r.aim=null;r.turnRecap=[];r.log=[];r.effectReports=[];r.fields=[];r.walls=[];r.last=[];
  r.joined=floor>=0;
  for(const u of [r.hero,r.ally]){u.hp=u.maxHp;u.effects={};u.buffValues={};u.boons={};u.pos=u.id==='hero'?{x:2,y:5}:{x:4,y:4}}
  r.hero.mp=r.hero.maxMp;r.hero.coat=null;r.hero.magicWard=false;r.ally.magicWard=false;
@@ -178,14 +188,14 @@ function rdStartFloor(r,floor){
  rdLog(r,floor<0?'負傷した'+r.ally.name+'が魔物に襲われている！':floor===0?'洞窟に入った。HP・MPは全回復。':r.quest==='rescue'?'守護者の奥に捕らわれた冒険者がいる！':'村を守るため魔物をすべて倒そう！');
 }
 function rdChooseQuest(r,id){if(r.phase!=='quest'||!RD_QUESTS[id])return false;r.quest=id;rdStartFloor(r,0);return true}
-function rdCheckRescue(r){if(r.floor!==1||r.quest!=='rescue'||r.rescued||!r.captive)return false;if(rdDist(r.hero.pos,r.captive)>1)return false;r.rescued=true;rdLog(r,'捕らわれた冒険者を解放した！');return true}
+function rdCheckRescue(r){if(r.floor!==1||r.quest!=='rescue'||r.rescued||!r.captive)return false;if(rdDist(r.hero.pos,r.captive)>1)return false;r.rescued=true;rdLog(r,'捕らわれた冒険者を解放した！');rdRecord(r,{actor:'hero',kind:'rescue',title:'冒険者を解放！',detail:'救出目標を達成した',source:r.hero.pos,targets:[{...r.captive,text:'救出成功',type:'heal'}]});return true}
 function rdObjectiveDone(r){return !r.enemies.some(e=>e.hp>0)&&(r.floor!==1||r.quest!=='rescue'||r.rescued)}
 
 function rdFreeRescue(r){return r.floor===1&&r.quest==='rescue'&&!r.rescued&&!r.enemies.some(e=>e.hp>0)}
 function rdHeroMoves(r){return rdFreeRescue(r)?20:2+rdMoveBonus(r.hero)}
 function rdMove(r,v){
  if(r.phase!=='battle'||r.step!=='move'||!rdMoves(r,r.hero,rdHeroMoves(r)).some(p=>rdSame(p,v)))return false;
- r.origin={...r.hero.pos};r.hero.pos={x:v.x,y:v.y};if(rdFreeRescue(r)){rdCheckRescue(r);if(rdObjectiveDone(r))rdWin(r);return true}r.step='act';r.selected=r.hero.spells.find(id=>rdPerf(r,id).mp<=r.hero.mp)||'weapon';r.aim=null;return true;
+ r.origin={...r.hero.pos};r.hero.pos={x:v.x,y:v.y};rdMovementEvent(r,r.hero,r.origin,'hero');if(rdFreeRescue(r)){rdCheckRescue(r);if(rdObjectiveDone(r))rdWin(r);return true}r.step='act';r.selected=r.hero.spells.find(id=>rdPerf(r,id).mp<=r.hero.mp)||'weapon';r.aim=null;return true;
 }
 function rdUndo(r){if(r.step!=='act')return;r.hero.pos=r.origin||r.hero.pos;r.origin=null;r.step='move';r.selected=null;r.aim=null}
 function rdHurt(r,e,d,owner='hero',type='magic'){
@@ -200,7 +210,7 @@ function rdPush(r,e,origin,d,pull=false){
  return moved;
 }
 function rdApplyControl(r,e,p,origin){
- const o=rdControlOutcome(e,p);if(!o)return;
+ const o=rdControlOutcome(e,p);if(!o)return;const from={...e.pos};
  const key=rdResistanceKey(e),known=rdKnownResistance(r,e);
  r.knownResistance[key]=true;
  if(!known)rdLog(r,e.name+'：基礎抵抗力 '+e.resistance+' が判明。');
@@ -219,15 +229,19 @@ function rdApplyControl(r,e,p,origin){
  }
  const report={enemy:e.name,strength:p.effectStrength,label:rdStrengthLabel(p),resistance:o.resistance,base:e.resistance,result:text,newlyKnown:!known};
  r.effectReports.push(report);rdLog(r,e.name+'：'+text+'（'+report.label+p.effectStrength+'／抵抗力'+o.resistance+'）');
+ rdRecord(r,{actor:'hero',kind:'control',core:r.el,title:(p.name||'魔法の力')+'：'+e.name,detail:text+'（'+report.label+p.effectStrength+' / 抵抗力 '+o.resistance+'）',source:origin,move:rdSame(from,e.pos)?null:{id:e.id,from,to:{...e.pos}},targets:[rdActionTarget(e,text,'effect')]});
 }
-function rdHeal(r,u,amount){if(!u.hp)return;const a=Math.min(u.maxHp-u.hp,amount);u.hp+=a;r.stats.healing+=a;if(a){rdLog(r,u.name+' HP+'+a);r.last.push({...u.pos,value:'+'+a,kind:'heal'})}}
+function rdHeal(r,u,amount){if(!u.hp)return;const before=u.hp,a=Math.min(u.maxHp-u.hp,amount);u.hp+=a;r.stats.healing+=a;if(a){rdLog(r,u.name+' HP+'+a);r.last.push({...u.pos,value:'+'+a,kind:'heal'})}
+ rdRecord(r,{actor:'hero',kind:'heal',core:'plant',title:u.name+'を回復',detail:'HP '+before+' → '+u.hp,source:r.hero.pos,targets:[rdActionTarget(u,a?'HP +'+a:'HP満タン','heal')]})
+}
 function rdUseBoon(u,type){const b=u.boons?.[type];if(!b)return;if(--b.hits<=0)delete u.boons[type]}
 function rdWeaponHit(r,e,base,first=false){
  const h=r.hero,coat=h.coat,unboosted=RD_WEAPONS[h.weapon].damage,bonus=coat?.bonus||0;
  const before=e.hp,hit=rdHurt(r,e,base+bonus,'hero','weapon');
  const physicalBase=e.kind==='guard'?Math.round(unboosted*.85):unboosted;
- r.stats.bonusDamage+=Math.max(0,hit-Math.min(before,physicalBase));
+ const extra=Math.max(0,hit-Math.min(before,physicalBase));r.stats.bonusDamage+=extra;
  rdUseBoon(h,'chargeAttack');
+ rdRecord(r,{actor:'hero',kind:'hit',core:coat?r.el:null,weapon:h.weapon,title:(coat?coat.name+' · ':'')+RD_WEAPONS[h.weapon].name+'の攻撃',detail:e.name+' に '+hit+'ダメージ'+(extra?'（魔法で +'+extra+'）':'')+(e.hp?'':'　撃破！'),source:h.pos,targets:[{...rdActionTarget(e,'−'+hit,'damage'),before,bonus:extra,defeated:!e.hp}]});
  if(!coat||!coat.hits)return;
  r.stats.enchantedHits++;
  if(first&&e.hp&&rdControlType(coat))rdApplyControl(r,e,coat,h.pos);
@@ -238,19 +252,22 @@ function rdWeaponHit(r,e,base,first=false){
 function rdCast(r,id,aim){
  if(r.phase!=='battle'||r.step!=='act')return false;
  const {p,cells,targets,allies,valid}=rdPreview(r,id,aim);if(!valid)return false;r.last=[];r.effectReports=[];r.hero.mp-=p.mp;
- if(id!=='weapon'){r.stats.spells++;r.hero.mastery[id]=(r.hero.mastery[id]||0)+1;rdLog(r,'あなた：'+p.name+'（MP −'+p.mp+'）')}
+ if(id!=='weapon'){r.stats.spells++;r.hero.mastery[id]=(r.hero.mastery[id]||0)+1;rdLog(r,'あなた：'+p.name+'（MP −'+p.mp+'）');rdRecord(r,{actor:'hero',kind:'cast',core:r.el,title:p.name,detail:'MP −'+p.mp+'　'+(p.kind==='coat'?'武器に魔法を付与':p.kind==='buff'?'味方を強化':p.kind==='hit'?'敵の動きを妨害':p.kind==='heal'?'回復魔法':'壁を生成'),source:r.hero.pos,aim,targets:cells.map(v=>({...v,type:'area'}))})}
  if(p.kind==='weapon'){
   rdWeaponHit(r,targets[0],p.damage);
  }else if(p.kind==='hit'){
   for(const e of targets){if(rdControlType(p))rdApplyControl(r,e,p,p.shape==='point'?r.hero.pos:aim)}
  }else if(p.kind==='coat'){r.hero.coat={name:p.name,hits:p.charges,bonus:p.damage,effect:p.effect,effectStrength:p.effectStrength,distance:p.distance};rdLog(r,'武器に'+RD_ELEMENTS[r.el].name+'の魔力を付与し、そのまま攻撃！');rdWeaponHit(r,targets[0],p.baseDamage,true)}
- else if(p.kind==='wall'){r.stats.walls+=cells.length;for(const v of cells)r.walls.push({...v,hp:p.effectStrength,turns:p.duration+1,element:p.el});rdLog(r,'壁を'+cells.length+'マスに生成した。')}
+ else if(p.kind==='wall'){r.stats.walls+=cells.length;for(const v of cells)r.walls.push({...v,hp:p.effectStrength,turns:p.duration+1,element:p.el});rdLog(r,'壁を'+cells.length+'マスに生成した。');rdRecord(r,{actor:'hero',kind:'wall',core:r.el,title:p.name+'を生成',detail:cells.length+'マスの移動・射線を遮る',source:r.hero.pos,targets:cells.map(v=>({...v,text:'壁 HP '+p.effectStrength,type:'effect'}))})}
  else if(p.kind==='heal'){for(const u of allies){rdHeal(r,u,p.amount);u.effects.regen={amount:p.amount,turns:1};}}
- else if(p.kind==='buff'){for(const u of allies){if(['chargeAttack','chargeGuard'].includes(p.effect)){(u.boons??={})[p.effect]={strength:p.effectStrength,hits:p.duration};rdLog(r,u.name+'：'+p.name+'（残り'+p.duration+'回）')}else{u.effects[p.effect]=p.duration+1;(u.buffValues??={})[p.effect]=rdBuffMagnitude(p);rdLog(r,u.name+'：'+p.name+'（'+p.duration+'ターン）')}}}
+ else if(p.kind==='buff'){for(const u of allies){if(['chargeAttack','chargeGuard'].includes(p.effect)){(u.boons??={})[p.effect]={strength:p.effectStrength,hits:p.duration};rdLog(r,u.name+'：'+p.name+'（残り'+p.duration+'回）')}else{u.effects[p.effect]=p.duration+1;(u.buffValues??={})[p.effect]=rdBuffMagnitude(p);rdLog(r,u.name+'：'+p.name+'（'+p.duration+'ターン）')}}
+  const label=p.effect==='chargeAttack'?'武器威力 +'+p.effectStrength+'% · '+p.duration+'回':p.effect==='chargeGuard'?'被ダメージ −'+p.effectStrength+'% · '+p.duration+'回':p.effect==='guard'?'被ダメージ −'+p.effectStrength+'% · '+p.duration+'ターン':p.effect==='haste'?'威力 +'+p.effectStrength+'% / 移動 +1':p.effect==='windwalk'?'移動力 +'+rdBuffMagnitude(p):p.name;
+  rdRecord(r,{actor:'hero',kind:'buff',core:r.el,title:p.name+'が効いた！',detail:allies.map(u=>u.name).join('・')+'：'+label,source:r.hero.pos,targets:allies.map(u=>rdActionTarget(u,label,'buff'))})
+ }
  rdEndTurn(r);return true;
 }
-function rdRecover(r){if(r.phase!=='battle'||r.step!=='act')return false;r.last=[];r.effectReports=[];const amount=Math.min(r.hero.maxMp-r.hero.mp,24);r.hero.mp+=amount;rdLog(r,'魔力を集中：MP+'+amount);rdEndTurn(r);return true}
-function rdWait(r){if(r.phase!=='battle'||r.step!=='act')return false;r.last=[];r.effectReports=[];if((r.hero.effects.ward||0)<40){r.hero.effects.ward=40;r.hero.magicWard=false;}rdLog(r,'防御態勢：次の被ダメージを軽減。');rdEndTurn(r);return true}
+function rdRecover(r){if(r.phase!=='battle'||r.step!=='act')return false;r.last=[];r.effectReports=[];const amount=Math.min(r.hero.maxMp-r.hero.mp,24);r.hero.mp+=amount;rdLog(r,'魔力を集中：MP+'+amount);rdRecord(r,{actor:'hero',kind:'focus',core:'heal',title:'魔力を集中',detail:'MP +'+amount,source:r.hero.pos,targets:[rdActionTarget(r.hero,'MP +'+amount,'heal')]});rdEndTurn(r);return true}
+function rdWait(r){if(r.phase!=='battle'||r.step!=='act')return false;r.last=[];r.effectReports=[];if((r.hero.effects.ward||0)<40){r.hero.effects.ward=40;r.hero.magicWard=false;}rdLog(r,'防御態勢：次の被ダメージを軽減。');rdRecord(r,{actor:'hero',kind:'buff',core:'earth',title:'防御態勢',detail:'次の被ダメージを軽減',source:r.hero.pos,targets:[rdActionTarget(r.hero,'防御','buff')]});rdEndTurn(r);return true}
 function rdWarnings(r){return r.enemies.filter(e=>e.hp>0).flatMap(e=>e.warning||[])}
 function rdWarningAt(r,p){return rdWarnings(r).some(v=>rdSame(v,p))}
 function rdAllyPlan(r){
@@ -270,35 +287,35 @@ function rdAllyPlan(r){
  }
  return plans.sort((a,b)=>b.score-a.score||a.pos.y-b.pos.y||a.pos.x-b.pos.x)[0]
 }
-function rdAllyTurn(r){const p=rdAllyPlan(r);if(!p)return;const u=r.ally;if(!rdSame(u.pos,p.pos)){u.pos=p.pos;rdLog(r,u.name+'が移動。')}if(p.targets.length){for(const e of p.targets){const before=e.hp,base=e.kind==='guard'?Math.round(u.damage*.85):u.damage,hit=rdHurt(r,e,u.damage*rdAttackFactor(u),'ally','weapon');const bonus=Math.max(0,hit-Math.min(before,base));if(bonus){r.stats.allyBoost+=bonus;r.stats.bonusDamage+=bonus;rdLog(r,'魔法の強化で '+bonus+' ダメージ増加！')}rdUseBoon(u,'chargeAttack')}}else rdLog(r,u.name+'は次の攻撃に備えた。')}
-function rdDamageParty(r,u,d){
- if(!u.hp)return;let reduce=1;
+function rdAllyTurn(r){const p=rdAllyPlan(r);if(!p)return;const u=r.ally;if(!rdSame(u.pos,p.pos)){const from={...u.pos};u.pos=p.pos;rdLog(r,u.name+'が移動。');rdMovementEvent(r,u,from,'ally')}if(p.targets.length){for(const e of p.targets){const before=e.hp,base=e.kind==='guard'?Math.round(u.damage*.85):u.damage,hit=rdHurt(r,e,u.damage*rdAttackFactor(u),'ally','weapon');const bonus=Math.max(0,hit-Math.min(before,base));if(bonus){r.stats.allyBoost+=bonus;r.stats.bonusDamage+=bonus;rdLog(r,'魔法の強化で '+bonus+' ダメージ増加！')}rdUseBoon(u,'chargeAttack');rdRecord(r,{actor:'ally',kind:'hit',core:bonus?r.el:null,weapon:u.job,title:u.name+'の攻撃',detail:e.name+' に '+hit+'ダメージ'+(bonus?'（あなたの魔法で +'+bonus+'！）':'')+(e.hp?'':'　撃破！'),source:u.pos,targets:[{...rdActionTarget(e,'−'+hit,'damage'),before,bonus,defeated:!e.hp}]})}}else{rdLog(r,u.name+'は次の攻撃に備えた。');rdRecord(r,{actor:'ally',kind:'miss',title:u.name+'は攻撃できない',detail:'次の攻撃に備える',source:u.pos,targets:[]})}}
+function rdDamageParty(r,u,d,enemy=null){
+ if(!u.hp)return;const hpBefore=u.hp;let reduce=1;
  if(u.id==='hero'){reduce*=100/u.defense;if(r.ally.job==='shield'&&r.ally.hp>0&&rdDist(u.pos,r.ally.pos)<=1){reduce*=.70;rdLog(r,r.ally.name+'が主人公を守った。')}}
  const beforeMagic=Math.min(u.hp,Math.max(1,Math.round(d*reduce)));let magic=false;
  if(u.effects.guard){reduce*=1-rdBuffValue(u,'guard')/100;magic=true}
  if(u.boons?.chargeGuard){reduce*=1-u.boons.chargeGuard.strength/100;magic=true;rdUseBoon(u,'chargeGuard')}
  if(u.effects.ward){reduce*=1-u.effects.ward/100;magic=magic||!!u.magicWard;delete u.effects.ward;u.magicWard=false}
  const val=Math.min(u.hp,Math.max(1,Math.round(d*reduce)));u.hp-=val;r.stats.blocked+=Math.max(0,Math.min(u.hp+val,d)-val);
- if(magic){const prevented=Math.max(0,beforeMagic-val);r.stats.magicBlocked+=prevented;if(prevented)rdLog(r,'魔法で '+prevented+' ダメージを防いだ！')}
+ const prevented=magic?Math.max(0,beforeMagic-val):0;if(magic){r.stats.magicBlocked+=prevented;if(prevented)rdLog(r,'魔法で '+prevented+' ダメージを防いだ！')}
  if(!u.hp&&u.id==='ally')r.stats.allyFalls++;
- rdLog(r,u.name+'が'+val+'ダメージを受けた'+(!u.hp?'（戦闘不能）':''));r.last.push({...u.pos,value:'−'+val,kind:'hurt'});
+ rdLog(r,u.name+'が'+val+'ダメージを受けた'+(!u.hp?'（戦闘不能）':''));r.last.push({...u.pos,value:'−'+val,kind:'hurt'});rdRecord(r,{actor:'enemy',kind:'hit',weapon:enemy?.kind==='ranged'?'bow':'claw',core:prevented?r.el:null,title:(enemy?.name||'魔物')+'の攻撃',detail:u.name+' に '+val+'ダメージ'+(prevented?'（魔法で '+prevented+' 軽減！）':'')+(u.hp?'':'　戦闘不能'),source:enemy?.pos||u.pos,targets:[{...rdActionTarget(u,'−'+val,'hurt'),before:hpBefore,blocked:prevented,defeated:!u.hp}]});
 }
 
 function rdEnemyTurn(r,e){
  if(!e.hp)return;
  const damage=Math.max(1,Math.round(e.damage*(1-(e.effects.weaken||0)/100)));
- if(e.effects.paralyze){rdLog(r,e.name+'は麻痺で動けない。');return}
- if(e.warning){const hit=rdParty(r).filter(u=>u.hp>0&&e.warning.some(v=>rdSame(v,u.pos)));rdLog(r,e.name+'の予告攻撃！');hit.forEach(u=>rdDamageParty(r,u,Math.max(1,Math.round((e.damage+8)*(1-(e.effects.weaken||0)/100)))));e.warning=null;return}
+ if(e.effects.paralyze){rdLog(r,e.name+'は麻痺で動けない。');rdRecord(r,{actor:'enemy',kind:'miss',core:'thunder',title:e.name+'は麻痺で行動不能',detail:'あなたの魔法で敵の行動を防いだ！',source:e.pos,targets:[rdActionTarget(e,'行動不能','effect')]});return}
+ if(e.warning){const hit=rdParty(r).filter(u=>u.hp>0&&e.warning.some(v=>rdSame(v,u.pos)));rdLog(r,e.name+'の予告攻撃！');rdRecord(r,{actor:'enemy',kind:'blast',title:e.name+'の広範囲攻撃！',detail:hit.length?hit.map(u=>u.name).join('・')+'が範囲内にいる':'全員が攻撃範囲から退避！',source:e.pos,targets:e.warning.map(v=>({...v,type:'danger'}))});hit.forEach(u=>rdDamageParty(r,u,Math.max(1,Math.round((e.damage+8)*(1-(e.effects.weaken||0)/100))),e));e.warning=null;return}
  const party=rdParty(r).filter(u=>u.hp>0);if(!party.length)return;
  const positions=e.effects.root?[e.pos]:rdMoves(r,e,Math.max(0,e.move-(e.effects.slow||0)));
  let options=[];
  for(const p of positions){const eligible=party.filter(u=>rdDist(u.pos,p)<=e.range&&rdLOS(r,p,u.pos));let target=eligible.slice().sort((a,b)=>rdDist(a.pos,p)-rdDist(b.pos,p)||a.hp-b.hp)[0];const near=Math.min(...party.map(u=>rdDist(u.pos,p)));let score=(target?55:0)-(p.steps||0)*.2;
   if(e.kind==='ranged')score+=near<=e.range?near*6:-(near-e.range)*9;else score-=near*8;
   options.push({pos:{x:p.x,y:p.y},target,score})}
- const best=options.sort((a,b)=>b.score-a.score)[0];if(best)e.pos=best.pos;
- if(e.kind==='boss'&&r.round%3===2){const target=party.slice().sort((a,b)=>rdDist(a.pos,e.pos)-rdDist(b.pos,e.pos))[0];e.warning=rdTiles().filter(v=>Math.max(Math.abs(v.x-target.pos.x),Math.abs(v.y-target.pos.y))<=1);rdLog(r,e.name+'が広範囲攻撃を予告した！ 赤いマスから離れよう。');return}
- if(best?.target){rdLog(r,e.name+'の攻撃。');rdDamageParty(r,best.target,damage);return}
- const wall=r.walls.find(w=>!w.fixed&&rdDist(w,e.pos)<=1);if(wall){wall.hp-=damage;rdLog(r,e.name+'が魔法の壁を攻撃。');if(wall.hp<=0){r.walls=r.walls.filter(w=>w!==wall);rdLog(r,'壁が壊れた。')}}
+ const best=options.sort((a,b)=>b.score-a.score)[0];if(best){const from={...e.pos};e.pos=best.pos;rdMovementEvent(r,e,from,'enemy')}
+ if(e.kind==='boss'&&r.round%3===2){const target=party.slice().sort((a,b)=>rdDist(a.pos,e.pos)-rdDist(b.pos,e.pos))[0];e.warning=rdTiles().filter(v=>Math.max(Math.abs(v.x-target.pos.x),Math.abs(v.y-target.pos.y))<=1);rdLog(r,e.name+'が広範囲攻撃を予告した！ 赤いマスから離れよう。');rdRecord(r,{actor:'enemy',kind:'warning',title:e.name+'が大技を構える！',detail:'次のターンまでに赤いマスから離れよう',source:e.pos,targets:e.warning.map(v=>({...v,type:'danger'}))});return}
+ if(best?.target){rdLog(r,e.name+'の攻撃。');rdDamageParty(r,best.target,damage,e);return}
+ const wall=r.walls.find(w=>!w.fixed&&rdDist(w,e.pos)<=1);if(wall){wall.hp-=damage;rdLog(r,e.name+'が魔法の壁を攻撃。');if(wall.hp<=0){r.walls=r.walls.filter(w=>w!==wall);rdLog(r,'壁が壊れた。')}rdRecord(r,{actor:'enemy',kind:'hit',title:e.name+'が魔法の壁を攻撃',detail:wall.hp<=0?'壁が壊れた':'壁のHP '+wall.hp,source:e.pos,targets:[{x:wall.x,y:wall.y,text:'−'+damage,type:'hurt'}]})}else if(e.effects.root||e.effects.slow){rdRecord(r,{actor:'enemy',kind:'miss',core:r.el,title:e.name+'は接近できない',detail:'移動妨害で攻撃を防いだ！',source:e.pos,targets:[rdActionTarget(e,e.effects.root?'拘束':'鈍足','effect')]})}
 }
 function rdTick(r){
  for(const e of r.enemies){for(const k of Object.keys(e.effects)){if(k==='slow'||k==='weaken'||--e.effects[k]<=0)delete e.effects[k]}}
@@ -312,7 +329,7 @@ function rdEndTurn(r){
  if(rdObjectiveDone(r)){rdWin(r);return}
  rdAllyTurn(r);if(rdObjectiveDone(r)){rdWin(r);return}
  for(const e of r.enemies){if(!r.hero.hp)break;rdEnemyTurn(r,e)}
- if(!r.hero.hp||r.floor===-1&&!r.ally.hp){r.attempts++;r.phase='defeat';return}
+ if(!r.hero.hp||r.floor===-1&&!r.ally.hp){r.attempts++;rdRecord(r,{actor:'enemy',kind:'defeat',title:'戦闘不能',detail:'同じ魔法で再挑戦できる',targets:[]});r.phase='defeat';return}
  rdTick(r);r.round++;r.step='move';r.selected=null;r.aim=null;r.origin=null;
 }
 
@@ -320,6 +337,7 @@ function rdTrainingOptions(r){
  return r.hero.potential.filter(id=>!r.hero.spells.includes(id));
 }
 function rdWin(r){
+ rdRecord(r,{actor:'hero',kind:'victory',title:r.floor===-1?'救出成功！':r.floor===1?'冒険完結！':'戦闘勝利！',detail:r.floor===-1?'冒険者を助けた':r.floor===1?'依頼を達成した':'洞窟の奥へ進もう',targets:[]});
  r.hero.effects={};r.hero.coat=null;r.ally.effects={};r.hero.boons={};r.ally.boons={};
  if(r.floor===-1){r.joined=true;r.phase='join';return}
  if(r.floor===1){r.clears++;r.phase='result';r.finishedAt=Date.now();r.completedQuest=r.quest;r.result=rdResult(r);return}
