@@ -77,7 +77,7 @@ const companions=vm.runInContext(`(()=>{
 })()`,c);
 console.log({compatibleCandidates:companions});assert.equal(companions,600);
 assert.ok(!game.includes('この属性の得意分野'));
-const card=game.slice(game.indexOf('function renewalCandidateCard('),game.indexOf('function renewalOpeningCard('));
+const card=game.slice(game.indexOf('function renewalCandidateCard('),game.indexOf('function renewalTuneContext('));
 assert.ok(!card.includes('learningPerformance')&&!card.includes('renewalSpellCard')&&!card.includes('属性'));
 
 const compatibility=vm.runInContext(`(()=>{for(let seed=1;seed<=120;seed++){
@@ -104,5 +104,70 @@ const party=vm.runInContext(`(()=>{
  }
  return {phases,sizes};
 })()`,c);
-assert.deepEqual(Array.from(party.phases),[0,1,0,2,0,3,0]);
+assert.deepEqual(Array.from(party.phases),[1,1,0,2,0,3,0]);
 assert.deepEqual(Array.from(party.sizes),[2,2,2,3,3,3,4,4,4,4,4,4,4,4,4]);console.log(party);
+
+// v5: only one mandatory workshop, after first real dungeon. No tune prerequisite to recruit.
+vm.runInContext(fs.readFileSync(path.join(root,'core/onboarding.js'),'utf8'),c);
+const workshop=vm.runInContext(`(()=>{
+ for(let seed=1;seed<=100;seed++){
+  const learning=learningCreate(seed);learningAdvance(learning,2);
+  const q={giftaleIntro:'done',records:{},learning,learningDeck:learning.spells.map(s=>s.id)};
+  if(renewalWorkshopRequired(q)||giftaleIntroEntryStep(q,'home')!=='explore'||giftaleIntroEntryStep(q,'dungeon')!=='recruit'||renewalPendingRecruit(q,0)!==1)throw Error('pre-cave flow '+seed);
+  q.companion={seed:seed+1000};if(giftaleIntroEntryStep(q,'dungeon')!=='cave')throw Error('cave spotlight');
+  learningAdvance(learning,3);
+  q.spellWorkshopV1=giftaleSpellWorkshopCreate(q,2);
+  if(!q.spellWorkshopV1?.spellIds.length)throw Error('no tune candidate '+seed);
+  q.records['grass-cave']={count:1};
+  if(!renewalWorkshopRequired(q))throw Error('missing mandatory guide');
+  const w=giftaleSpellWorkshopState(q);w.viewed=true;
+  const plan=()=>giftaleWorkshopDeckPlan(q,w,s=>learningPerformance(learning,s));
+  let step=plan();
+  if(step.step==='remove'){q.learningDeck=q.learningDeck.filter(id=>id!==step.ids[0]);step=plan()}
+  if(step.step==='equip'){q.learningDeck.push(step.ids[0]);w.equipped=true;w.equippedId=step.ids[0];step=plan()}
+  if(step.step!=='tune')throw Error('guide cannot reach tuning '+seed);
+  const spell=learning.spells.find(s=>s.id===step.ids[0]);
+  if(renewalOptions(learning,spell).length<2)throw Error('no actual exchange');
+  renewalApplyTuning(learning,spell,renewalOptions(learning,spell)[1].patch);
+  q.tutorialCompleteV2=true;w.tuned=true;
+  if(renewalWorkshopRequired(q)||giftaleSpellWorkshopState(q))throw Error('guide not complete');
+  q.tutorialCompleteV2=false;w.tuned=false;q.records['pack-forest']={count:1};
+  if(renewalWorkshopRequired(q))throw Error('legacy advanced save blocked');
+ }
+ return 100;
+})()`,c);
+console.log({workshop});assert.equal(workshop,100);
+assert.ok(!game.includes('はじまりの冒険 完結')&&!game.includes('renewalOpenFirstTune'));
+const resultDialog=game.slice(game.indexOf('function giftaleDungeonResultDialog('),game.indexOf('function end(win)'));
+vm.runInContext(`let guideOpen=false;let closeHandler;let chosenRoute='';let document={body:{append(){}}};
+function esc(x){return String(x)}function showNextGuide(){}function giftaleWorkshopOpen(){chosenRoute='workshop'}function go(x){chosenRoute=x}
+`+resultDialog,c);
+const modal=vm.runInContext(`(()=>{
+ const handlers={},d={innerHTML:'',querySelector(sel){return this.innerHTML.includes(sel.slice(1,-1))?{addEventListener(type,fn){handlers[sel]=fn}}:null},addEventListener(type,fn){handlers[type]=fn},showModal(){},close(){},remove(){}};
+ const result={workshop:true,name:'草原の洞窟',xp:100,start:2,end:3,turn:5,knockedOut:0,learned:[]};
+ giftaleDungeonResultDialog(d,'ダンジョンクリア！',result);let first=d.innerHTML;
+ if(!first.includes('data-result-book')||first.includes('data-result-close')||!handlers.cancel)throw Error('skippable first result');
+ handlers['[data-result-book]']();
+ if(chosenRoute!=='workshop')throw Error('wrong result route');
+ giftaleDungeonResultDialog(d,'ダンジョンクリア！',{...result,workshop:false});if(!d.innerHTML.includes('data-result-close'))throw Error('later result blocked');
+ return true;
+})()`,c);assert.equal(modal,true);
+
+// Verify the actual save handler, including refusal to finish without a chosen trade-off.
+const commitFn=game.slice(game.indexOf('function learnCommit(){'),game.indexOf('function learnResetConfirm('));
+const finishFn=game.slice(game.indexOf('function giftaleFinishWorkshop(){'),game.indexOf('function giftalePwaOpen('));
+vm.runInContext(`let learnEditId,learnPatch,screen='lab',learnBookMode='all',giftaleTuneReturn='book',saveCount=0,renderCount=0,celebrated=false;
+function achievementAdd(){}function learnName(s){return s.id}function titleMigrate(){}function save(){saveCount++}function render(){renderCount++}function queueGuide(){}function giftaleWorkshopTrack(){}function giftaleCelebration(){celebrated=true}
+`+finishFn+commitFn,c);
+const completion=vm.runInContext(`(()=>{
+ const learning=learningCreate(123);learningAdvance(learning,3);
+ p={giftaleIntro:'done',records:{'grass-cave':{count:1}},learning,learningDeck:learning.spells.map(s=>s.id),renewalFirstClear:{title:'記録'}};
+ p.spellWorkshopV1=giftaleSpellWorkshopCreate(p,2);p.spellWorkshopV1.viewed=true;learnEditId=p.spellWorkshopV1.spellIds[0];
+ const spell=learning.spells.find(s=>s.id===learnEditId);learnPatch={};learnCommit();
+ if(p.tutorialCompleteV2||saveCount)throw Error('base option incorrectly completed');
+ learnPatch=renewalOptions(learning,spell)[1].patch;learnCommit();
+ if(!p.tutorialCompleteV2||!p.spellWorkshopV1.tuned||screen!=='book'||!p.titleUnlocked.includes('tutorial-original-traveler')||!celebrated||saveCount!==1)throw Error('missing completion');
+ if(renewalWorkshopRequired(p)||!p.renewalFirstClear.tune||!learning.tuning[learnEditId])throw Error('commit did not persist selection');
+ return true;
+})()`,c);
+assert.equal(completion,true);console.log({firstClearResult:modal,completion});

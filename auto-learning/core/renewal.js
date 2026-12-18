@@ -194,7 +194,7 @@ function renewalEarlyResistance(e,raw,core){
 // recruits arrive before chapters 1, 2 and 3 respectively.
 function renewalStoryPartySize(id){return Math.min(4,2+Math.floor(id/3))}
 function renewalPendingRecruit(progress,count){
- if(count===0&&progress.giftaleIntro==='done'&&(progress.renewalIntroTune||progress.records?.['grass-cave']||progress.records?.['flame-ruins']))return 1;
+ if(count===0&&progress.giftaleIntro==='done')return 1;
  if(count===1&&progress.records?.['flame-ruins'])return 2;
  if(count===2&&progress.records?.['demon-castle'])return 3;
  return 0;

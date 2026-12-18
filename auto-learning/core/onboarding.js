@@ -14,23 +14,35 @@ function giftaleTutorialNearestCell(b,cells){
  const d=v=>Math.min(...enemies.map(e=>Math.abs(v.x-e.x)+Math.abs(v.y-e.y)));
  return cells.reduce((a,z)=>d(z)<d(a)?z:a);
 }
-function giftaleIntroEntryStep(progress,screen){return null;
+function giftaleIntroEntryStep(progress,screen){
  if(progress?.introGuideV1?.dismissed||!giftaleFirstAdventure(progress)||(progress.achievementStats?.dungeons?.['grass-cave']?.attempts||0)>0)return null;
- return screen==='home'?'explore':screen==='dungeon'?'cave':null;
+ if(screen==='home')return 'explore';
+ if(screen==='dungeon')return progress.companion?'cave':'recruit';
+ if(screen==='story'&&!progress.companion)return 'recruit-select';
+ return null;
 }
 function giftaleFirstAdventure(progress){
  return progress?.giftaleIntro==='done'&&!Object.values(progress.records||{}).some(Boolean);
 }
 
-// First-cave workshop is character-scoped. Existing cleared saves are not migrated.
-function giftaleSpellWorkshopCreate(progress){return null;
- if(progress.spellWorkshopV1||progress.records?.['grass-cave']||progress.giftaleIntro!=='done')return null;
- const spellIds=(progress.learning?.spells||[]).filter(s=>s.level>1).map(s=>s.id);
- return spellIds.length?{spellIds,viewed:false,equipped:false,tuned:false,dismissed:false}:null;
+// There is one tutorial: combat -> first cave -> ordinary spell book -> save a tune.
+function renewalWorkshopRequired(progress){
+ return progress?.giftaleIntro==='done'&&!!progress.records?.['grass-cave']&&!progress.tutorialCompleteV2&&!progress.spellWorkshopV1?.tuned&&!Object.keys(progress.records||{}).some(id=>id!=='grass-cave'&&!!progress.records[id]);
+}
+function giftaleSpellWorkshopCreate(progress,startLevel=2){
+ if(progress.spellWorkshopV1?.tuned||progress.tutorialCompleteV2||progress.giftaleIntro!=='done')return null;
+ const spells=progress.learning?.spells||[];
+ const eligible=spells.filter(s=>renewalOptions(progress.learning,s).length>1);
+ // Prefer spells acquired during the real dungeon; fall back to an existing
+ // tunable spell for legacy saves or a level with no new spell.
+ let candidates=eligible.filter(s=>s.level>startLevel);
+ if(!candidates.length)candidates=eligible.filter(s=>s.level>1);
+ if(!candidates.length)candidates=eligible;
+ return candidates.length?{spellIds:candidates.map(s=>s.id),viewed:false,equipped:false,tuned:false,dismissed:false,renewalVersion:2}:null;
 }
 function giftaleSpellWorkshopState(progress){
  const w=progress?.spellWorkshopV1;
- if(!w||w.dismissed||!Array.isArray(w.spellIds)||!w.spellIds.some(id=>progress.learning?.spells?.some(s=>s.id===id)))return null;
+ if(!renewalWorkshopRequired(progress)||!w||w.dismissed||!Array.isArray(w.spellIds)||!w.spellIds.some(id=>progress.learning?.spells?.some(s=>s.id===id)))return null;
  return w;
 }
 // Read the real deck and current spell performance; never mutate state to advance the guide.
