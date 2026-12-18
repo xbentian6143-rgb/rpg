@@ -52,7 +52,7 @@ if(Object.values(accountSave.characters).some(c=>c.progress.learning&&c.progress
 for(let ch of Object.values(accountSave.characters)){migrateRecordIds(ch.progress);migrateSpellIds(ch.progress)}var giftaleResetting=false,giftaleResumeReady=false,giftaleFlowActive=false;const save=()=>{if(giftaleResetting||giftaleFlowActive||giftaleRestorePending())return;if(giftaleResumeReady){refreshLendBuild();accountSave.resume=giftaleCaptureResume();}try{writeAccount(localStorage,accountSave);giftaleLocalSaved=true;giftaleLocalFailed=false;giftaleCloudLastOK=false}catch(e){giftaleLocalFailed=true;giftaleSyncPaint();throw e}giftaleCloudSchedule()};save();
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const need=()=>experienceNeeded(p);
-function xp(x){if(b&&!b.tutorial&&!b.done&&Number.isFinite(x)){if(!Number.isFinite(b.resultEarnedXp)){b.resultEarnedXp=0;b.resultPartial=true}b.resultEarnedXp+=x}let initialSpells=p.learning.spells.slice(),old=p.level,stats=[p.hp,p.mp,p.power,p.defense],v=learningGrantExperience(p,x);if(p.level>old&&!b?.tutorial){let newCores=giftaleNewCoreCards(p,initialSpells,p.learning.spells),main=mainCompanion(),rows=[{owner:p,name:giftalePlayerName(p.avatarName),delta:[p.hp,p.mp,p.power,p.defense].map((n,i)=>n-stats[i]),spells:v.map(s=>learnName(s,p.learning))}];for(let c of roster()){let before=companionBuild(c.seed,old),after=companionBuild(c.seed,p.level),ids=new Set(before.learning.spells.map(s=>s.id));newCores.push(...giftaleNewCoreCards(c,before.learning.spells,after.learning.spells));rows.push({owner:c,name:c.name,delta:['hp','mp','power','defense'].map(k=>after[k]-before[k]),spells:after.learning.spells.filter(s=>!ids.has(s.id)).map(s=>learnName(s,after.learning))})}let hero=rows.find(r=>r.owner===(main||p))||rows[0],line=r=>r.name+'：'+(r.spells.length?'新習得 '+r.spells.join('、'):'新習得なし');queueGuide('レベルアップ！ Lv.'+old+' → '+p.level,[hero.name+'：HP +'+hero.delta[0]+' / MP +'+hero.delta[1]+' / 魔力 +'+hero.delta[2]+' / 防御 +'+hero.delta[3],line(hero),...rows.filter(r=>r!==hero).map(line),'経験値とレベルは仲間全員で共有します。']);giftaleCelebration('新たな魔法の才能が開花！',newCores)}return v}
+function xp(x){if(b&&!b.tutorial&&!b.done&&Number.isFinite(x)){if(!Number.isFinite(b.resultEarnedXp)){b.resultEarnedXp=0;b.resultPartial=true}b.resultEarnedXp+=x}let initialSpells=p.learning.spells.slice(),old=p.level,stats=[p.hp,p.mp,p.power,p.defense],v=learningGrantExperience(p,x);if(p.level>old){let newCores=giftaleNewCoreCards(p,initialSpells,p.learning.spells),main=mainCompanion(),rows=[{owner:p,name:giftalePlayerName(p.avatarName),delta:[p.hp,p.mp,p.power,p.defense].map((n,i)=>n-stats[i]),spells:v.map(s=>learnName(s,p.learning))}];for(let c of roster()){let before=companionBuild(c.seed,old),after=companionBuild(c.seed,p.level),ids=new Set(before.learning.spells.map(s=>s.id));newCores.push(...giftaleNewCoreCards(c,before.learning.spells,after.learning.spells));rows.push({owner:c,name:c.name,delta:['hp','mp','power','defense'].map(k=>after[k]-before[k]),spells:after.learning.spells.filter(s=>!ids.has(s.id)).map(s=>learnName(s,after.learning))})}let hero=rows.find(r=>r.owner===(main||p))||rows[0],line=r=>r.name+'：'+(r.spells.length?'新習得 '+r.spells.join('、'):'新習得なし');queueGuide('レベルアップ！ Lv.'+old+' → '+p.level,[hero.name+'：HP +'+hero.delta[0]+' / MP +'+hero.delta[1]+' / 魔力 +'+hero.delta[2]+' / 防御 +'+hero.delta[3],line(hero),...rows.filter(r=>r!==hero).map(line),'経験値とレベルは仲間全員で共有します。']);giftaleCelebration('新たな魔法の才能が開花！',newCores)}return v}
 const G=[[1.5,.6,1.1,.4,1.8],[.5,1.5,.8,1.1,.7],[.8,.9,1.6,.3,1.3],[.7,1.1,.4,1.7,.8],[1.3,.4,1.1,.3,2]], C=[[.65,.8,.7,1.3,.5],[.7,1.6,.9,.8,.6],[.8,1,1.6,.65,.7],[1,.8,.5,1.6,.6],[.7,1.1,.8,1.25,.5]], O=[[1.5,.65,.85,.3,1.25],[.65,1.5,.8,.65,.5],[.7,.8,1.7,.25,1.1],[.9,.65,.4,1.7,.7],[1.1,.5,.85,.3,1.8]];
 const effectName=x=>arts.find(a=>a[0]===x)?.[1]||({pierce:'耐性貫通',gravity:'重力崩壊'}[x]||extraNames[x]||x);
 if(!p.coreVersion){drawArtTalents(p);p.coreVersion=1;delete p.roles; // retain old discoveries as legacy records
@@ -75,8 +75,8 @@ function standardCalc(s){return calc(s,s.f===2?3:1)}
 function calc(s,n=1,res=1){if(s?.learned){let ch=screen==='battle'?battleChar():p,c=screen==='battle'&&b?learningBattlePreview(ch,b,s.id).c:learningPerformance(ch.learning,learningEffectiveSpell(ch.learning,s.id),ch);return {...c,d:c.damage,e:c.effect}}let x=evaluate(s,n,res);if(x.message)return null;if(screen==='battle'&&b&&!b.done){if(b.effects?.mpbuff)x.mp=Math.ceil(x.mp*(1-Math.min(.6,.25*b.effects.mpbuff.q)));if(b.effects?.effectbuff&&s.core&&x.e!=='effectbuff')x.strength*=1+.25*b.effects.effectbuff.q}return x}
 
 function floor(){initializeBattleFloor(p,b);b.hpRests=0;b.mpRests=0;if(b.party)partyFloor();target=0;save()}
-function start(id){if(id<3&&p.giftaleIntro==='done'&&!p.renewalIntroTune){screen='home';render();return}if(id<3&&!roster().length){renewalRecruitOpen();return}return partyManagementUnlocked()?friendChooseParty(id):startBattleWithParty(id)}
-function startBattleWithParty(id,members=null,friendRun=null,free=false){if(id<3&&(!p.renewalIntroTune||!roster().length)){screen='home';render();return;}if(!friendEnabled()&&(friendRun||members?.some(m=>m.friendUid)))return;if(!partyManagementUnlocked()&&(friendRun||members?.some(m=>m.friendUid)))return;if(!D[id]||!chapterAvailable(id))return;if(free&&!partyManagementUnlocked())return;if(!free&&!p.learningDeck.length)return;let extra=endgameStage(id);if(!free&&!extra&&roster().length<chapterSize(id)-1){openStory(chapterSize(id));return}if(!free&&extra&&!endgamePartyValid(id,members?members.length:Math.min(roster().length,chapterSize(id)-1)))return;if(free&&(!members?.some(m=>!m.friendUid)||members.filter(m=>m.friendUid).length>3||members.length>chapterSize(id)||members.length<(extra&&extra.type!=='raid'&&extra.mode==='solo'?1:extra?2:chapterSize(id))||members.some(m=>!m.deck.length)))return;b={deck:[...p.learningDeck],id,floor:0,hp:p.hp,mp:p.mp,hpSacrifice:0,turn:0,log:[],startLevel:p.level,resultEarnedXp:0,done:false,friendRun,...(extra?.type==='raid'?{raidLayoutVersion:extra.layoutVersion}:{})};if(free||chapterSize(id)>1){b.party=free?members:[partyMember(p,giftalePlayerName(p.avatarName),2),...(members||roster().slice(0,chapterSize(id)-1).map((c,i)=>({...partyMember(companionBuild(c.seed,p.level),c.name,i+3),companion:c})))];b.actor=0;partyLoad(0)}giftaleAnalyticsEvent('attempts',dungeonIds[id]);for(let c of battleOwners())giftaleRunCount(c,dungeonIds[id],'attempts');screen='battle';floor();render()}
+function start(id){if(id<3&&p.giftaleIntro==='done'&&!p.renewalIntroTune&&!p.records?.['grass-cave']){screen='home';render();return}if(id<3&&!roster().length){if(renewalFirstRecruit())renewalRecruitOpen();else openStory(1);return}return partyManagementUnlocked()?friendChooseParty(id):startBattleWithParty(id)}
+function startBattleWithParty(id,members=null,friendRun=null,free=false){if(id<3&&!p.renewalIntroTune&&!p.records?.['grass-cave']){screen='home';render();return;}if(!friendEnabled()&&(friendRun||members?.some(m=>m.friendUid)))return;if(!partyManagementUnlocked()&&(friendRun||members?.some(m=>m.friendUid)))return;if(!D[id]||!chapterAvailable(id))return;if(free&&!partyManagementUnlocked())return;if(!free&&!p.learningDeck.length)return;let extra=endgameStage(id);if(!free&&!extra&&roster().length<chapterSize(id)-1){let ch=pendingRecruit();if(ch===1&&renewalFirstRecruit())renewalRecruitOpen();else if(ch)openStory(ch);return}if(!free&&extra&&!endgamePartyValid(id,members?members.length:Math.min(roster().length,chapterSize(id)-1)))return;if(free&&(!members?.some(m=>!m.friendUid)||members.filter(m=>m.friendUid).length>3||members.length>chapterSize(id)||members.length<(extra&&extra.type!=='raid'&&extra.mode==='solo'?1:extra?2:chapterSize(id))||members.some(m=>!m.deck.length)))return;b={deck:[...p.learningDeck],id,floor:0,hp:p.hp,mp:p.mp,hpSacrifice:0,turn:0,log:[],startLevel:p.level,resultEarnedXp:0,done:false,friendRun,...(extra?.type==='raid'?{raidLayoutVersion:extra.layoutVersion}:{})};if(free||chapterSize(id)>1){b.party=free?members:[partyMember(p,giftalePlayerName(p.avatarName),2),...(members||roster().slice(0,chapterSize(id)-1).map((c,i)=>({...partyMember(companionBuild(c.seed,p.level),c.name,i+3),companion:c})))];b.actor=0;partyLoad(0)}giftaleAnalyticsEvent('attempts',dungeonIds[id]);for(let c of battleOwners())giftaleRunCount(c,dungeonIds[id],'attempts');screen='battle';floor();render()}
 function battleOwners(){return b.party?b.party.filter(m=>!m.friendUid).map(m=>m.companion||p):[p]}
 function freePartyOpen(id){freePartyDraft={id,selected:Array.from({length:chapterSize(id)},(_,i)=>i)};screen='freeParty';render()}
 let freePartyDraft=null;
@@ -94,7 +94,7 @@ function giftaleDungeonResult(b){
  const start=Number.isFinite(b.startLevel)?b.startLevel:p.level;
  const owners=[{name:giftalePlayerName(p.avatarName),learning:p.learning},...roster().map(c=>({name:c.name,learning:companionBuild(c.seed,p.level).learning}))];
  const learned=owners.map(o=>({name:o.name,spells:o.learning.spells.filter(s=>s.level>start&&s.level<=p.level).map(s=>({icon:learnIcon(s),name:learnName(s,o.learning)}))})).filter(o=>o.spells.length);
- return {dungeonResult:true,name:D[b.id][0],turn:b.turn,knockedOut:b.party?b.party.filter(m=>m.hp<=0).length:Number(b.hp<=0),xp:Number.isFinite(b.resultEarnedXp)?b.resultEarnedXp:null,partial:!!b.resultPartial,start,end:p.level,learned,unlock:[2,5,8].includes(b.id)&&pendingRecruit()?'第'+chapterNumbers[pendingRecruit()-1]+'章のストーリーが解放されました。':''};
+ return {dungeonResult:true,name:D[b.id][0],turn:b.turn,knockedOut:b.party?b.party.filter(m=>m.hp<=0).length:Number(b.hp<=0),xp:Number.isFinite(b.resultEarnedXp)?b.resultEarnedXp:null,partial:!!b.resultPartial,start,end:p.level,learned,unlock:[2,5].includes(b.id)&&pendingRecruit()?'第'+chapterNumbers[pendingRecruit()-1]+'章のストーリーが解放されました。':''};
 }
 function giftaleDungeonResultDialog(d,title,r){
  const metric=(label,value,accent=false)=>'<div class="dungeon-result-metric"><span>'+esc(label)+'</span><strong'+(accent?' class="dungeon-result-accent"':'')+'>'+esc(String(value))+'</strong></div>';
@@ -478,7 +478,7 @@ if(screen==='companionMagic')h=managementPicker('magic',roster()[joinedCompanion
 if(screen==='dungeon')h=giftaleWorkshopEntryCard()+explorationPage();if(screen==='story')h=chapterIntro();
 if(screen==='battle'){h=panel('<h2>'+(b.tutorial?'はじまりの訓練':D[b.id][0]+' · '+(endgameStage(b.id)?.type==='tower'?endgameStage(b.id).first+b.floor:b.floor+1)+'F')+' · TURN '+b.turn+' '+speedControl()+' <button class="compact-help" aria-label="操作・仕組み" onclick="openHelp()">?</button><button class="compact-help" aria-label="音量設定" onclick="giftaleAudio.open()">♪</button></h2>'+(b.party?partyPanel():'')+battleStage());if(b.done)h+=panel('<h2>'+(b.win?'攻略成功！':'探索終了')+'</h2>'+(b.win?'':'<p>経験値と熟練度は保持されます。</p>')+btn('探索一覧へ',"b=null;go('dungeon')"));else if(b.phase==='magic'){let live=b.enemies.filter(e=>e.hp>0);h+=panel('<div class="battle-deck-title">装備魔法 '+b.deck.length+'種</div><div class="battle-deck">'+b.deck.map((id,i)=>{let s=learnView(id),c=calc(s);return '<button class="battle-spell" style="outline:'+(b.selected===id?'2px solid gold':'none')+'" '+(!c||c.mp>b.mp||b.busy||!canPayHP(battleChar(),b,c)?'disabled ':'')+'onclick="pickGrid('+i+')"><span style="color:'+battleColors[s.attrs[0]]+'">'+learnIcon(s)+'</span><strong>'+esc(s.name)+'</strong><small>'+(c?(shapes[shapeOf(s)])+' / 射程 '+rangeOf(s)+'<br>'+(c.attack?'威力 '+c.d+' / ':'')+'MP '+c.mp+learnRecovery(c,battleChar(),true):'発動不可')+'</small></button>'}).join('')+'</div>');}h+=panel(giftaleFirstCaveUtilityPrompt()+'<div class="battle-utilities">'+btn('戦闘ログ','showBattleLog()')+btn('図鑑','giftaleBattleDexOpen()',b.busy||giftaleFlowActive||b.tutorial)+(b.done?'':btn('撤退','giftaleConfirmRetreat()',b.busy||giftaleFlowActive))+'</div>')}
 if(screen==='dex')h=companionPage();if(screen==='appearance')h=managementPicker('wardrobe',p)+appearancePage();if(screen==='companionAppearance')h=managementPicker('wardrobe',roster()[companionAppearanceDraft?.i])+companionAppearancePage();
-if(screen==='collection')h=giftaleCollectionPage();document.getElementById('app').innerHTML=h+(screen==='home'?renewalPrivateFooter():'');let newWardrobe=document.querySelector('.wardrobe-items');if(newWardrobe&&oldWardrobeTab===newWardrobe.dataset.tab&&oldWardrobeScreen===screen)newWardrobe.scrollTop=oldWardrobeScroll;giftaleOfficialXWatch();giftalePersistResume();giftalePostClearGuide();firstGuide();if(screen==='home'&&!giftaleFlowActive){giftaleDawnCheck();giftaleOfficialXPromptCheck();pioneerReviewPromptCheck();}giftaleWorkshopSpotlightSchedule();giftalePwaLinkCompleteCheck();if(screen==='home'&&giftaleBetaProduction()&&!giftaleBetaAccepted()&&!giftaleBetaGate.shown){giftaleBetaGate.shown=true;giftaleBetaGate(()=>{giftaleAnalyticsScreen();save()})}}
+if(screen==='collection')h=giftaleCollectionPage();document.getElementById('app').innerHTML=h+(screen==='home'?giftaleOfficialXHome()+pioneerMugenHome()+giftaleBetaInfoLink()+renewalPrivateFooter():'');let newWardrobe=document.querySelector('.wardrobe-items');if(newWardrobe&&oldWardrobeTab===newWardrobe.dataset.tab&&oldWardrobeScreen===screen)newWardrobe.scrollTop=oldWardrobeScroll;giftaleOfficialXWatch();giftalePersistResume();giftalePostClearGuide();firstGuide();if(screen==='home'&&!giftaleFlowActive){giftaleDawnCheck();giftaleOfficialXPromptCheck();pioneerReviewPromptCheck();}giftaleWorkshopSpotlightSchedule();giftalePwaLinkCompleteCheck();if(screen==='home'&&giftaleBetaProduction()&&!giftaleBetaAccepted()&&!giftaleBetaGate.shown){giftaleBetaGate.shown=true;giftaleBetaGate(()=>{giftaleAnalyticsScreen();save()})}}
 const learnEffectNames={voidWeak:'耐性無効化',resonance:'共鳴',ccCooldown:'行動不能耐性',field:'持続ダメージ床',gravity:'重力',time:'時間',space:'空間',life:'生命',interrupt:'詠唱妨害',root:'拘束',cure:'治癒',supply:'魔力供給',teamboost:'戦意強化',teamguard:'集団防御',effectbuff:'効果強化',mpbuff:'消費軽減'};
 const learnShapeNames={point:'単点',line:'直線',fan:'扇形',square:'四角',cross:'十字',diamond:'ひし形',ring:'リング'};
 const learnForms={basic:'基礎',emission:'放出',area:'範囲',aura:'周囲',placement:'設置'};
@@ -849,9 +849,9 @@ async function giftaleRefreshMaster(){return; /* local scenario data only */
 }
 
 function roster(){return [p.companion,...(p.extraCompanions||[])].filter(Boolean)}
-function chapterSize(id){return endgameStage(id)?.partyMax??Math.max(2,Math.min(4,1+Math.floor(id/3)))}
+function chapterSize(id){return endgameStage(id)?.partyMax??renewalStoryPartySize(id)}
 function chapterAvailable(id){if(endgameStage(id))return endgameAvailable(id);return id===0||id===1&&!!p.records[dungeonIds[0]]||id===2&&!!p.records[dungeonIds[1]]||id>=3&&id<6&&partyUnlocked()||id>=6&&id<9&&!!p.records[dungeonIds[5]]||id>=9&&id<12&&!!p.records[dungeonIds[8]]||id>=12&&!!p.records[dungeonIds[11]]}
-function pendingRecruit(){let n=roster().length;return n===0&&(renewalFirstRecruit()||partyUnlocked())?2:n===1&&p.records[dungeonIds[5]]?3:n===2&&p.records[dungeonIds[8]]?4:0}
+function pendingRecruit(){return renewalPendingRecruit(p,roster().length)}
 function partyUnlocked(){return !!(p.records[dungeonIds[2]]||p.records[dungeonIds[5]])}
 function learningAutoDeck(n){let pool=n.learning.spells.filter(s=>{let a=learnDef(s);return a&&!a.retired&&a.effect!=='space'&&!(a.effect==='dash'&&s.form==='basic')}),deck=[],names=new Set(),counts={},attacks=0,techniques=0;const add=s=>{deck.push(s.id);names.add(learnBaseName(s));counts[s.core]=(counts[s.core]||0)+1;if(s.core.startsWith('@'))techniques++;else attacks++};let rare=pool.filter(s=>learnDef(s).tier==='rare').sort((a,b)=>b.budget-a.budget||b.level-a.level||a.id.localeCompare(b.id))[0];if(rare)add(rare);while(deck.length<6){let options=pool.filter(s=>!deck.includes(s.id)&&!names.has(learnBaseName(s)));if(!options.length)options=pool.filter(s=>!deck.includes(s.id));if(deck.length===5&&techniques===0){let arts=pool.filter(s=>!deck.includes(s.id)&&s.core.startsWith('@'));if(arts.length)options=arts}if(!options.length)break;let score=s=>{let c=learningPerformance(n.learning,s,n),a=learnDef(s),tier=a.tier==='rare'?5:a.tier==='advanced'?3:0;return tier+(c.attack?Math.min(12,3*c.damage/Math.max(1,c.mp))+Math.min(2,(c.tiles-1)*.25)+c.range*.25:3+s.budget*.12+Math.min(3,(c.tiles-1)*.2))-(counts[s.core]||0)*4};add(options.sort((a,b)=>score(b)-score(a)||a.id.localeCompare(b.id))[0])}return deck}
 
@@ -965,13 +965,13 @@ const chapterTitles=['旅立ちの修練','仲間との冒険','共闘の試練'
 const chapterNumbers=['一','二','三','四','五'];
 const chapterStarts=[0,3,6,9,12];
 const chapterStories=[
-"魔法が人々の暮らしに根づく世界。生まれ持った才能は一人ひとり異なる。あなたは駆け出しの魔法使いとして、近隣の洞窟や森、炎の遺跡で腕を磨く。まずは自分にできることを見つけよう。",
-"修練を終えたあなたに、旅を共にする仲間が加わる。深海神殿や天空の塔を巡り、街道を脅かす魔物が巣食う黒鉄の古城に挑もう。二人の異なる才能を活かすことが、冒険を切り開く鍵となる。",
-"古城の探索を終えた二人は、新たな仲間を迎える。双星の砦、幻影の迷宮、共闘の聖域は、互いを信じて戦う者にこそ道を開く古い試練の地だ。三人それぞれの力で、難関を乗り越えよう。",
-"四人がそろい、一つの冒険者の一団となった。かつて栄え、今は忘れられた小王国の廃都へ足を踏み入れる。遺跡に残された魔法と王宮の守り手を調べ、その歴史の一端に触れよう。",
+"魔法が人々の暮らしに根づく世界。生まれ持った才能は一人ひとり異なる。あなたは駆け出しの魔法使い。初めて出会った仲間と洞窟や森、炎の遺跡で腕を磨こう。二人の異なる才能を活かすことが、冒険を切り開く鍵となる。",
+"修練を終えた二人に、新たな仲間が加わる。深海神殿や天空の塔を巡り、街道を脅かす魔物が巣食う黒鉄の古城に挑もう。三人の異なる才能を活かし、冒険を切り開こう。",
+"古城の探索を終えた三人は、四人目の仲間を迎える。双星の砦、幻影の迷宮、共闘の聖域は、互いを信じて戦う者にこそ道を開く古い試練の地だ。四人それぞれの力で、難関を乗り越えよう。",
+"四人は、一つの冒険者の一団として経験を重ねてきた。かつて栄え、今は忘れられた小王国の廃都へ足を踏み入れる。遺跡に残された魔法と王宮の守り手を調べ、その歴史の一端に触れよう。",
 "王宮に残された記録には、古代の封印門を越えた先にある世界樹の頂への道が記されていた。そこは一人前の冒険者を目指す者が挑む伝承の地。四人で最後の試練を越え、自分たちの力で次の道を選べるようになろう。"];
 let storyChapter=1,recruitChapter=0;
-function storyRead(ch){return !!p.storyRead?.[ch]||(ch===1?Object.keys(p.records).length>0:roster().length>=ch-1)}
+function storyRead(ch){return !!p.storyRead?.[ch]||!!p.records?.[dungeonIds[chapterStarts[ch-1]]]}
 function openStory(ch){if(!chapterAvailable(chapterStarts[ch-1]))return;storyChapter=ch;recruitChapter=0;(p.storyRead??={})[ch]=true;save();go('story')}
 function openRecruit(ch){if(screen!=='story'||storyChapter!==ch||pendingRecruit()!==ch)return;recruitChapter=ch;screen='dex';render()}
 function chapterIntro(){let ch=storyChapter;return panel('<div class="chapter-story"><p class="muted">'+(ch===5?'終章':'第'+chapterNumbers[ch-1]+'章')+'</p><h2>'+chapterTitles[ch-1]+'</h2><p>'+chapterStories[ch-1]+'</p>'+ (pendingRecruit()===ch?btn('仲間を選択する','openRecruit('+ch+')')+btn('戻る',"go('dungeon')"):btn('閉じる',"go('dungeon')"))+'</div>')}
@@ -981,14 +981,14 @@ function giftaleDungeonCard(record,available,body,legacy=false){
  let state=legacy?'legacy':record?'cleared':available?'unbeaten':'locked',label=legacy?'✓ 旧版クリア':record?'✓ クリア済み':available?'◇ 未クリア':'🔒 未解放';
  return '<section class="panel giftale-dungeon-card '+state+'"><div class="dungeon-status-mark">'+label+'</div>'+body+'</section>';
 }
-function explorationPage(){if(endgameTab!=='story')return endgameNav()+endgameExploration();return '<h2>探索</h2>'+endgameNav()+chapterStarts.map((start,j)=>{let ch=j+1,available=chapterAvailable(start),joined=roster().length>=Math.min(3,j),stop=chapterStarts[j+1]??endgameStoryCount;return '<section class="chapter-section"><h3>'+(ch===5?'終章':'第'+chapterNumbers[j]+'章')+'：'+chapterTitles[j]+'</h3><div class="dungeon-grid">'+panel('<strong>ストーリー</strong><p class="muted">'+(!available?'未解放':storyRead(ch)?'閲覧済み':'未読')+(available&&!joined?' / 仲間加入':'')+'</p>'+btn(storyRead(ch)?'読み返す':'読む','openStory('+ch+')',!available)+giftaleStoryReplayButtons(ch))+D.slice(start,stop).map((d,k)=>{let i=start+k,r=p.records[dungeonIds[i]];let stageAvailable=chapterAvailable(i);return giftaleDungeonCard(r,stageAvailable&&joined,'<strong>'+d[0]+'　★'+dungeonDisplayStars(i)+'</strong>'+(i===0&&giftaleFirstAdventure(p)?'<p class="muted">最初の冒険におすすめ</p>':'')+'<p class="muted">'+(r?'最低Lv.'+r.level+' / 最短'+r.turn+'ターン':!stageAvailable?'未解放':!joined?'仲間加入後に解放':'初回攻略に挑戦')+'</p>'+btn(r?'再挑戦':'挑戦','start('+i+')',!p.learningDeck.length||!stageAvailable||!joined)+storyWardrobePreview(i))}).join('')+'</div></section>'}).join('')+(!p.learningDeck.length?'<p>魔法書で冒険用魔法を装備してください。</p>':'')}
+function explorationPage(){if(endgameTab!=='story')return endgameNav()+endgameExploration();return '<h2>探索</h2>'+endgameNav()+chapterStarts.map((start,j)=>{let ch=j+1,available=chapterAvailable(start),joined=roster().length>=renewalStoryCompanions(ch),stop=chapterStarts[j+1]??endgameStoryCount;return '<section class="chapter-section"><h3>'+(ch===5?'終章':'第'+chapterNumbers[j]+'章')+'：'+chapterTitles[j]+'</h3><div class="dungeon-grid">'+panel('<strong>ストーリー</strong><p class="muted">'+(!available?'未解放':storyRead(ch)?'閲覧済み':'未読')+(available&&!joined?' / 仲間加入':'')+'</p>'+btn(storyRead(ch)?'読み返す':'読む','openStory('+ch+')',!available)+giftaleStoryReplayButtons(ch))+D.slice(start,stop).map((d,k)=>{let i=start+k,r=p.records[dungeonIds[i]];let stageAvailable=chapterAvailable(i);return giftaleDungeonCard(r,stageAvailable&&joined,'<strong>'+d[0]+'　★'+dungeonDisplayStars(i)+'</strong>'+(i===0&&giftaleFirstAdventure(p)?'<p class="muted">最初の冒険におすすめ</p>':'')+'<p class="muted">'+(r?'最低Lv.'+r.level+' / 最短'+r.turn+'ターン':!stageAvailable?'未解放':!joined?'仲間加入後に解放':'初回攻略に挑戦')+'</p>'+btn(r?'再挑戦':'挑戦','start('+i+')',!p.learningDeck.length||!stageAvailable||!joined)+storyWardrobePreview(i))}).join('')+'</div></section>'}).join('')+(!p.learningDeck.length?'<p>魔法書で冒険用魔法を装備してください。</p>':'')}
 
-function companionCandidates(){let ch=pendingRecruit()||2,key=ch===2?'companionCandidates':'companionCandidates'+ch;
+function companionCandidates(){let ch=pendingRecruit()||1,key=ch===1?'companionCandidates':'companionCandidates'+(ch+1);
  if(Array.isArray(p[key])&&p[key].length===3&&p[key].some(c=>c.renewalCandidateVersion!==3)){
   let out=[];for(const [i,c] of p[key].entries()){const seed=renewalCandidateCompatible(c.seed)?c.seed:renewalCompanionSeed(i,out);out.push({...c,seed,renewalCandidateVersion:3})}p[key]=out;save();
  }
  if(!p[key]||p[key].some(c=>!c.profileV2||c.appearance.face===undefined)){let old=p[key]||[],out=[],used={name:roster().map(c=>c.name)};let pick=(key,values)=>{let pool=values.filter(v=>!(used[key]||[]).includes(v));let v=pool[Math.floor(Math.random()*pool.length)];(used[key]??=[]).push(v);return v};let genders=Math.random()<.5?['男','女','男']:['女','男','女'];for(let i=0;i<3;i++){let seed=old[i]?.seed??renewalCompanionSeed(i,out),c=avatarProfile(seed),gender=genders[i];if(old.length===3&&new Set(old.map(x=>x.appearance?.gender)).size===2)gender=old[i].appearance.gender;c.appearance.gender=gender;c.appearance.hair=pick('hair',gender==='男'?[0,1,2,6,7,8]:[3,4,5,9,10,11]);c.appearance.face=pick('face',[0,1,2,3]);c.appearance.eyeShape=pick('eyeShape',[0,1,2,3]);c.appearance.mouth=pick('mouth',[0,1,2,3]);c.appearance.palette=pick('palette',[0,1,2,3,4,5,6,7]);c.appearance.style=pick('style',[0,1,2,3]);let names=giftaleCompanionNames(gender);c.name=pick('name',old[i]&&typeof old[i].name==='string'&&old[i].name.trim()&&!(used.name||[]).includes(old[i].name)?[old[i].name]:names);c.personality=pick('personality',companionTraits);c.past=pick('past',companionOrigins);c.hobby=pick('hobby',companionHobbies);c.motive=pick('motive',companionMotives);c.description=[c.personality+'。'+c.past+'。'+c.hobby+'で、'+c.motive+'。',c.past+'。'+c.personality+'。'+c.hobby+'。'+c.motive+'。',c.hobby+'。'+c.past+'。'+c.personality+'。'+c.motive+'。'][i];out.push({...c,seed,profileV2:true,renewalCandidateVersion:3})}p[key]=out;save()}return p[key]}
-function companionChoose(i){let ch=pendingRecruit();if(!ch||recruitChapter!==ch)return;let c=companionCandidates()[i];if(!c||!confirm(c.name+'を永続的な仲間にしますか？ 選び直しはできません。'))return;let early=renewalFirstRecruit(),member={...c,joined:p.level,runs:0,clears:{}};if(ch===2)p.companion=member;else (p.extraCompanions??=[]).push(member);recruitChapter=0;storyChapter=ch;screen=early?'home':'story';save();render();if(!early)giftaleRecruitScene(ch)}
+function companionChoose(i){let ch=pendingRecruit();if(!ch||recruitChapter!==ch)return;let c=companionCandidates()[i];if(!c||!confirm(c.name+'を永続的な仲間にしますか？ 選び直しはできません。'))return;let early=renewalFirstRecruit(),member={...c,joined:p.level,joinedChapter:ch,runs:0,clears:{}};if(ch===1)p.companion=member;else (p.extraCompanions??=[]).push(member);recruitChapter=0;storyChapter=ch;screen=early?'home':'story';save();render();giftaleRecruitScene(ch)}
 let companionAppearanceDraft=null;
 function rollAppearanceForGender(g){let a=avatarData(Math.floor(Math.random()*4294967296));a.gender=g;let pool=g==='男'?[0,1,2,6,7,8]:[3,4,5,9,10,11];a.hair=pool[Math.floor(Math.random()*pool.length)];return a}
 function companionAppearanceOpen(i){if(!partyManagementUnlocked())return;if(!roster()[i])return;let c=roster()[i];p.managementMemberId=c.memberId;let original=c.appearance||avatarData(c.seed);companionAppearanceDraft={i,seed:c.seed,original:{...original},next:{...original}};wardrobeTab=9;screen='companionAppearance';render()}
@@ -1104,7 +1104,7 @@ function giftaleLinkUserState(user){
  if(!user?.id||!Array.isArray(user.identities))return 'unknown';
  return user.identities.some(x=>x.provider==='google')?'linked':'guest';
 }
-function giftaleLinkHomeLabel(){return giftaleLinkKnownUser===giftaleCloudUser&&giftaleLinkKnownState==='guest'?'未連携・冒険データを守る':giftaleLinkKnownUser===giftaleCloudUser&&giftaleLinkKnownState==='linked'?'Google連携済み':'連携状況を確認'}
+function giftaleLinkHomeLabel(){if(!giftaleHosted())return '端末保存・クラウド未接続';return giftaleLinkKnownUser===giftaleCloudUser&&giftaleLinkKnownState==='guest'?'未連携・冒険データを守る':giftaleLinkKnownUser===giftaleCloudUser&&giftaleLinkKnownState==='linked'?'Google連携済み':'連携状況を確認'}
 function giftaleLinkRememberUser(user){
  giftaleLinkKnownUser=user?.id;giftaleLinkKnownState=giftaleLinkUserState(user);
  const label=document.getElementById('giftale-account-link-status');if(label)label.textContent=giftaleLinkHomeLabel();
@@ -1156,6 +1156,7 @@ function giftaleGoogleEmails(user){
  return [...new Set(user.identities.filter(x=>x?.provider==='google').map(x=>[x.identity_data?.email,x.email].find(v=>typeof v==='string'&&v.trim())?.trim()).filter(Boolean))];
 }
 async function giftaleAccountDialog(){
+ if(!giftaleHosted()){let d=document.createElement('dialog');d.className='guide-dialog giftale-account-dialog';d.innerHTML='<h2>アカウント連携</h2><p>この開発版は端末内で保存しています。旧版のアカウントを保護するため、Google連携・クラウド同期はまだ接続していません。</p><p><a href="recovery.html" target="_blank" rel="noopener">セーブの控えを保存</a></p><button>閉じる</button>';d.querySelector('button').onclick=()=>d.close();d.onclose=()=>d.remove();document.body.append(d);d.showModal();return}
  try{
   const client=giftaleAuthClient(),{data,error}=await client.auth.getUser();if(error||!data.user)throw error||Error('user missing');if(data.user.id!==giftaleCloudUser||!giftaleOwnerMatches(accountSave,data.user.id,giftaleMarker()))throw Error('owner mismatch');
   giftaleLinkRememberUser(data.user);const linked=giftaleLinkUserState(data.user)==='linked',d=document.createElement('dialog');d.className='guide-dialog giftale-account-dialog';
@@ -1287,10 +1288,10 @@ function giftaleAnalyticsScreen(){
 function giftalePlayTracking(){if(giftaleTrackingStarted||['concept','gender'].includes(p.giftaleIntro))return;giftaleTrackingStarted=true;
  const stats=accountSave.playStats??={firstPlayedAt:new Date().toISOString(),activeSeconds:0,days:{}};
  stats.days??={};let last=performance.now(),pending=0;
- function day(){let d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+ function day(){return new Date(Date.now()+9*3600000).toISOString().slice(0,10)}
  let visible=document.visibilityState==='visible';
  // Revisit days record page entry or return to the visible page, not idle midnight ticks.
- function visit(){if(!giftaleBetaTrackingAllowed())return;const jstDay=new Date(Date.now()+9*3600000).toISOString().slice(0,10);(stats.visitDaysV1??={})[jstDay]=true}
+ function visit(){if(giftaleHosted()&&!giftaleBetaTrackingAllowed())return;const jstDay=new Date(Date.now()+9*3600000).toISOString().slice(0,10);(stats.visitDaysV1??={})[jstDay]=true}
  if(visible)visit();
  function tick(force=false){let now=performance.now(),elapsed=Math.min(30,Math.max(0,(now-last)/1000));last=now;if(visible){stats.activeSeconds=(stats.activeSeconds||0)+elapsed;pending+=elapsed;stats.days[day()]=true;}if(force||pending>=15){pending=0;save()}}
  if(visible)stats.days[day()]=true;save();
@@ -1463,10 +1464,10 @@ function giftaleRecruitScene(ch,replay=false){let lines=[
 ['これからよろしく！ 一緒にいろんな場所へ行こう！','これからよろしくね。どんな冒険になるか楽しみだな。','お互いの得意な魔法を活かしていこう。','どこまで力になれるか分からないけど……よろしくね。'],
 ['これで3人だね！ もっと強い敵にも挑戦できそう！','3人なら、今まで見られなかった景色も見られそうだね。','それぞれ違う才能がある。面白いパーティになりそうだ。','二人と一緒なら、少し自信が持てそうな気がする。'],
 ['ついに4人だね！ 目指せ、世界樹の頂！','この4人で、世界樹の頂までたどり着けたらいいね。','これで全員そろった。世界樹の頂を目指そう。','この4人なら……きっと、あの頂まで行けると思う。']];
-let i=ch-2,c=roster()[i];if(!Number.isInteger(ch)||ch<2||ch>4||!c)return;let rows=roster().slice(0,i).map((m,j)=>[j,['よろしく！ 一緒に頑張ろう！','仲間が増えるのはうれしいね。','これから力を合わせていこう。','……よろしくね。'][giftalePersonality(m)]]);rows.push([i,lines[i][giftalePersonality(c)]]);queueGuide('新たな仲間',{scene:true,rows,memberCount:i+1,replay})}
+let i=ch-1,c=roster()[i];if(!Number.isInteger(ch)||ch<1||ch>3||!c)return;let rows=roster().slice(0,i).map((m,j)=>[j,['よろしく！ 一緒に頑張ろう！','仲間が増えるのはうれしいね。','これから力を合わせていこう。','……よろしくね。'][giftalePersonality(m)]]);rows.push([i,lines[i][giftalePersonality(c)]]);queueGuide('新たな仲間',{scene:true,rows,memberCount:i+1,replay})}
 // Beta dawn campaign: development only. Do not enable production until the
 // server-side developer-account exclusion and campaign eligibility are verified.
-function giftaleDawnDev(){return ['develop.rpg-7gh.pages.dev','develop.giftale.games'].includes(location.hostname)}
+function giftaleDawnDev(){return !giftaleHosted()||['develop.rpg-7gh.pages.dev','develop.giftale.games'].includes(location.hostname)}
 function giftaleDawnEligible(c){return (giftaleDawnDev()||giftaleBetaProduction())&&!!c?.records?.['world-tree']}
 function giftaleDawnGrant(c){
  if(!giftaleDawnEligible(c))return false;
@@ -1534,14 +1535,14 @@ function giftalePostClearMigration(){
 // Replays are presentation-only; no progression, recruit or reward mutation.
 function giftaleStoryReplayButtons(ch){
  let h='';
- if(ch>=2&&ch<=4&&roster().length>=ch-1)h+=btn('仲間加入の会話を見返す','giftaleReplayStory('+ch+')');
+ if(ch>=1&&ch<=3&&roster().length>=ch)h+=btn('仲間加入の会話を見返す','giftaleReplayStory('+ch+')');
  if(ch===5&&partyManagementUnlocked())h+=btn('クリア時の会話を見返す','giftaleReplayStory(5)');
  return h;
 }
 function giftaleReplayStory(ch){
  if(screen!=='dungeon'||endgameTab!=='story'||guideOpen)return;
  if(ch===5){if(partyManagementUnlocked())giftaleFinalScene(true);return}
- if(Number.isInteger(ch)&&ch>=2&&ch<=4&&roster().length>=ch-1)giftaleRecruitScene(ch,true);
+ if(Number.isInteger(ch)&&ch>=1&&ch<=3&&roster().length>=ch)giftaleRecruitScene(ch,true);
 }
 
 
@@ -1558,7 +1559,7 @@ function devMarketingPanel(){
  '<label>称号 '+sel('dev-marketing-title',titles.map(t=>[t.id,t.name]))+'</label>'+btn('称号獲得ポップアップ',"devMarketingShow('title')")+
  '<label>クリア記念 '+sel('dev-marketing-milestone',milestones.map(([id,c])=>[id,c.name+' / '+D[id][0]]))+'</label>'+btn('クリア演出',"devMarketingShow('milestone')")+
  '<label>ストーリー '+sel('dev-marketing-chapter',chapterTitles.map((n,i)=>[i+1,n]))+'</label>'+btn('章のストーリー',"devMarketingShow('chapter')")+
- '<div class="row">'+[2,3,4].map(ch=>btn('仲間加入 '+ch+'章','devMarketingStory('+ch+')',roster().length<ch-1)).join('')+btn('終章の会話','devMarketingStory(5)',!partyManagementUnlocked())+'</div>'+
+ '<div class="row">'+[1,2,3].map(ch=>btn('仲間加入 '+ch+'章','devMarketingStory('+ch+')',roster().length<ch)).join('')+btn('終章の会話','devMarketingStory(5)',!partyManagementUnlocked())+'</div>'+
  '<label>実際のゲーム画面 '+sel('dev-marketing-screen',[['home','ホーム'],['book','魔法書'],['dungeon','探索'],['dex','仲間']])+'</label>'+btn('画面を開く','devMarketingScreen()')+btn('PCでゲーム画面を録画','devMarketingRecord()',!devMarketingRecordSupported())+
  '<p class="muted">iPhone/iPadではコントロールセンターの画面収録を開始してから演出を再生してください。PCの対応ブラウザではゲームのタブを選んで録画（最長2分）。ブラウザの共有停止、または Alt+Shift+R で終了し、動画を保存できます。実際のプレイは通常のセーブ・実績に反映されます。</p>'+
  '<label>戦闘撮影（解放済みのストーリー探索） '+sel('dev-marketing-dungeon',D.slice(0,endgameStoryCount).map((d,i)=>[i,d[0]]).filter(([i])=>chapterAvailable(i)&&roster().length>=chapterSize(i)-1))+'</label>'+btn('戦闘を開始（開発環境）','devMarketingBattle()',!['develop.rpg-7gh.pages.dev','develop.giftale.games'].includes(location.hostname)));
@@ -1597,7 +1598,7 @@ function devMarketingShow(kind){
  if(kind==='milestone'){const id=Number(get('milestone')),card=devMarketingMilestones().find(x=>x[0]===id)?.[1];if(card)devMarketingCleanPreview(()=>giftaleCelebration('冒険の記念',[card]));return}
  if(kind==='chapter'){const ch=Number(get('chapter'));if(ch>=1&&ch<=chapterTitles.length)devMarketingCleanPreview(()=>devMarketingDialog(ch===5?'終章':'第'+chapterNumbers[ch-1]+'章','<div class="chapter-story"><h2>'+esc(chapterTitles[ch-1])+'</h2><p>'+esc(chapterStories[ch-1])+'</p></div>'))}
 }
-function devMarketingStory(ch){if(!devMarketingAllowed())return;if(ch===5){if(partyManagementUnlocked())devMarketingCleanPreview(()=>giftaleFinalScene(true));return}if(ch>=2&&ch<=4&&roster().length>=ch-1)devMarketingCleanPreview(()=>giftaleRecruitScene(ch,true))}
+function devMarketingStory(ch){if(!devMarketingAllowed())return;if(ch===5){if(partyManagementUnlocked())devMarketingCleanPreview(()=>giftaleFinalScene(true));return}if(ch>=1&&ch<=3&&roster().length>=ch)devMarketingCleanPreview(()=>giftaleRecruitScene(ch,true))}
 function devMarketingScreen(){if(!devMarketingAllowed())return;const s=document.getElementById('dev-marketing-screen')?.value;if(['home','book','dungeon','dex'].includes(s))go(s)}
 function devMarketingBattle(){
  if(!devMarketingAllowed()||!['develop.rpg-7gh.pages.dev','develop.giftale.games'].includes(location.hostname))return;
@@ -1654,7 +1655,7 @@ function renewalOpenFirstTune(){
 }
 function renewalRecruitOpen(){
  if(!renewalFirstRecruit()){screen='home';render();return}
- recruitChapter=2;screen='dex';p.guideSeen??={};p.guideSeen.dex=true;save();render();
+ recruitChapter=1;screen='dex';p.guideSeen??={};p.guideSeen.dex=true;save();render();
 }
 function renewalCandidateCompatible(seed){
  const player=new Set(p.learning.active);
@@ -1682,14 +1683,16 @@ function renewalCandidateCard(c,i){
 function renewalOpeningCard(){
  if(p.giftaleIntro!=='done')return '';
  if(p.renewalFirstClear){
+  if(p.records?.['pack-forest'])return '';
   const a=p.renewalFirstClear;
   return '<section class="renewal-step"><h2>はじまりの冒険 完結</h2><strong>'+esc(a.title)+'</strong><p>'+esc(a.ally)+'と草原の洞窟を攻略した。仲間の魔法の装備変更・改良が解放されました。</p>'+btn('二人の魔法書を見る',"go('book')")+btn('次の冒険・群れの森','start(1)')+btn('冒険の記録を共有','renewalShareFirstClear()')+'</section>';
  }
- if(!p.renewalIntroTune){
+ if(!p.renewalIntroTune&&!p.records?.['grass-cave']){
   let newSpells=p.learning.spells.filter(s=>s.level===2).sort((a,b)=>Number(a.core.startsWith('@'))-Number(b.core.startsWith('@'))),awakening=newSpells.find(s=>!s.core.startsWith('@')),special=awakening&&learningAttributes.find(a=>a.id===awakening.core)?.tier!=='basic';
   let message=special?'新たに'+esc(learnDef(awakening).name)+'属性の魔法に目覚めました。攻撃に加えて特殊な効果を持つ魔法です。マナチャージも覚えました。':'新しい属性の魔法とマナチャージを覚えました。';
   return '<section class="renewal-step"><h2>初めての戦闘をクリア！</h2><p>Lv.'+p.level+'。'+message+'</p><div class="renewal-spells">'+newSpells.map(s=>renewalSpellCard(s,p)).join('')+'</div><h3>魔法の改良</h3><p>別の性能を犠牲にして、あなたの魔法を戦い方に合わせて変えましょう。候補は戦闘外で自由に変更できます。</p>'+btn('初めての改良を選ぶ','renewalOpenFirstTune()')+'</section>';
  }
+ if(p.records?.['grass-cave'])return '';
  if(!roster().length)return '<section class="renewal-step"><h2>旅の仲間を探そう</h2><p>村に滞在する魔法使いたちが、草原の洞窟の探索仲間を募集しています。あなたとは異なる魔法の使い手です。</p>'+btn('3人の魔法使いに会う','renewalRecruitOpen()')+'</section>';
  let c=roster()[0],n=companionBuild(c.seed,p.level),core=n.learning.renewalPrimary;
  return '<section class="renewal-step"><h2>'+esc(c.name)+'が仲間になった</h2><div class="renewal-candidate"><div class="portrait">'+avatarSVG(c.appearance)+'</div><div><strong>仲間の魔法が判明！</strong><p>'+esc(n.learning.active.map(id=>learningAttributes.find(a=>a.id===id)?.name).join('・'))+'属性</p></div></div><p>二人の魔法を使い分け、草原の洞窟へ。戦闘では二人とも自分で操作します。</p><div class="renewal-resistance">序盤の敵は属性を完全無効化しません。初めて攻撃した属性の倍率が図鑑に記録されます。</div>'+btn('草原の洞窟に挑戦','start(0)')+btn('仲間の装備魔法を見る',"go('dex')")+'</section>';

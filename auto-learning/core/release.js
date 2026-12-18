@@ -9,7 +9,7 @@ function giftaleBetaGate(next){
  d.querySelector('[data-accept]').onclick=()=>{try{localStorage.setItem('giftale-beta-terms-v2','accepted')}catch{alert('端末の保存設定を確認してください');return}d.close();if(next)next()};
  d.querySelector('[data-close]').onclick=()=>d.close();d.addEventListener('close',()=>d.remove());document.body.append(d);d.showModal();return false
 }
-function giftaleBetaInfoLink(){return giftaleHosted()?'<div class="giftale-beta-footer"><strong>βテスト版・無料</strong><a href="beta-info.html" target="_blank" rel="noopener">利用規約・プライバシーポリシー</a><button type="button" onclick="giftaleGAPreferences()">アクセス解析設定</button></div>':''}
+function giftaleBetaInfoLink(){return !giftaleHosted()?'<div class="giftale-beta-footer"><strong>新開発版・端末内保存</strong><a href="beta-info.html" target="_blank" rel="noopener">検証版の利用について</a></div>':giftaleHosted()?'<div class="giftale-beta-footer"><strong>βテスト版・無料</strong><a href="beta-info.html" target="_blank" rel="noopener">利用規約・プライバシーポリシー</a><button type="button" onclick="giftaleGAPreferences()">アクセス解析設定</button></div>':''}
 
 // Official X: optional links and consent-gated analytics. No follow verification.
 const giftaleOfficialXHandle='GiftaleGames';
@@ -44,7 +44,7 @@ function giftaleOfficialXHome(){
  return '<section class="giftale-official-x-home"><div><strong>Giftale 公式X</strong><small>アップデートや開発のお知らせ</small></div>'+giftaleOfficialXLink('home')+'</section>'
 }
 function giftaleOfficialXPromptEligible(){
- return giftaleBetaTrackingAllowed()&&!giftaleRestorePending()&&!giftaleResetting&&!accountSave.officialXPromptV1&&!!p.records?.[dungeonIds[2]]&&!p.records?.['world-tree']
+ return (!giftaleHosted()||giftaleBetaTrackingAllowed())&&!giftaleRestorePending()&&!giftaleResetting&&!accountSave.officialXPromptV1&&!!p.records?.[dungeonIds[2]]&&!p.records?.['world-tree']
 }
 function giftaleOfficialXPromptCheck(){
  if(!giftaleOfficialXPromptEligible()||guideQueue.some(x=>x[1]?.officialXPrompt&&x[1].owner===accountSave))return;
@@ -171,8 +171,8 @@ function giftaleReleaseError(kind){
  // Persist on the next normal save; do not recurse from error handlers.
 }
 function giftaleFeedbackOpen(){
- let d=document.createElement('dialog');d.className='guide-dialog';d.innerHTML='<h2>不具合報告・要望</h2><p class="muted">内容とゲームの画面・バージョン・レベルを運営に送ります。個人情報や認証情報は入力しないでください。</p><select aria-label="種類"><option value="bug">不具合</option><option value="idea">改善要望</option><option value="other">その他</option></select><textarea maxlength="1000" rows="5" placeholder="何が起きたか、どのような改善を希望するか"></textarea><p data-status role="status"></p><button data-send>報告を送る</button><button data-close>閉じる</button>';
- let status=d.querySelector('[data-status]'),send=d.querySelector('[data-send]');d.querySelector('[data-close]').onclick=()=>d.close();send.onclick=async()=>{if(giftaleFlowActive||giftaleCloudConflict||giftaleResetting){status.textContent='戦闘終了・同期再開後に送信してください。';return}let message=d.querySelector('textarea').value,kind=d.querySelector('select').value;if(!giftaleFeedbackAdd(accountSave,kind,message,{screen,level:p.level,version:document.getElementById('giftale-version')?.textContent||'v160',online:navigator.onLine})){status.textContent='内容を入力してください（保存上限30件）。';return}send.disabled=true;try{save();if(giftaleCloudReady&&!giftaleCloudBusy&&!giftaleCloudConflict){clearTimeout(giftaleCloudTimer);await giftaleCloudFlush();status.textContent=giftaleCloudLastOK?'報告を送信しました。':'端末に保存しました。同期できるときに送信されます。'}else status.textContent='端末に保存しました。同期できるときに送信されます。'}catch{status.textContent='保存できませんでした。端末容量や通信状態を確認してください。';} };d.addEventListener('close',()=>d.remove());document.body.append(d);d.showModal();
+ let d=document.createElement('dialog');d.className='guide-dialog';d.innerHTML='<h2>不具合報告・要望</h2><p class="muted">この検証版では内容とゲームの画面・バージョン・レベルを端末内に保存します。運営への送信は未接続です。個人情報や認証情報は入力しないでください。</p><select aria-label="種類"><option value="bug">不具合</option><option value="idea">改善要望</option><option value="other">その他</option></select><textarea maxlength="1000" rows="5" placeholder="何が起きたか、どのような改善を希望するか"></textarea><p data-status role="status"></p><button data-send>報告を保存する</button><button data-close>閉じる</button>';
+ let status=d.querySelector('[data-status]'),send=d.querySelector('[data-send]');d.querySelector('[data-close]').onclick=()=>d.close();send.onclick=async()=>{if(giftaleFlowActive||giftaleCloudConflict||giftaleResetting){status.textContent='戦闘終了・同期再開後に送信してください。';return}let message=d.querySelector('textarea').value,kind=d.querySelector('select').value;if(!giftaleFeedbackAdd(accountSave,kind,message,{screen,level:p.level,version:document.getElementById('giftale-version')?.textContent||'v160',online:navigator.onLine})){status.textContent='内容を入力してください（保存上限30件）。';return}send.disabled=true;try{save();if(giftaleCloudReady&&!giftaleCloudBusy&&!giftaleCloudConflict){clearTimeout(giftaleCloudTimer);await giftaleCloudFlush();status.textContent=giftaleCloudLastOK?'報告を送信しました。':'端末に保存しました。この検証版では送信されません。'}else status.textContent='端末に保存しました。この検証版では送信されません。'}catch{status.textContent='保存できませんでした。端末容量や通信状態を確認してください。';} };d.addEventListener('close',()=>d.remove());document.body.append(d);d.showModal();
 }
 function giftaleReleaseInstall(){if(!giftaleHosted())return;window.addEventListener('error',()=>giftaleReleaseError('script'));window.addEventListener('unhandledrejection',()=>giftaleReleaseError('promise'))}
 function giftaleSyncStatus(){return giftaleCloudConflict?'別端末との競合':!navigator.onLine?'オフライン・端末保存':giftaleCloudBusy?'同期中':giftaleCloudReady&&giftaleCloudLastOK?'クラウド同期済み':'端末保存・同期待ち'}

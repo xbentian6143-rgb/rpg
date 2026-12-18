@@ -189,3 +189,28 @@ function renewalEarlyResistance(e,raw,core){
  if(['wolf','spider','forest_lord','fire_lizard','flame_soldier','flame_dragon'].includes(e.id))return raw<1?.55:Math.min(2,raw);
  return Math.max(.35,raw);
 }
+
+// Story party size is independent from endgame party sizes. The first three
+// recruits arrive before chapters 1, 2 and 3 respectively.
+function renewalStoryPartySize(id){return Math.min(4,2+Math.floor(id/3))}
+function renewalPendingRecruit(progress,count){
+ if(count===0&&progress.giftaleIntro==='done'&&(progress.renewalIntroTune||progress.records?.['grass-cave']||progress.records?.['flame-ruins']))return 1;
+ if(count===1&&progress.records?.['flame-ruins'])return 2;
+ if(count===2&&progress.records?.['demon-castle'])return 3;
+ return 0;
+}
+function renewalStoryCompanions(ch){return Math.min(3,ch)}
+// Early story encounters use small groups of existing species so the extra
+// member(s) have something to do, without scaling every enemy into a damage sponge.
+function renewalStoryEncounters(id,floor,enemies){
+ if(id<1||id>8||enemies.length>=3)return enemies;
+ const allies=renewalStoryPartySize(id),last=floor===2;
+ let source=enemies[enemies.length-1],out=enemies.map(e=>[...e]);
+ if(last&&out.length===1){
+  const supports={1:['狼',35,7,0],2:['炎兵',65,14,3],3:['水精',100,15,0],4:['雷鳥',180,22,0]};
+  if(supports[id])out.push([...supports[id]]);
+ }else if(!last&&out.length<Math.min(3,allies)){
+  out.push([source[0],Math.max(1,Math.round(source[1]*.7)),Math.max(1,Math.round(source[2]*.85)),source[3]]);
+ }
+ return out;
+}

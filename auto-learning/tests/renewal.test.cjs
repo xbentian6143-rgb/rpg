@@ -89,3 +89,20 @@ const compatibility=vm.runInContext(`(()=>{for(let seed=1;seed<=120;seed++){
  if(JSON.stringify(s)!==JSON.stringify(again))throw Error('old generation unstable');
  }return 120})()`,c);
 console.log({legacyV2:compatibility});assert.equal(compatibility,120);
+
+const party=vm.runInContext(`(()=>{
+ const q={giftaleIntro:'done',records:{}};
+ const phases=[renewalPendingRecruit(q,0)];
+ q.renewalIntroTune=true;phases.push(renewalPendingRecruit(q,0),renewalPendingRecruit(q,1));
+ q.records['flame-ruins']={count:1};phases.push(renewalPendingRecruit(q,1),renewalPendingRecruit(q,2));
+ q.records['demon-castle']={count:1};phases.push(renewalPendingRecruit(q,2),renewalPendingRecruit(q,3));
+ const sizes=Array.from({length:15},(_,i)=>renewalStoryPartySize(i));
+ for(let i=0;i<15;i++)for(let f=0;f<D[i][2].length;f++){
+  const source=D[i][2][f],before=JSON.stringify(source),next=renewalStoryEncounters(i,f,source);
+  if(JSON.stringify(source)!==before||next.length<source.length||next.some(e=>e[1]<=0))throw Error('encounter integrity');
+  if((i===0||i>8)&&JSON.stringify(next)!==before)throw Error('unexpected scaling');
+ }
+ return {phases,sizes};
+})()`,c);
+assert.deepEqual(Array.from(party.phases),[0,1,0,2,0,3,0]);
+assert.deepEqual(Array.from(party.sizes),[2,2,2,3,3,3,4,4,4,4,4,4,4,4,4]);console.log(party);
