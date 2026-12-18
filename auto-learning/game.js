@@ -1695,7 +1695,7 @@ function renewalOpeningCard(){
  if(p.records?.['grass-cave'])return '';
  if(!roster().length)return '<section class="renewal-step"><h2>旅の仲間を探そう</h2><p>村に滞在する魔法使いたちが、草原の洞窟の探索仲間を募集しています。あなたとは異なる魔法の使い手です。</p>'+btn('3人の魔法使いに会う','renewalRecruitOpen()')+'</section>';
  let c=roster()[0],n=companionBuild(c.seed,p.level),core=n.learning.renewalPrimary;
- return '<section class="renewal-step"><h2>'+esc(c.name)+'が仲間になった</h2><div class="renewal-candidate"><div class="portrait">'+avatarSVG(c.appearance)+'</div><div><strong>仲間の魔法が判明！</strong><p>'+esc(n.learning.active.map(id=>learningAttributes.find(a=>a.id===id)?.name).join('・'))+'属性</p></div></div><p>二人の魔法を使い分け、草原の洞窟へ。戦闘では二人とも自分で操作します。</p><div class="renewal-resistance">序盤の敵は属性を完全無効化しません。初めて攻撃した属性の倍率が図鑑に記録されます。</div>'+btn('草原の洞窟に挑戦','start(0)')+btn('仲間の装備魔法を見る',"go('dex')")+'</section>';
+ return '<section class="renewal-step"><h2>'+esc(c.name)+'が仲間になった</h2><div class="renewal-candidate"><div class="portrait">'+avatarSVG(c.appearance)+'</div><div><strong>仲間の魔法が判明！</strong><p>'+esc(n.learning.active.map(id=>learningAttributes.find(a=>a.id===id)?.name).join('・'))+'属性</p></div></div><p>二人の魔法を使い分け、草原の洞窟へ。戦闘では二人とも自分で操作します。</p>'+btn('草原の洞窟に挑戦','start(0)')+btn('仲間の装備魔法を見る',"go('dex')")+'</section>';
 }
 function renewalTuneContext(){
  if(screen==='companionTune'){
