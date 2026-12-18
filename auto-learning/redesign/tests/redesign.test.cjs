@@ -73,6 +73,36 @@ for(const el of Object.keys(RD_ELEMENTS))for(const w of Object.keys(RD_WEAPONS))
  for(let times=0;times<2;times++){rdMove(r,r.hero.pos);verify(!rdPreview(r,id,e.pos).valid,'no stacking');verify(rdCast(r,'weapon',e.pos),'follow-up attack');verify(r.hero.mp===100-p.mp,'no extra MP');}
  verify(!r.hero.coat,'expires after three hits');verify(r.stats.enchantedHits===3,'all three hits');coatChecks++;
 }
-({generated:count,combos:Object.fromEntries(Object.entries(combos).map(([k,v])=>[k,Object.keys(v).length])),runs,completed:runs.filter(r=>r.phase==='clear').length,enchantHits,choices:[...choices],roles:[...roles],spellTests:spells.length,coatChecks})
+// Deterministic resistance, discovery, timed resistance, and actual debuff results.
+let resistanceChecks=0,strengthChecks=0;
+{
+ const r=rdNew(22,'男','plant');rdStartFloor(r,-1);r.hero.pos={x:2,y:5};
+ const weak=rdCreateEnemy('weak','小型魔物',500,10,1,2,2,3),goblin=rdCreateEnemy('mid','洞窟ゴブリン',500,10,1,2,3,3),boss=rdCreateEnemy('boss','洞窟の守護者',500,28,1,2,4,3,'boss');
+ r.enemies=[weak,goblin,boss];let p=rdPerf(r,'bind');
+ verify(rdControlOutcome(weak,p).turns===2,'weak root two');verify(rdControlOutcome(goblin,p).turns===1,'goblin root one');verify(rdControlOutcome(boss,p).type==='slow'&&rdControlOutcome(boss,p).amount===1,'boss not immobilized');resistanceChecks+=3;
+ verify(!rdKnownResistance(r,weak),'initial resistance hidden');rdApplyControl(r,weak,p,r.hero.pos);verify(rdKnownResistance(r,weak)&&r.effectReports[0].newlyKnown,'discovery');verify(r.effectReports[0].result==='移動不能 2ターン'&&weak.effects.root===2,'matching report');verify(rdResistance(weak)===60,'temporary resistance');verify(rdControlOutcome(weak,p).turns===1,'updated forecast');resistanceChecks+=5;
+ for(let i=0;i<2;i++)rdTick(r);verify(!weak.effects.root&&rdResistance(weak)===60,'after lock resistance persists');for(let i=0;i<2;i++)rdTick(r);verify(rdResistance(weak)===30,'resistance expires');resistanceChecks+=2;
+ verify(rdKnownResistance(r,rdCreateEnemy('other','小型魔物',20,1,1,2,0,0)),'knowledge retained by enemy type');resistanceChecks++;
+ const p2=rdPerf(r,'paralyze');verify(rdControlOutcome(goblin,p2).type==='paralyze','paralyze weaker targets');let o=rdControlOutcome(boss,p2);verify(o.type==='weaken'&&o.amount===22,'boss percent weakness');rdApplyControl(r,boss,p2,r.hero.pos);verify(boss.effects.weaken===22,'actual percent debuff');r.hero.pos={x:4,y:4};const hp=r.hero.hp;rdEnemyTurn(r,boss);verify(hp-r.hero.hp===22,'actual damage reduced');rdTick(r);verify(!boss.effects.weaken,'weakness expires');resistanceChecks+=5;
+ r.hero.pos={x:2,y:5};weak.pos={x:2,y:3};r.enemies=[weak];let wind=rdPerf(r,'blade');verify(rdControlOutcome(weak,wind).amount===2,'wind distance scales');rdApplyControl(r,weak,wind,r.hero.pos);verify(weak.pos.y===1&&r.effectReports.at(-1).result==='押し出し 2マス','actual push');r.walls=[{x:2,y:0,fixed:true}];rdApplyControl(r,weak,wind,r.hero.pos);verify(weak.pos.y===1&&r.effectReports.at(-1).result.includes('不可'),'wall blocks push');verify(rdControlOutcome(boss,wind).type==='slow','boss wind resisted');resistanceChecks+=4;
+ const prison=rdPerf(r,'prison');verify(rdControlOutcome(boss,prison).type==='slow','prison not automatic boss root');r.hero.improved.prison={effect:1};verify(rdControlOutcome(boss,rdPerf(r,'prison')).type==='root','strength upgrade crosses boss threshold');resistanceChecks+=2;
+}
+// Every effect-strength upgrade changes strength without accidentally changing damage/MP.
+for(const [id,s] of Object.entries(RD_SPELLS)){
+ const r=rdNew(44,'男',s.el);r.hero.spells.push(id);r.phase='enhance';const before=rdPerf(r,id);
+ if(!s.effectStrength){verify(!rdEnhance(r,id,'effect'),'pure damage no effect option '+id);continue}
+ verify(rdEnhance(r,id,'effect'),'effect upgrade '+id);const after=rdPerf(r,id);
+ verify(after.effectStrength>before.effectStrength&&after.damage===before.damage&&after.mp===before.mp,'effect independent '+id);strengthChecks++;
+ if(s.kind==='heal')verify(after.amount>before.amount,'heal upgrade');
+ if(s.effect==='windwalk')verify(rdBuffMagnitude(after)>rdBuffMagnitude(before),'move buff upgrade');
+}
+{
+ const r=rdNew(44,'男','thunder');r.hero.spells.push('lightningbody');rdStartFloor(r,-1);r.enemies=[];r.enemies.push(rdCreateEnemy('e','遠い敵',1000,1,1,0,0,0));r.hero.improved.lightningbody={effect:1};
+ rdMove(r,r.hero.pos);verify(rdCast(r,'lightningbody',r.hero.pos),'buff cast');verify(rdAttackFactor(r.hero)===1.6&&rdHeroMoves(r)===3,'boosted self buff application');
+}
+{
+ const r=rdNew(44,'男','earth');r.hero.spells.push('rockarmor');rdStartFloor(r,-1);r.enemies=[];r.enemies.push(rdCreateEnemy('e','遠い敵',1000,1,1,0,0,0));r.hero.improved.rockarmor={effect:1};rdMove(r,r.hero.pos);verify(rdCast(r,'rockarmor',r.hero.pos),'guard cast');const hp=r.hero.hp;rdDamageParty(r,r.hero,50);verify(hp-r.hero.hp===20,'upgraded guard reduces 60 percent');
+}
+({generated:count,combos:Object.fromEntries(Object.entries(combos).map(([k,v])=>[k,Object.keys(v).length])),runs,completed:runs.filter(r=>r.phase==='clear').length,enchantHits,choices:[...choices],roles:[...roles],spellTests:spells.length,coatChecks,resistanceChecks,strengthChecks})
 `,ctx,{timeout:120000});
 console.log(JSON.stringify(result,null,2));assert.equal(result.completed,result.runs.length,'All automated runs should clear');assert(result.enchantHits>0);assert.equal(result.spellTests,24);console.log('PASS');

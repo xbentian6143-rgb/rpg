@@ -8,3 +8,9 @@ body{font-size:1rem}.shell{max-width:900px}.top{margin-bottom:12px}.badge{font-s
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
 @media(min-width:720px){.battle-layout{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr)}}
 .potential-list{display:grid;gap:8px;margin:10px 0}.potential-entry{display:flex;align-items:start;gap:10px;background:#142230;border:1px solid #41596a;border-radius:9px;padding:11px}.potential-icon{color:#86d1a4;font-size:1.2rem}.potential-entry .small{margin-top:4px}.potential-entry b{color:#dce9d9}details summary{cursor:pointer}
+/* v4: distinct intrinsic strength, per-target forecast, and confirmed effect. */
+.strength-value,.strength-inline,.potential-strength{color:#b0e4b6!important;font-weight:650}
+.effect-forecast{background:#132a29;border:1px solid #446c5f;border-radius:9px;padding:9px;margin:9px 0;color:#d8ece5}
+.forecast-title{font-size:.86rem;font-weight:700;color:#b0e4b6;margin-bottom:6px}
+.forecast-row{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:5px;padding:7px 0;border-top:1px solid #43675a77;font-size:.83rem}
+.forecast-row b{font-size:.86rem}.forecast-resist{display:block;font-size:.76rem;color:#b3c5bf;margin-top:2px}.forecast-row strong{font-size:.86rem;color:#a9e3b3}.forecast-row strong.unknown{color:#c7c7c7;font-weight:500}.enemy-list small{display:block;color:#9fb8bc;font-size:.75rem;padding-top:2px}.last-effect{background:#1c3026}
