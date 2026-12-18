@@ -1,14 +1,15 @@
-// Giftale renewal V1: deterministic opening spell kit and fixed, reversible tuning options.
+// Giftale renewal V2: deterministic opening spell kit and fixed, reversible tuning options.
 // This layer uses the existing learningPerformance and learningTunePreview validators.
 const renewalFieldNames={strength:'威力・効果',efficiency:'消費軽減',range:'射程',area:'範囲',duration:'持続'};
 const renewalTalentIndex={strength:0,efficiency:3,range:2,area:1,duration:-1};
 function renewalHash(s){let n=2166136261;for(const c of String(s))n=Math.imul(n^c.charCodeAt(0),16777619);return n>>>0}
-function renewalInitialSpells(state){
+function renewalInitialSpells(state,legacyOpening=false){
  const r=learningRandom(state.seed^0x51ea71f1);
  // Retain each character's original attribute/talent draw; learn only one of its special attributes at birth.
  const original=state.spells.find(s=>s.level===1&&!s.core.startsWith('@')&&learningAttributes.find(a=>a.id===s.core)?.tier!=='basic');
  const pool=learningAttributes.filter(a=>state.active.includes(a.id)&&a.tier!=='basic'&&a.id!=='space');
- const a=pool.find(a=>a.id===original?.core)||learningPick(pool.length?pool:learningAttributes.filter(a=>state.active.includes(a.id)&&a.tier==='basic'),a=>1+learningMean(state.talents[a.id]),r);
+ const fallback=legacyOpening?learningAttributes.filter(a=>state.active.includes(a.id)&&a.tier==='basic'):learningAttributes.filter(a=>a.tier==='advanced'&&learningMean(state.talents[a.id])>=45);
+ const a=pool.find(a=>a.id===original?.core)||learningPick(pool.length?pool:fallback.length?fallback:learningAttributes.filter(a=>a.tier==='advanced'),a=>1+learningMean(state.talents[a.id]),r);
  const talent=state.talents[a.id],baseCost=a.tier==='basic'?3:a.tier==='advanced'?5:7;
  const mk=(form,shape,stats,budget)=>({core:a.id,level:1,form,shape,budget,stats:{strength:0,efficiency:0,range:0,area:0,duration:0,...stats},target:'enemy'});
  // Fixed construction budget, with talent-dependent distribution and a minimum usable reach/damage/MP envelope.
@@ -42,6 +43,84 @@ function renewalInitialSpells(state){
  const heal={id:'learn-1-2',core:'@heal',level:1,form:'basic',shape:'point',budget:10,stats:{strength:1,efficiency:2,range:0,area:0,duration:0},target:'self'};
  state.spells=[{...main,id:'learn-1-0'},{...side,id:'learn-1-1'},heal];state.renewalVersion=1;state.renewalPrimary=a.id;state.nextSpellSerial=3;
  return state;
+}
+// The original seed and talent distribution are retained. Only the two usable attack cores remain.
+function renewalLevelRandom(state,level){return learningRandom((state.seed^Math.imul(level,0x9e3779b9)^(state.magicRevision===2?0x116b2d4f:0))>>>0)}
+function renewalSecondaryDraw(state,r=renewalLevelRandom(state,2)){
+ const choices=learningAttributes.filter(a=>a.tier==='basic'&&a.id!==state.renewalPrimary);
+ return learningPick(choices,a=>1+learningMean(state.talents[a.id]),r).id;
+}
+function renewalLimitAttributes(state){
+ if(state.renewalVersion===2)return state;
+ const primary=state.renewalPrimary||state.spells.find(s=>!s.core.startsWith('@'))?.core;
+ state.renewalPrimary=primary;
+ const learned=state.spells.find(s=>s.level===2&&!s.core.startsWith('@')&&s.core!==primary);
+ state.renewalSecondary=learned?.core||renewalSecondaryDraw(state);
+ state.active=[primary,state.renewalSecondary];
+ state.renewalVersion=2;
+ return state;
+}
+function renewalLearningLevel(level){
+ return level>=1&&(level<=5||level<=15&&(level-5)%2===0||level<=30&&level>15&&(level-15)%3===0||level>30&&(level-30)%4===0);
+}
+function renewalArtTarget(level){return +(level>=4)+ +(level>=9)+ +(level>=21)+Math.max(0,Math.floor((level-21)/16))}
+function renewalAddSpell(state,s,level,added){
+ s.id='learn-'+level+'-'+(state.nextSpellSerial??state.spells.length);
+ state.nextSpellSerial=(state.nextSpellSerial??state.spells.length)+1;
+ state.spells.push(s);added.push(s);
+}
+function renewalNextSpell(state,level,r){
+ const old=state.spells,artCount=new Set(old.filter(s=>s.core.startsWith('@')&&!['@heal','@mana'].includes(s.core)).map(s=>s.core)).size;
+ const availableArts=learningArts.filter(a=>a.tier!=='basic'&&!a.retired&&state.arts.includes(a.id)&&a.level<=level&&!old.some(s=>s.core===a.id));
+ if(artCount<renewalArtTarget(level)&&availableArts.length){
+  const a=learningPick(availableArts,a=>10+learningMean(state.talents[a.id])+Math.max(...state.talents[a.id]),r);
+  for(let i=0;i<40;i++){const s=learningCandidate(state,a,level,r);if(s&&learningPerformance(state,s).mp<=Math.min(110,48+level*1.5))return s}
+ }
+ const cores=learningAttributes.filter(a=>state.active.includes(a.id));
+ const count=a=>old.filter(s=>s.core===a.id).length;
+ const preferred=learningPick(cores,a=>(10+learningMean(state.talents[a.id]))/(1+count(a))**2,r);
+ // Prefer distinct forms/shapes or a significant performance trade-off over tiny variations.
+ const candidates=[];
+ for(const a of [preferred,...cores.filter(a=>a!==preferred)]){
+  const known=old.filter(s=>s.core===a.id);
+  for(let i=0;i<48;i++){
+   const s=learningCandidate(state,a,level,r);
+   if(!s||known.some(o=>learningDominated(s,o)))continue;
+   const v=learningPerformance(state,s);if(!v.attack||v.damage<15||v.mp>Math.min(110,44+level*1.5)||v.range===0&&v.tiles<2)continue;
+   const same=known.filter(o=>o.form===s.form&&o.shape===s.shape);
+   const near=same.some(o=>{const w=learningPerformance(state,o);return w.range===v.range&&w.tiles===v.tiles&&w.duration===v.duration&&Math.abs(w.damage-v.damage)<=Math.max(5,w.damage*.10)&&Math.abs(w.mp-v.mp)<=Math.max(2,w.mp*.12)});
+   if(near)continue;
+   const newForm=!known.some(o=>o.form===s.form),newShape=!same.length;
+   candidates.push({s,score:(a===preferred?20:0)+(newForm?55:newShape?24:0)+r()*28+Math.min(12,v.damage/Math.max(1,v.mp))});
+  }
+ }
+ candidates.sort((a,b)=>b.score-a.score);
+ return candidates[0]?.s||null;
+}
+// Migrate V1 local characters without rerolling their identity or first two learned attributes.
+// Rules from Lv3 onward change, so rebuild later spells and only preserve tuning/proficiency of exact spell matches.
+function renewalUpgradeCharacter(ch){
+ const old=ch.learning;if(!old||old.renewalVersion===2)return false;
+ const opening=old.spells.filter(s=>s.level<=2&&s.core!=='@effectbuff');
+ if(!opening.length)return false;
+ const state={...old,spells:opening.map(s=>JSON.parse(JSON.stringify(s))),tuning:{},processedLevel:Math.min(ch.level,2),nextSpellSerial:opening.length,renewalVersion:1};
+ renewalLimitAttributes(state);
+ learningAdvance(state,ch.level);
+ const retained=new Set(state.spells.filter(s=>{const prev=old.spells.find(o=>o.id===s.id);return prev&&JSON.stringify(prev)===JSON.stringify(s)}).map(s=>s.id));
+ for(const [id,patch] of Object.entries(old.tuning||{}))if(retained.has(id)){const spell=state.spells.find(s=>s.id===id);try{if(renewalValidPatch(state,spell,patch))state.tuning[id]=patch}catch{}}
+ ch.learning=state;ch.spellUses=Object.fromEntries(Object.entries(ch.spellUses||{}).filter(([id])=>retained.has(id)));
+ const ids=new Set(state.spells.map(s=>s.id));ch.learningDeck=(ch.learningDeck||[]).filter(id=>retained.has(id));
+ if(!ch.learningDeck.length)ch.learningDeck=state.spells.slice(0,6).map(s=>s.id);
+ else for(const s of state.spells)if(ch.learningDeck.length<Math.min(6,state.spells.length)&&ids.has(s.id)&&!ch.learningDeck.includes(s.id))ch.learningDeck.push(s.id);
+ for(const owner of [ch.companion,...(ch.extraCompanions||[])].filter(Boolean)){
+  owner.renewalLegacyOpening=true;
+  // V1 and V2 use the same first five spell IDs. Later spells are regenerated.
+  const initial=id=>/^learn-[12]-/.test(id);
+  owner.spellUses=Object.fromEntries(Object.entries(owner.spellUses||{}).filter(([id])=>initial(id)));
+  owner.magicTuning=Object.fromEntries(Object.entries(owner.magicTuning||{}).filter(([id])=>initial(id)));
+  if(Array.isArray(owner.manualDeck))owner.manualDeck=owner.manualDeck.filter(initial);
+ }
+ return true;
 }
 function renewalPatchKey(spell,patch={}){const s=learningTunePreview(spell,patch);return JSON.stringify([s.shape,...Object.keys(spell.stats).map(k=>s.stats[k])])}
 function renewalPerformanceKey(v){return JSON.stringify([v.damage,v.mp,v.hpCost,v.range,v.tiles,v.duration,Math.round(v.strength*1000),v.special])}
@@ -83,5 +162,5 @@ function renewalEarlyResistance(e,raw,core){
  if(e.id==='slime')return 1;
  if(['goblin','golem'].includes(e.id))return raw<1?.8:raw>1?1.4:1;
  if(['wolf','spider','forest_lord','fire_lizard','flame_soldier','flame_dragon'].includes(e.id))return raw<1?.55:Math.min(2,raw);
- return raw;
+ return Math.max(.35,raw);
 }
