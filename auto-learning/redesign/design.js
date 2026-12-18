@@ -1,317 +1,253 @@
-// Giftale redesign, isolated first-dungeon playtest.
-// The unchanged Giftale model in model.js supplies talent, spell, tuning and effect calculations.
-const RD_VERSION=1, RD_KEY='giftale-redesign-preview-v1';
-const rdEffects={push:'押し出し',pull:'引き寄せ',freeze:'行動不能',burn:'火傷',root:'拘束',heal:'HP回復',life:'回復・浄化',blind:'暗闇',poison:'毒',shield:'障壁',resonance:'共鳴',gravity:'割合ダメージ',time:'時間加速',pierce:'耐性弱体'};
-const rdForms={basic:'単点',emission:'放出',area:'範囲'};
-const rdShapes={point:'単点',line:'直線',fan:'扇形',cross:'十字',square:'四角',diamond:'ひし形',ring:'リング'};
-const rdColors={fire:'#f17c53',water:'#5eb2f4',wind:'#7edbc0',earth:'#c3a572',thunder:'#f4d65f',blast:'#ffa160',ice:'#9ad9ed',lava:'#e97342',plant:'#8acb6b',light:'#f9df83',dark:'#c3a3e7',poison:'#a4bc77',crystal:'#b8caef',magnet:'#d991b0',sound:'#8dd6dc',gravity:'#aa9de7',time:'#c6a9f7',life:'#81d49e',void:'#d3c5e9'};
-const rdHash=(seed,salt)=>((seed>>>0)^Math.imul(salt,0x9e3779b9))>>>0;
-const rdDist=(a,b)=>Math.abs(a.x-b.x)+Math.abs(a.y-b.y);
-const rdSame=(a,b)=>a.x===b.x&&a.y===b.y;
+// Giftale redesign v2: first-dungeon sandbox. No production or network state.
+// model.js supplies Giftale's existing seeded RNG, growth distribution and name catalogue.
+// New normalized combat balance is intentionally isolated from the live game's formulas.
+const RD_VERSION=2,RD_KEY='giftale-redesign-preview-v2';
+const RD_ELEMENTS={
+ plant:{name:'植物',icon:'🌿',color:'#83cc91',theme:'成長と拘束',intro:'蔓や根を操り、敵の動きを封じる力。',rival:'thunder',jobs:['bow','sword'],initial:'bind'},
+ thunder:{name:'雷',icon:'⚡',color:'#f7d56c',theme:'瞬発力と速度',intro:'雷を放出し、強力な一撃を与える力。',rival:'earth',jobs:['shield','spear'],initial:'bolt'},
+ wind:{name:'風',icon:'🌪️',color:'#79d5de',theme:'機動力と位置操作',intro:'風を操り、敵との距離を変える力。',rival:'plant',jobs:['bow','spear'],initial:'blade'},
+ earth:{name:'土',icon:'🪨',color:'#d7ad81',theme:'防御と地形操作',intro:'岩石を操り、戦場を築き上げる力。',rival:'wind',jobs:['bow','sword'],initial:'rock'}
+};
+const RD_WEAPONS={sword:{name:'剣',icon:'⚔️',damage:25,range:1,desc:'近接攻撃。威力が高い。'},bow:{name:'弓',icon:'🏹',damage:16,range:4,desc:'遠距離攻撃。距離を保てる。'}};
+const RD_JOBS={
+ sword:{name:'剣士',icon:'⚔️',hp:90,damage:29,range:1,move:2,desc:'接近して、倒せる敵を優先する。'},
+ bow:{name:'弓使い',icon:'🏹',hp:76,damage:25,range:4,move:2,desc:'距離を保ち、射線の通る敵を攻撃する。'},
+ spear:{name:'槍使い',icon:'🔱',hp:86,damage:24,range:2,move:2,desc:'敵が直線に並ぶ位置から、まとめて攻撃する。'},
+ shield:{name:'盾使い',icon:'🛡️',hp:110,damage:17,range:1,move:2,desc:'近くにいる主人公の被ダメージを軽減し、敵に接近する。'}
+};
+const RD_RIVALS={
+ plant:{name:'フィオナ',line:'敵を倒すだけじゃなく、動きを止めるのも私の戦い方。',show:'蔓が魔物を捕らえ、仲間への接近を阻む。',return:'根を広げる鍛錬を始めたの。今度はもっと多くの敵を止められそう。',learn:'根の領域'},
+ thunder:{name:'セシル',line:'僕は雷を使う。強烈な一撃で勝負を決めたいんだ。',show:'稲妻が遠くの魔物を打ち抜く。',return:'次は雷を武器に纏わせてみる。放つだけが雷じゃないんだ。',learn:'雷纏い'},
+ wind:{name:'シルフィ',line:'風で距離を操るんだ。近づかせなければ怖くないよ。',show:'風刃が魔物を吹き飛ばし、距離をつくる。',return:'追い風を覚えたよ。自分だけじゃなく、仲間も速くできるんだ。',learn:'追い風'},
+ earth:{name:'ガラン',line:'土の魔法が得意だ。岩で攻撃することも、守ることもできる。',show:'地面から岩の槍が突き出し、魔物を退ける。',return:'岩壁を作れるようになった。君とは違う戦い方になりそうだな。',learn:'岩壁'}
+};
+// Each spell has a distinct action: damage, weapon enchantment, group control,
+// healing, or terrain. Costs/damage are normalized before individual aptitude.
+const RD_SPELLS={
+ bind:{el:'plant',name:'束縛の蔓',kind:'hit',damage:35,mp:14,range:3,shape:'point',effect:'root',duration:1,role:'control',desc:'敵にダメージを与え、次の移動を封じる。'},
+ thorn:{el:'plant',name:'樹槍',kind:'hit',damage:62,mp:17,range:3,shape:'point',role:'attack',desc:'鋭い樹槍で敵を貫く。'},
+ roots:{el:'plant',name:'根の領域',kind:'hit',damage:31,mp:20,range:3,shape:'cross',effect:'root',duration:1,role:'control',desc:'十字5マスに根を伸ばし、敵を拘束する。'},
+ treewall:{el:'plant',name:'樹壁',kind:'wall',damage:0,mp:13,range:3,shape:'wall2',duration:2,role:'defense',desc:'2マスの壁を作る。敵の移動と射線を阻む。'},
+ regen:{el:'plant',name:'生命の息吹',kind:'heal',damage:0,mp:15,range:3,shape:'cross',duration:2,amount:23,role:'support',desc:'範囲内の味方を即時回復し、さらに次のターンも回復。'},
+ plantcoat:{el:'plant',name:'蔓纏い',kind:'coat',damage:17,mp:13,range:0,shape:'self',effect:'root',role:'control',desc:'武器に蔓を纏わせる。次の3回の武器攻撃に追加ダメージと拘束。'},
+ bolt:{el:'thunder',name:'雷撃',kind:'hit',damage:58,mp:16,range:4,shape:'point',role:'attack',desc:'遠方の敵に雷を落とす。'},
+ palm:{el:'thunder',name:'雷掌',kind:'hit',damage:84,mp:18,range:1,shape:'point',role:'attack',desc:'至近距離で雷を解き放つ強烈な一撃。'},
+ chain:{el:'thunder',name:'連鎖雷撃',kind:'hit',damage:42,mp:21,range:3,shape:'chain',role:'attack',desc:'指定した敵から距離2以内の敵へ最大3体まで連鎖。'},
+ paralyze:{el:'thunder',name:'麻痺雷',kind:'hit',damage:40,mp:18,range:3,shape:'point',effect:'paralyze',chance:.5,duration:1,role:'control',desc:'ダメージを与え、50%の確率で次の行動を封じる。'},
+ lightningbody:{el:'thunder',name:'雷装',kind:'buff',damage:0,mp:14,range:0,shape:'self',duration:3,role:'support',effect:'haste',desc:'3ターン、移動力+1・攻撃威力+40%。'},
+ thundercoat:{el:'thunder',name:'雷纏い',kind:'coat',damage:22,mp:14,range:0,shape:'self',effect:'shock',role:'attack',desc:'武器に雷を纏わせる。次の3回の武器攻撃に高い追加ダメージ。'},
+ blade:{el:'wind',name:'風刃',kind:'hit',damage:37,mp:12,range:4,shape:'point',effect:'push',distance:1,role:'control',desc:'遠距離攻撃。敵を自分から1マス押し出す。'},
+ vacuum:{el:'wind',name:'真空刃',kind:'hit',damage:55,mp:14,range:5,shape:'point',role:'attack',desc:'長射程から鋭い風の一撃。'},
+ tornado:{el:'wind',name:'旋風',kind:'hit',damage:33,mp:23,range:3,shape:'square',role:'attack',desc:'四角9マスに竜巻を発生させる。'},
+ gale:{el:'wind',name:'暴風',kind:'hit',damage:29,mp:18,range:3,shape:'cross',effect:'push',distance:2,role:'control',desc:'十字範囲の敵をまとめて2マス吹き飛ばす。'},
+ tailwind:{el:'wind',name:'追い風',kind:'buff',damage:0,mp:12,range:0,shape:'team',duration:3,role:'support',effect:'windwalk',desc:'自身と仲間の移動力を3ターン+2。'},
+ windcoat:{el:'wind',name:'風纏い',kind:'coat',damage:13,mp:11,range:0,shape:'self',effect:'windreach',role:'control',desc:'次の3回の武器攻撃は射程+1、追加ダメージと1マス押し出し。'},
+ rock:{el:'earth',name:'岩槍',kind:'hit',damage:62,mp:15,range:2,shape:'point',role:'attack',desc:'近距離から岩を突き出す。'},
+ fissure:{el:'earth',name:'地割れ',kind:'hit',damage:45,mp:18,range:3,shape:'line',role:'attack',desc:'指定方向の直線3マスを攻撃する。'},
+ rockwall:{el:'earth',name:'岩壁',kind:'wall',damage:0,mp:16,range:3,shape:'wall3',duration:3,role:'defense',desc:'直線3マスに耐久力の高い壁を生成。'},
+ rockarmor:{el:'earth',name:'岩装',kind:'buff',damage:0,mp:13,range:3,shape:'cross',duration:3,role:'defense',effect:'guard',desc:'範囲内の味方の被ダメージを3ターン40%軽減。'},
+ prison:{el:'earth',name:'岩牢',kind:'hit',damage:35,mp:17,range:3,shape:'point',effect:'root',duration:2,role:'control',desc:'敵を岩で囲い、2ターンの移動を封じる。'},
+ earthcoat:{el:'earth',name:'岩纏い',kind:'coat',damage:18,mp:13,range:0,shape:'self',effect:'stoneguard',role:'defense',desc:'次の3回の武器攻撃に追加ダメージ。攻撃のたび次の被ダメージを40%軽減。'}
+};
+const RD_SHAPES={point:'単点',cross:'十字5マス',square:'四角9マス',line:'直線',chain:'最大3体連鎖',wall2:'壁2マス',wall3:'壁3マス',self:'自身',team:'味方全員'};
+const RD_ROLES={attack:'攻撃',control:'妨害',defense:'防御',support:'支援'};
+const rdDist=(a,b)=>Math.abs(a.x-b.x)+Math.abs(a.y-b.y),rdSame=(a,b)=>a.x===b.x&&a.y===b.y,rdKey=p=>p.x+','+p.y;
 const rdInside=(x,y)=>x>=0&&x<7&&y>=0&&y<7;
-const rdNeighbors=({x,y})=>[{x:x+1,y},{x:x-1,y},{x,y:y+1},{x,y:y-1}].filter(v=>rdInside(v.x,v.y));
 const rdTiles=()=>Array.from({length:49},(_,i)=>({x:i%7,y:Math.floor(i/7)}));
-function rdStatAllocation(g){
- const raw=g.map(x=>85+60*x), vals=raw.map(Math.floor);
- let left=400-vals.reduce((a,b)=>a+b,0);
- const order=raw.map((x,i)=>({i,frac:x-vals[i]})).sort((a,b)=>b.frac-a.frac||a.i-b.i);
- for(let i=0;i<left;i++)vals[order[i%4].i]++;
- return Object.fromEntries(baseStatKeys.map((k,i)=>[k,vals[i]]));
+const rdNeighbors=p=>[{x:p.x+1,y:p.y},{x:p.x-1,y:p.y},{x:p.x,y:p.y+1},{x:p.x,y:p.y-1}].filter(v=>rdInside(v.x,v.y));
+const clamp=(v,min,max)=>Math.min(max,Math.max(min,v));
+function rdRandom(r){r.randomState=(Math.imul(r.randomState,1664525)+1013904223)>>>0;return r.randomState/4294967296}
+function rdNew(seed,gender='男',forced=null){
+ const rand=learningRandom(seed),elements=Object.keys(RD_ELEMENTS),el=elements.includes(forced)?forced:elements[Math.floor(rand()*elements.length)],e=RD_ELEMENTS[el];
+ const growthOwner={},g=drawGrowthWeights(learningRandom(seed^0x63c52b8e),growthOwner);
+ const v=g.map(x=>Math.round(86+56*x));v[0]+=400-v.reduce((a,b)=>a+b,0);
+ const talent=Array.from({length:4},()=>Math.floor(35+rand()*66));talent[Math.floor(rand()*4)]=92+Math.floor(rand()*9);
+ const aptitude=Object.fromEntries(Object.keys(RD_ROLES).map(k=>[k,Math.floor(30+rand()*71)]));aptitude[RD_SPELLS[e.initial].role]=Math.max(65,aptitude[RD_SPELLS[e.initial].role]);
+ const job=e.jobs[Math.floor(rand()*e.jobs.length)],gender2=rand()<.5?'男':'女',names=giftaleCompanionNames(gender2),name=names[Math.floor(rand()*names.length)]||'旅の冒険者',j=RD_JOBS[job];
+ const hero={id:'hero',name:'あなた',gender,el,hp:v[0],maxHp:v[0],mp:v[1],maxMp:v[1],power:v[2],defense:v[3],pos:{x:2,y:5},effects:{},weapon:'sword',level:1,talent,aptitude,spells:[e.initial],mastery:{[e.initial]:0},improved:{},coat:null};
+ const ally={id:'ally',name,gender:gender2,job,hp:j.hp,maxHp:j.hp,damage:j.damage+Math.floor(rand()*5)-2,pos:{x:4,y:5},effects:{}};
+ return {version:RD_VERSION,seed:seed>>>0,randomState:(seed^0xa5a5c3c3)>>>0,phase:'reveal',gender,el,hero,ally,rival:e.rival,floor:-1,joined:false,round:1,step:'move',selected:null,aim:null,origin:null,enemies:[],walls:[],log:[],stats:{damage:0,weaponDamage:0,allyDamage:0,control:0,healing:0,blocked:0,enchantedHits:0,spells:0},training:[],trainingRound:0,clears:0,enhanced:false,testing:!!forced,replay:false};
 }
-function rdDef(core){return learningAttributes.find(a=>a.id===core)}
-function rdPerf(c,s){return learningPerformance(c.learning,s,c)}
-function rdSpells(c){return c.learning.spells.map(s=>learningEffectiveSpell(c.learning,s.id))}
-function rdSpell(c,id){return rdSpells(c).find(s=>s.id===id)}
-function rdBasicDamage(c){return Math.round(20*c.power/100)}
-function rdReach(sp,c){return sp.form==='emission'?2+c.stage:c.range}
-function rdSpellLabel(s){return rdDef(s.core).name+'の'+({point:'魔弾',line:'閃光',fan:'波動',cross:'十字陣',square:'結界',diamond:'魔法陣',ring:'環'}[s.shape]||'魔法')}
-function rdEffectLabel(c,ch){
- let e=c.effect,sp=c.special,p=x=>Math.round(x*100)+'%';
- if(!e)return '直接ダメージ';
- if(e==='heal'||e==='life')return '自身＋範囲内の味方 HP'+Math.round(30*ch.power/100*c.strength)+'回復'+(e==='life'?'・状態異常解除':'');
- if(e==='root')return '敵の移動を'+c.duration+'ターン禁止';
- if(e==='freeze')return p(sp.chance)+'で'+c.duration+'ターン行動不能';
- if(e==='push'||e==='pull')return sp.distance+'マス'+rdEffects[e];
- if(e==='blind')return p(sp.rate)+'で敵の攻撃失敗・'+c.duration+'ターン';
- if(e==='poison'||e==='burn')return '最大HPの'+p(sp.rate)+'相当の継続ダメージ・'+c.duration+'ターン';
- if(e==='gravity')return '現在HPの'+p(sp.rate)+'の追加ダメージ';
- if(e==='resonance')return '次の直接攻撃を'+p(sp.rate)+'増幅';
- if(e==='pierce')return '100%以下の耐性を'+p(sp.floor)+'へ';
- if(e==='time')return p(sp.chance)+'で再行動（各自1回／ラウンド）';
- if(e==='shield')return '次の被ダメージを'+Math.round(ch.hp*.15*c.strength)+'軽減';
- return rdEffects[e]||e;
+function rdPerf(r,id){
+ const h=r.hero;
+ if(id==='weapon'){const w=RD_WEAPONS[h.weapon],coat=h.coat&&h.coat.hits>0?h.coat:null,buffed=h.effects.haste?1.4:1;return {...w,kind:'weapon',shape:'point',mp:0,damage:Math.round(w.damage*h.power/100*buffed),bonus:coat?.bonus||0,range:w.range+(coat?.effect==='windreach'?1:0),desc:coat?'魔法付与：残り'+coat.hits+'回。'+coat.name:w.desc}}
+ const s=RD_SPELLS[id];if(!s)return null;
+ const t=h.talent,a=h.aptitude[s.role],up=h.improved[id]||{},area=['cross','square','line','chain','wall2','wall3','team'].includes(s.shape),factor=(.86+.20*t[0]/100+.08*a/100)*(area?(.90+.20*t[1]/100):1)*h.power/100;
+ const strength=s.damage?Math.max(1,Math.round(s.damage*factor*(h.effects.haste&&s.kind==='hit'?1.4:1)*(1+.22*(up.damage||0)))):0;
+ const mp=Math.max(1,Math.round(s.mp*(1.13-.24*t[3]/100)*(1-.16*(up.mp||0))));
+ return {...s,damage:strength,mp,range:s.range+(s.range>1&&t[2]>=90?1:0)+(up.range||0),amount:s.amount?Math.round(s.amount*factor*(1+.22*(up.damage||0))):0,enhanced:!!h.improved[id]};
 }
-function rdCandidates(ch,core,preferred,relaxed=false,level=1){
- const a=rdDef(core);if(!a||core==='space')return [];
- const out=[],tierCost=a.tier==='basic'?3:a.tier==='advanced'?5:7;
- for(const [form,shape] of [['basic','point'],['emission','line'],['emission','fan'],['area','cross'],['area','square'],['area','diamond']]){
-  if(!learningAllowedForms(a,level).includes(form))continue;
-  const min=tierCost+learningFormCost(a,form);
-  for(let strength=0;strength<=3;strength++)for(let efficiency=0;efficiency<=5;efficiency++)for(let range=0;range<=(form==='emission'?0:5);range++){
-   const budget=min+strength+efficiency+range;
-   if(budget<10||budget>(a.tier==='rare'?14:13))continue;
-   const s={id:'learn-'+level+'-redesign-'+core,core,level,form,shape,budget,stats:{strength,efficiency,range,area:0,duration:0},target:'enemy'};
-   const c=rdPerf(ch,s), d=c.damage*100/ch.power;
-   if(form!=='emission'&&c.range<2||c.range>4||c.mp>Math.floor(ch.mp*.40))continue;
-   if(c.tiles===1?(d<40||d>(relaxed?105:95)):(d<25||d>(relaxed?75:68)))continue;
-   // Soft preferences, not a power-maximizing search. Keep preferred form and aptitude.
-   const t=ch.learning.talents[core], support=!!a.effect;
-   const score=(preferred?.form===form?3:0)+(preferred?.shape===shape?1.5:0)
-    + (c.mp<=ch.mp/3?1.2:0) + (support?(strength<=1?1.6:0):strength*.35)
-    + (form==='area'?t[1]/100:form==='emission'?t[2]/100:t[0]/100)
-    + efficiency*t[3]/450+Math.min(1,rdReach(s,c)/3);
-   out.push({s,c,score});
-  }
- }
- return out;
-}
-function rdPickInitial(ch,core,preferred,r,level=1){
- let pool=rdCandidates(ch,core,preferred,false,level);
- if(!pool.length)pool=rdCandidates(ch,core,preferred,true,level);
- // Rare edge: preserve the assigned element and usability. Select an affordable point
- // even if a low aptitude misses the preferred damage band.
- if(!pool.length){
-   for(let strength=0;strength<=3;strength++)for(let efficiency=0;efficiency<=8;efficiency++)for(let range=2;range<=5;range++){
-    const tier=rdDef(core).tier,budget=(tier==='basic'?3:tier==='advanced'?5:7)+strength+efficiency+range;
-    if(budget>14)continue;
-    const s={id:'learn-'+level+'-redesign-'+core,core,level,form:'basic',shape:'point',budget,stats:{strength,efficiency,range,area:0,duration:0},target:'enemy'},c=rdPerf(ch,s);
-    if(c.mp<=Math.floor(ch.mp*.4)&&c.range>=2&&c.damage>=rdBasicDamage(ch))pool.push({s,c,score:c.damage/ch.power*3-c.mp/ch.mp});
-   }
- }
- if(!pool.length)throw Error('初期魔法の生成に失敗しました');
- // First choose from legal shapes, then candidate. Avoid selecting solely for direct damage.
- const ranked=pool.sort((a,b)=>b.score-a.score);
- const subset=ranked.filter(x=>x.score>=ranked[0].score-2.1);
- return learningPick(subset,x=>1+Math.max(0,x.score),r).s;
-}
-function rdCreate(seed){
- const learning=learningCreate(seed), base=learning.spells.find(s=>s.id==='learn-1-5')||learning.spells.at(-1);
- const gOwner={},g=drawGrowthWeights(learningRandom(seed^0x63c52b8e),gOwner);
- const ch={seed:seed>>>0,level:1,xp:0,g,growthTier:gOwner.growthTier,baseGrowthVersion:3,uses:{},spellUses:{},...rdStatAllocation(g),learning};
- const core=base?.core&&base.core!=='space'?base.core:learning.active.find(k=>k!=='space'&&rdDef(k));
- const spell=rdPickInitial(ch,core,base,learningRandom(rdHash(seed,91)));
- learning.spells=[spell];learning.processedLevel=1;learning.discoveryIntro=0;learning.nextSpellSerial=1;learning.tuning={};
- return ch;
-}
-function rdSummary(ch){
- const s=rdSpells(ch)[0],c=rdPerf(ch,s);
- return {s,c,reach:rdReach(s,c),area:c.tiles>1,eff:c.mp/ch.mp,control:['root','freeze','blind','push','pull','time','pierce','resonance'].includes(c.effect),aid:['heal','life','shield'].includes(c.effect),heavy:c.damage>=60&&c.tiles<=2};
-}
-function rdCompatibility(hero,other){
- const a=rdSummary(hero),b=rdSummary(other);
- if(a.s.core===b.s.core||Math.max(a.c.damage,b.c.damage)<60)return -Infinity;
- let score=0;
- if(a.area!==b.area)score+=3;
- if(a.heavy!==b.heavy)score+=2;
- if(a.reach!==b.reach)score+=2;
- if(a.control&&b.heavy||b.control&&a.heavy)score+=4;
- if(a.aid&&b.heavy||b.aid&&a.heavy)score+=4;
- if(a.c.effect==='resonance'&&b.c.damage>=60||b.c.effect==='resonance'&&a.c.damage>=60)score+=2;
- if(a.c.damage<50&&b.c.damage>=60)score+=3;
- if(a.eff>.30&&b.eff<=.30)score+=2;
- if(a.eff>.33&&b.eff>.33)score-=3;
- if(hero.g.indexOf(Math.max(...hero.g))!==other.g.indexOf(Math.max(...other.g)))score+=1;
- return score;
-}
-function rdCompanion(hero){
- const r=learningRandom(rdHash(hero.seed,783)),pool=[];
- for(let i=0;i<32;i++){
-  const seed=Math.floor(r()*4294967296)>>>0;
-  try{const c=rdCreate(seed),score=rdCompatibility(hero,c);if(Number.isFinite(score))pool.push({c,score});}catch{}
- }
- // Bounded additional candidates only if the party has no legal complementary member.
- for(let i=0;!pool.length&&i<128;i++){
-  try{const c=rdCreate(Math.floor(r()*4294967296)>>>0),score=rdCompatibility(hero,c);if(Number.isFinite(score))pool.push({c,score});}catch{}
- }
- if(!pool.length)throw Error('仲間の生成に失敗しました');
- pool.sort((a,b)=>b.score-a.score);
- return learningPick(pool.slice(0,6),o=>Math.max(1,5+o.score-pool[0].score),r).c;
-}
-function rdMember(character,name,gender){return {character,name,gender,hp:character.hp,mp:character.mp,hpSacrifice:0,pos:{x:0,y:0},effects:{},acted:false,hpRests:0,mpRests:0}}
-function rdNew(seed,gender='男'){
- const hero=rdCreate(seed),comp=rdCompanion(hero),r=learningRandom(rdHash(comp.seed,41));
- const companionGender=r()<.5?'男':'女',names=giftaleCompanionNames(companionGender),name=names[Math.floor(r()*names.length)];
- return {version:RD_VERSION,seed,gender,phase:'reveal',floor:0,round:1,active:0,step:'move',selected:null,aim:null,origin:null,party:[rdMember(hero,'あなた',gender),rdMember(comp,name,companionGender)],enemies:[],walls:[],fields:[],log:[],clears:0,tuned:false};
-}
-const rdFloorDefs=[
- {name:'草原の洞窟・入口',enemies:[['洞窟スライム',100,9,1,1,3,2]],walls:[]},
- {name:'草原の洞窟・魔物の巣',enemies:[['ゴブリン',90,13,2,2,3,2],['小型スライム',50,9,1,1,2,2],['小型スライム',50,9,1,1,4,2]],walls:[{x:1,y:3},{x:5,y:3}]},
- {name:'草原の洞窟・守護者',enemies:[['古いゴーレム',210,23,1,1,3,1],['石の精霊',50,10,2,1,2,2],['石の精霊',50,10,2,1,4,2]],walls:[{x:1,y:3},{x:5,y:3}]}
-];
-function rdLog(run,msg){run.log.unshift(msg);if(run.log.length>60)run.log.length=60}
-function rdStartFloor(run,floor){
- run.phase='battle';run.floor=floor;run.round=1;run.active=0;run.step='move';run.selected=null;run.aim=null;run.origin=null;
- run.walls=rdFloorDefs[floor].walls.map(v=>({...v}));run.fields=[];
- run.party.forEach((m,i)=>{m.pos={x:i?4:2,y:5};m.effects={};m.acted=false;m.hpRests=0;m.mpRests=0;delete m.timeExtraGranted;delete m.timeRepeatPending});
- run.enemies=rdFloorDefs[floor].enemies.map(([name,max,atk,range,move,x,y],i)=>({name,max,hp:max,atk,range,move,x,y,effects:{},boss:floor===2&&i===0,warning:null,attacks:0,seen:{},id:floor+'-'+i}));
- run.active=run.party.findIndex(m=>m.hp>0);
- rdLog(run,rdFloorDefs[floor].name+'に到着。');
-}
-function rdBlocked(run,x,y){return !rdInside(x,y)||run.walls.some(v=>v.x===x&&v.y===y)||run.fields.some(v=>v.kind==='wall'&&v.x===x&&v.y===y)}
-function rdOccupied(run,x,y,except=null){return run.party.some(m=>m!==except&&m.hp>0&&m.pos.x===x&&m.pos.y===y)||run.enemies.some(e=>e!==except&&e.hp>0&&e.x===x&&e.y===y)}
-function rdMoveRange(run,pos,limit,except){
- const q=[{...pos,steps:0,path:[]}],seen=new Set([pos.x+','+pos.y]);
- for(let i=0;i<q.length;i++){let v=q[i];if(v.steps>=limit)continue;
-  for(const z of rdNeighbors(v)){let k=z.x+','+z.y;if(seen.has(k)||rdBlocked(run,z.x,z.y)||rdOccupied(run,z.x,z.y,except))continue;seen.add(k);q.push({...z,steps:v.steps+1,path:[...v.path,z]});}
- }
+function rdParty(r){return r.joined?[r.hero,r.ally]:[r.hero]}
+function rdLog(r,s){r.log.unshift(s);if(r.log.length>80)r.log.length=80}
+function rdTerrain(r,x,y){return r.walls.find(w=>w.x===x&&w.y===y)}
+function rdBlocked(r,x,y){return !rdInside(x,y)||!!rdTerrain(r,x,y)}
+function rdOccupied(r,x,y,except){return rdParty(r).some(p=>p!==except&&p.hp>0&&rdSame(p.pos,{x,y}))||r.enemies.some(e=>e!==except&&e.hp>0&&rdSame(e.pos,{x,y}))}
+function rdMoves(r,unit,n){
+ const q=[{...unit.pos,steps:0}],seen=new Set([rdKey(unit.pos)]);
+ for(let i=0;i<q.length;i++){const p=q[i];if(p.steps>=n)continue;for(const v of rdNeighbors(p)){const k=rdKey(v);if(seen.has(k)||rdBlocked(r,v.x,v.y)||rdOccupied(r,v.x,v.y,unit))continue;seen.add(k);q.push({...v,steps:p.steps+1})}}
  return q;
 }
-function rdRay(run,from,to){
- const dx=to.x-from.x,dy=to.y-from.y,n=Math.max(Math.abs(dx),Math.abs(dy));
- for(let i=1;i<=n;i++)if(rdBlocked(run,Math.round(from.x+dx*i/n),Math.round(from.y+dy*i/n)))return false;
- return true;
+// Bresenham-style visual line; walls obstruct ranged attacks. Units do not block projectiles.
+function rdLOS(r,a,b){
+ let x=a.x,y=a.y,dx=Math.abs(b.x-x),dy=Math.abs(b.y-y),sx=Math.sign(b.x-x),sy=Math.sign(b.y-y),err=dx-dy;
+ while(x!==b.x||y!==b.y){let e=2*err;if(e>-dy){err-=dy;x+=sx}if(e<dx){err+=dx;y+=sy}if(x===b.x&&y===b.y)break;if(rdBlocked(r,x,y))return false}
+ return true
 }
-function rdMove(run,pos){
- const m=run.party[run.active];if(run.phase!=='battle'||run.step!=='move'||m.acted||m.hp<=0)return false;
- const reachable=rdMoveRange(run,m.pos,2,m);if(!reachable.some(p=>rdSame(p,pos)))return false;
- run.origin={...m.pos};m.pos={...pos};run.step='act';run.selected=rdSpells(m.character)[0].id;run.aim=null;return true;
+function rdDirection(a,b){const dx=b.x-a.x,dy=b.y-a.y;return Math.abs(dx)>=Math.abs(dy)?{x:Math.sign(dx)||1,y:0}:{x:0,y:Math.sign(dy)||1}}
+function rdBoardCells(r,id,aim,pos=r.hero.pos){
+ const p=rdPerf(r,id);if(!p||!aim||!rdInside(aim.x,aim.y))return [];
+ if(p.shape==='self')return rdSame(aim,pos)?[pos]:[];
+ if(p.shape==='team')return rdSame(aim,pos)?rdParty(r).filter(u=>u.hp>0).map(u=>u.pos):[];
+ if(rdDist(pos,aim)>p.range)return [];
+ if(p.kind==='wall'&&rdSame(pos,aim))return [];
+ if(p.kind!=='wall'&&rdBlocked(r,aim.x,aim.y))return [];
+ if(!rdLOS(r,pos,aim))return [];
+ let cells=[];
+ if(p.shape==='point')cells=[aim];
+ else if(p.shape==='cross'||p.shape==='square'){cells=rdTiles().filter(v=>p.shape==='cross'?rdDist(v,aim)<=1:Math.max(Math.abs(v.x-aim.x),Math.abs(v.y-aim.y))<=1)}
+ else if(p.shape==='line'){const d=rdDirection(pos,aim);for(let i=1;i<=p.range;i++){const v={x:pos.x+d.x*i,y:pos.y+d.y*i};if(rdBlocked(r,v.x,v.y))break;cells.push(v)}}
+ else if(p.shape==='wall2'||p.shape==='wall3'){const d=rdDirection(pos,aim),perp={x:-d.y,y:d.x};cells=(p.shape==='wall2'?[0,1]:[-1,0,1]).map(i=>({x:aim.x+perp.x*i,y:aim.y+perp.y*i})).filter(v=>!rdBlocked(r,v.x,v.y)&&!rdOccupied(r,v.x,v.y))}
+ else if(p.shape==='chain'){let e=r.enemies.find(e=>e.hp>0&&rdSame(e.pos,aim));if(!e)return [];const chosen=[e];for(let i=0;i<2;i++){let next=r.enemies.filter(x=>x.hp>0&&!chosen.includes(x)&&rdDist(x.pos,e.pos)<=2&&rdLOS(r,e.pos,x.pos)).sort((a,b)=>rdDist(a.pos,e.pos)-rdDist(b.pos,e.pos)||a.hp-b.hp)[0];if(!next)break;chosen.push(next);e=next}cells=chosen.map(x=>x.pos)}
+ return cells.filter(v=>rdInside(v.x,v.y)&&(p.kind==='wall'||!rdBlocked(r,v.x,v.y)));
 }
-function rdCancelMove(run){const m=run.party[run.active];if(run.step==='act'&&run.origin)m.pos={...run.origin};run.origin=null;run.step='move';run.selected=null;run.aim=null}
-function rdSwitch(run,i){if(run.step!=='move'||!run.party[i]||run.party[i].acted||!run.party[i].hp)return false;run.active=i;return true}
-function rdPreview(run,member,id,aim,from=member.pos){
- if(!aim||rdBlocked(run,aim.x,aim.y))return {cells:[],c:null,s:null};
- if(id==='basic'){
-   const good=rdDist(from,aim)<=2&&run.enemies.some(e=>e.hp>0&&rdSame(e,aim))&&rdRay(run,from,aim);
-   return {cells:good?[{...aim}]:[],c:{damage:rdBasicDamage(member.character),mp:0,effect:'',attack:true,tiles:1,range:2},s:null};
+function rdPreview(r,id,aim,pos=r.hero.pos){
+ const p=rdPerf(r,id);if(!p||!r.hero.hp||p.mp>r.hero.mp)return {p,cells:[],targets:[],allies:[],valid:false};
+ const cells=rdBoardCells(r,id,aim,pos),targets=r.enemies.filter(e=>e.hp>0&&cells.some(v=>rdSame(v,e.pos))),allies=rdParty(r).filter(u=>u.hp>0&&cells.some(v=>rdSame(v,u.pos)));
+ const valid=cells.length>0&&(['hit','weapon'].includes(p.kind)?targets.length>0:p.kind==='heal'||p.kind==='buff'?allies.length>0:p.kind==='coat'?!r.hero.coat||r.hero.coat.hits<3:true);
+ return {p,cells,targets,allies,valid};
+}
+function rdCreateEnemy(id,name,hp,damage,range,move,x,y,kind='melee'){return {id,name,hp,maxHp:hp,damage,range,move,pos:{x,y},kind,effects:{},warning:null}}
+function rdEnemyIcon(e){return e.kind==='boss'?'🗿':e.kind==='ranged'?'👁️':e.kind==='guard'?'🪨':'👹'}
+function rdStartFloor(r,floor){
+ r.floor=floor;r.phase='battle';r.round=1;r.step='move';r.origin=null;r.selected=null;r.aim=null;r.log=[];r.fields=[];r.walls=[];r.last=[];
+ r.joined=floor>=0;
+ for(let u of [r.hero,r.ally]){u.hp=u.maxHp;u.effects={};u.pos=u.id==='hero'?{x:2,y:5}:{x:4,y:5}}
+ r.hero.mp=r.hero.maxMp;r.hero.coat=null;
+ const mk=(n,h,d,ra,m,x,y,k)=>rdCreateEnemy('e'+r.enemies.length,n,h,d,ra,m,x,y,k);
+ let defs;
+ if(floor===-1){
+  defs=r.el==='thunder'?[['大きな魔物',85,13,1,1,3,3,'guard'],['小さな魔物',30,8,1,2,4,2,'melee']]:r.el==='wind'?[['突進する魔物',62,16,1,2,3,3,'melee'],['突進する魔物',62,16,1,2,4,2,'melee']]:r.el==='earth'?[['硬い魔物',66,12,1,1,2,3,'guard'],['小さな魔物',40,9,1,2,4,2,'melee']]:[['突進する魔物',50,13,1,2,2,3,'melee'],['小さな魔物',41,9,1,2,4,2,'melee']];
+ }else if(floor===0){defs=[['洞窟ゴブリン',62,15,1,2,3,3,'melee'],['魔物の斥候',44,11,3,2,4,1,'ranged'],['小型魔物',40,9,1,1,2,2,'melee']]}
+ else if(floor===1){defs=[['岩の番人',80,16,1,1,3,2,'guard'],['魔物の弓手',54,12,4,2,5,2,'ranged'],['洞窟ゴブリン',60,14,1,2,1,2,'melee']];r.walls=[{x:1,y:4,fixed:true},{x:5,y:4,fixed:true}]}
+ else{defs=[['洞窟の守護者',222,28,1,1,3,1,'boss'],['石の魔物',56,15,1,2,2,3,'melee'],['魔物の弓手',55,13,3,1,4,2,'ranged']];r.walls=[{x:1,y:3,fixed:true},{x:5,y:3,fixed:true}]}
+ r.enemies=[];for(const d of defs)r.enemies.push(mk(...d));rdLog(r,floor<0?'街外れの魔物が現れた！':'洞窟 '+(floor+1)+'F に到着。HP・MPを全回復した。');
+}
+function rdHeroMoves(r){return 2+(r.hero.effects.haste?1:0)+(r.hero.effects.windwalk?2:0)}
+function rdMove(r,v){
+ if(r.phase!=='battle'||r.step!=='move'||!rdMoves(r,r.hero,rdHeroMoves(r)).some(p=>rdSame(p,v)))return false;
+ r.origin={...r.hero.pos};r.hero.pos={x:v.x,y:v.y};r.step='act';r.selected=r.hero.spells.find(id=>rdPerf(r,id).mp<=r.hero.mp)||'weapon';r.aim=null;return true;
+}
+function rdUndo(r){if(r.step!=='act')return;r.hero.pos=r.origin||r.hero.pos;r.origin=null;r.step='move';r.selected=null;r.aim=null}
+function rdHurt(r,e,d,owner='hero',type='magic'){
+ if(!e.hp)return 0;let val=Math.max(1,Math.round(d));if(e.kind==='guard'&&type==='weapon')val=Math.round(val*.85);
+ const hit=Math.min(e.hp,val);e.hp-=hit;if(owner==='hero'){r.stats.damage+=hit;if(type==='weapon')r.stats.weaponDamage+=hit}else r.stats.allyDamage+=hit;
+ rdLog(r,(owner==='hero'?'あなた':r.ally.name)+' → '+e.name+' '+hit+'ダメージ'+(e.hp===0?'（撃破）':''));r.last.push({x:e.pos.x,y:e.pos.y,value:'−'+hit,kind:'damage'});return hit;
+}
+function rdPush(r,e,origin,d){
+ for(let i=0;i<d;i++){const dir=rdDirection(rdSame(origin,e.pos)?r.hero.pos:origin,e.pos),v={x:e.pos.x+dir.x,y:e.pos.y+dir.y};if(rdBlocked(r,v.x,v.y)||rdOccupied(r,v.x,v.y,e))break;e.pos=v;r.stats.control++;rdLog(r,e.name+'を1マス押し出した。')}
+}
+function rdStatus(r,e,eff,n){if(!e.hp)return;if(e.kind==='boss'&&eff==='paralyze'&&e.effects.ccCooldown)return;e.effects[eff]=Math.max(e.effects[eff]||0,n);if(e.kind==='boss'&&eff==='paralyze')e.effects.ccCooldown=3;r.stats.control++;rdLog(r,e.name+(eff==='root'?'：移動不能':'：行動不能')+'（'+n+'ターン）')}
+function rdHeal(r,u,amount){if(!u.hp)return;const a=Math.min(u.maxHp-u.hp,amount);u.hp+=a;r.stats.healing+=a;if(a){rdLog(r,u.name+' HP+'+a);r.last.push({...u.pos,value:'+'+a,kind:'heal'})}}
+function rdCast(r,id,aim){
+ if(r.phase!=='battle'||r.step!=='act')return false;
+ const {p,cells,targets,allies,valid}=rdPreview(r,id,aim);if(!valid)return false;r.last=[];r.hero.mp-=p.mp;
+ if(id!=='weapon'){r.stats.spells++;r.hero.mastery[id]=(r.hero.mastery[id]||0)+1;rdLog(r,'あなた：'+p.name+'（MP −'+p.mp+'）')}
+ if(p.kind==='weapon'){
+  const e=targets[0],coat=r.hero.coat;rdHurt(r,e,p.damage,'hero','weapon');
+  if(coat&&coat.hits){r.stats.enchantedHits++;if(e.hp){rdHurt(r,e,coat.bonus,'hero','magic');if(coat.effect==='root')rdStatus(r,e,'root',1);if(coat.effect==='windreach'&&e.hp)rdPush(r,e,r.hero.pos,1)}if(coat.effect==='stoneguard')r.hero.effects.ward=1;coat.hits--;rdLog(r,coat.name+'：残り'+coat.hits+'回');if(!coat.hits)r.hero.coat=null}
+ }else if(p.kind==='hit'){
+  for(const e of targets){rdHurt(r,e,p.damage);if(!e.hp)continue;if(p.effect==='root')rdStatus(r,e,'root',p.duration);if(p.effect==='paralyze'&&rdRandom(r)<p.chance)rdStatus(r,e,'paralyze',1);if(p.effect==='push')rdPush(r,e,p.shape==='point'?r.hero.pos:aim,p.distance)}
+ }else if(p.kind==='coat'){r.hero.coat={name:p.name,hits:3,bonus:p.damage,effect:p.effect};rdLog(r,'武器に'+RD_ELEMENTS[r.el].name+'の魔力を付与した。')}
+ else if(p.kind==='wall'){for(const v of cells)r.walls.push({...v,hp:p.el==='earth'?50:35,turns:p.duration+1,element:p.el});rdLog(r,'壁を'+cells.length+'マスに生成した。')}
+ else if(p.kind==='heal'){for(const u of allies){rdHeal(r,u,p.amount);u.effects.regen={amount:p.amount,turns:1};}}
+ else if(p.kind==='buff'){for(const u of allies){u.effects[p.effect]=p.duration+1;rdLog(r,u.name+'：'+p.name+'（'+p.duration+'ターン）')}}
+ rdEndTurn(r);return true;
+}
+function rdRecover(r){if(r.phase!=='battle'||r.step!=='act')return false;r.last=[];const amount=Math.min(r.hero.maxMp-r.hero.mp,24);r.hero.mp+=amount;rdLog(r,'魔力を集中：MP+'+amount);rdEndTurn(r);return true}
+function rdWait(r){if(r.phase!=='battle'||r.step!=='act')return false;r.last=[];r.hero.effects.ward=1;rdLog(r,'防御態勢：次の被ダメージを軽減。');rdEndTurn(r);return true}
+function rdWarnings(r){return r.enemies.filter(e=>e.hp>0).flatMap(e=>e.warning||[])}
+function rdWarningAt(r,p){return rdWarnings(r).some(v=>rdSame(v,p))}
+function rdAllyPlan(r){
+ const u=r.ally,j=RD_JOBS[u.job],es=r.enemies.filter(e=>e.hp>0);if(!r.joined||!u.hp||!es.length)return null;
+ const move=j.move+(u.effects.windwalk?2:0),positions=u.effects.root?[u.pos]:rdMoves(r,u,move);
+ const plans=[];
+ for(const p of positions){
+  const hits=es.filter(e=>rdDist(e.pos,p)<=j.range&&rdLOS(r,p,e.pos));
+  let main=hits.slice().sort((a,b)=>(a.hp<=u.damage?-1:0)-(b.hp<=u.damage?-1:0)||a.hp-b.hp||rdDist(a.pos,p)-rdDist(b.pos,p))[0],targets=main?[main]:[];
+  if(u.job==='spear'&&main){const groups=hits.map(e=>{let d=rdDirection(p,e.pos);return hits.filter(x=>{const q=rdDirection(p,x.pos);return q.x===d.x&&q.y===d.y&&(x.pos.x===p.x||x.pos.y===p.y)})});const best=groups.sort((a,b)=>b.length-a.length||a.reduce((s,e)=>s+e.hp,0)-b.reduce((s,e)=>s+e.hp,0))[0];if(best?.length>targets.length)targets=best}
+  let near=Math.min(...es.map(e=>rdDist(e.pos,p))),heroDist=rdDist(r.hero.pos,p),danger=rdWarningAt(r,p)?65:0;
+  let score=targets.length*32+targets.filter(e=>e.hp<=u.damage).length*20-danger-(p.steps||0)*.35;
+  if(u.job==='bow')score+=Math.min(near,4)*4-(near>4?near-4:0)*6;else if(u.job==='shield')score+=Math.max(0,4-heroDist)*8-near*3;else score-=Math.max(0,near-j.range)*8;
+  // If every reachable firing point is blocked, prefer getting around the obstacle.
+  if(!targets.length&&u.job==='bow')score-=near*3;
+  plans.push({pos:{x:p.x,y:p.y},targets,score});
  }
- const s=rdSpell(member.character,id);if(!s)return {cells:[],c:null,s:null};
- const c=rdPerf(member.character,s);let cells=learningTargetCells(s,c,from,aim,(x,y)=>rdBlocked(run,x,y));
- if(s.form==='emission'||c.range===1)cells=cells.filter(v=>rdRay(run,from,v));
- const enemy=cells.some(v=>run.enemies.some(e=>e.hp>0&&rdSame(e,v))),ally=['heal','life','shield','time'].includes(c.effect)&&cells.some(v=>run.party.some(m=>m.hp>0&&rdSame(m.pos,v)));
- if(!enemy&&!ally)return {cells:[],c,s};
- return {s,c,cells};
+ return plans.sort((a,b)=>b.score-a.score||a.pos.y-b.pos.y||a.pos.x-b.pos.x)[0]
 }
-function rdRes(run,e,core){
- if(!core||run.floor===0)return 1;
- const i=learningAttributes.findIndex(a=>a.id===core);
- return [1,1,1.25,1,1.5][(i+Number(e.id.split('-')[1])*2+run.floor)%5];
+function rdAllyTurn(r){const p=rdAllyPlan(r);if(!p)return;const u=r.ally;if(!rdSame(u.pos,p.pos)){u.pos=p.pos;rdLog(r,u.name+'が移動。')}if(p.targets.length){for(const e of p.targets)rdHurt(r,e,u.damage,'ally','weapon')}else rdLog(r,u.name+'は次の攻撃に備えた。')}
+function rdDamageParty(r,u,d){
+ if(!u.hp)return;let before=d,reduce=1;
+ if(u.id==='hero'){reduce*=100/u.defense;if(r.joined&&r.ally.job==='shield'&&r.ally.hp>0&&rdDist(u.pos,r.ally.pos)<=1){reduce*=.70;rdLog(r,r.ally.name+'が主人公を守った。')}}
+ if(u.effects.guard)reduce*=.60;if(u.effects.ward){reduce*=.60;delete u.effects.ward}
+ const val=Math.min(u.hp,Math.max(1,Math.round(d*reduce)));u.hp-=val;r.stats.blocked+=Math.max(0,before-val);rdLog(r,u.name+'が'+val+'ダメージを受けた'+(!u.hp?'（戦闘不能）':''));r.last.push({...u.pos,value:'−'+val,kind:'hurt'});
 }
-function rdEndAction(run){
- let m=run.party[run.active];learningFinishMemberAction(m);run.step='move';run.selected=null;run.aim=null;run.origin=null;
- if(rdCheckClear(run))return;
- let i=run.party.findIndex(v=>v.hp>0&&!v.acted);
- if(i>=0){run.active=i;return;}
- rdEnemyRound(run);
+function rdEnemyTurn(r,e){
+ if(!e.hp)return;
+ if(e.effects.paralyze){rdLog(r,e.name+'は麻痺で動けない。');return}
+ if(e.warning){const hit=rdParty(r).filter(u=>u.hp>0&&e.warning.some(v=>rdSame(v,u.pos)));rdLog(r,e.name+'の予告攻撃！');hit.forEach(u=>rdDamageParty(r,u,e.damage+8));e.warning=null;return}
+ const party=rdParty(r).filter(u=>u.hp>0);if(!party.length)return;
+ const positions=e.effects.root?[e.pos]:rdMoves(r,e,e.move);
+ let options=[];
+ for(const p of positions){const eligible=party.filter(u=>rdDist(u.pos,p)<=e.range&&rdLOS(r,p,u.pos));let target=eligible.slice().sort((a,b)=>rdDist(a.pos,p)-rdDist(b.pos,p)||a.hp-b.hp)[0];const near=Math.min(...party.map(u=>rdDist(u.pos,p)));let score=(target?55:0)-(p.steps||0)*.2;
+  if(e.kind==='ranged')score+=near<=e.range?near*6:-(near-e.range)*9;else score-=near*8;
+  options.push({pos:{x:p.x,y:p.y},target,score})}
+ const best=options.sort((a,b)=>b.score-a.score)[0];if(best)e.pos=best.pos;
+ if(e.kind==='boss'&&r.round%3===2){const target=party.slice().sort((a,b)=>rdDist(a.pos,e.pos)-rdDist(b.pos,e.pos))[0];e.warning=rdTiles().filter(v=>Math.max(Math.abs(v.x-target.pos.x),Math.abs(v.y-target.pos.y))<=1);rdLog(r,e.name+'が広範囲攻撃を予告した！ 赤いマスから離れよう。');return}
+ if(best?.target){rdLog(r,e.name+'の攻撃。');rdDamageParty(r,best.target,e.damage);return}
+ const wall=r.walls.find(w=>!w.fixed&&rdDist(w,e.pos)<=1);if(wall){wall.hp-=e.damage;rdLog(r,e.name+'が魔法の壁を攻撃。');if(wall.hp<=0){r.walls=r.walls.filter(w=>w!==wall);rdLog(r,'壁が壊れた。')}}
 }
-function rdCast(run,id,aim){
- if(run.phase!=='battle'||run.step!=='act')return false;
- const m=run.party[run.active],ch=m.character,{s,c,cells}=rdPreview(run,m,id,aim);
- if(!c||!cells.length||c.mp>m.mp)return false;
- m.mp-=c.mp;
- const targets=run.enemies.filter(e=>e.hp>0&&cells.some(v=>rdSame(v,e)));
- const usedEffect=s?c.effect:'';
- rdLog(run,m.name+'：'+(s?rdSpellLabel(s):'魔力弾')+' 発動'+(c.mp?'（MP −'+c.mp+'）':''));
- for(const e of targets){
-  const core=s?.core,res=rdRes(run,e,core);
-  if(core)e.seen[core]=Math.round(res*100);
-  if(usedEffect==='gravity'){let d=Math.round(e.hp*c.special.rate);e.hp=Math.max(0,e.hp-d);if(d)rdLog(run,e.name+'に割合ダメージ '+d);}
-  let d=s?learningDamage(c,res,e):c.damage;
-  if(m.effects.boost)d=Math.round(d*(1+learningArtCurve(m.effects.boost.q,1)));
-  if(e.effects.break)d=Math.round(d*(1+learningArtCurve(e.effects.break.q,.5)));
-  if(d>0&&e.effects.resonance){d=Math.round(d*(1+e.effects.resonance.q));delete e.effects.resonance;}
-  e.hp=Math.max(0,e.hp-d);rdLog(run,e.name+'に '+d+' ダメージ'+(!e.hp?'・撃破！':''));
- }
- if(s){
-  const before=run.party.map(x=>({hp:x.hp,mp:x.mp,effects:JSON.stringify(x.effects)}));
-  const beforeEnemy=targets.map(e=>({e,x:e.x,y:e.y,effects:JSON.stringify(e.effects)}));
-  const b={party:run.party,actor:run.active,hp:m.hp,mp:m.mp,pos:m.pos,effects:m.effects,hpSacrifice:0,aim,enemies:run.enemies,fields:run.fields,log:run.log,turn:run.round};
-  learningApplyEffect(ch,b,s,c,targets.filter(e=>e.hp>0),cells,{blocked:(x,y)=>rdBlocked(run,x,y),occupied:(x,y)=>rdOccupied(run,x,y)});
-  m.hp=b.hp;m.mp=b.mp;m.pos=b.pos;m.effects=b.effects;
-  run.party.forEach((x,i)=>{if(x.hp>before[i].hp)rdLog(run,x.name+'のHP ＋'+(x.hp-before[i].hp));if(JSON.stringify(x.effects)!==before[i].effects)rdLog(run,x.name+'に'+(rdEffects[c.effect]||'効果')+'が発動');});
-  beforeEnemy.forEach(({e,x,y,effects})=>{if(e.hp&&(x!==e.x||y!==e.y||effects!==JSON.stringify(e.effects)))rdLog(run,e.name+'に'+(rdEffects[c.effect]||'効果')+'が発動');});
-  ch.uses[s.core]=(ch.uses[s.core]||0)+1;ch.spellUses[id]=(ch.spellUses[id]||0)+1;
- }
- rdEndAction(run);return true;
+function rdTick(r){
+ for(const e of r.enemies){for(const k of Object.keys(e.effects)){if(--e.effects[k]<=0)delete e.effects[k]}}
+ for(const u of rdParty(r)){for(const k of Object.keys(u.effects)){if(k==='regen'){// Heal next round, not on the turn of casting.
+    if(u.effects.regen.delay!==false){u.effects.regen.delay=false;continue}rdHeal(r,u,u.effects.regen.amount);if(--u.effects.regen.turns<=0)delete u.effects.regen;
+   }else if(k!=='ward'&&--u.effects[k]<=0)delete u.effects[k]}}
+ r.walls=r.walls.filter(w=>w.fixed||--w.turns>0)
 }
-function rdRecover(run,type){
- if(run.phase!=='battle'||run.step!=='move')return false;
- const m=run.party[run.active],ch=m.character;
- if(type==='mp'){if(m.mpRests>=3||m.mp===ch.mp)return false;let n=Math.min(ch.mp-m.mp,Math.round(ch.mp*.2));m.mp+=n;m.mpRests++;rdLog(run,m.name+'：魔力生成 MP ＋'+n);}
- else if(type==='hp'){if(m.hpRests>=3||m.hp===ch.hp)return false;let n=Math.min(ch.hp-m.hp,Math.round(ch.hp*.1));m.hp+=n;m.hpRests++;rdLog(run,m.name+'：休息 HP ＋'+n);}
- else rdLog(run,m.name+'：待機');
- rdEndAction(run);return true;
+function rdEndTurn(r){
+ if(!r.enemies.some(e=>e.hp>0)){rdWin(r);return}
+ rdAllyTurn(r);if(!r.enemies.some(e=>e.hp>0)){rdWin(r);return}
+ for(const e of r.enemies){if(!r.hero.hp)break;rdEnemyTurn(r,e)}
+ if(!r.hero.hp){r.phase='defeat';return}
+ rdTick(r);r.round++;r.step='move';r.selected=null;r.aim=null;r.origin=null;
 }
-function rdEnemyRound(run){
- // Apply the same direct-effect curves, duration semantics, and poison/burn scaling as the original model.
- for(const e of run.enemies){
-  if(!e.hp)continue;
-  for(const k of ['burn','poison'])if(e.effects[k]){const ef=e.effects[k],d=Math.round(k==='burn'&&Number.isFinite(ef.rate)?e.max*ef.rate:(k==='poison'?e.max*.05:8)*ef.q);e.hp=Math.max(0,e.hp-d);rdLog(run,e.name+'：'+rdEffects[k]+' '+d+'ダメージ');if(!e.hp)break;}
- }
- if(rdCheckClear(run))return;
- for(const e of run.enemies){
-  if(!e.hp)continue;
-  let live=run.party.filter(m=>m.hp>0);if(!live.length)break;
-  let target=live.sort((a,b)=>rdDist(e,a.pos)-rdDist(e,b.pos))[0];
-  if(e.effects.freeze){rdLog(run,e.name+'は行動不能');continue;}
-  if(e.warning){
-   const area=e.warning;e.warning=null;rdLog(run,e.name+'の範囲攻撃！');
-   const victims=live.filter(m=>area.some(v=>rdSame(v,m.pos)));
-   for(const m of victims)rdEnemyHit(run,e,m,1.5);
-   if(!victims.length)rdLog(run,'全員が攻撃を回避した。');continue;
-  }
-  if(rdDist(e,target.pos)>e.range||!rdRay(run,e,target.pos)){
-   if(!e.effects.root){
-    const positions=rdMoveRange(run,e,e.move,e).sort((a,b)=>rdDist(a,target.pos)-rdDist(b,target.pos)||a.steps-b.steps);
-    if(positions.length&&rdDist(positions[0],target.pos)<rdDist(e,target.pos)){e.x=positions[0].x;e.y=positions[0].y;}
-   }
-   continue;
-  }
-  if(e.boss&&e.attacks++%2===0){e.warning=rdTiles().filter(v=>rdDist(v,target.pos)<=1);rdLog(run,e.name+'が大技を予告。赤いマスから避難！');continue;}
-  rdEnemyHit(run,e,target,1);
- }
- if(run.party.every(m=>!m.hp)){run.phase='defeat';rdLog(run,'探索終了。再挑戦できます。');return;}
- for(const e of run.enemies){for(const k of Object.keys(e.effects)){
-   const v=e.effects[k];if(['voidWeak','resonance','break','erode'].includes(k)&&v.fresh){delete v.fresh;continue;}
-   if(--v.n<=0)delete e.effects[k];
- }}
- for(const m of run.party){for(const k of Object.keys(m.effects)){if(--m.effects[k].n<=0)delete m.effects[k];}m.acted=false;learningResetAcceleration(m);}
- run.round++;run.active=run.party.findIndex(v=>v.hp>0);
+function rdTrainingOptions(r){
+ const ids=Object.keys(RD_SPELLS).filter(id=>RD_SPELLS[id].el===r.el&&!r.hero.spells.includes(id));
+ const rank=id=>{const s=RD_SPELLS[id],area=['cross','square','line','chain','wall2','wall3','team'].includes(s.shape);return r.hero.aptitude[s.role]+(area?r.hero.talent[1]*.24:r.hero.talent[0]*.16+r.hero.talent[2]*.08)+(r.hero.weapon==='sword'&&s.range===1?13:0)+(r.hero.weapon==='bow'&&s.range>=4?9:0)+(r.ally.job==='bow'&&['root','push'].includes(s.effect)?8:0)};const sorted=ids.slice().sort((a,b)=>rank(b)-rank(a)||a.localeCompare(b));
+ // Always show a weapon enchantment if not already known; two other aptitudes.
+ const coat=sorted.find(id=>RD_SPELLS[id].kind==='coat'),hit=sorted.find(id=>RD_SPELLS[id].kind==='hit'),utility=sorted.find(id=>!['hit','coat'].includes(RD_SPELLS[id].kind));
+ return [...new Set([coat,hit,utility,...sorted].filter(Boolean))].slice(0,3)
 }
-function rdEnemyHit(run,e,m,mult){
- if(e.effects.blind&&Math.random()<Math.min(.8,.3*e.effects.blind.q)){rdLog(run,e.name+'の攻撃が暗闇で失敗');return;}
- let d=Math.round(e.atk*mult*100/Math.max(80,m.character.defense));
- if(m.effects.shield){d=Math.max(0,d-Math.round(m.character.hp*.15*m.effects.shield.q));delete m.effects.shield;}
- m.hp=Math.max(0,m.hp-d);rdLog(run,e.name+'：'+m.name+'に '+d+' ダメージ'+(!m.hp?'・戦闘不能':''));
+function rdWin(r){
+ r.hero.effects={};r.hero.coat=null;r.ally.effects={};
+ if(r.floor===-1){r.phase='join';return}
+ if(r.floor===2){r.clears++;r.phase=r.enhanced?'clear':'enhance';return}
+ if(r.replay){r.phase='stairs';return}
+ r.hero.level++;r.trainingRound=r.floor+1;r.training=rdTrainingOptions(r);r.phase='training';
 }
-function rdCheckClear(run){
- if(run.enemies.some(e=>e.hp>0))return false;
- rdLog(run,'階層クリア！');
- if(run.floor===2){
-  run.phase='clear';run.clears++;
-  if(run.clears===1)for(const m of run.party){
-   const c=m.character;grantExperience(c,100,learningRandom(rdHash(c.seed,2)));
-   const old=new Set(c.learning.spells.map(s=>s.core)),pool=c.learning.active.filter(id=>id!=='space'&&!old.has(id));
-   const r=learningRandom(rdHash(c.seed,934)),ordered=pool.sort((a,b)=>learningMean(c.learning.talents[b])-learningMean(c.learning.talents[a]));
-   for(let id of ordered){try{let s=rdPickInitial(c,id,null,r,2);c.learning.spells.push(s);break}catch{}}
-   c.learning.processedLevel=c.level;
-  }
-  return true;
- }
- run.phase=run.floor===1&&!run.tuned?'workshop':'stairs';return true;
+function rdLearn(r,id){
+ if(r.phase!=='training'||!r.training.includes(id)||r.hero.spells.includes(id))return false;r.hero.spells.push(id);r.hero.mastery[id]=0;r.lastLearned=id;r.phase='stairs';return true
 }
-function rdContinue(run){
- if(run.phase==='reveal')rdStartFloor(run,0);
- else if(run.phase==='stairs'||run.phase==='workshop'){if(run.floor===1)run.tuned=true;rdStartFloor(run,run.floor+1);}
- else if(run.phase==='defeat'||run.phase==='clear'){for(const m of run.party){m.hp=m.character.hp;m.mp=m.character.mp;}rdStartFloor(run,0);}
+function rdEnhance(r,id,goal){
+ if(r.phase!=='enhance'||!r.hero.spells.includes(id)||!['damage','mp','range'].includes(goal))return false;
+ const p=rdPerf(r,id);if(goal==='damage'&&!p.damage&&!p.amount||goal==='range'&&(!p.range||p.range>=6))return false;
+ r.hero.improved[id]={[goal]:1};r.enhanced=true;r.phase='clear';return true
 }
-function rdTuneOptions(ch,id){
- const base=ch.learning.spells.find(s=>s.id===id);if(!base)return [];
- const before=rdPerf(ch,learningEffectiveSpell(ch.learning,id));
- const fields=learningTuneFields(base),out=[];
- for(const goal of ['strength','efficiency','range','area']){
-  if(!fields.includes(goal))continue;
-  let candidates=[];
-  for(const from of fields.filter(x=>x!==goal)){
-   for(let n=1;n<=Math.min(3,Math.floor(base.budget*.3));n++){
-    const patch={delta:{[goal]:n,[from]:-n}};
-    try{const s=learningTunePreview(base,patch),c=rdPerf(ch,s);if(c.mp>ch.mp)continue;
-    const improvement=goal==='strength'?c.damage-before.damage:goal==='efficiency'?before.mp-c.mp:goal==='range'?c.range-before.range:c.tiles-before.tiles;
-    if(improvement>0)candidates.push({goal,patch,s,c,improvement});}catch{}
-   }
-  }
-  if(goal==='area'&&base.form!=='basic')for(const shape of learningShape[base.form]||[])try{const patch={shape,delta:{}},s=learningTunePreview(base,patch),c=rdPerf(ch,s);if(c.tiles>before.tiles&&c.mp<=ch.mp)candidates.push({goal,patch,s,c,improvement:c.tiles-before.tiles});}catch{}
-  if(candidates.length){candidates.sort((a,b)=>b.improvement-a.improvement||a.c.mp-b.c.mp);out.push(candidates[0]);}
- }
- return out;
+function rdContinue(r){
+ if(r.phase==='reveal')r.phase='weapon';
+ else if(r.phase==='weapon')r.phase='rival';
+ else if(r.phase==='rival')rdStartFloor(r,-1);
+ else if(r.phase==='join')rdStartFloor(r,0);
+ else if(r.phase==='stairs')rdStartFloor(r,r.floor+1);
+ else if(r.phase==='defeat')rdStartFloor(r,r.floor);
+ else if(r.phase==='clear'){r.replay=true;rdStartFloor(r,0)}
 }
-function rdTune(run,id,patch){if(run.phase!=='workshop')return false;try{learningTuneSave(run.party[0].character.learning,id,patch);run.tuned=true;rdLog(run,'固有魔法を改良した。');rdContinue(run);return true;}catch{return false;}}

@@ -1,92 +1,104 @@
-const app=document.getElementById('app');let run=null,notice='';
-try{const saved=JSON.parse(localStorage.getItem(RD_KEY)||'null');if(saved?.version===RD_VERSION&&Array.isArray(saved.party)&&saved.party.length===2)run=saved;}catch{}
-function storeRun(){if(run)try{localStorage.setItem(RD_KEY,JSON.stringify(run));}catch{notice='端末の保存領域が使用できません。画面を閉じると進捗が失われる可能性があります。';}}
-const escapeHtml=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const fmt=n=>Math.round(n);
-function btn(label,action,cls='',attr=''){return '<button class="btn '+cls+'" data-action="'+action+'" '+attr+'>'+label+'</button>'}
-function header(){return '<div class="top"><span class="brand">Giftale</span><span class="badge">序盤再設計・テスト版</span></div>'}
-function footer(){return '<div class="footer small">この端末内の独立セーブです。既存Giftaleのデータには接続しません。'+(run?'<div style="margin-top:8px">'+btn('テストデータを初期化','reset','subtle')+'</div>':'')+'</div>'}
-function spellBlock(ch,s){
- const c=rdPerf(ch,s),a=rdDef(s.core),color=rdColors[s.core]||'#b4c9dd';
- return '<div style="--accent:'+color+'"><div class="row"><div class="spell-icon">'+a.icon+'</div><div><div class="spelltitle">'+rdSpellLabel(s)+'</div><div class="small">'+a.name+'属性・'+rdShapes[s.shape]+'</div></div></div><div class="spellnumbers"><span>威力 <strong>'+c.damage+'</strong></span><span>MP <strong>'+c.mp+'</strong></span><span>射程 <strong>'+(s.form==='emission'?'直進'+(2+c.stage):c.range)+'</strong></span><span>範囲 <strong>'+c.tiles+'</strong></span></div><div class="spell-effect">'+rdEffectLabel(c,ch)+'</div></div>';
+const app=document.getElementById('app');let run=null,notice='',testElement='',enhanceId=null;
+try{const s=JSON.parse(localStorage.getItem(RD_KEY)||'null');if(s?.version===RD_VERSION&&s.hero&&s.ally)run=s}catch{}
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function save(){if(run)try{localStorage.setItem(RD_KEY,JSON.stringify(run))}catch{notice='端末の保存領域に書き込めません。'}}
+function btn(label,action,cls='',attr=''){return '<button type="button" class="btn '+cls+'" data-action="'+action+'" '+attr+'>'+label+'</button>'}
+function header(){return '<header class="top"><span class="brand">Giftale</span><span class="badge">属性鍛錬・検証版 v2</span></header>'}
+function footer(){return '<footer class="footer small">独立した端末内セーブ・本番データには接続しません。'+(run?'<div>'+btn('新しい検証を始める','reset','subtle')+'</div>':'')+'</footer>'}
+function elementBadge(el){const e=RD_ELEMENTS[el];return '<span class="element-tag" style="--accent:'+e.color+'">'+e.icon+' '+e.name+'属性</span>'}
+function effectSummary(u){let names={root:'拘束',paralyze:'麻痺',haste:'雷装',windwalk:'追い風',guard:'岩装',ward:'防御',regen:'再生'};return Object.keys(u.effects).filter(k=>names[k]).map(k=>names[k]).join('・')}
+function spellBlock(id,detail=true){
+ const s=rdPerf(run,id),base=RD_SPELLS[id],el=base?RD_ELEMENTS[base.el]:null;
+ let numbers=s.kind==='coat'?'<span>追加威力 <strong>+'+s.damage+'</strong></span><span>MP <strong>'+s.mp+'</strong></span><span>持続 <strong>3回</strong></span>':(s.damage?'<span>威力 <strong>'+s.damage+'</strong></span>':'')+'<span>MP <strong>'+s.mp+'</strong></span>'+(s.range?'<span>射程 <strong>'+s.range+'</strong></span>':'')+'<span>'+RD_SHAPES[s.shape]+'</span>';
+ return '<div class="spell-block" style="--accent:'+(el?.color||'#d7b981')+'"><div class="row"><span class="spell-icon">'+(el?.icon||RD_WEAPONS[run.hero.weapon].icon)+'</span><div><div class="spelltitle">'+esc(s.name)+'</div><div class="small">'+(s.kind==='coat'?'武器付与':base?RD_ROLES[s.role]+'魔法':'武器攻撃')+'</div></div></div><div class="spellnumbers">'+numbers+'</div>'+(detail?'<p class="spell-effect">'+esc(s.desc)+'</p>':'')+'</div>';
 }
-function profile(m){
- const ch=m.character,s=rdSpells(ch)[0],t=ch.learning.talents[s.core];
- return '<article class="card"><div class="unit-intro"><div class="unitname">'+escapeHtml(m.name)+' <span class="small">Lv.'+ch.level+'</span></div><div class="small">'+['バランス型','個性型','特化型','極端型'][ch.growthTier]+'</div></div>'+spellBlock(ch,s)+'<div class="statgrid">'+[['HP',ch.hp],['MP',ch.mp],['魔力',ch.power],['防御',ch.defense]].map(([k,v])=>'<div>'+k+'<b>'+v+'</b></div>').join('')+'</div><details style="margin-top:10px"><summary class="small">'+rdDef(s.core).name+'への才能</summary>'+['効果強度','空間展開','射程','消費効率'].map((k,i)=>'<div class="statline"><span>'+k+'</span><strong>'+t[i]+'</strong></div>').join('')+'</details></article>'
+function weaponPicker(){return '<div class="weapon-grid">'+Object.entries(RD_WEAPONS).map(([id,w])=>'<button class="weapon-choice '+(run.hero.weapon===id?'selected':'')+'" data-action="weapon" data-id="'+id+'"><span class="bigicon">'+w.icon+'</span><b>'+w.name+'</b><div>威力 '+Math.round(w.damage*run.hero.power/100)+' ・射程 '+w.range+'</div><span class="small">'+w.desc+'</span>'+(run.hero.weapon===id?'<span class="picked">装備中</span>':'')+'</button>').join('')+'</div>'}
+function rivalScene(returning=false){
+ const e=RD_ELEMENTS[run.rival],r=RD_RIVALS[run.rival],hero=RD_ELEMENTS[run.el];
+ return '<section class="rival-scene" style="--accent:'+e.color+'"><div class="small">'+(returning?'洞窟から帰還した街':'街外れ')+'</div><div class="rival-stage '+(returning?'still':'')+'"><div class="mage-pawn">'+e.icon+'<span>🧙</span></div><div class="magic-trail">✦ ✧ ✦</div><div class="enemy-pawn">'+(returning?'✧':'👹')+'</div></div><div class="rival-title"><h1>'+r.name+'</h1>'+elementBadge(run.rival)+'</div><p class="dialogue">「'+esc(returning?r.return:r.line)+'」</p><p class="rival-caption">'+esc(returning?'ライバルが新しい魔法「'+r.learn+'」を習得した。':r.show)+'</p></section>'+(returning?'':'<div class="card compact"><div class="row">'+elementBadge(run.el)+'<span class="small">あなたの力は '+hero.theme+'。</span></div><p class="steptext">別の魔物が現れた。あなたの魔法を試そう。</p></div>');
+}
+function intro(){return '<section class="intro"><div class="sigil">✧</div><h1>Giftale</h1><h2>授かった力を、自分の戦い方に。</h2><p>ごくまれに魔法に目覚める者がいる。<br>その力をどう使うかは、あなた次第。</p><div class="actions">'+btn('冒険を始める（男）','start','primary','data-gender="男"')+btn('冒険を始める（女）','start','primary','data-gender="女"')+'</div><details class="test-options" '+(testElement?'open':'')+'><summary>検証用：覚醒属性を指定する</summary><p class="small">通常はランダムに決定します。全属性の試遊用です。</p><div class="element-picker">'+Object.entries(RD_ELEMENTS).map(([id,e])=>btn(e.icon+' '+e.name,'test',testElement===id?'selected-option':'subtle','data-id="'+id+'"')).join('')+btn('ランダム','test',!testElement?'selected-option':'subtle','data-id=""')+'</div></details></section>'}
+function reveal(){
+ const h=run.hero,e=RD_ELEMENTS[run.el],labels=['威力','範囲','射程','MP効率'],best=h.talent.indexOf(Math.max(...h.talent)),ap=Object.entries(h.aptitude).sort((a,b)=>b[1]-a[1])[0][0];
+ return '<section class="awakening" style="--accent:'+e.color+'"><div class="sigil element-sigil">'+e.icon+'</div><h1>あなたは'+e.name+'の力に目覚めた</h1><p>'+e.intro+'</p><div class="trait-pills"><span>'+labels[best]+'が得意</span><span>'+RD_ROLES[ap]+'の応用才能</span></div></section><div class="card">'+spellBlock(h.spells[0])+'<div class="statgrid four">'+[['HP',h.maxHp],['MP',h.maxMp],['魔力',h.power],['防御',h.defense]].map(([k,v])=>'<div>'+k+'<b>'+v+'</b></div>').join('')+'</div><details class="talents"><summary>才能の詳細</summary>'+labels.map((k,i)=>'<div class="statline"><span>'+k+'</span><b>'+h.talent[i]+'</b></div>').join('')+Object.entries(h.aptitude).map(([k,v])=>'<div class="statline"><span>'+RD_ROLES[k]+'応用</span><b>'+v+'</b></div>').join('')+'</details></div>'+btn('武器を選ぶ','continue','primary full');
+}
+function join(){const a=run.ally,j=RD_JOBS[a.job];return '<section class="card"><div class="join-portrait">'+j.icon+'</div><h1 class="heading center">'+esc(a.name)+' が仲間になった</h1><p class="dialogue">「魔法使いと組むのは初めてだ。よろしく！」</p><div class="row between"><b>'+j.name+'</b><span class="badge">自動操作</span></div><p>'+j.desc+'</p><div class="spellnumbers"><span>HP <strong>'+a.maxHp+'</strong></span><span>威力 <strong>'+a.damage+'</strong></span><span>射程 <strong>'+j.range+'</strong></span></div></section><div class="card"><h2 class="heading">洞窟へ向かう準備</h2><p class="steptext">あなたが行動した後、仲間が自動で移動・攻撃します。武器は階層の間で変更できます。</p>'+weaponPicker()+'</div>'+btn('洞窟1Fへ','continue','primary full')}
+function training(){
+ return '<h1 class="heading">Lv.'+run.hero.level+'　新しい魔法の鍛錬</h1><p class="note">才能によって提示される鍛錬が異なります。今の仲間や武器との組み合わせを考えて、魔法を1つ習得しましょう。</p><div class="card compact"><div class="row between"><b>'+esc(run.ally.name)+'・'+RD_JOBS[run.ally.job].name+'</b><b>'+RD_WEAPONS[run.hero.weapon].icon+' '+RD_WEAPONS[run.hero.weapon].name+'</b></div><p class="small">習得済み：'+run.hero.spells.map(id=>esc(RD_SPELLS[id].name)).join('、')+'</p></div>'+run.training.map(id=>{const s=RD_SPELLS[id],t=run.hero.aptitude[s.role],label=t>=85?'非常に得意':t>=65?'得意':t>=45?'普通':'苦手';return '<button class="training-choice" data-action="learn" data-id="'+id+'"><div class="row between"><b>'+ (s.kind==='coat'?'武器付与':RD_ROLES[s.role])+'の鍛錬</b><span class="apt '+(t>=65?'good':'')+'">'+label+'</span></div>'+spellBlock(id)+'</button>'}).join('')+'<p class="small">選ばなかった鍛錬は次のレベルアップ候補になります。</p>';
+}
+function stairs(){return '<div class="card"><h1 class="heading">'+(run.floor+1)+'F クリア</h1>'+(run.lastLearned?'<p class="success-line">習得：'+esc(RD_SPELLS[run.lastLearned].name)+'</p>':'')+'<p>次の階層に進むとHP・MPが全回復します。</p><h2 class="heading">魔法書</h2>'+run.hero.spells.map(id=>'<div class="book-entry">'+spellBlock(id,false)+'</div>').join('')+'</div><div class="card"><h2 class="heading">武器の持ち替え</h2>'+weaponPicker()+'</div>'+btn(run.floor===1?'3F・ボスへ':'次の階層へ','continue','primary full')}
+function enhance(){
+ if(!enhanceId||!run.hero.spells.includes(enhanceId))enhanceId=run.hero.spells[0];
+ const s=rdPerf(run,enhanceId),opts=[['damage','威力・効果強化',s.damage||s.amount],['mp','燃費改善',s.mp],['range','射程延長',s.range]].filter(([k,_,a])=>k==='damage'?a>0:k==='range'?a>0&&a<6:true).map(([k,label,a])=>{const old=run.hero.improved[enhanceId];run.hero.improved[enhanceId]={[k]:1};const after=rdPerf(run,enhanceId);if(old)run.hero.improved[enhanceId]=old;else delete run.hero.improved[enhanceId];return [k,label,a,k==='damage'?after.damage||after.amount:after[k]]});
+ return '<div class="card center"><div class="clear-mark">✧</div><h1 class="heading">最初の洞窟をクリア！</h1><p>魔法を使いこなし、力が成長した。<br>習得済みの魔法を1つ強化できます。</p></div><div class="card"><h2 class="heading">強化する魔法</h2><div class="tabs">'+run.hero.spells.map(id=>btn(RD_SPELLS[id].name,'enhance-select',id===enhanceId?'selected-option':'subtle','data-id="'+id+'"')).join('')+'</div>'+spellBlock(enhanceId)+'<div class="strength-options">'+opts.map(([k,label,a,b])=>btn(label+'　'+a+' → <strong>'+Math.round(b)+'</strong>','enhance','full','data-goal="'+k+'"')).join('')+'</div><p class="small">強化は性能の純粋な向上です。今回は改良・再配分は解放しません。</p></div>'
+}
+function clear(){const s=run.stats;return '<div class="card center"><div class="clear-mark">✧</div><h1 class="heading">洞窟踏破</h1><p>あなたの'+RD_ELEMENTS[run.el].name+'の魔法は、少しずつあなた自身の戦い方になってきた。</p></div>'+rivalScene(true)+'<div class="card"><h2 class="heading">冒険の記録</h2><div class="statgrid">'+[['主人公のダメージ',s.damage],['武器攻撃ダメージ',s.weaponDamage],['仲間のダメージ',s.allyDamage],['武器付与攻撃回数',s.enchantedHits],['妨害・位置操作',s.control],['HP回復量',s.healing]].map(([k,v])=>'<div>'+k+'<b>'+v+'</b></div>').join('')+'</div></div><div class="card"><h2 class="heading">あなたの魔法書</h2>'+run.hero.spells.map(id=>'<div class="book-entry">'+spellBlock(id)+((run.hero.mastery[id]||0)?'<div class="small">使用回数 '+run.hero.mastery[id]+'</div>':'')+'</div>').join('')+'</div><div class="card"><h2 class="heading">もう一度試す</h2><p class="small">習得・強化した魔法を使って洞窟を再挑戦できます。</p>'+weaponPicker()+'</div>'+btn('同じ才能で再挑戦','continue','primary full')+'<p class="note">プロトタイプはここまでです。別属性は下の新しい検証から体験可能。</p>'}
+function renderBattle(){
+ const h=run.hero,moving=run.step==='move',id=run.selected||'weapon',aim=run.aim,selected=rdPerf(run,id),moves=moving?rdMoves(run,h,rdHeroMoves(run)):[],targets=!moving&&aim?rdPreview(run,id,aim):{cells:[],targets:[],allies:[],valid:false},legal=!moving?rdTiles().filter(v=>rdPreview(run,id,v).valid):[],warnings=rdWarnings(run),plan=rdAllyPlan(run);
+ const party=rdParty(run).map(u=>'<div class="partybtn '+(u.id==='hero'?'active':'')+'"><div class="row between"><span class="who">'+(u.id==='hero'?RD_ELEMENTS[run.el].icon:RD_JOBS[u.job].icon)+' '+esc(u.name)+'</span><span class="small">'+(u.id==='hero'?'Lv.'+h.level:'自動')+'</span></div><div class="statline"><span>HP</span><span>'+u.hp+'/'+u.maxHp+'</span></div><div class="bar hp"><i style="width:'+100*u.hp/u.maxHp+'%"></i></div>'+(u.id==='hero'?'<div class="statline"><span>MP</span><span>'+h.mp+'/'+h.maxMp+'</span></div><div class="bar mp"><i style="width:'+100*h.mp/h.maxMp+'%"></i></div><div class="small">'+RD_WEAPONS[h.weapon].icon+' '+RD_WEAPONS[h.weapon].name+(h.coat?' • '+esc(h.coat.name)+' 残り'+h.coat.hits+'回':'')+'</div>':'<div class="small">'+RD_JOBS[u.job].name+' • 威力 '+u.damage+'</div>')+'<div class="effects">'+esc(effectSummary(u))+'</div></div>').join('');
+ const grid=rdTiles().map(v=>{
+   const u=rdParty(run).find(p=>p.hp>0&&rdSame(p.pos,v)),e=run.enemies.find(e=>e.hp>0&&rdSame(e.pos,v)),wall=rdTerrain(run,v.x,v.y),fx=run.last?.find(x=>rdSame(x,v));
+   const cls=['tile',wall?'wall':'',wall&&!wall.fixed?'magicwall '+wall.element:'',moves.some(p=>rdSame(p,v))?'move':'',legal.some(p=>rdSame(p,v))?'aimable':'',warnings.some(p=>rdSame(p,v))?'warning':'',targets.cells.some(p=>rdSame(p,v))?'affected':'',aim&&rdSame(aim,v)?'cursor':'',u?'ally':'',e?'enemy':''].join(' ');
+   let content='',label=(v.x+1)+'列 '+(v.y+1)+'行';
+   if(u){content='<span class="pawn">'+(u.id==='hero'?(h.gender==='女'?'🧙‍♀️':'🧙‍♂️'):RD_JOBS[u.job].icon)+'</span><span class="minihp">'+(u.id==='hero'?'自分':esc(u.name.slice(0,4)))+'</span>';if(u.id==='hero'&&h.coat)content+='<span class="coat-mark">'+RD_ELEMENTS[run.el].icon+'</span>';label+=' '+u.name+' HP '+u.hp}
+   if(e){content='<span class="pawn">'+rdEnemyIcon(e)+'</span><span class="minihp">'+e.hp+'</span>'+(e.effects.root||e.effects.paralyze?'<span class="effect-mark">'+(e.effects.root?'拘':'麻')+'</span>':'');label+=' '+e.name+' HP '+e.hp;if(e.effects.root)label+=' 拘束';if(e.effects.paralyze)label+=' 麻痺'}
+   if(wall){content='<span class="pawn">'+(wall.fixed?'⬛':wall.element==='plant'?'🌳':'🪨')+'</span>'+(!wall.fixed?'<span class="minihp">'+wall.hp+'</span>':'');label+=' 壁'}
+   if(fx)content+='<span class="impact '+fx.kind+'">'+esc(fx.value)+'</span>';
+   if(moves.some(p=>rdSame(p,v)))label+=' 移動可能';if(legal.some(p=>rdSame(p,v)))label+=' 対象指定可能';
+   return '<button class="'+cls+'" aria-label="'+esc(label)+'" data-action="cell" data-x="'+v.x+'" data-y="'+v.y+'">'+content+'</button>';
+ }).join('');
+ let cmd='';
+ if(moving){cmd='<div class="cmdtitle">移動先を選ぶ</div><p class="steptext">緑のマスをタップ（最大'+rdHeroMoves(run)+'マス）。その後、1回行動できます。</p>'+btn('その場で行動','stay','primary full')}
+ else {
+  const spells=['weapon',...h.spells].map(k=>{const s=rdPerf(run,k),isCoat=s.kind==='coat';return '<button class="spellbtn '+(k===id?'selected':'')+'" data-action="spell" data-id="'+k+'" '+(s.mp>h.mp?'disabled':'')+'><span class="label">'+(k==='weapon'?RD_WEAPONS[h.weapon].icon:RD_ELEMENTS[run.el].icon)+' '+esc(s.name)+'</span><small>'+(isCoat?'付与 +'+s.damage:s.damage?'威力 '+s.damage:'支援')+(s.bonus?' +'+s.bonus:'')+'　MP '+s.mp+'<br>'+(s.range?'射程 '+s.range+'・':'')+RD_SHAPES[s.shape]+'</small></button>'}).join('');
+  let prompt=targets.valid?(targets.targets.length?targets.targets.map(e=>esc(e.name)+' HP '+e.hp).join('、'):selected.kind==='coat'?'自身の'+RD_WEAPONS[h.weapon].name+'に付与':selected.kind==='wall'?targets.cells.length+'マスに壁を生成':targets.allies.length+'人に効果'):['coat','buff'].includes(selected.kind)&&!selected.range?'自分のマスをタップ':'青いマスから対象を選択';
+  cmd='<div class="cmdtitle">行動を選ぶ</div><div class="spelllist">'+spells+'</div><div class="targetdetail">'+prompt+'<p class="small">'+esc(selected.desc)+'</p></div>'+btn(selected.kind==='weapon'?'攻撃する':selected.kind==='coat'?'魔力を付与する':'発動する','cast','primary full',targets.valid?'':'disabled')+'<div class="actions">'+btn('MP集中 +24','recover','',h.mp===h.maxMp?'disabled':'')+btn('防御して待機','wait','subtle')+btn('移動を戻す','undo','subtle')+'</div>';
+ }
+ let title=run.floor<0?'街外れ・初めての戦闘':'草原の洞窟 '+(run.floor+1)+'F';
+ return '<div class="battle-head"><h1>'+title+'</h1><span class="badge">ROUND '+run.round+'</span></div><div class="party '+(!run.joined?'solo':'')+'">'+party+'</div><div class="battle-layout"><section class="card board-card"><div class="board" role="group" aria-label="戦闘グリッド">'+grid+'</div><div class="legend">'+(moving?'<span style="--cl:#73af91">移動可能</span>':'<span style="--cl:#77b4eb">対象指定</span><span style="--cl:#fcd477">効果範囲</span>')+'<span style="--cl:#ff8e8a">危険範囲</span></div><div class="enemy-list">'+run.enemies.filter(e=>e.hp>0).map(e=>'<span>'+rdEnemyIcon(e)+' '+esc(e.name)+' '+e.hp+'/'+e.maxHp+(e.kind==='ranged'?' 遠距離':'')+'</span>').join('')+'</div></section><section class="card command">'+cmd+(run.joined&&plan?'<div class="ally-intent"><b>'+esc(run.ally.name)+'の行動予定（自動）</b><div>'+(plan.targets.length?plan.targets.map(e=>esc(e.name)).join('・')+'を攻撃':'攻撃できる位置へ移動')+'</div><span class="small">主人公の行動後に再判断</span></div>':'')+'<div class="log" aria-label="戦闘ログ">'+run.log.slice(0,12).map(l=>'<div>'+esc(l)+'</div>').join('')+'</div></section></div>';
 }
 function render(){
- if(!run){app.innerHTML='<div class="shell">'+header()+'<section class="intro"><div class="sigil">✧</div><h1>Giftale</h1><h2>自分の才能を見つける旅</h2><p>あなたは魔法の才能を授かった冒険者。<br>どんな魔法が目覚めるのかは、まだ分からない。</p><div class="actions">'+btn('男の冒険者','start','primary','data-gender="男"')+btn('女の冒険者','start','primary','data-gender="女"')+'</div><div class="small">一度決まった才能は、このテストデータに保存されます。</div></section>'+footer()+'</div>';return;}
  let body='';
- if(run.phase==='reveal'){
-  body='<h1 class="heading">あなたの才能が目覚めた</h1><p class="note">洞窟の入口で、相性の良い才能を持つ冒険者 '+escapeHtml(run.party[1].name)+' と出会った。二人の魔法を生かして最初の探索に向かおう。</p><div class="split">'+run.party.map(profile).join('')+'</div>'+btn('二人で洞窟へ','continue','primary full');
- }else if(run.phase==='battle')body=renderBattle();
- else if(run.phase==='stairs')body='<div class="card"><h1 class="heading">'+(run.floor+1)+'F クリア！</h1><p class="steptext">二人の魔法を組み合わせて魔物を倒した。HP・MPは次の階層に引き継がれます。</p>'+run.party.map(m=>'<div class="statline"><b>'+escapeHtml(m.name)+'</b><span>HP '+m.hp+'/'+m.character.hp+'　MP '+m.mp+'/'+m.character.mp+'</span></div>').join('')+'</div>'+btn('次の階層へ','continue','primary full');
- else if(run.phase==='workshop')body=renderWorkshop();
- else if(run.phase==='clear'){
-  body='<div class="card" style="text-align:center"><div class="sigil" style="width:80px;margin-top:14px">✧</div><h1 class="heading">草原の洞窟 クリア！</h1><p class="steptext">二人は新たな魔法の才能に目覚めた。</p><p class="small">Lv.'+run.party[0].character.level+'　探索クリア '+run.clears+'回</p></div>'+run.party.map(m=>'<div class="card"><div class="unitname">'+escapeHtml(m.name)+' の魔法書</div>'+rdSpells(m.character).map(s=>'<div style="margin-top:12px;padding-top:10px;border-top:1px solid var(--line)">'+spellBlock(m.character,s)+'</div>').join('')+'</div>').join('')+'<div class="note">この再設計プレビューは最初のダンジョンまで。習得した新魔法を持って、同じダンジョンを再挑戦できます。</div>'+btn('新しい魔法で再挑戦','continue','primary full');
- }else if(run.phase==='defeat')body='<div class="card"><h1 class="heading">探索終了</h1><p>HP・MPを全回復して、同じ才能で挑み直そう。</p></div>'+btn('再挑戦する','continue','primary full');
- app.innerHTML='<div class="shell">'+header()+(notice?'<p class="alert">'+escapeHtml(notice)+'</p>':'')+body+footer()+'</div>';
-}
-function renderBattle(){
- const m=run.party[run.active],ch=m.character,spells=rdSpells(ch),moving=run.step==='move',selected=run.selected;
- const moves=moving?rdMoveRange(run,m.pos,2,m):[];
- const aimed=!moving&&run.aim?rdPreview(run,m,selected,run.aim):{cells:[],c:null};
- const aimable=!moving?rdTiles().filter(v=>rdPreview(run,m,selected,v).cells.length):[];
- const warnings=run.enemies.flatMap(e=>e.warning||[]);
- const party=run.party.map((p,i)=>'<button class="partybtn '+(i===run.active?'active ':'')+(p.acted||!p.hp?'acted':'')+'" data-action="switch" data-i="'+i+'" '+(!moving||p.acted||!p.hp?'disabled':'')+'><div class="row between"><span class="who">'+(i?'✦ ':'◆ ')+escapeHtml(p.name)+'</span><span class="small">'+(!p.hp?'戦闘不能':p.acted?'行動済み':i===run.active?'操作中':'')+'</span></div><div class="statline"><span>HP</span><span>'+p.hp+'/'+p.character.hp+'</span></div><div class="bar hp"><i style="width:'+100*p.hp/p.character.hp+'%"></i></div><div class="statline"><span>MP</span><span>'+p.mp+'/'+p.character.mp+'</span></div><div class="bar mp"><i style="width:'+100*p.mp/p.character.mp+'%"></i></div><div class="effects">'+Object.keys(p.effects).map(k=>rdEffects[k]||k).join(' / ')+'</div></button>').join('');
- const grid=rdTiles().map(v=>{
-  const ally=run.party.findIndex(p=>p.hp>0&&rdSame(v,p.pos)),enemy=run.enemies.find(e=>e.hp>0&&rdSame(v,e));
-  const cls=['tile',rdBlocked(run,v.x,v.y)?'wall':'',moves.some(x=>rdSame(x,v))?'move':'',aimable.some(x=>rdSame(x,v))?'aimable':'',warnings.some(x=>rdSame(x,v))?'warning':'',aimed.cells.some(x=>rdSame(x,v))?'affected':'',run.aim&&rdSame(v,run.aim)?'cursor':'',ally>=0?'ally':'',enemy?'enemy':''].join(' ');
-  let mark='',content='',label=(v.x+1)+'列 '+(v.y+1)+'行';
-  if(enemy){let known=selected&&selected!=='basic'?enemy.seen[rdSpell(ch,selected)?.core]:null;mark=!moving&&selected!=='basic'&&aimed.cells.some(x=>rdSame(x,v))?'<span class="mark">'+(known==null?'???':known+'%')+'</span>':'';content='<span class="pawn">'+(enemy.boss?'🗿':enemy.name.includes('ゴブリン')?'👹':enemy.name.includes('石')?'🪨':'🟢')+'</span><span class="minihp">'+enemy.hp+'</span>';label+=' '+enemy.name+' HP '+enemy.hp;if(Object.keys(enemy.effects).length)content+='<span class="dot"></span>';}
-  if(ally>=0){content='<span class="pawn">'+(ally===0?(run.gender==='女'?'🧙‍♀️':'🧙‍♂️'):(run.party[ally].gender==='女'?'🧝‍♀️':'🧝‍♂️'))+'</span><span class="minihp">'+escapeHtml(ally?'仲間':'自分')+'</span>';label+=' '+run.party[ally].name;}
-  if(moves.some(x=>rdSame(x,v)))label+=' 移動可能';
-  if(aimable.some(x=>rdSame(x,v)))label+=' 指定可能';
-  return '<button class="'+cls+'" aria-label="'+escapeHtml(label)+'" data-action="cell" data-x="'+v.x+'" data-y="'+v.y+'">'+mark+content+'</button>';
- }).join('');
- let commands='';
- if(moving){
-  commands='<div class="cmdtitle">移動先を選択</div><p class="steptext">緑のマスをタップ。最大2マス移動後、魔法を発動できます。</p>'+btn('その場で行動','stay','primary full')+'<div class="actions">'+btn('魔力生成 +'+Math.round(ch.mp*.2)+' MP','mana','',m.mpRests>=3||m.mp===ch.mp?'disabled':'')+btn('休息 +'+Math.round(ch.hp*.1)+' HP','rest','',m.hpRests>=3||m.hp===ch.hp?'disabled':'')+btn('待機','wait','subtle')+'</div><div class="small">魔力生成 '+m.mpRests+'/3　休息 '+m.hpRests+'/3（各階層）</div>';
- }else{
-  const cards=spells.map(s=>{const c=rdPerf(ch,s),a=rdDef(s.core);return '<button class="spellbtn '+(selected===s.id?'selected':'')+'" data-action="spell" data-id="'+s.id+'" '+(c.mp>m.mp?'disabled':'')+'><span class="label" style="color:'+rdColors[s.core]+'">'+a.icon+' '+rdSpellLabel(s)+'</span><small>威力 '+c.damage+'　MP '+c.mp+'<br>'+rdShapes[s.shape]+'・'+(s.form==='emission'?'到達 '+(2+c.stage):'射程 '+c.range)+'</small></button>';}).join('')+'<button class="spellbtn '+(selected==='basic'?'selected':'')+'" data-action="spell" data-id="basic"><span class="label">✦ 魔力弾</span><small>威力 '+rdBasicDamage(ch)+'　MP 0<br>単点・射程 2</small></button>';
-  let target='青のマスをタップして狙いを決める',can=aimed.cells.length&&aimed.c?.mp<=m.mp;
-  if(aimed.cells.length){const hits=run.enemies.filter(e=>e.hp>0&&aimed.cells.some(v=>rdSame(e,v)));target=hits.length?hits.map(e=>escapeHtml(e.name)+'（HP '+e.hp+'）').join('、'):'味方への効果';}
-  if(selected!=='basic'){const s=rdSpell(ch,selected);if(s){let c=rdPerf(ch,s);target+='<br><span class="spell-effect">'+rdEffectLabel(c,ch)+'</span>';}}
-  commands='<div class="cmdtitle">魔法を選択・発動</div><div class="spelllist">'+cards+'</div><div class="targetdetail">'+target+'</div>'+btn('発動する','cast','primary full',can?'':'disabled')+'<div class="actions">'+btn('移動をやり直す','cancel','subtle')+'</div>';
+ if(!run)body=intro();
+ else switch(run.phase){
+  case 'reveal':body=reveal();break;
+  case 'weapon':body='<h1 class="heading">携行武器を選ぶ</h1><p class="note">魔法以外にMPを消費しない武器攻撃を使えます。鍛錬で武器に魔力を纏わせることもできます。</p>'+weaponPicker()+btn('街外れへ','continue','primary full');break;
+  case 'rival':body=rivalScene()+btn('自分の力で戦う','continue','primary full');break;
+  case 'battle':body=renderBattle();break;
+  case 'join':body=join();break;
+  case 'training':body=training();break;
+  case 'stairs':body=stairs();break;
+  case 'enhance':body=enhance();break;
+  case 'clear':body=clear();break;
+  case 'defeat':body='<section class="card"><h1 class="heading">戦闘不能</h1><p>同じ才能と魔法で再挑戦できます。HP・MPは全回復します。</p>'+weaponPicker()+'</section>'+btn('再挑戦する','continue','primary full');break;
  }
- return '<div class="battle-head"><h1>草原の洞窟 '+(run.floor+1)+'F</h1><span class="badge">ROUND '+run.round+'</span></div><div class="party">'+party+'</div><div class="battle-layout"><div class="card" style="padding:10px;margin-bottom:0"><div class="board" role="group" aria-label="戦闘グリッド">'+grid+'</div><div class="legend">'+(moving?'<span style="--cl:#73af91">移動範囲</span>':'<span style="--cl:#77b4eb">指定可能</span><span style="--cl:#fcd477">効果範囲</span>')+'<span style="--cl:#ff8e8a">攻撃予告</span></div></div><section class="card command">'+commands+'<div class="log" aria-label="戦闘ログ">'+run.log.slice(0,18).map(l=>'<div>'+escapeHtml(l)+'</div>').join('')+'</div></section></div>';
+ app.innerHTML='<div class="shell">'+header()+(notice?'<p class="alert">'+esc(notice)+'</p>':'')+body+footer()+'</div>';
 }
-function renderWorkshop(){
- const ch=run.party[0].character,s=rdSpells(ch)[0],c=rdPerf(ch,s),opts=rdTuneOptions(ch,s.id),labels={strength:'威力を伸ばす',efficiency:'燃費を改善する',range:'射程を伸ばす',area:'範囲を広げる'};
- return '<h1 class="heading">魔法の改良</h1><p class="note">戦闘で使ったあなたの固有魔法。構築ポイントを振り替えて性能を変化させよう。</p><div class="card">'+spellBlock(ch,s)+'</div><div class="card"><div class="unitname">改良の方向性を選ぶ</div>'+opts.map((o,i)=>'<button class="tune-choice" data-action="tune" data-i="'+i+'"><b>'+labels[o.goal]+'</b><div class="delta">'+[['威力',c.damage,o.c.damage],['MP',c.mp,o.c.mp],['射程',c.range,o.c.range],['範囲',c.tiles,o.c.tiles]].map(([k,a,b])=>'<span>'+k+' '+a+(a!==b?' → <strong>'+b+'</strong>':'')+'</span>').join('')+'</div><div class="spell-effect" style="margin-top:5px">'+rdEffectLabel(o.c,ch)+'</div></button>').join('')+'<p class="small">才能や習得時の構築ポイントによって、可能な改良は異なります。</p></div>'+btn('改良せずボス戦へ','continue','subtle full');
-}
-let lastTap=0,lastCell='';
+let tapTime=0,tapCell='';
 app.addEventListener('click',e=>{
  const el=e.target.closest('button[data-action]');if(!el||el.disabled)return;
- const action=el.dataset.action;notice='';
+ const a=el.dataset.action;notice='';const oldPhase=run?.phase;
  try{
-  if(action==='start'){const seed=crypto.getRandomValues(new Uint32Array(1))[0];run=rdNew(seed,el.dataset.gender);storeRun();render();return;}
-  if(action==='reset'){if(confirm('このプレビュー内のテストデータを初期化しますか？ 本番のデータには影響しません。')){localStorage.removeItem(RD_KEY);run=null;render();}return;}
-  if(!run)return;
-  if(action==='continue')rdContinue(run);
-  else if(action==='switch')rdSwitch(run,Number(el.dataset.i));
-  else if(action==='stay')rdMove(run,run.party[run.active].pos);
-  else if(action==='mana'||action==='rest'||action==='wait')rdRecover(run,action==='mana'?'mp':action==='rest'?'hp':'wait');
-  else if(action==='cancel')rdCancelMove(run);
-  else if(action==='spell'){run.selected=el.dataset.id;run.aim=null;}
-  else if(action==='cell'){
-   let v={x:Number(el.dataset.x),y:Number(el.dataset.y)},m=run.party[run.active];
-   if(run.step==='move'){
-    const k=run.party.findIndex(p=>p.hp>0&&rdSame(p.pos,v));
-    if(k>=0&&k!==run.active)rdSwitch(run,k);else rdMove(run,v);
-   }else{
-    let p=rdPreview(run,m,run.selected,v);
-    if(!p.cells.length){let target=run.enemies.find(x=>x.hp&&rdSame(x,v));if(target){const valid=rdTiles().filter(a=>rdPreview(run,m,run.selected,a).cells.some(b=>rdSame(b,target))).sort((a,b)=>rdDist(a,v)-rdDist(b,v));if(valid.length)v=valid[0];}}
-    const k=v.x+','+v.y;if(run.aim&&rdSame(run.aim,v)&&k===lastCell&&Date.now()-lastTap<350)rdCast(run,run.selected,v);else run.aim=v;lastCell=k;lastTap=Date.now();
-   }
-  }else if(action==='cast')rdCast(run,run.selected,run.aim);
-  else if(action==='tune'){const ch=run.party[0].character,id=rdSpells(ch)[0].id,o=rdTuneOptions(ch,id)[Number(el.dataset.i)];if(o)rdTune(run,id,o.patch);}
-  storeRun();render();
- }catch(err){console.error(err);notice='操作を完了できませんでした。再読み込みして続けてください。';render();}
+  if(a==='test'){testElement=el.dataset.id;render();return}
+  if(a==='start'){const seed=crypto.getRandomValues(new Uint32Array(1))[0];run=rdNew(seed,el.dataset.gender,testElement||null)}
+  else if(a==='reset'){if(!confirm('この検証版のセーブだけを初期化しますか？ 本番データは変更されません。'))return;localStorage.removeItem(RD_KEY);run=null;testElement='';enhanceId=null}
+  else if(!run)return;
+  else if(a==='continue')rdContinue(run);
+  else if(a==='weapon'&&run.phase!=='battle'&&RD_WEAPONS[el.dataset.id])run.hero.weapon=el.dataset.id;
+  else if(a==='stay')rdMove(run,run.hero.pos);
+  else if(a==='undo')rdUndo(run);
+  else if(a==='recover')rdRecover(run);
+  else if(a==='wait')rdWait(run);
+  else if(a==='spell'){run.selected=el.dataset.id;run.aim=null;tapCell='';const p=rdPerf(run,run.selected);if(p.shape==='self'||p.shape==='team')run.aim={...run.hero.pos}}
+  else if(a==='cell'){
+   const v={x:+el.dataset.x,y:+el.dataset.y};
+   if(run.step==='move')rdMove(run,v);
+   else {const k=rdKey(v),p=rdPreview(run,run.selected,v);if(p.cells.length){if(p.valid&&run.aim&&rdSame(run.aim,v)&&k===tapCell&&Date.now()-tapTime<390){rdCast(run,run.selected,v);tapCell=''}else{run.aim=v;tapTime=Date.now();tapCell=k}}else{notice='そのマスは射程外、または壁で遮られています。'}}
+  }else if(a==='cast')rdCast(run,run.selected,run.aim);
+  else if(a==='learn')rdLearn(run,el.dataset.id);
+  else if(a==='enhance-select')enhanceId=el.dataset.id;
+  else if(a==='enhance')rdEnhance(run,enhanceId,el.dataset.goal);
+  save();render();if(oldPhase!==run?.phase)window.scrollTo(0,0);
+ }catch(err){console.error(err);notice='処理に失敗しました。再読み込みして続けてください。';render()}
 });
 render();
