@@ -84,13 +84,14 @@ function giftaleRuneAnalyzeV4(raw){
 }
 
 function giftaleRuneDescriptor(d){
- if(!d||![2,3,4].includes(d.version))return null;const a=giftaleRuneAnalyze(d.strokes,d.version);if(a.reason)return null;return{version:d.version,hash:a.features.hash,strokes:d.strokes};
+ if(!d||![2,3,4,5].includes(d.version))return null;const a=giftaleRuneAnalyze(d.strokes,d.version);if(a.reason)return null;return{version:d.version,hash:a.features.hash,strokes:d.strokes};
 }
 function giftaleRuneGenerate(input){
  const d=giftaleRuneDescriptor(input);if(!d)throw Error('invalid rune');
  const f=giftaleRuneAnalyze(d.strokes,d.version).features,eligible=learningAttributes.filter(a=>a.effect!=='space'&&(d.version>=3||a.effect!=='life')),roll=f.hash%100;
  // No rare outcome without the full nested, diverse-symbol structure.
- let tier=f.rare&&roll<1?'rare':f.advanced&&roll<30?'advanced':'basic';
+ const upperChance=d.version>=5?(f.advanced||(f.inner>=2&&(f.nested>=1||f.vertices>=4))?55:f.vertices>=5?15:0):(f.advanced?30:0);
+ let tier=f.rare&&roll<1?'rare':roll<upperChance?'advanced':'basic';
  const pool=eligible.filter(a=>a.tier===tier),a=pool[(f.hash>>>8)%pool.length];
  const forms=learningAllowedForms(a,1).filter(x=>['basic','emission','area'].includes(x));
  let form=(d.version>=4?f.inner===1:f.loops===1&&f.inner===0)?'basic':f.lines>f.loops&&forms.includes('emission')?'emission':'area';

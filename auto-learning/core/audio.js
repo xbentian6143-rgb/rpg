@@ -37,9 +37,10 @@ const giftaleAudio=(()=>{
  function scene(name){override=name&&tracks[name]?name:null;sync()}
  function screen(name,battle){desired=name==='intro'?'title':name==='battle'?(battle?.enemies?.some(e=>e.boss)?'boss':'battle'):name==='dungeon'||name==='friendParty'?'explore':name==='story'?'story':'home';sync();if(activated&&ctx?.state!=='running')unlock();updateButton()}
  function toneSeq(notes,t,amp=.17,type='triangle'){let dt=0;for(let [m,len,end] of notes){voice(se,m,t+dt,len,amp,type,end??m);dt+=len*.8}}
- function runeSound(core,impact,t){
- const v=(m,delay,len,amp,type='sine',end=m)=>voice(se,m,t+delay,len,amp,type,end);
- const n=(delay,len,amp,hz,filter='lowpass')=>noise(se,t+delay,len,amp,hz,filter);
+ function runeSound(core,impact,t,level=1,shape='point'){
+ const gain=[.68,.94,1.18][level]||.94,sharp=shape==='point'||shape==='line';
+ const v=(m,delay,len,amp,type='sine',end=m)=>voice(se,m,t+delay,len,amp*gain,type,end);
+ const n=(delay,len,amp,hz,filter='lowpass')=>noise(se,t+delay,len,amp*gain,hz,filter);
  const ch=(notes,delay,len,amp,type='sine')=>notes.forEach((m,i)=>v(m,delay+i*.055,len,amp,type));
  switch(core){
  case 'fire':if(!impact){n(0,.62,.29,1450);v(53,0,.4,.18,'triangle',34);for(let i=0;i<5;i++)n(i*.08,.06,.13,4200,'highpass')}else{n(0,.32,.26,1150);n(.04,.23,.15,3600,'bandpass');v(42,0,.3,.19,'triangle',27)}break;
@@ -64,13 +65,25 @@ const giftaleAudio=(()=>{
  case 'void':if(!impact){v(94,0,.22,.12,'sawtooth',38);n(0,.12,.24,4600,'highpass');v(41,.14,.46,.20,'square',25);n(.19,.31,.18,920,'bandpass')}else{n(0,.13,.29,6600,'highpass');v(77,0,.2,.18,'sawtooth',30);v(29,.10,.52,.23,'sine',15);n(.32,.12,.16,1900,'bandpass')}break;
  default:v(60,0,.3,.16,'triangle',48);
  }
+ // Keep each element's signature, layering a shape-specific accent at higher potency.
+ if(level>0){
+  const ethereal=['light','life','crystal','ice','time','space'].includes(core),heavy=['earth','gravity','lava','dark','void','blast'].includes(core);
+  if(impact){
+   if(ethereal){ch(level===2?[72,79,84,91]:[79,84],.04,level===2?.55:.32,.075,'sine')}
+   else if(heavy){v(31,0,level===2?.48:.28,.12,'sine',19);n(.03,.28,.09,260)}
+   else {n(0,level===2?.25:.14,.09,1800,'bandpass');v(45,0,.22,.09,'triangle',33)}
+   if(shape==='area'||shape==='fan')for(let i=0;i<(level===2?4:2);i++)n(.045+i*.065,.07,.055,ethereal?5000:heavy?550:1700,'bandpass');
+  }else if(sharp){v(ethereal?90:heavy?45:72,0,level===2?.16:.26,.10,ethereal?'sine':'triangle',ethereal?107:heavy?29:92);n(0,level===2?.12:.22,.09,ethereal?5000:heavy?900:3200,'bandpass')}
+  else if(shape==='fan'){for(let i=0;i<(level===2?4:2);i++){v((ethereal?76:heavy?43:62)+i*3,i*.065,.16,.065,'triangle');n(i*.065,.09,.055,1800,'bandpass')}}
+  else {for(let i=0;i<(level===2?5:3);i++)v((ethereal?72:heavy?44:64)+i*4,i*.11,.28,.065,'sine');n(.18,.37,.07,1800,'bandpass')}
  }
- function effect(kind,core=''){if(!ctx||ctx.state!=='running'||!visible||settings.mute||!settings.se)return;let t=now()+.008;if(t-(lastSE[kind]??-99)<.055)return;lastSE[kind]=t;
+ }
+ function effect(kind,core='',level=1,shape='point'){if(!ctx||ctx.state!=='running'||!visible||settings.mute||!settings.se)return;let t=now()+.008;if(t-(lastSE[kind]??-99)<.055)return;lastSE[kind]=t;
   if(kind==='tap')voice(se,84,t,.055,.045,'sine',79);
   else if(kind==='move')voice(se,57,t,.08,.065,'triangle',50);
   else if(kind==='charge')toneSeq([[60,.09],[67,.09],[72,.16]],t,.09,'sine');
-  else if(kind==='lab-charge'){toneSeq([[48,.23,55],[60,.22,67],[72,.25,84]],t,.11,'sine');noise(se,t,.68,.065,2400)}
-  else if(kind==='lab-cast'||kind==='lab-impact')runeSound(core,kind==='lab-impact',t);
+  else if(kind==='lab-charge'){toneSeq([[48,.23,55],[60,.22,67],[72,.25,84]],t,[.07,.1,.13][level]||.1,'sine');noise(se,t,.68,.065,2400);if(level===2){voice(se,36,t,.78,.10,'sine',48);voice(se,84,t+.35,.44,.075,'triangle',96)}}
+  else if(kind==='lab-cast'||kind==='lab-impact')runeSound(core,kind==='lab-impact',t,level,shape);
   else if(kind==='lab-podium'||kind==='lab-prize'){const rank=Number(core),podium=kind==='lab-podium',notes=podium?[[60,.1],[67,.1],[72,.13],[76,.13],[84,.2],[rank===1?91:88,.45]]:[[67,.13],[72,.13],[79,.3]];toneSeq(notes,t,.17,'triangle');voice(se,48,t,.7,.17,'sine');if(podium){voice(se,84,t+.34,.55,.11,'sine');noise(se,t+.33,.24,.07,5200,'highpass')}if(musicBus){musicBus.gain.cancelScheduledValues(t);musicBus.gain.setTargetAtTime(.35,t,.04);musicBus.gain.setTargetAtTime(1,t+(podium?1.35:.8),.18)}}
   else if(kind==='lab-failure'){noise(se,t,.08,.25,6500);noise(se,t+.05,.65,.23,400);voice(se,38,t,.65,.22,'triangle',19);toneSeq([[72,.11,57],[54,.18,41],[40,.28,28]],t,.09)}
   else if(kind==='lab-advanced'||kind==='lab-rare'){let notes=kind==='lab-rare'?[[60,.16],[67,.16],[72,.16],[79,.16],[84,.22],[88,.38],[96,.58]]:[[67,.14],[72,.14],[76,.18],[84,.45]];toneSeq(notes,t,.13,'sine');voice(se,48,t,.95,.12,'sine');if(kind==='lab-rare')voice(se,55,t,.95,.08,'triangle');if(musicBus){musicBus.gain.cancelScheduledValues(t);musicBus.gain.setTargetAtTime(.28,t,.05);musicBus.gain.setTargetAtTime(1,t+1.65,.18)}}
