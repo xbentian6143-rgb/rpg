@@ -43,9 +43,24 @@
 | ビルドコマンド | `node renewal/beta-build.mjs` |
 | 出力先 | `giftale-beta-dist` |
 | リビジョン指定 | `GIFTALE_BETA_RELEASE_SHA` に承認した40桁のコミット SHA |
+| 公開段階 | `GIFTALE_BETA_PHASE=prelaunch`（既定）。正式版の切り替え承認後に限り `live` を使用 |
 | 接続先 | 旧βの公開用設定を照合。新しい接続キーの登録は不要 |
 
 配布先・ブランチ・コミット・原本が想定と異なる場合や出力先が存在する場合は停止する。開発者ツール、リセット処理、魔法陣ゲーム、転送ツール、サーバー関数、正式版は含めない。配布前に49ファイルとリンク、アイコン、オフライン用ファイルを検査する。起動先を指定ホストに限定しているため、Pages のプレビュー URL だけでは認証を含む通し確認は完了しない。
+
+### 移設先だけを先に確認する場合
+
+- 元ドメインのDNSと配布先、本番のSite URL、既存の認証許可先を維持する。事前に移設先のアクセスをテスターのみに制限する。Pagesプレビューの制限とカスタムドメインの制限は個別に確認する。画面内の注意書きやホスト名の照合はアクセス制限の代わりにならない。
+- まず `prelaunch` で検証する。未公開の救済ガイドと正式版へのリンクは出さず、現行β版に戻れるようにする。制限中はログイン画面のキャッシュを避けるため、オフライン用の登録とホーム画面への追加案内を止める。
+- `beta.giftale.games` の管理権、テスター以外の拒否、HTTPSでの到達を確認する。認証後の許可先は `https://beta.giftale.games/` の不足分だけを追加する。元ドメインの `/beta-rescue/play/` は救済クライアントの配布に合わせて別途確認する。
+- **実機での確認**　現行β版で確認専用ゲストの名前・レベルを控え、セーブの控えも保存する。β版で未使用のGoogleに連携し、同期完了後に元のゲームを閉じる。移設先で「Googleでデータ引き継ぎ」から同じGoogleを選ぶ。名前・レベルが一致することを確認してから切り替え、再読み込みして再開を確認する。確認用アカウントも実際のβ版のクラウドを使用する。別の冒険が表示されたら戻る。
+- 一般公開の承認後は正式版と救済ページへの到達を確認し、β版を `live` で再構築して相互リンクとオフライン起動を確認する。未連携者向けの案内と復元経路が整うまで一般公開しない。
+
+### 事前告知案（未投稿）
+
+> Giftaleのリニューアル後も、今のβ版は別のURLで遊べます。正式版はLv.1から始まり、同じGoogleアカウントで獲得済みのβテスター特典を引き継げます。
+>
+> β版を続けたい方は、いつもの端末でホームの「アカウント連携」をご確認ください。移設が終わるまでサイトデータやホーム画面のアイコンは消さずにお待ちください。移設日と新しいURLは改めてお知らせします。
 
 ### 未連携ユーザー向けの復旧
 
@@ -61,6 +76,7 @@
 node renewal/tests/beta-build.mjs
 node renewal/tests/beta.cjs beta-origin
 node renewal/tests/beta-transfer.cjs
+node renewal/tests/beta-transfer.cjs giftale-play-dist --prelaunch
 node renewal/tests/beta-worker.cjs giftale-play-dist
 node renewal/tests/beta-export.cjs giftale-play-dist
 node renewal/tests/rescue.cjs giftale-play-dist

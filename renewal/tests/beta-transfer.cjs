@@ -268,7 +268,7 @@ async function refusedRestore(account){
 (async()=>{
  const {buildBeta}=await import('../beta.mjs');
  const origin=path.resolve(__dirname,'../../beta-origin');
- buildBeta(origin,path.join(tmp,'beta'));
+ buildBeta(origin,path.join(tmp,'beta'),{prelaunch:process.argv.includes('--prelaunch')});
  if(!process.argv[2])buildBeta(origin,path.join(root,'beta-rescue/play'),{rescue:true});
  const boot=await sandbox(null).open(beta,memory());
  const account=JSON.parse(boot.run(`(()=>{

@@ -27,7 +27,8 @@ function inventory(dir){
  walk(dir,'');return files;
 }
 
-async function verify(dir){
+async function verify(dir,phase='prelaunch'){
+ assert(['live','prelaunch'].includes(phase));
  const files=inventory(dir),read=name=>readFileSync(join(dir,name),'utf8');
  const expected=new Set(['index.html','beta-info.html','recovery.html','404.html','_headers','sw.js']);
  const html=read('index.html'),game=read('game.js'),release=read('core/release.js');
@@ -35,7 +36,15 @@ async function verify(dir){
  for(const header of ['Cache-Control: no-cache','Referrer-Policy: no-referrer','X-Frame-Options: DENY','X-Robots-Tag: noindex, nofollow'])
   assert(headers.includes(header),'Missing beta header: '+header);
  assert(html.includes('rel="canonical" href="'+beta+'"')&&html.includes('property="og:url" content="'+beta+'"'),'Wrong beta metadata');
- assert(game.includes('href="'+main+'"')&&game.includes('href="'+main+'beta-rescue/"'),'Missing cross-site links');
+ assert(game.includes('href="'+main+'"'),'Missing main site link');
+ if(phase==='prelaunch'){
+  assert(![html,game].some(s=>s.includes(main+'beta-rescue/')||s.includes('正式版をプレイする')));
+  assert(game.includes('現在のβ版へ戻る')&&game.includes('移設先の動作確認用'));
+  assert(!html.includes('serviceWorker.register')&&read('core/pwa.js').includes('const supportedHost=false;'));
+ }else{
+  assert(game.includes('href="'+main+'beta-rescue/"')&&game.includes('正式版をプレイする'));
+  assert(html.includes('serviceWorker.register'));
+ }
  assert(release.includes('href="'+main+'contact"')&&release.includes("return '"+beta+"'"),'Wrong contact or share link');
  assert.equal(game.match(/redirectTo:/g)?.length,3);
  assert.equal(game.split("redirectTo:'"+beta+"'").length-1,3);
@@ -113,7 +122,7 @@ async function simulate(){
  try{
   for(const f of ['beta-origin','renewal/beta.mjs','renewal/rescue-guard.mjs','renewal/beta-build.mjs','renewal/tests/beta.cjs','renewal/tests/beta-build.mjs'])
    cpSync(join(root,f),join(tmp,f),{recursive:true});
-  for(const bad of [{CF_PAGES:'0'},{CF_PAGES_BRANCH:'main'},{CF_PAGES_BRANCH:'develop'},{CF_PAGES_COMMIT_SHA:'b'.repeat(40)},
+  for(const bad of [{GIFTALE_BETA_PHASE:'unknown'},{CF_PAGES:'0'},{CF_PAGES_BRANCH:'main'},{CF_PAGES_BRANCH:'develop'},{CF_PAGES_COMMIT_SHA:'b'.repeat(40)},
     {GIFTALE_BETA_RELEASE_SHA:'',GIFTALE_RELEASE_SHA:sha},{CF_PAGES_URL:'https://giftale-play.pages.dev'},
     {CF_PAGES_URL:'https://giftale-beta.pages.dev.example.org'},{CF_PAGES_URL:'https://giftale-beta.pages.dev/other'}]){
    run(bad,'Unapproved beta');assert(!existsSync(out));
@@ -129,7 +138,10 @@ async function simulate(){
   const info=join(out,'beta-info.html'),original=readFileSync(info,'utf8');
   writeFileSync(info,original+'<a href="missing">fixture</a>');await assert.rejects(verify(out),/Broken beta link/);
   writeFileSync(info,original+'<!-- sb_secret_fixture -->');await assert.rejects(verify(out),/Credential/);
+  renameSync(out,join(tmp,'preview'));
+  run({GIFTALE_BETA_PHASE:'live'});
+  await assert.rejects(verify(out,'prelaunch'));
   console.log('PASS mock Pages gates, source pin, overwrite protection, reproducibility and rejection of redirects, dead links and secrets');
  }finally{rmSync(tmp,{recursive:true,force:true})}
 }
-if(process.argv[2])await verify(resolve(process.argv[2]));else await simulate();
+if(process.argv[2])await verify(resolve(process.argv[2]),process.argv[3]);else await simulate();

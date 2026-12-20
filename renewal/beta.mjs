@@ -168,7 +168,8 @@ async function bootLegacy(entry,rescue){
  }
 }
 
-export function buildBeta(sourceDir,outDir,{rescue=false}={}){
+export function buildBeta(sourceDir,outDir,{rescue=false,prelaunch=false}={}){
+ if(prelaunch&&rescue)throw Error('The prelaunch build is only for the beta subdomain');
  const src=resolve(sourceDir),out=resolve(outDir);
  if(out===src||out.startsWith(src+'/')||existsSync(out)&&(lstatSync(out).isSymbolicLink()||readdirSync(out).length))throw Error('Use a separate empty beta output directory');
  const read=f=>publicBetaAsset(f,readFileSync(join(src,f),'utf8'));
@@ -204,7 +205,9 @@ export function buildBeta(sourceDir,outDir,{rescue=false}={}){
  game=patch(game,'let revision=giftaleCloudRevision+1','if(!betaGuard.current())return;let revision=giftaleCloudRevision+1');
  game=patch(game,'function giftaleClaimPlay(session){','function giftaleClaimPlay(session){betaGuard.check();');
  game=patch(game,"const link=document.createElement('a');link.href='./recovery.html';","const help=document.createElement('a');help.href='"+guide+"';help.className='beta-way';help.textContent='β版の引き継ぎガイド・端末内で続ける方法';box.append(help);const link=document.createElement('a');link.href='./recovery.html';");
- const actions='<div class="beta-routes">'+(rescue?
+ const actions=prelaunch?
+  '<div class="beta-routes"><strong>移設先の動作確認用</strong><span>現在のβ版と同じクラウドに保存されます。検証用アカウントを使ってください。</span><a class="beta-way" href="'+official+'">現在のβ版へ戻る</a></div>':
+  '<div class="beta-routes">'+(rescue?
   '<strong>以前の端末のβ版</strong><p>今の冒険をGoogleに連携したら、移転先の「Googleでデータ引き継ぎ」で同じアカウントを選んでください。</p><a class="beta-way" href="'+beta+'">移転先のβ版を開く</a>':'')+
   '<a class="beta-way" href="'+guide+'">以前のβ版データを引き継ぐ</a><a class="beta-way" href="'+official+'">正式版をプレイする</a></div>';
  game=patch(game,'<span class="giftale-kana">ギフテイル</span>','<span class="giftale-kana">ギフテイル β版</span>');
@@ -252,10 +255,14 @@ export function buildBeta(sourceDir,outDir,{rescue=false}={}){
  release=patch(release,"function giftaleShareUrl(){return 'https://giftale.games/'}","function giftaleShareUrl(){return '"+beta+"'}");
  release=patch(release,'<button type="button" onclick="giftaleGAPreferences()">アクセス解析設定</button>','<a href="'+official+'contact">お問い合わせ</a>');
  if(rescue)release=patch(release,/^function giftaleBetaTrackingAllowed\(\).*$/m,'function giftaleBetaTrackingAllowed(){return false}');
+ if(prelaunch){
+  game=patch(game,guide,official);
+  game=patch(game,'β版の引き継ぎガイド・端末内で続ける方法','現在のβ版へ戻る');
+ }
  files.set('game.js',guard+'betaGuard.check();\n'+game);
  files.set('core/release.js',release);
  files.set('core/ga4.js','// No Google Analytics on the archived beta or the rescue copy.\nwindow.giftaleGAPreferences=()=>{};window.giftaleGAEvent=window.giftaleGAMark=()=>false;\n');
- files.set('core/pwa.js',patch(read('core/pwa.js'),/const supportedHost=.*?;/,'const supportedHost='+(!rescue?valid:'false')+';').replaceAll('giftale-pwa-link-complete','giftale-beta-pwa-link-complete'));
+ files.set('core/pwa.js',patch(read('core/pwa.js'),/const supportedHost=.*?;/,'const supportedHost='+(!rescue&&!prelaunch?valid:'false')+';').replaceAll('giftale-pwa-link-complete','giftale-beta-pwa-link-complete'));
  const recovery=read('recovery.html');
  files.set('recovery.html',patch(recovery,'<script>','<script>if(location.origin!=='+JSON.stringify(origin)+'||!'+JSON.stringify([path+'recovery',path+'recovery.html'])+'.includes(location.pathname))throw Error("Unexpected beta recovery URL");'));
  files.set('beta-info.html',read('beta-info.html'));
@@ -276,6 +283,13 @@ export function buildBeta(sourceDir,outDir,{rescue=false}={}){
   '<script>'+ (rescue?snapshotLegacy.toString():'')+'\n'+betaWriteGuard.toString()+'\n('+bootLegacy.toString()+')('+JSON.stringify(entry)+','+rescue+');</script></body></html>';
  // Only include the main client and assets it actually loads. Auxiliary transfer
  // utilities, development experiments, the rune game and API functions stay out.
+ // The current apex still serves the original beta. Under restricted access,
+ // avoid caching a login response as the game shell or offering PWA installation.
+ if(prelaunch){
+  html=patch(html,guide,official);
+  html=patch(html,'β版の引き継ぎガイド','現在のβ版へ戻る');
+  html=patch(html,/if\(!rescue&&'serviceWorker' in navigator\)navigator\.serviceWorker\.register[^;]+;/,'');
+ }
  const assets=new Set();
  html=html.replace(/((?:src|href)=")((?:[\w-]+\/)*[\w-]+\.(?:css|js))(?:\?[^"]*)?"/g,(_,attr,file)=>{
   if(!files.has(file))files.set(file,read(file));

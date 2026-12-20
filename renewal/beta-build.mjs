@@ -9,7 +9,9 @@ import {buildBeta} from './beta.mjs';
 const root=resolve(dirname(fileURLToPath(import.meta.url)),'..');
 const source=join(root,'beta-origin'),output='giftale-beta-dist';
 const {CF_PAGES,CF_PAGES_BRANCH,CF_PAGES_COMMIT_SHA,CF_PAGES_URL,GIFTALE_BETA_RELEASE_SHA}=process.env;
-if(CF_PAGES!=='1'||CF_PAGES_BRANCH!=='giftale-v2-dev'||
+// The normal build must not advertise pages that do not yet exist at the apex.
+const phase=process.env.GIFTALE_BETA_PHASE??'prelaunch';
+if(!['prelaunch','live'].includes(phase)||CF_PAGES!=='1'||CF_PAGES_BRANCH!=='giftale-v2-dev'||
  !/^https:\/\/(?:(?:[a-f0-9]{8,40}|giftale-v2-dev)\.)?giftale-beta\.pages\.dev\/?$/.test(CF_PAGES_URL||'')||
  !/^[a-f0-9]{40}$/.test(GIFTALE_BETA_RELEASE_SHA||'')||CF_PAGES_COMMIT_SHA!==GIFTALE_BETA_RELEASE_SHA)
  throw Error('Unapproved beta Pages project, branch or revision.');
@@ -39,9 +41,9 @@ if(treeId(source).toString('hex')!==tree)throw Error('Unexpected beta source sna
 // No publishable directory exists until the actual output passes both checks.
 const tmp=mkdtempSync(join(root,'.giftale-beta-')),stage=join(tmp,'dist');
 try{
- buildBeta(source,stage);
+ buildBeta(source,stage,{prelaunch:phase==='prelaunch'});
  for(const [test,arg] of [['beta.cjs',source],['beta-build.mjs',stage]]){
-  execFileSync(process.execPath,[join(root,'renewal/tests',test),arg],{cwd:root,stdio:'inherit'});
+  execFileSync(process.execPath,[join(root,'renewal/tests',test),arg,...(test==='beta-build.mjs'?[phase]:[])],{cwd:root,stdio:'inherit'});
  }
  renameSync(stage,join(root,output));
  console.log('Checked beta.giftale.games bundle in '+output);
