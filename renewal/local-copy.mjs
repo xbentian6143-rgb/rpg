@@ -3,6 +3,7 @@
 import {readFileSync,writeFileSync,mkdirSync} from 'node:fs';
 import {join,dirname} from 'node:path';
 import {createHash} from 'node:crypto';
+import {publicBetaAsset} from './beta.mjs';
 export function copyStorage(store){
  const prefix='giftale-beta-copy-v1:';
  const slot='magic-rpg-auto-learning-v1';
@@ -19,21 +20,66 @@ export function copyStorage(store){
   removeItem(k){if(k!==slot)store.removeItem(prefix+k)}
  };
 }
-export function openCopy(source,store,valid,create){
+// Only use a previous automatic backup as an explicit, device-only fallback.
+// A copy never becomes a new credential or a binding to the old account.
+export function localCandidate(source,store,valid){
  const slot='magic-rpg-auto-learning-v1',legacy='magic-rpg-auto-learning-legacy-v1';
- const existing=store.getItem(slot);
- function current(raw){
-  const a=JSON.parse(raw);
-  if(a?.edition||a?.schemaVersion!==1||!a.activeCharacterId||!valid(a.characters?.[a.activeCharacterId]?.progress))throw Error('invalid');
-  return a;
+ function read(raw,kind){
+  const a=JSON.parse(raw),id=a?.activeCharacterId;
+  if(!a||a.edition||a.schemaVersion!==1||typeof id!=='string'||!id||!Object.hasOwn(a.characters||{},id))throw Error('invalid');
+  const progress=a.characters[id]?.progress;
+  if(!valid(progress)||kind==='copy'&&a.account?.id)throw Error('invalid');
+  return {a,progress,kind,raw};
  }
- if(existing!==null)return current(existing);
+ const saved=store?.getItem(slot);
+ if(saved!=null)return read(saved,'copy');
  const raw=source.getItem(slot);
- const a=raw===null?null:current(raw);
- const progress=a?a.characters[a.activeCharacterId].progress:JSON.parse(source.getItem(legacy));
- if(!valid(progress)||['gender','concept'].includes(progress.giftaleIntro))throw Error('no character');
- const local=create(progress),data=JSON.stringify(local);
+ if(raw!==null){
+  try{return read(raw,'current')}catch{
+   let bad;
+   try{bad=JSON.parse(raw)}catch{}
+   if(bad?.edition||bad?.schemaVersion!=null&&bad.schemaVersion!==1)throw Error('different edition');
+  }
+ }else{
+  const old=source.getItem(legacy);
+  if(old!==null){
+   let p;
+   try{p=JSON.parse(old)}catch{}
+   if(p?.edition)throw Error('different edition');
+   if(valid(p))return {progress:p,kind:'legacy',raw:old};
+  }
+ }
+ const backup=source.getItem(slot+'-backup');
+ if(backup===null)throw Error('no backup');
+ const candidate=read(backup,'backup');
+ const marker=JSON.parse(source.getItem('giftale-dev-cloud-marker')||'null');
+ const owner=candidate.a.account?.id||null;
+ let damaged;
+ try{damaged=JSON.parse(raw)}catch{}
+ if((marker?.user||null)!==owner||
+    (damaged?.account?.id&&damaged.account.id!==owner)||
+    (damaged?.activeCharacterId&&damaged.activeCharacterId!==candidate.a.activeCharacterId))
+  throw Error('different backup');
+ return candidate;
+}
+export function openCopy(source,store,valid,create,confirmed){
+ const slot='magic-rpg-auto-learning-v1';
+ const {kind,raw,progress,a}=localCandidate(source,store,valid);
+ if(!confirmed||kind!==confirmed.kind||raw!==confirmed.raw)throw Error('source changed');
+ if(kind==='copy')return a;
+ if(['gender','concept'].includes(progress.giftaleIntro))throw Error('no character');
+ const local=create(progress);
  if(local.account?.id)throw Error('unexpected binding');
+ // Reuse the original game's checkpoint validation and only resume solo/NPC
+ // fights. The new local character has its own ID and no cloud permissions.
+ const r=a?.resume;
+ if(r?.version===1&&r.characterId===a.activeCharacterId&&r.screen==='battle'&&
+    !r.battle?.done&&['move','magic','stairs'].includes(r.battle?.phase)&&
+    (!r.battle.party||Array.isArray(r.battle.party)&&r.battle.party.every(m=>m&&['player','npc'].includes(m.owner)&&!m.friendUid))){
+  local.resume={version:1,screen:'battle',context:{},characterId:local.activeCharacterId,
+   battle:r.battle,dungeonId:r.dungeonId,resistanceVersion:r.resistanceVersion};
+ }
+ const data=JSON.stringify(local);
  store.setItem(slot,data);
  if(store.getItem(slot)!==data)throw Error('not written');
  return local;
@@ -50,14 +96,19 @@ async function runLocal(){
   })}
   const account=scripts.find(el=>el.getAttribute('src').startsWith('storage/account.js?'));
   await load(account);
-  const existing=betaCopy.getItem(ACCOUNT_SAVE_KEY)!==null;
+  const candidate=localCandidate(localStorage,betaCopy,validCharacter);
+  const existing=candidate.kind==='copy',backup=candidate.kind==='backup';
+  const name=String(candidate.progress.avatarName||'冒険者').slice(0,30);
   const button=document.createElement('button');
-  app.textContent=existing?'この端末に保存したコピーから再開します。':'以前の冒険のコピーを作ります。元の記録は残ります。';
+  app.textContent=(existing?'保存済みの端末専用コピー':backup?'直前のバックアップ':'以前のβ版の冒険')+'　'+name+'　Lv.'+candidate.progress.level;
+  const message=document.createElement('p');
+  message.textContent=existing?'このコピーの続きから遊びます。元の冒険とは別に進みます。':backup?'現在の記録を読み取れないため、上のバックアップからコピーを作れます。元の記録は残ります。':'この冒険のコピーを作ります。元の記録は残ります。';
+  app.appendChild(message);
   const note=document.createElement('p');note.textContent='コピーの進行はこのブラウザ専用です。Google連携、他の端末への同期、β特典の引き継ぎはできません。';
-  button.textContent=existing?'端末専用のコピーで続ける':'コピーを作って続ける';
+  button.textContent=existing?'端末専用のコピーで続ける':backup?'バックアップからコピーを作る':'コピーを作って続ける';
   app.append(note,button);
   await new Promise(ok=>{button.onclick=()=>{button.disabled=true;ok()}});
-  openCopy(localStorage,betaCopy,validCharacter,newAccount);
+  openCopy(localStorage,betaCopy,validCharacter,newAccount,candidate);
   for(const el of scripts)if(el!==account)await load(el);
   giftaleAudio.updateButton();
  }catch{
@@ -65,7 +116,7 @@ async function runLocal(){
  }
 }
 export function buildLocal(source,out){
- const read=f=>readFileSync(join(source,f),'utf8');
+ const read=f=>publicBetaAsset(f,readFileSync(join(source,f),'utf8'));
  function put(file,data){
   const path=join(out,file);mkdirSync(dirname(path),{recursive:true});writeFileSync(path,data,{flag:'wx'});
  }
@@ -109,6 +160,6 @@ export function buildLocal(source,out){
   return attr+f+'?v='+createHash('sha256').update(s).digest('hex').slice(0,12)+'"';
  });
  if(!files.has('storage/account.js')||!files.has('game.js'))throw Error('Missing local startup');
- const boot=copyStorage.toString()+'\n'+openCopy.toString()+'\nlet betaCopy,betaTab;\n('+runLocal.toString()+')();';
+ const boot=localCandidate.toString()+'\n'+copyStorage.toString()+'\n'+openCopy.toString()+'\nlet betaCopy,betaTab;\n('+runLocal.toString()+')();';
  put('index.html',html+'<script>'+boot+'</script></body></html>');
 }

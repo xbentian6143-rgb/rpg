@@ -58,7 +58,9 @@ if(!valid){
     '/*','  X-Content-Type-Options: nosniff','  Referrer-Policy: no-referrer','  X-Frame-Options: DENY',
     "  Content-Security-Policy: frame-ancestors 'none'; base-uri 'self'; object-src 'none'; connect-src 'self' "+url,
     '  Permissions-Policy: camera=(), microphone=(), geolocation=()',
-    '  Cache-Control: no-cache','/recovery*','  X-Robots-Tag: noindex, nofollow','/beta-rescue/*','  X-Robots-Tag: noindex, nofollow','/sw.js','  Cache-Control: no-store',''
+    '  Cache-Control: no-cache','/recovery*','  X-Robots-Tag: noindex, nofollow','/beta-rescue/*','  X-Robots-Tag: noindex, nofollow','/sw.js','  Cache-Control: no-store',
+    ...['/contact','/contact.html'].flatMap(route=>[route,'  ! Content-Security-Policy',
+     "  Content-Security-Policy: frame-ancestors 'none'; base-uri 'self'; object-src 'none'; connect-src https://giftale-contact.poeticanvil18.chatgpt.site/api/contact"]),''
    ].join('\n'));
    put('_redirects','https://giftale-play.pages.dev/* '+canonical+'/:splat 302\n');
    // Replace the beta offline fallback at the old scope. Do not clear storage,

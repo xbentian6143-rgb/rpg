@@ -128,6 +128,8 @@ edit('game.js',game);
 put('game.js',hardenGoogle(get('game.js')));
 publishFiles(config,put,get,replace);
 buildGuide(out,config.release);
+// The archived beta and the original domain share the series contact form.
+if(config.release)put('contact.html',readFileSync(join(here,'../beta-origin/contact.html'),'utf8'));
 if(!config.release&&googleOrigin){
  put('google-check.html',web('google-check.html').replace('/*ORIGIN*/',JSON.stringify(googleOrigin)));
  const gate="(()=>{try{return sessionStorage.getItem('giftale-v2-google-test')==='ready'}catch{return false}})()";

@@ -14,7 +14,7 @@ main{width:min(100%,540px);margin:auto;padding:16px 17px max(26px,env(safe-area-
 header strong{font:700 29px Georgia,serif;color:#f5d498}a{color:#f2d99c;text-underline-offset:4px}header a{padding:9px 0;font-size:14px}
 h1,h2{font-family:serif;color:#ffe1a3;line-height:1.45;margin:0 0 8px}h1{font-size:clamp(22px,6vw,29px)}h2{font-size:19px}p{margin:6px 0 14px;text-wrap:pretty}
 article{background:#15273ed9;border:1px solid #a88d5d;box-shadow:inset 0 0 0 4px #15273e,inset 0 0 0 5px #92754f4a,0 6px 18px #05102670;border-radius:10px;padding:20px;margin:18px 0}
-.hero{display:flex;gap:14px;align-items:center;margin:0 0 14px}.hero svg{width:58px;flex:none;filter:drop-shadow(0 4px 0 #051325)}.hero h2{margin:0}
+.hero{display:flex;gap:14px;align-items:center;margin:0 0 14px}.hero svg{width:58px;flex:none;filter:drop-shadow(0 4px 0 #051325)}.hero h2{margin:0}.hero div{min-width:0}#character,.action{overflow-wrap:anywhere}ol{padding-left:1.4em}li{margin:6px 0 9px}li::marker{color:#f5d498;font-weight:bold}
 nav{display:grid;gap:10px}.action,button,select{font:inherit;min-height:46px;line-height:1.5;padding:11px;border-radius:7px;display:block;width:100%;text-align:center;border:1px solid #9b8c70;color:#ffdda2;background:#1b304a;text-decoration:none;cursor:pointer}
 .primary{background:linear-gradient(#ffe6ad,#e8bc72);color:#272331;font-weight:750;border-color:#ffeab4}
 small,.hint{display:block;font-size:14px;color:#bbcadb}.hint{margin:9px 0 1px}
@@ -27,7 +27,7 @@ details{border-block-start:1px solid #b0c5d339;margin-top:10px}summary{cursor:po
 <header><strong>Giftale</strong><a href="/">タイトルへ戻る</a></header>
 <!--test-only-->
 <h1>β版の冒険を探す</h1>
-<p>β版を遊んだときと同じブラウザで開いてください。ホーム画面から遊んでいた方は、同じアイコンから開き直してください。</p>
+<p>β版を遊んだときと同じブラウザで開いてください。ホーム画面から遊んでいた方は、同じアイコンから開き直してください。<strong>引き継ぎが終わるまでサイトのデータを消さないでください。</strong></p>
 <article>
 <div class="hero"><svg viewBox="0 0 32 30" shape-rendering="crispEdges" aria-hidden="true">
 <path fill="#8cbfc9" d="M5 8h2v6H5zm2-2h6v2H7zm6 2h2v6h-2z"/><path fill="#061427" d="M2 13h3v-2h21v2h3v14H2z"/>
@@ -40,10 +40,14 @@ details{border-block-start:1px solid #b0c5d339;margin-top:10px}summary{cursor:po
 <p class="hint" id="result" role="status"></p>
 </article>
 <h2>β版の新しいURLで続けるには</h2>
-<p>未連携の方は、以前の冒険を開いて「アカウント連携」からGoogleに連携してください。その後、移転先のβ版で「Googleでデータ引き継ぎ」を選び、同じアカウントでログインします。</p>
+<ol>
+<li>未連携の方は、以前のブラウザで「この冒険を開く」を押し、ホームの「アカウント連携」を開きます。<strong>「今の冒険をGoogleに連携」</strong>で、β版で未使用のGoogleアカウントを選びます。</li>
+<li>連携済みの方はここからです。移転先のβ版で<strong>「Googleでデータ引き継ぎ」</strong>を押し、同じアカウントを選びます。</li>
+<li>名前・レベルを確認してから切り替えます。違う冒険が表示されたら戻ってください。</li>
+</ol>
 <nav id="linked"></nav>
-<details><summary>認証が切れたときは端末専用のコピーで遊ぶ</summary>
-<p>この端末に冒険が残っていれば、元の記録を残したままコピーで遊べます。コピーの進行はこのブラウザ専用です。コピーからのGoogle連携、端末間の同期、特典の引き継ぎはできません。</p>
+<details id="local-help"><summary>認証が切れたときは端末専用のコピーで遊ぶ</summary>
+<p>元の冒険はそのまま残ります。コピーの進行はこのブラウザ専用です。コピーからのGoogle連携、端末間の同期、特典の引き継ぎはできません。</p>
 <a class="action" role="button" tabindex="0" id="local">端末専用のコピーを開く</a><p role="status" id="local-note"></p></details>
 <details><summary>セーブが見つからないとき</summary>
 <p>別の端末やブラウザの記録はここには表示されません。以前の端末で開き、記録を確認できるまではサイトのデータを消さないでください。</p>

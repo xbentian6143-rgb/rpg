@@ -18,7 +18,7 @@ function walk(dir = '') {
       walk(name); continue;
     }
     assert(item.isFile() && fs.statSync(path.join(root,name)).size, 'Not a regular nonempty file: '+name);
-    assert(name==='beta-rescue/index.html'||/^(?:_headers|_redirects|robots\.txt|sitemap\.xml|(?:index|recovery|404)\.html|manifest\.webmanifest)$|\.(?:js|css|png|jpe?g|webp|ico|svg|woff2?|avif|mp3|ogg|wav)$/i.test(name), 'Unexpected file: '+name);
+    assert(name==='beta-rescue/index.html'||/^(?:_headers|_redirects|robots\.txt|sitemap\.xml|(?:index|recovery|contact|404)\.html|manifest\.webmanifest)$|\.(?:js|css|png|jpe?g|webp|ico|svg|woff2?|avif|mp3|ogg|wav)$/i.test(name), 'Unexpected file: '+name);
     assert(!/(?:^|\/)(?:save-analysis|analysis-spell-names|promo|audio-(?:lab|test|demo)|(?:art|cast|awake)-(?:gallery|examples|studies))\./i.test(name), 'Developer assets: '+name);
     files.add(name);
   }
@@ -98,6 +98,13 @@ for (const key of ['giftale-v2-auth-v1','giftale-v2-switch-auth-v1','giftale-v2-
 assert(game.match(/giftaleSupabaseUrl\s*=\s*['"]([^'"]+)['"]/)?.[1]===project, 'Wrong Supabase endpoint');
 assert(/giftaleSupabaseKey\s*=\s*['"]sb_publishable_[\w-]+['"]/.test(game), 'Only a publishable key is allowed');
 const headers = read('_headers');
+assert.equal(read('contact.html'),fs.readFileSync(path.join(__dirname,'../../beta-origin/contact.html'),'utf8'));
+assert(recovery.includes('./beta-rescue/'));
+assert(!headers.split('\n/contact\n')[0].includes('giftale-contact.'));
+for(const route of ['/contact','/contact.html']){
+ const policy=headers.split('\n'+route+'\n')[1]?.split('\n').slice(0,2);
+ assert(policy?.[0].trim()==='! Content-Security-Policy'&&policy[1].endsWith('connect-src https://giftale-contact.poeticanvil18.chatgpt.site/api/contact'));
+}
 assert(/connect-src\b[^;"\n]+/.exec(html+'\n'+headers)?.[0].includes(project), 'CSP must allow the official project');
 assert(/^\s*[\w-]+:\s*\S/m.test(headers), 'Missing Pages response headers');
 const redirects = read('_redirects').split(/\r?\n/).map(s=>s.trim().split(/\s+/));

@@ -19,7 +19,7 @@ function element() {
     querySelector:()=>null,querySelectorAll:()=>[]};
 }
 
-async function play(localStorage,url='https://giftale.games/beta-rescue/local/'){
+async function play(localStorage,url='https://giftale.games/beta-rescue/local/',beforeClick){
  const nodes = Object.fromEntries([...html.matchAll(/\sid="([\w-]+)"/g)].map(m=>[m[1],element()]));
  nodes['copy-scripts'].content={querySelectorAll:()=>scripts};
  let start,loaded=false,error;
@@ -43,7 +43,7 @@ async function play(localStorage,url='https://giftale.games/beta-rescue/local/')
  };
  const promise=vm.runInContext(source,ctx);
  await new Promise(resolve=>setImmediate(resolve));
- if(start)start.onclick();
+ if(start){if(beforeClick)beforeClick();start.onclick()}
  await promise;
  if(error)throw error;
  return {loaded,notice:nodes.app.textContent,run:s=>vm.runInContext(s,ctx)};
@@ -70,11 +70,45 @@ async function play(localStorage,url='https://giftale.games/beta-rescue/local/')
  assert(local.writes.every(k=>k.startsWith(prefix)));
  const historic=await play(storage({['magic-rpg-auto-learning-legacy-v1']:JSON.stringify(hero)}));
  assert(historic.loaded);
+ const backup=slot+'-backup',marker='giftale-dev-cloud-marker';
+ for(const extra of [{},{[slot]:'{'}]){
+  const fromBackup=storage({...extra,[backup]:before,[marker]:'{"user":"old"}'});
+  const restored=await play(fromBackup);
+  assert(restored.loaded&&restored.run('p.level')===12);
+  assert.equal(fromBackup.getItem(backup),before);
+  assert.equal(fromBackup.getItem(slot),extra[slot]??null);
+  assert(fromBackup.writes.every(k=>k.startsWith(prefix)));
+ }
+ const changed=storage({[slot]:before});
+ const fresh=before.replace('"level":12','"level":15');
+ assert(!(await play(changed,undefined,()=>changed.setItem(slot,fresh))).loaded);
+ assert.equal(changed.getItem(prefix+slot),null);
+ const mismatch=storage({[backup]:before,[marker]:'{"user":"different"}'});
+ assert(!(await play(mismatch)).loaded);assert.deepEqual(mismatch.writes,[]);
+ const fight=storage({[slot]:before});
+ const start=await play(fight);
+ start.run('startGiftaleTutorial();moveGrid(0,-2);save()');
+ const inBattle=JSON.parse(fight.getItem(prefix+slot));
+ assert.equal(inBattle.resume.screen,'battle');
+ assert.equal(inBattle.resume.battle.phase,'magic');
+ inBattle.account.id='old';
+ const rawBattle=JSON.stringify(inBattle);
+ const guest=storage({[slot]:rawBattle});
+ const resumed=await play(guest);
+ assert.equal(resumed.run('screen'),'battle');
+ assert.equal(resumed.run('b.phase'),'magic');
+ assert.deepEqual(JSON.parse(resumed.run('JSON.stringify(b.pos)')),inBattle.resume.battle.pos);
+ assert.equal(resumed.run('accountSave.account.id'),null);
+ assert.notEqual(resumed.run('accountSave.activeCharacterId'),inBattle.activeCharacterId);
+ assert.equal(guest.getItem(slot),rawBattle);
+ inBattle.resume.characterId='other';
+ const noBattle=await play(storage({[slot]:JSON.stringify(inBattle)}));
+ assert(noBattle.loaded&&noBattle.run('screen')!=='battle');
  for(const data of [{},{[slot]:'{'},{[slot]:before,[prefix+slot]:'{'},{[slot]:JSON.stringify({...JSON.parse(before),edition:'giftale-v2'})}]){
   const st=storage(data);assert(!(await play(st)).loaded);assert.deepEqual(st.writes,[]);
  }
  for(const url of ['https://beta.giftale.games/beta-rescue/local/','https://giftale.games/beta-rescue/local/?code=invalid']){
   const st=storage(protectedData);assert(!(await play(st,url)).loaded);assert.deepEqual(st.writes,[]);
  }
- console.log('PASS: isolated playable copy, original protected, reload, stale tab and missing/corrupt records');
+ console.log('PASS: isolated playable copy, battle checkpoint, backup, reload, stale tab, changed source, foreign owner and missing/corrupt records');
 })().catch(e=>{console.error(e.stack.split('\n').map(s=>s.slice(0,135)).slice(0,12).join('\n'));process.exitCode=1});

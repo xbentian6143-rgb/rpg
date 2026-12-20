@@ -3,11 +3,38 @@
 import {createHash} from 'node:crypto';
 import {existsSync,lstatSync,mkdirSync,readFileSync,readdirSync,writeFileSync} from 'node:fs';
 import {dirname,join,resolve} from 'node:path';
+import {protectRescueGame} from './rescue-guard.mjs';
 const official='https://giftale.games/',beta='https://beta.giftale.games/';
 const guide=official+'beta-rescue/',legacy=guide+'play/';
 const project='https://hyofjttopgcaroabclpt.supabase.co';
 const fingerprint='dad713ab4d9e9f4a2ff247551f0b7dcbf13d6a0474f71978e2fa7697d32e34b2';
 const hash=data=>createHash('sha256').update(data).digest('hex');
+
+// Keep the pinned source intact. The archived beta, the rescue client and its
+// local copy do not need the simulator, recording UI or developer reset RPC.
+export function publicBetaAsset(file,source){
+ if(file==='index.html'){
+  for(const dep of ['simulator','dev-tools']){
+   const pattern=new RegExp('<script src="core/'+dep+'\\.js\\?[^"]+"></script>','g');
+   if(source.match(pattern)?.length!==1)throw Error('Unexpected beta script: '+dep);
+   source=source.replace(pattern,'');
+  }
+ }
+ if(file==='game.js'){
+  const trim=(start,end,replacement)=>{
+   const a=source.indexOf(start),b=end?source.indexOf(end,a):source.length;
+   if(a<0||b<=a)throw Error('Missing beta debug boundary: '+start);
+   source=source.slice(0,a)+replacement+'\n'+source.slice(b);
+  };
+  trim('async function giftaleRefreshDeveloperAccess()','const helpText={',
+    "async function giftaleRefreshDeveloperAccess(){MVP_DEBUG=false}\nfunction devTestFriends(){return []}\nfunction debugPanel(){return ''}");
+  trim('function learningDebugPanel()','function wardrobeOutfitItems(',"function learningDebugPanel(){return ''}");
+  trim('function devMarketingAllowed()',null,'');
+  source=source.replace(/if\(screen==='home'&&!MVP_DEBUG&&.*?giftaleRetryDeveloperAccess\(\)'\)\);/,'');
+  if(/giftale_dev_allowed|giftale_dev_reset|resetGame\(|giftaleRetryDeveloperAccess/.test(source))throw Error('Unexpected beta developer entry');
+ }
+ return source;
+}
 
 // This function is serialized into the legacy client. Nothing on the read-only guide
 // calls it. Open one transaction per original character, retaining the first snapshot.
@@ -144,7 +171,7 @@ async function bootLegacy(entry,rescue){
 export function buildBeta(sourceDir,outDir,{rescue=false}={}){
  const src=resolve(sourceDir),out=resolve(outDir);
  if(out===src||out.startsWith(src+'/')||existsSync(out)&&(lstatSync(out).isSymbolicLink()||readdirSync(out).length))throw Error('Use a separate empty beta output directory');
- const read=f=>readFileSync(join(src,f),'utf8');
+ const read=f=>publicBetaAsset(f,readFileSync(join(src,f),'utf8'));
  const files=new Map(),entry=rescue?legacy:beta,origin=new URL(entry).origin,path=new URL(entry).pathname;
  const valid='(location.origin==='+JSON.stringify(origin)+'&&'+JSON.stringify([path,path+'index.html'])+'.includes(location.pathname))';
  const guard='if(!'+valid+')throw Error("Unexpected beta entry");\n';
@@ -159,6 +186,8 @@ export function buildBeta(sourceDir,outDir,{rescue=false}={}){
  game=patch(game,/^const giftaleProduction=.*\nconst giftaleSupabaseUrl=.*\nconst giftaleSupabaseKey=.*$/m,
   "const giftaleProduction=true;\nconst giftaleSupabaseUrl='"+project+"';\nconst giftaleSupabaseKey='"+key+"';");
  game=patch(game,/redirectTo:location\.origin\+'\/'/g,"redirectTo:'"+entry+"'",3);
+ game=patch(game,'function giftaleRemoteAllowed(a,uid){return !!(a?.schemaVersion===1',
+  'function giftaleRemoteAllowed(a,uid){return !!(!a?.edition&&a?.schemaVersion===1');
  game=patch(game,'function giftaleClearRestore(){',"function giftaleClearRestore(){history.replaceState(null,'',location.pathname);");
  // A stale installation must not evict the active player from another browser.
  game=patch(game,'marker.revision!==q.data.revision){await giftaleClaimPlay(data.session);','marker.revision!==q.data.revision){');
@@ -203,6 +232,20 @@ export function buildBeta(sourceDir,outDir,{rescue=false}={}){
   game=game.replaceAll('Googleアカウントを選び直してください。','控えを保存して引き継ぎガイドをご覧ください。');
   files.set('core/funnel.js',patch(read('core/funnel.js'),'if(!x.data.session)x=await client.auth.signInAnonymously();','if(!x.data.session)return x;'));
   game=patch(game,"if(linkComplete&&!window.giftalePwa?.markLinkComplete(uid))alert('Google連携が完了しました。');","if(linkComplete)alert('Google連携が完了しました。移転先のβ版で同じGoogleアカウントを選んでください。');");
+  game=protectRescueGame(game);
+ }else{
+  // Confirm only the character and revision the player actually saw.
+  game=patch(game,'const level=row.payload.characters[row.payload.activeCharacterId].progress.level;',
+   "const shown=row.payload.characters[row.payload.activeCharacterId].progress,level=shown.level;");
+  game=patch(game,"giftaleGoogleEmails(data.user).join('、')+' ／ Lv.'+level",
+   "giftaleGoogleEmails(data.user).join('、')+' ／ '+String(shown.avatarName||'冒険者').slice(0,30)+' Lv.'+level");
+  game=patch(game,'await giftaleCommitSwitch(flow,temp,uid)','await giftaleCommitSwitch(flow,temp,uid,row)');
+  game=patch(game,'async function giftaleCommitSwitch(flow,temp,uid){','async function giftaleCommitSwitch(flow,temp,uid,confirmed){');
+  game=patch(game,"const row=await giftaleReadAuthSave(temp,uid),same=giftaleCharacterBinding(accountSave,row.payload);",
+   "const row=await giftaleReadAuthSave(temp,uid),same=giftaleCharacterBinding(accountSave,row.payload);\n"+
+   " if(!Number.isSafeInteger(confirmed.revision)||row.revision!==confirmed.revision||!giftaleCharacterBinding(row.payload,confirmed.payload))throw Error('Destination changed');");
+  game=patch(game,'const main=giftaleAuthClient(),s=await main.auth.setSession(',
+   'betaGuard.check();const main=giftaleAuthClient(),s=await main.auth.setSession(');
  }
  release=patch(release,/^function giftaleHosted\(\).*\nfunction giftaleBetaProduction\(\).*$/m,
   'function giftaleHosted(){return giftaleBetaProduction()}\nfunction giftaleBetaProduction(){return '+valid+'}');
@@ -240,17 +283,21 @@ export function buildBeta(sourceDir,outDir,{rescue=false}={}){
   return attr+ref+'"';
  });
  for(const name of readdirSync(join(src,'media'))){
-  if(!/^[\w-]+\.(?:png|webp|jpg)$/.test(name))continue;
+  if(!/^(?:pwa-(?:180|192|512|maskable-512)\.png|x-card-20261216\.jpg)$/.test(name))continue;
   const f='media/'+name;files.set(f,readFileSync(join(src,f)));
  }
  if(!rescue){
-  assets.add('manifest.webmanifest');for(const icon of manifest.icons)assets.add(icon.src);
+  assets.add('manifest.webmanifest');assets.add('media/pwa-180.png');
+  for(const icon of manifest.icons)assets.add(icon.src);
   const cdn=html.match(/src="(https:\/\/cdn\.jsdelivr\.net\/npm\/@supabase\/supabase-js@[\w.]+\/dist\/umd\/supabase.js)"/)?.[1];
   if(!cdn)throw Error('Supabase SDK not pinned');
   assets.add(cdn);
   const cache='giftale-beta-shell-'+hash(html).slice(0,16);
   let sw=patch(read('sw.js'),/const CACHE='[^']+'/, "const CACHE='"+cache+"'");
   sw=patch(sw,/const ASSETS=\[.*?\]\.map/,'const ASSETS='+JSON.stringify([...assets])+'.map');
+  // Cache the canonical root itself, not a redirect from /index.html.
+  sw=patch(sw,'[INDEX,...ASSETS]','[ROOT,...ASSETS]');
+  sw=patch(sw,'nav?INDEX:req.url','nav?ROOT:req.url');
   files.set('sw.js',sw.replace("key.startsWith('giftale-shell-')","key.startsWith('giftale-beta-shell-')"));
  }
  files.set('index.html',html);
