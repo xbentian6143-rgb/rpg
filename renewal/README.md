@@ -1,33 +1,35 @@
-# Giftale 新版の開発テスト
+# Giftale 新版
 
-GitHub の giftale-v2-dev ブランチで開発する。元の試遊版は trial-spellbook の trial/（取り込み時点 6602f804）。このブランチの auto-learning/ は新版の公開対象には含めない。旧β版、既存の開発版、魔法陣ゲームと試遊版をそのまま運用する。
+専用ブランチ `giftale-v2-dev` で管理する。試遊版 v43 の `trial/` は `trial-spellbook` の ae0bfd55 と同一。既存の `auto-learning/`、β版、旧開発、redesign-v2、魔法陣ゲーム、試遊版は配布対象外。変更はこのブランチで機能ごとにコミットする。
 
-## 配布対象とビルド
+- [非公開の開発テスト](https://giftale-v2-check.poeticanvil18.chatgpt.site/) は giftale-dev に接続。現在はゲスト同期を使用する。Google ログインは開発用の戻り先を確認後に有効化する。
+- [β特典の表示例](https://giftale-v2-check.poeticanvil18.chatgpt.site/perks-check.html) は架空のプレイヤーで5パターンを切り替える。ゲーム本体や認証を起動せず、セーブを読まず、通信もしない。正式版には同梱しない。
+- 正式版の予定先は `play.giftale.games`。本番 DB に新版の領域を追加済み。一般公開と独自ドメインの切り替えは未実施。[公開準備・復旧手順](RELEASE.md)を参照。
 
-- 専用の開発用プレビューは https://giftale-v2-check.poeticanvil18.chatgpt.site/ 。GitHub の開発用クライアントは 2579af84。初回配布物の dist ツリーは 3dfd49d195e98c37b3003eddcfe9ae89617c7c5d。
-- Node 22 以降でリポジトリ直下から `node renewal/build.mjs <空の出力先>` を実行する。標準入力で JSON の url（giftale-dev の Project URL）、key（同プロジェクトの publishable キー）を渡す。管理用キーや個人の認証情報は使わない。ブラウザに渡すキーは公開用だけに制限している。
-- Google は開発プロジェクトの Auth で戻り先の URL を登録・確認後、同じ JSON の googleOrigin に https で始まる正確なオリジンを末尾のスラッシュなしで指定して再ビルドする。既存の Site URL は変更しない。未設定の間はゲスト同期のみを表示する。ログイン時はβ版の冒険を取り込まず、新版にセーブがある場合だけ復元対象にする。既存のログイン連携を解除する機能は新版では使用しない。
-- ビルドは trial/dist を入力とし、元のファイルは変更しない。試遊版の更新を取り込む場合は trial/ の差分を確認し、ビルド時の置換とテストを更新する。変更単位で GitHub にコミットし、出力先の dist/ のみを配布する。GitHub へのコミットだけではこのプレビューは更新されない。
+## β特典
 
-## データ
+β版の進行状況はそのまま残る。正式版では、最初にタイトルから同じ Google アカウントでログインする。新版のセーブがなければ確認後にレベル1から開始し、保存済みなら復元の確認を出す。現在のゲスト冒険を別のユーザーの初回データとして取り込まない。β版ゲストは先にβ版で Google 連携を済ませる。
 
-- 開発用 Supabase の giftale-dev にだけ新版の SQL を適用した。20261220140000_giftale_v2.sql は SQL 実行で適用したため、CLI の履歴に記載されていない環境で再実行しない。リリース前に実際の定義と履歴の対応を確認する。
-- 公開スキーマの giftale_v2_saves、giftale_v2_play_sessions、giftale_v2_funnel は認証した本人だけが読み書きする。セーブには版、所有者、キャラクター、才能のシード、更新番号の照合がある。直前の1件は非公開の giftale_v2.previous_save に保存する。端末キーは giftale-v2-save-v1。旧版や試遊版のスロットを参照しない。
-- giftale_v2_perks は同じ開発プロジェクト内で認証した本人のβ特典だけを参照する。受取済み衣装・オーラと獲得済み称号の対象を限定している。ゲストに特典は表示されない。旧β版の冒険の進行度は移さない。テスト環境から本番のβ特典は取得しない。
-- フレンド申請・承認・解除は新版内で完結する。貸し出しと共闘、決済は未接続。初期才能の抽選は試遊版の端末内処理を使う。開発環境のデータは正式版には転用しない。
-- ゲスト同期には開発環境の匿名認証が必要。URL だけを変更して本番へ配布しない。本番への SQL 適用、認証設定、初期抽選のサーバー側検証、旧β版との相互確認、復旧手順と公開先の設定はリリース前に別途行う。
+- `giftale_v2_perks()` は本人の認証情報だけを使い、β版の現在のキャラクターの称号「原初の旅人」「黎明の開拓者」と、後者と同時に得る主人公のオーラ「始まりの星光」を判定する。
+- キャンペーンの受取記録から、帽子、旅装、脚衣と革靴、マント、ランタン、限定オーラ「原初の灯火」の6枠を照合する。条件達成後に未受取の品は付与しない。ホームの「βテスター特典」から再確認できる。
+- 開発環境からβ本番の特典は取得できない。専用のテスト画面に実アカウントの保有状況は表示しない。ゲスト、通信エラー、未確認、特典なしを区別し、取得失敗やアカウント切替中に装備を消さない。
+- ローカルの保存先は `giftale-v2-save-v1`。試遊中の `giftale-map-save-v1` やβ版の保存先には書き込まない。クラウドは本人の新版データに限り、更新番号、所有者、キャラクター、初期シード、プレイセッションを照合する。直前の1件を非公開の `giftale_v2.previous_save` に保持する。
 
-## 確認方法
+## 開発と検証
 
-リポジトリ直下から次を実行する。
+Node 22 以降でリポジトリ直下から実行する。出力先は空ディレクトリに限る。標準入力は JSON で、開発用の `url` と同じプロジェクトの公開用 `key` を指定。任意の `googleOrigin` は開発用に許可された正確なオリジンのみ。鍵の値、認証トークン、個人のセーブ、ビルド出力はリポジトリに保存しない。
 
 ```sh
-node renewal/tests/cloud.cjs <出力先>
+node renewal/build.mjs out/dist < "$DEV_SETTINGS_FILE"
+node renewal/tests/cloud.cjs out/dist
 node renewal/tests/identity.cjs
 node renewal/tests/friends.cjs
 node renewal/tests/perks.cjs
+node renewal/tests/perks-check.cjs out/dist
+node renewal/tests/targets.mjs
+node renewal/tests/regression.mjs out/dist
 ```
 
-出力先を dist/ とする作業ディレクトリで、renewal/tests/workshop-v2.cjs と trial/tests/ 内の first-light、first-cave-input、cave-dialog、combat、effect-turns、party-journey、road-flow、road-honors、cast-gallery、glow61、reader、status-marks、awake-journey、gear-light、mage-card、monsters を実行する。新版ではチュートリアルの完了だけでβ限定称号を付与しない。
+`regression.mjs` は一時コピーに比較用サンプルを足し、工房・物語・戦闘・演出・才能など20本を実行する。配信するファイルは変更しない。DB では `tests/preflight.sql` がカタログだけを参照する。開発 DB でのみ `tests/isolation.sql` と `tests/perks.sql` をそれぞれ BEGIN と ROLLBACK で挟んで一括実行する。架空の UID を使い、既存プレイヤーで試さない。
 
-開発 DB で renewal/tests/isolation.sql と renewal/tests/perks.sql はそれぞれ全体を BEGIN と ROLLBACK で挟み、一度の実行で検証する。架空の UID と一時テーブルのみを使う。実際の Google 認証では新規、同じアカウントでの復元、キャンセル、競合、アカウント切り替え、旧β側の進行・ログインの維持を確認する。
+開発テストの更新は上記の出力先のみを同じ非公開 Sites プロジェクトに配布する。GitHub の更新だけでこのプレビューは更新されない。試遊版を取り込む際は元のコミット、置換箇所、検証結果を確認する。

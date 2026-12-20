@@ -1,16 +1,17 @@
-// Assemble an isolated dev build. trial/ stays byte-identical to the Sites checkout.
-// stdin JSON: url, key (public Supabase publishable key), optional googleOrigin
+// Assemble an isolated dev or release build. trial/ stays byte-identical to the Sites checkout.
+// stdin JSON: url, key (public Supabase publishable key), optional target and googleOrigin
 import {readFileSync,writeFileSync,cpSync,mkdirSync,readdirSync} from 'node:fs';
-import {join,resolve,dirname} from 'node:path';
+import {settings,publishFiles} from './targets.mjs';
+import {join,resolve,dirname,relative} from 'node:path';
 import {fileURLToPath} from 'node:url';
 const here=dirname(fileURLToPath(import.meta.url)), source=join(here,'../trial/dist');
 if(!process.argv[2])throw Error('Supply a separate empty output directory');
 const out=resolve(process.argv[2]);
 mkdirSync(out,{recursive:true});
 if(readdirSync(out).length)throw Error('Use an empty output directory');
-const {url,key,googleOrigin=''}=JSON.parse(readFileSync(0,'utf8'));
-if(url!=='https://nzwlwmeqlpbqkkadvuua.supabase.co'||!/^sb_publishable_[a-zA-Z0-9_-]+$/.test(key))throw Error('Only the development project publishable key is allowed');
-if(googleOrigin&&(!googleOrigin.startsWith('https://')||new URL(googleOrigin).origin!==googleOrigin))throw Error('Exact HTTPS redirect origin required');
+const config=settings(JSON.parse(readFileSync(0,'utf8')));
+const {url,key,googleOrigin}=config;
+const get=name=>readFileSync(join(out,name),'utf8');
 const web=name=>readFileSync(join(here,'web',name),'utf8');
 const read=name=>readFileSync(join(source,name),'utf8');
 const put=(name,s)=>writeFileSync(join(out,name),s);
@@ -24,8 +25,11 @@ function edit(name,changes){
  for(const [a,b] of changes)text=replace(text,a,b);
  put(name,text);
 }
+// Only ship the linked scripts/styles. The upstream tree includes independent
+// promo, evaluation, analysis and developer galleries.
+const assets=new Set([...read('index.html').matchAll(/(?:src|href)="([^"?]+\.(?:js|css))(?:\?[^"]*)?"/g)].map(m=>m[1]));
 for(const folder of ['core','data','ui','storage','media','manifest.webmanifest']){
- cpSync(join(source,folder),join(out,folder),{recursive:true,filter:p=>!/(?:\/promo|\/(?:analysis-spell-names|save-analysis)\.js)$/.test(p)});
+ cpSync(join(source,folder),join(out,folder),{recursive:true,filter:p=>!p.endsWith('/promo')&&(!/\.(?:js|css)$/.test(p)||assets.has(relative(source,p)))});
 }
 put('recovery.html',web('recovery.html'));
 put('core/dev-tools.js','function devTestEnabled(){return false}\nfunction devTestFriends(){return []}\n');
@@ -37,13 +41,17 @@ edit('index.html',[
  [/<title>.*?<\/title>/,'<title>Giftale｜新版 開発テスト</title>'],
  [/<script src="game\.js\?[^"]+">/,'<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js" crossorigin="anonymous"></script><script>window.v2GoogleEnabled=location.origin==='+JSON.stringify(googleOrigin)+'</script><script id="giftale-game-script" src="game.js?v=v2-dev-1">'],
  ['giftaleMapSlot?"門の向こうへ":"新序章 v8"','"新版テスト"'],
- ['</head>','<style>.giftale-title .v2-notice{font-size:14px;line-height:1.55;margin-top:12px}.giftale-title .v2-google{font-size:16px;min-height:46px;width:min(100%,320px)}.giftale-beta-consent p{line-height:1.7;text-align:left}#giftale-sync-status{font-size:12px}</style></head>']
+ ['</head>','<style>.giftale-title .v2-notice{font-size:14px;line-height:1.55;margin-top:6px;color:#f9eed9;text-align:center}.giftale-title .v2-notice a{color:#ffdb92;display:inline-block;padding:8px}.pioneer-page p{line-height:1.7}.pioneer-page button{min-height:44px}.pioneer-page .pioneer-task{margin-block:8px}.pioneer-page .pioneer-task strong{overflow-wrap:anywhere}.giftale-title .v2-google{font-size:16px;min-height:46px;width:min(100%,320px)}.giftale-beta-consent p{line-height:1.7;text-align:left}#giftale-sync-status{font-size:12px}</style></head>']
 ]);
 edit('storage/account.js',[
  [/^[\s\S]*?(?=function validCharacter)/,"const giftalePreviousSlot=false,giftaleMapSlot=false;\nconst LEGACY_SAVE_KEY='giftale-v2-unused',ACCOUNT_SAVE_KEY='giftale-v2-save-v1';\n"],
  ['function newAccount(p,id=characterId()){return {schemaVersion:1',"function newAccount(p,id=characterId()){return {edition:'giftale-v2',schemaVersion:1"],
  ['giftale-local-recovery-v1','giftale-v2-recovery-v1'],
  [/if\(a\.schemaVersion!==1/g,"if(a.edition!=='giftale-v2'||a.schemaVersion!==1"]
+]);
+edit('ui/reader.js',[[/\.\/\?save=map/g,'./'],[/戦闘ありの試遊版へ/g,'ゲームのタイトルへ']]);
+edit('core/story-wardrobe.js',[
+ ["next[k]=pioneerOwned(k,v)?v:fallback","next[k]=!pioneerVerified()||pioneerOwned(k,v)?v:fallback"]
 ]);
 edit('core/titles.js',[['const giftaleBetaTravelerEnabled=true;','const giftaleBetaTravelerEnabled=false;']]);
 edit('core/first-journey.js',[[/function giftaleJourneySwitch\(\)\{[\s\S]*?\n\}/,"function giftaleJourneySwitch(){return ''}"]]);
@@ -53,9 +61,10 @@ edit('core/funnel.js',[
  ["if(navigator.onLine===false||!window.supabase)return;","if(navigator.onLine===false||!window.supabase||!giftaleCloudReady)return;"]
 ]);
 edit('core/store.js',[
- [/^async function storeRPC\(.*$/m,"async function storeRPC(op){if(op==='catalog')return renewalStoreCatalog;if(op==='summary')return {owned:[],unread:0,friends:0,linked:false};if(op==='inbox')return [];throw Error('テスト版では購入できません')}"],
+ [/^async function storeRPC\(.*$/m,"async function storeRPC(op){if(op==='catalog')return renewalStoreCatalog;if(op==='summary')return {owned:[],unread:0,friends:0,linked:false};if(op==='inbox')return [];throw Error('現在は購入できません')}"],
  [/^function storeStripeDev\(\).*$/m,'function storeStripeDev(){return false}'],
  [/^async function storeStripeCall\([\s\S]*?\n\}/m,"async function storeStripeCall(){throw Error('決済は無効です')}"],
+ ['開発版：旧開発版の商品で閲覧・試着ができます。購入・決済は未接続です。','商品の閲覧・試着ができます。購入は準備中です。'],
  [/!giftaleHosted\(\)/g,'true']
 ]);
 edit('ui/awake-journey.js',[[/<div class="aw-compare-links">.*?<\/div>/,'']]);
@@ -73,6 +82,7 @@ const game=[
  ["return !!(a?.schemaVersion===1","return !!(a?.edition==='giftale-v2'&&a?.schemaVersion===1"],
  [/async function giftaleRefreshDeveloperAccess\(\)[\s\S]*?(?=function debugPanel\(\))/,'async function giftaleRefreshDeveloperAccess(){MVP_DEBUG=false}\n'],
  [/async function giftaleRefreshMaster\(\)[\s\S]*?\n\}/,'async function giftaleRefreshMaster(){}'],
+ ['giftale-dev-master-v1','giftale-v2-master-v1'],
  ['function giftaleCloudSchedule(){giftaleSyncPaint();return;','function giftaleCloudSchedule(){'],
  ["if(!force&&giftaleNewSave&&!localStorage.getItem('giftale-v2-auth-v1'))return;", "if(!force&&giftaleNewSave&&giftaleDrawPending()&&!localStorage.getItem('giftale-v2-auth-v1'))return;"],
  ['function giftaleCloudReconnect(force=false){return;','function giftaleCloudReconnect(force=false){if(!v2CloudAvailable())return;'],
@@ -88,11 +98,13 @@ const game=[
  [/^function renewalResetPreview\(\).*$/m,""],
  ["friendEnabled()&&friendChapterUnlocked()","friendListEnabled()&&friendChapterUnlocked()"],
  ["(partyManagementUnlocked()?'共闘・貸出設定':'冒険者との交流')","'申請・フレンド一覧'"],
- ["if(c.auraOwnershipVersion!==2){let valid=giftaleAuraIds(c);","if((a?.aura===pioneerID||c.auraUnlocked?.includes(pioneerID))&&!pioneerVerified())continue;if(c.auraOwnershipVersion!==2){let valid=giftaleAuraIds(c);"],
+ ["if(c.auraOwnershipVersion!==2){let valid=giftaleAuraIds(c);","if([pioneerID,100].some(id=>a?.aura===id||c.auraUnlocked?.includes(id))&&!pioneerVerified())continue;if(c.auraOwnershipVersion!==2){let valid=giftaleAuraIds(c);"],
+ ["c.auraUnlocked=ids;c.auraOwnershipVersion=2}return messages","for(const id of [pioneerID,100])if(old.includes(id)&&!ids.includes(id)&&!pioneerVerified())ids.push(id);c.auraUnlocked=ids;c.auraOwnershipVersion=2}return messages"],
  [/^function giftaleDawnEligible\(c\).*$/m,"function giftaleDawnEligible(){return false}"],
  ['function giftaleLinkEligible(milestone){return ','function giftaleLinkEligible(milestone){return !!window.v2GoogleEnabled&&'],
  ["if(!actions.length&&giftaleCloudConflict&&giftaleRestorePending()&&!giftaleAuthFlow())","if(window.v2GoogleEnabled&&!actions.length&&giftaleCloudConflict&&giftaleRestorePending()&&!giftaleAuthFlow())"],
  ["Googleアカウントを選び直してください。","セーブの控えを保存してから、アカウントを確認してください。"],
+ [/^ if\(!giftaleHosted\(\)\)\{let d=document.createElement\('dialog'\);d.className='guide-dialog giftale-account-dialog';.*$/m,''],
  ['function giftaleLinkHomeLabel(){',"function giftaleLinkHomeLabel(){if(!window.v2GoogleEnabled)return '開発版の同期を確認';"],
  ['async function giftaleAccountDialog(){','async function giftaleAccountDialog(){if(!window.v2GoogleEnabled||!window.supabase)return v2SyncDialog();'],
  [/^  option\(linked\?.*$/m,"  if(!linked)option('新しいGoogleアカウントに連携','旧β版で使ったGoogleアカウントはタイトルからログインしてください。',()=>giftaleBeginLink('link'));"],
@@ -105,6 +117,8 @@ const game=[
  [/^   giftaleRestoreGate\('現在の冒険（Lv\..*$/m,'']
 ];
 edit('game.js',game);
+publishFiles(config,put,get,replace);
+if(!config.release)put('perks-check.html',web('perks-check.html'));
 for(const f of ['game.js','core/pioneer.js','core/store.js','core/friends.js','core/funnel.js','storage/account.js']){
  const js=readFileSync(join(out,f),'utf8');
  if(/\b(giftale_saves|giftale_master|giftale_dev_reset|giftale_store|giftale_pioneer|giftale_friend|giftale_play_sessions|giftale_funnel)\b|\.unlinkIdentity\(|giftale-map-save-v1/.test(js))throw Error('Legacy client in '+f);

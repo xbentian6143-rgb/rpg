@@ -1,0 +1,61 @@
+<!doctype html><html lang="ja">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; connect-src 'none'; form-action 'none'">
+<title>Giftale｜β特典の引き継ぎ確認</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#101927;color:#f2eadc;font:15px/1.65 system-ui,sans-serif}
+main{margin:auto;max-width:580px;padding:22px 18px 42px}
+header{display:flex;justify-content:space-between;align-items:center;color:#d4b278;border-bottom:1px solid #715c3d;padding-bottom:10px}
+header b{font:24px Georgia;letter-spacing:.05em}header span,small{font-size:12px;letter-spacing:.06em}
+h1,h2{font-weight:600;font-family:serif;color:#ffe6ab;font-size:23px;line-height:1.4;margin:0 0 8px}p{margin:0;color:#d6dce4;font-size:14px}
+#look{display:grid;grid-template-columns:32% 1fr;align-items:center;gap:10px;margin:15px 0;background:radial-gradient(ellipse 23% 55% at 16% 55%,#304359,transparent)}
+#hero{min-height:120px;display:grid;align-items:center}#hero svg{max-height:164px}#modes{display:flex;flex-wrap:wrap;gap:7px}
+button{font:inherit;border:1px solid #786647;border-radius:7px;background:#1b2d44;color:#ffebba;padding:8px 12px;min-height:44px;cursor:pointer}
+button[aria-pressed=true]{background:#efd49b;color:#251e16;border-color:#ffdf9c;font-weight:bold}
+#example{border-top:1px solid #715c3d;margin:18px 0;padding:18px 0}h2{font-size:20px}h3{margin:12px 0;font-size:15px;color:#f0d6a0}
+.pioneer-task{display:flex;align-items:center;gap:14px;padding:12px 0;border-bottom:1px solid #34435b}.pioneer-task small{color:#b4cde6;min-width:70px;max-width:26%}
+.pioneer-task strong{font-size:15px;font-weight:500}p[role=status]{border-left:3px solid #d4b278;padding:10px 12px;background:#1e2c41;margin:15px 0;color:#fff}
+footer{font-size:13px;color:#b5c2d4}a{display:block;color:#ffe6ab;margin-top:10px}
+</style></head>
+<body><main>
+<header><b>Giftale</b><span>開発用サンプル</span></header>
+<div id="look"><div id="hero" aria-hidden="true"></div><div><h1>β特典の引き継ぎ</h1>
+<p>獲得状況を切り替えて、正式版での表示を確認できます。冒険はレベル1から始まります。</p></div></div>
+<div id="modes" role="group" aria-label="表示する例"></div>
+<div id="example" aria-live="polite"></div>
+<footer>架空のプレイヤーを使った表示例です。ログインやセーブの読み書きは行いません。キャラクターは着用例です。実際の特典は受け取り後に装備できます。
+<a href="./">新版の開発テストへ戻る</a></footer>
+</main>
+<script src="data/definitions.js"></script><script src="core/learning.js"></script><script src="core/endgame.js"></script>
+<script src="core/story-wardrobe.js"></script><script src="core/store.js"></script><script src="core/pioneer.js"></script>
+<script src="ui/gear-light.js"></script><script src="ui/avatars.js"></script><script src="ui/horizon.js"></script>
+<script>
+'use strict';
+// Static view fixtures. No game bootstrap, real authentication, storage or network.
+const p={},giftaleCloudUser='example',giftaleCloudReady=true,giftaleResetting=false,giftaleCloudConflict=false,
+ giftaleCloudClient={},giftaleRestorePending=()=>false,giftaleAccountOwner=()=>giftaleCloudUser,
+ accountSave={activeCharacterId:'example',characters:{example:{progress:p}}};
+window.v2GoogleEnabled=true;
+const hero=storyWardrobeDefault(avatarData(527)),playerAvatar=()=>hero;
+const cases=[
+ ['全特典',{perks:{claimed:pioneerRewards,traveler:true,dawn:true,glow:true}}],
+ ['一部獲得',{perks:{claimed:['hat','held'],traveler:true}}],
+ ['特典なし',{perks:{claimed:[]}}],
+ ['ゲスト',{guest:true}],
+ ['通信失敗',{failed:true}]
+];
+const modes=document.getElementById('modes');
+function choose(index){
+ const state=cases[index][1];
+ pioneerResult={uid:giftaleCloudUser,client:giftaleCloudClient,owner:accountSave,character:p,...state};
+ const page=document.getElementById('example');
+ page.innerHTML=pioneerPage();
+ page.querySelectorAll('button').forEach(button=>button.remove());
+ const gear=Object.fromEntries(pioneerParts.filter(part=>state.perks?.claimed.includes(part[3])).map(([k,v])=>[k,v]));
+ document.getElementById('hero').innerHTML=avatarSVG({...hero,...gear});
+ [...modes.children].forEach((button,i)=>button.setAttribute('aria-pressed',String(i===index)));
+}
+cases.forEach(([label],i)=>{const button=document.createElement('button');button.textContent=label;button.onclick=()=>choose(i);modes.append(button)});
+choose(0);
+</script></body></html>
