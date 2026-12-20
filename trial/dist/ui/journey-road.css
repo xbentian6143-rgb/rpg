@@ -1,0 +1,30 @@
+.gt-road{width:min(100%,480px);margin:auto;padding:14px 18px 20px;box-sizing:border-box;color:#fff3d7;text-align:center}
+body[data-screen=intro] #app:has(.gt-road){display:grid;place-items:center;min-height:94svh}
+#app .gt-road>small{display:block;color:#eed29a;font:600 16px/1.5 'Yu Mincho',serif;letter-spacing:.15em;margin:10px auto}
+#app .gt-road h2{color:#efd39b;margin:0 0 14px;font-size:clamp(21px,5.7vw,28px)}
+#app .gt-road p{font-size:clamp(14px,3.8vw,16px);line-height:1.82;text-align:left;margin:14px auto;max-width:36em;text-wrap:pretty}
+#app .gt-road:not(.chapter-story) p{text-align:center}
+#app .gt-road button{display:block;margin:12px auto 0;min-height:44px;font-size:15px}
+#app .gt-road .road-gold{color:#152134;font-weight:bold;border:1px solid #fff1c4;background:linear-gradient(#f5e2af,#e6c685);padding:13px 32px;min-width:55%}
+#app .road-back{color:inherit;background:none;border:0;box-shadow:none}
+#app .road-art{aspect-ratio:16/8;position:relative;isolation:isolate;overflow:hidden;width:100%;max-height:38svh;margin:14px auto;border-radius:6px;border:1px solid #baa06c99;background:#0c1629;box-sizing:border-box}
+.road-art canvas{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated}
+.road-art .road-hero,.road-art .road-slime{display:grid;place-items:center;position:absolute;height:56%;left:20%;width:23%;bottom:8%;filter:drop-shadow(0 4px 1px #020917b5)}
+.road-art .road-slime{width:15%;height:29%;left:67%;bottom:9%;transform-origin:50% 100%;animation:road-hop 1.65s ease-in-out infinite}
+.road-art span:is(.road-hero,.road-slime) svg{display:block;width:100%;height:100%;margin:0;max-width:none;max-height:none}
+.road-art i.road-star{position:absolute;left:72%;top:23%;width:16px;aspect-ratio:1;background:#fff4c4;clip-path:polygon(50% 0,60% 40%,100% 50%,60% 60%,50% 100%,40% 60%,0 50%,40% 40%);animation:road-shine 2.4s infinite}
+body[data-screen=story] #app .gt-road.chapter-story{display:block;max-width:520px;background:#0e20358c;color:#fff5df;border:1px solid #dbbd784f;border-radius:12px;padding:10px 18px;margin:6px auto 18px}
+#app .gt-road.chapter-story .road-art{aspect-ratio:2.45;max-height:190px}
+#app .gt-road.chapter-story .road-hero{left:36%;height:64%}
+.ward-tip{padding:6px 8px;margin:4px 0;border-left:2px solid #e7ca84;background:#122237;color:#f9e5b8;font-size:13px;line-height:1.5;text-align:left}
+.ward-tip svg{width:21px;height:21px;vertical-align:middle;margin-right:5px}
+.road-ward,.road-ward:before{position:absolute;inset:1px;pointer-events:none;clip-path:polygon(50% 0,98% 20%,98% 69%,50% 100%,2% 69%,2% 20%);background:linear-gradient(130deg,#9fe4ff55,#7becd808,#ffe6a577);filter:drop-shadow(0 0 3px #a0e9ff97);animation:road-shine 2.2s infinite}
+.road-ward:before{content:"";inset:0;background:conic-gradient(#ff958e,#efda75,#91e5a0,#6ccbef,#bb9cf8,#ff958e);clip-path:polygon(50% 0,98% 20%,98% 69%,50% 100%,2% 69%,2% 20%,50% 0,50% 4%,6% 23%,6% 67%,50% 95%,94% 67%,94% 23%,50% 4%)}
+.road-level{text-align:center;line-height:1.6;font-weight:bold;color:#f4d991}
+.road-level small{font-weight:normal;color:#ddd}
+#app .road-guild button,[data-result-recruit]{font-weight:bold;border:1px solid #f2ce86}
+#app .road-slot{font-size:12px;color:inherit}
+@keyframes road-hop{0%,65%,100%{transform:none}74%{transform:scale(1.1,.88)}86%{transform:translateY(-14%) scale(.96,1.04)}}
+@keyframes road-shine{0%,100%{opacity:.65}45%{opacity:1}}
+@media(min-width:900px) and (min-height:520px){body[data-screen=story] #app .gt-road.chapter-story{width:min(95%,690px);max-width:690px;padding:18px 32px}body[data-screen=story] #app .gt-road.chapter-story>p{font-size:16px;line-height:1.6;margin:12px 0}#app .gt-road.chapter-story .road-art{max-width:440px}#app .gt-road.chapter-story .road-hero{left:22%}}
+@media(prefers-reduced-motion:reduce){.road-art *,.road-ward,.road-ward:before{animation:none!important}}

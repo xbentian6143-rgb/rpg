@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="ja">
+<head>
+ <meta charset="utf-8">
+ <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+ <meta name="theme-color" content="#0c1628">
+ <title>魔法の発動を見比べる ｜ Giftale</title>
+ <link rel="stylesheet" href="ui/game.css?v=journey-7">
+ <link rel="stylesheet" href="ui/battle-fx.css?v=82"><link rel="stylesheet" href="ui/art-fx.css?v=89">
+ <link rel="stylesheet" href="ui/spells.css?v=journey-7.5">
+ <link rel="stylesheet" href="ui/awakening.css?v=journey-7.7">
+ <link rel="stylesheet" href="ui/awake-gallery.css?v=journey-7.7">
+ <link rel="stylesheet" href="ui/cast-gallery.css?v=82">
+ <link rel="stylesheet" href="ui/art-gallery.css?v=86">
+ <link rel="stylesheet" href="ui/monster-art.css?v=1">
+</head>
+<body class="aw-skin aw-theatre cast-theatre">
+ <header class="ag-head">
+  <a class="ag-brand" href="./?journey=7">Giftale</a>
+  <a class="aw-btn" href="./awakening.html">覚醒演出</a>
+  <button type="button" id="ag-mute" class="aw-text">消音</button>
+  <a class="aw-btn" href="./?journey=7">試遊版へ</a>
+ </header>
+ <main>
+  <div class="ag-title">
+   <h1 id="cast-title">属性魔法</h1>
+   <a class="aw-btn" id="art-link" href="#arts/push/pull">術式</a>
+   <button id="cast-toggle" aria-pressed="false">着弾の形</button>
+   <button id="ag-compare" aria-pressed="true">1つを拡大</button>
+  </div>
+  <div class="cast-layout">
+   <section class="cast-player" aria-label="戦闘中の魔法">
+    <div id="art-sets" role="group" aria-label="術式の組み合わせ" hidden></div>
+    <div id="cast-forms" role="group" aria-label="魔法の型"></div>
+    <div id="cast-boards"></div>
+    <div id="cast-variants" role="group" aria-label="着弾の比較方法" hidden></div>
+    <div class="cast-transport">
+     <div class="cast-timeline">
+      <span id="cast-phase"></span>
+      <input type="range" id="ag-time" min="0" max="1250" value="410" step="1" aria-label="再生位置">
+      <output for="ag-time" id="cast-seconds" aria-live="off"></output>
+     </div>
+     <div class="ag-row">
+      <button id="ag-play" class="aw-gold">再生する</button>
+      <button id="ag-reset">最初から</button>
+      <button id="ag-next">次の属性</button>
+     </div>
+     <div class="cast-options">
+      <div id="cast-speed" role="group" aria-label="再生速度">
+       <button data-rate="0.25" aria-pressed="false">0.25倍</button>
+       <button data-rate="0.5" aria-pressed="false">0.5倍</button>
+       <button data-rate="1" aria-pressed="true">等速</button>
+      </div>
+      <button id="cast-loop" aria-pressed="false">
+       <svg viewBox="0 0 20 20" width="17" height="17" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M2 9V8a4 4 0 0 1 4-4h10l-3-3m3 3-3 3m5 4v1a4 4 0 0 1-4 4H4l3 3m-3-3 3-3"/></svg>
+       ループ
+      </button>
+     </div>
+    </div>
+   </section>
+   <section class="ag-pick" aria-label="属性の選択">
+    <div class="cast-heading"><h2 id="cast-pick"></h2><small id="cast-audio"></small></div>
+    <div id="art-list" hidden></div>
+    <div id="ag-list"></div>
+    <div id="cast-shapes" hidden>
+     <div class="shape-head"><span>属性</span><span>採用中</span><span>別案</span></div>
+     <div id="shape-list"></div>
+    </div>
+    <p class="cast-help" id="cast-info"></p>
+    <p id="cast-foot" class="cast-help">冒険の記録には影響しません。空間は現在の戦闘では使えないため、比較の対象外です。</p>
+   </section>
+  </div>
+  <noscript>再生にはJavaScriptを有効にしてください。</noscript>
+ </main>
+ <template id="cast-lane">
+  <div class="cast-lane">
+   <button class="cast-side"></button>
+   <div class="battle-board" role="img"></div>
+   <p class="cast-spell"></p>
+  </div>
+ </template>
+ <script src="core/audio.js?v=63"></script>
+ <script src="core/spell-icons.js?v=journey-8.9"></script>
+ <script src="data/learning-catalog.js?v=journey-7.3"></script>
+ <script src="core/presentation.js?v=journey-7.3"></script>
+ <script src="ui/impact-marks.js?v=83"></script><script src="ui/art-fx.js?v=89"></script><script src="ui/battle-fx.js?v=84"></script>
+ <script src="ui/awake-examples.js?v=creatures-1"></script>
+ <script src="ui/cast-examples.js?v=86"></script>
+ <script src="ui/cast-studies.js?v=83"></script>
+ <script src="core/spell-ui.js?v=talent-balance-1"></script>
+ <script src="ui/art-examples.js?v=wall-1"></script>
+ <script src="ui/art-gallery.js?v=86"></script>
+ <script src="ui/cast-gallery.js?v=88"></script>
+</body>
+</html>

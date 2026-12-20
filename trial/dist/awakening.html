@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="ja">
+<head>
+ <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+ <meta name="theme-color" content="#0c1628">
+ <title>覚醒を見比べる ｜ Giftale</title>
+ <link rel="stylesheet" href="ui/awakening.css?v=journey-7.3">
+ <link rel="stylesheet" href="ui/awake-demo.css?v=63">
+ <link rel="stylesheet" href="ui/awake-gallery.css?v=journey-7.7">
+ <link rel="stylesheet" href="ui/monster-art.css?v=1">
+</head>
+<body class="aw-skin aw-theatre">
+ <header class="ag-head">
+  <a href="./?journey=7" class="ag-brand">Giftale</a>
+  <a class="aw-btn" href="./casting.html">発動演出</a>
+  <button type="button" id="ag-mute" class="aw-text"></button><a class="aw-btn" href="./?journey=7">試遊版へ</a>
+ </header>
+ <main>
+  <div class="ag-title"><h1>覚醒を見比べる</h1><button id="ag-compare" aria-pressed="false">2つ並べる</button></div>
+  <div class="ag-mode" role="group" aria-label="覚醒の種類"><button id="ag-basic">基本属性</button><button id="ag-second">第二属性</button></div>
+  <div class="ag-layout">
+   <section class="ag-player" aria-label="覚醒の再生">
+    <div id="ag-films"></div>
+    <div class="ag-transport">
+     <input type="range" id="ag-time" aria-label="再生位置" min="0" max="6" value="6" step=".01">
+     <div class="ag-row">
+      <button id="ag-play" class="aw-gold">再生する</button><button id="ag-reset">最初から</button>
+      <button id="ag-next">次の属性</button>
+     </div>
+    </div>
+   </section>
+   <section class="ag-pick">
+    <h2>属性を選ぶ</h2><div id="ag-list"></div>
+    <p class="aw-note" id="ag-info">空間は演出のみ。第二属性の習得対象には含まれません。</p>
+   </section>
+   <section class="ag-study" aria-label="習得魔法の一例">
+    <div id="ag-examples"></div>
+    <p class="aw-note">魔力・最大HPを105とした習得例です。実際の魔法の形や威力は人によって異なります。鑑賞中は冒険の記録に影響しません。</p>
+   </section>
+  </div>
+ </main>
+ <script src="core/audio.js?v=63"></script><script src="core/spell-icons.js?v=journey-8.9"></script>
+ <script src="data/learning-catalog.js?v=journey-7.3"></script>
+ <script src="core/learning-performance.js?v=talent-balance-1"></script>
+ <script src="core/presentation.js?v=journey-7.3"></script>
+ <script src="ui/horizon.js?v=desktop-62"></script>
+ <script src="ui/awake-wild.js?v=journey-7.5"></script><script src="ui/awake-force.js?v=journey-7.4"></script><script src="ui/awake-cosmos.js?v=journey-7.6"></script>
+ <script src="ui/awakening-places.js?v=journey-7"></script><script src="ui/first-light.js?v=journey-9.0"></script>
+ <script src="ui/awake-stage.js?v=journey-7.4"></script><script src="ui/awake-demo.js?v=63"></script>
+ <script src="ui/awake-examples.js?v=creatures-1"></script><script src="ui/awake-gallery.js?v=journey-7.4"></script>
+</body></html>

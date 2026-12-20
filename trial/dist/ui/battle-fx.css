@@ -1,0 +1,268 @@
+/* Board feedback shared with enemy turns and support arts. */
+.battle-board .giftale-cell-art{background:radial-gradient(circle,var(--fx-color),transparent 72%);box-shadow:none;animation:giftaleCellPulse calc(.32s / var(--battle-speed,1)) ease-out both;display:grid;place-items:center}
+.battle-board .giftale-fx-art{width:91%;height:91%;max-width:100%;max-height:100%;color:var(--art-color);filter:drop-shadow(0 0 2px #fff8);animation:giftaleSymbolPulse calc(.34s / var(--battle-speed,1)) ease-out both}
+.battle-board .fx-gravity,.battle-board .fx-void{animation-name:giftaleCollapse}
+.battle-board .fx-heal,.battle-board .fx-buff{animation-name:giftaleRise}
+.battle-board .fx-debuff{animation-name:giftaleSink}
+.battle-board .giftale-unit{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none}
+.battle-board .giftale-unit>svg{width:100%;height:100%}
+.battle-board .giftale-hit{animation:giftaleHit calc(.28s / var(--battle-speed,1)) ease-out both}
+.battle-board .giftale-defeat{animation:giftaleDefeat calc(.38s / var(--battle-speed,1)) ease-out both}
+.battle-board .giftale-heal-number{color:#a5ffc3;font-size:clamp(9px,2.5vw,15px);top:46%;line-height:1.15}
+@keyframes giftaleCellPulse{0%{opacity:.1}30%{opacity:.72}100%{opacity:0}}
+@keyframes giftaleSymbolPulse{0%{transform:scale(.65);opacity:.2}35%{transform:scale(1);opacity:1}100%{transform:scale(1.12);opacity:0}}
+@keyframes giftaleCollapse{0%{transform:scale(1.12);opacity:.3}40%{transform:scale(.93);opacity:1}100%{transform:scale(.3);opacity:0}}
+@keyframes giftaleRise{0%{transform:translateY(12%);opacity:.25}35%{opacity:1}100%{transform:translateY(-18%);opacity:0}}
+@keyframes giftaleSink{0%{transform:translateY(-12%);opacity:.3}35%{opacity:1}100%{transform:translateY(14%);opacity:0}}
+@keyframes giftaleHit{0%{filter:brightness(1.8);transform:translateX(2px)}32%{transform:translateX(-2px)}70%{filter:brightness(1);transform:translateX(1px)}100%{transform:none}}
+@keyframes giftaleDefeat{0%{filter:brightness(1.7);opacity:1}40%{filter:brightness(1.15);opacity:.85}100%{transform:scale(.78);opacity:0}}
+@media(prefers-reduced-motion:reduce){.battle-board .giftale-cell-art,.battle-board .giftale-fx-art,.battle-board .giftale-hit,.battle-board .giftale-defeat{animation:none;transform:none}.battle-board .giftale-defeat{opacity:.35}}
+.battle-board{position:relative}.giftale-trajectory{position:absolute!important;inset:0;width:100%;height:100%;color:var(--trajectory);pointer-events:none;z-index:5;overflow:hidden;filter:drop-shadow(0 0 5px currentColor);animation:releaseFlash calc(.29s / var(--battle-speed,1)) ease-out both}.giftale-trajectory .release-ray{stroke-width:8;stroke-linecap:round;stroke-dasharray:22 10}.giftale-trajectory .release-beam{stroke-width:11;stroke-linecap:round;opacity:.7}.giftale-trajectory .release-orb{fill:currentColor;stroke:#fff;stroke-width:5}.giftale-trajectory .release-ring{stroke-width:9;transform-box:fill-box;transform-origin:center;animation:releaseRing calc(.29s / var(--battle-speed,1)) ease-out both}@keyframes releaseFlash{0%{opacity:.1}30%{opacity:.85}100%{opacity:0}}@keyframes releaseRing{0%{transform:scale(.35)}100%{transform:scale(1.25)}}@media(prefers-reduced-motion:reduce){.giftale-trajectory,.giftale-trajectory .release-ring{animation:none;opacity:.25}}
+
+
+/* The cell and its number share one contact duration. Delay recovery as well
+   as damage. The gravity follow-up gets its own value with no second sprite. */
+.battle-board .cell-fx.impact-held{
+ animation:impactHold calc(var(--contact) / var(--battle-speed,1)) ease-out both;
+ transform-origin:center bottom
+}
+.battle-board .cell-fx.impact-held svg.gt-glyph{
+ animation:var(--mark-motion,none) calc(var(--contact) / var(--battle-speed,1)) ease-out both;
+ transform-origin:50% 50%;overflow:visible
+}
+.battle-board .cell-fx.impact-held.motion-rise svg.gt-glyph{transform-origin:50% 97%}
+.battle-board .motion-rise{--mark-motion:impactRise}
+.battle-board .motion-burst{--mark-motion:impactBurst}
+.battle-board .motion-curl{--mark-motion:impactCurl}
+.battle-board .motion-veil{--mark-motion:impactVeil}
+.battle-board .motion-press{--mark-motion:impactPress}
+.battle-board .motion-orbit{--mark-motion:impactOrbit}
+.battle-board .motion-flash{--mark-motion:impactFlash}
+.battle-board .motion-strike{--mark-motion:impactStrike}
+.battle-board .motion-pulse{--mark-motion:impactPulse}
+.battle-board .motion-float{--mark-motion:impactFloat}
+.battle-board .impact-held .fx-flecks,.battle-board .impact-held .fx-gather{
+ transform-origin:12px 12px;
+ animation:impactFlecks calc(var(--contact) / var(--battle-speed,1)) ease-out both
+}
+.battle-board .impact-held .fx-gather{animation-name:impactGather}
+@keyframes impactRise{0%{transform:scale(.77,.22)}32%{transform:scale(.98,1.05)}55%{transform:scale(1)}100%{transform:scale(.98,.97)}}
+@keyframes impactBurst{0%{transform:scale(.42)}28%{transform:scale(1.06)}50%{transform:scale(.95)}100%{transform:scale(1.13)}}
+@keyframes impactCurl{0%{transform:rotate(-42deg) scale(.48)}38%{transform:rotate(-4deg) scale(1)}100%{transform:rotate(19deg)}}
+@keyframes impactVeil{0%{transform:translateY(-48%) scaleY(.5)}32%{transform:translateY(2%)}55%{transform:translateY(0)}100%{transform:translateY(18%) scaleY(.8)}}
+@keyframes impactPress{0%{transform:scale(.57,1.16)}28%{transform:scale(1,.94)}55%{transform:scale(1.04,.82)}100%{transform:scale(.96,.22)}}
+@keyframes impactOrbit{0%{transform:rotate(-72deg) scale(.6)}32%{transform:rotate(-30deg) scale(1.04)}100%{transform:rotate(68deg) scale(.32)}}
+@keyframes impactFlash{0%{transform:scale(.37)}18%{transform:scale(1.04)}44%{transform:scale(.9)}60%{transform:scale(1)}100%{transform:scale(.78)}}
+@keyframes impactStrike{0%{transform:translate(22%,-42%) scaleY(.5)}15%{transform:translate(0)}38%{transform:translate(-3%,4%)}52%{transform:translate(3%,-3%)}100%{transform:translate(0)}}
+@keyframes impactPulse{0%,54%{transform:scale(.72,.44)}26%,74%{transform:scale(1.07,1.1)}100%{transform:scale(.94,.48)}}
+@keyframes impactFloat{0%{transform:translateY(20%) scale(.64)}26%{transform:translateY(5%)}100%{transform:translateY(-14%) scale(1.05)}}
+@keyframes impactFlecks{0%{transform:scale(.58);opacity:0}24%{opacity:1}58%{transform:scale(1);opacity:1}100%{transform:scale(1.23);opacity:0}}
+@keyframes impactGather{0%{transform:scale(1,1.22)}75%{opacity:1}100%{transform:scale(.56,.2);opacity:0}}
+.battle-board .damage-fx.impact-number{
+ inset:4% 0 auto;width:auto;max-width:none;translate:none;
+ display:flex;justify-content:center;container-type:inline-size;
+ z-index:6;white-space:nowrap;line-height:1.06;letter-spacing:0;
+ animation:impactNumber calc(.52s / var(--battle-speed,1)) ease-out calc(var(--contact,0ms) / var(--battle-speed,1)) both
+}
+.battle-board .impact-number>span{
+ font:800 1em/1.06 Arial,system-ui,sans-serif;
+ font-size:min(22px,var(--number-size));font-variant-numeric:tabular-nums;
+ padding:1px .13em;border-radius:.17em;color:#fff5c9;
+ background:#0b1426;box-shadow:0 1px 0 #060c17;text-shadow:none
+}
+.battle-board > :has(> .impact-number) > .enemy-number{visibility:hidden}
+.battle-board > :has(> .wave-spread) > :is(.enemy-number,small){visibility:hidden}
+@media(prefers-reduced-motion:no-preference){
+ .battle-board > :has(> .impact-held) > small{animation:showRemainingHP calc(.36s / var(--battle-speed,1)) steps(1,end) both}
+ @keyframes showRemainingHP{from{opacity:0}to{opacity:1}}
+}
+
+.battle-board .impact-number.giftale-heal-number>span{color:#99ffc5}
+@keyframes impactHold{
+ 0%{opacity:.92;transform:scale(.95)}
+ 23%{opacity:1;transform:scale(1.03)}
+ 50%{opacity:1;transform:scale(.98,1.02)}
+ 68%{opacity:.94;transform:scale(1)}
+ 100%{opacity:0;transform:translateY(-9%) scale(.76,.9)}
+}
+@keyframes impactNumber{
+ 0%{opacity:0;transform:translateY(14%)}
+ 9%,92%{opacity:1;transform:translateY(0)}
+ 100%{opacity:0;transform:translateY(0)}
+}
+.battle-board .spell-flight .landing-seal{animation:landingSeal var(--flight) ease-out both}
+@keyframes landingSeal{0%,40%{opacity:0;transform:scale(.28)}95%,100%{opacity:1;transform:scale(1)}}
+/* Elemental movement occupies only the usual 300ms release window. */
+.battle-board .giftale-trajectory.spell-flight{
+ --flight:calc(.3s / var(--battle-speed,1));
+ animation:none;filter:drop-shadow(0 0 3px var(--trail))
+}
+.spell-flight .flight-bolt{animation:spellTravel var(--flight) cubic-bezier(.26,.12,.5,1) both}
+.spell-flight .flight-tail{animation:spellTail var(--flight) ease-out both}
+.spell-flight .flight-ember{animation:spellJet calc(.265s / var(--battle-speed,1)) ease-out calc(var(--ember-delay) / var(--battle-speed,1)) both}
+.spell-flight .flight-nozzle{animation:spellNozzle var(--flight) ease-out both}
+.spell-flight .flight-ripple{animation:spellRipple var(--flight) ease-out both}
+.battle-board .cell-fx.wave-spread{
+ animation:spellSpread calc(.10s / var(--battle-speed,1)) ease-out calc(var(--spread-at) / var(--battle-speed,1)) both;
+ transform-origin:50% 90%
+}
+.battle-board .cell-fx.wave-spread svg.gt-glyph{animation:none}
+.battle-board .spell-hearth{
+ position:absolute;pointer-events:none;z-index:2;bottom:3%;left:9%;width:82%;height:26%;border-radius:50%;
+ border:2px solid var(--rim);box-shadow:0 0 6px var(--glow),inset 0 0 4px var(--glow);
+ animation:spellHearth calc(.36s / var(--battle-speed,1)) ease-out both
+}
+@keyframes spellTravel{
+ 0%{transform:translateX(0) scale(.45);opacity:.55}
+ 12%{opacity:1}
+ 91%{transform:translateX(var(--reach)) scale(1);opacity:1}
+ 100%{transform:translateX(var(--reach)) scale(1.24);opacity:.8}
+}
+@keyframes spellTail{
+ 0%{transform:scaleX(0)}
+ 76%{transform:scaleX(1)}
+ 100%{transform:scaleX(.22)}
+}
+@keyframes spellJet{
+ 0%{transform:translateX(0) scale(.18);opacity:.2}
+ 15%,62%{opacity:1}
+ 100%{transform:translateX(var(--reach)) scale(1);opacity:0}
+}
+@keyframes spellNozzle{
+ 0%{transform:scale(.3);opacity:.4}
+ 25%{transform:scale(1);opacity:1}
+ 100%{transform:scale(1.14,.68);opacity:0}
+}
+@keyframes spellRipple{
+ 0%{transform:scale(.2,.09);opacity:.98}
+ 48%{opacity:.84}
+ 100%{transform:scale(1.48,1.22);opacity:0}
+}
+@keyframes spellSpread{
+ 0%{transform:scale(.64,.2);opacity:0}
+ 82%{transform:scale(.95,1);opacity:1}
+ 100%{transform:scale(.95);opacity:.92}
+}
+@keyframes spellHearth{
+ 0%{opacity:.65;transform:scale(.86)}
+ 30%,66%{opacity:1;transform:scale(1)}
+ 100%{opacity:0;transform:scale(1.08)}
+}
+@media(prefers-reduced-motion:reduce){
+ .spell-flight *,.battle-board .spell-hearth,.battle-board .cell-fx.wave-spread{animation:none!important}
+ .battle-board .giftale-trajectory.spell-flight{opacity:.7}
+ .spell-flight .flight-bolt{transform:translateX(var(--reach))}
+ .spell-flight .flight-tail,.spell-flight .flight-ember{display:none}
+ .battle-board .cell-fx.impact-held:not(:has(~ .impact-number)){opacity:.8}
+
+ .battle-board .impact-held,.battle-board .impact-held *{animation:none!important}
+ .battle-board .cell-fx.impact-held{opacity:0}
+ .battle-board .damage-fx.impact-number{animation:none;opacity:1;transform:none}
+}
+
+/* Individually timed parts share the existing impact window. Keep the
+   contact point on the ground until the readout replaces the sprite. */
+@media(prefers-reduced-motion:no-preference){
+ .battle-board .cell-fx.impact-held:is(.motion-impale,.motion-lava,.motion-crush,.motion-thorn,.motion-claw,.motion-raven){
+  --beat:calc(var(--contact) / var(--battle-speed,1));
+  animation:groundedContact var(--beat) linear both;
+  overflow:hidden
+ }
+ .impact-held:is(.motion-impale,.motion-lava,.motion-crush,.motion-thorn,.motion-raven,.motion-claw) .impact-mark g[class]:not(.fx-flecks){
+  animation:var(--part,none) var(--beat) linear both
+ }
+ .battle-board .cell-fx.wave-spread:is(.motion-impale,.motion-crush,.motion-thorn,.motion-lava) svg.gt-glyph{
+  opacity:.36;transform:scale(.8);filter:brightness(1.45)
+ }
+ .impact-held .ice-main{--part:iceDrive}
+ .impact-held .ice-left{--part:iceFlankLeft}
+ .impact-held .ice-right{--part:iceFlankRight}
+ .impact-held .ice-ground{--part:iceFracture;transform-origin:9px 19px}
+ .impact-held .ice-chips{--part:iceChips;transform-origin:9px 19px}
+ .impact-held .lava-pool{--part:lavaPool;transform-origin:12px 21px}
+ .impact-held .lava-splash{--part:lavaSplash;transform-origin:12px 17px}
+ .impact-held .lava-sparks{--part:lavaSparks;transform-origin:12px 17px}
+ .impact-held .gravity-trails{--part:forceTrails}
+ .impact-held .gravity-front{--part:forceFront}
+ .impact-held .gravity-bed{--part:forceBed;transform-origin:12px 22px}
+ .impact-held .gravity-debris{--part:forceDebris;transform-origin:12px 17px}
+ .impact-held .night-spines{--part:nightThorns;transform-origin:12px 22px}
+ .impact-held .raven-wings{--part:ravenBeat;transform-origin:12px 12px}
+ .spell-flight .raven-wings{transform-origin:12px 12px;animation:ravenBeat var(--flight) ease-out both}
+ .spell-flight .shade-moon{animation:moonTurn var(--flight) ease-out both}
+ .spell-flight .shade-run{animation:shadowRun var(--flight) ease-out both}
+ .impact-held .talon-1{--part:talonFirst}
+ .impact-held .talon-2{--part:talonSecond}
+ .impact-held .talon-3{--part:talonThird}
+}
+@keyframes groundedContact{0%{opacity:.7}16%,76%{opacity:1}100%{opacity:0}}
+/* Ice tips stop at their fracture line. Small flakes carry the recoil. */
+@keyframes iceDrive{
+ 0%{transform:translate(8px,-13px)}
+ 23%{transform:translate(0,0)}
+ 30%{transform:translate(.25px,-.45px)}
+ 38%,100%{transform:translate(0,0)}
+}
+@keyframes iceFlankLeft{
+ 0%,6%{transform:translate(5px,-12px);opacity:0}
+ 13%{opacity:1}29%,100%{transform:translate(0,0)}
+}
+@keyframes iceFlankRight{
+ 0%,11%{transform:translate(9px,-10px);opacity:0}
+ 18%{opacity:1}34%,100%{transform:translate(0,0)}
+}
+@keyframes iceFracture{
+ 0%,20%{transform:scale(.15);opacity:0}
+ 25%{transform:scale(.76,1);opacity:1}
+ 35%{transform:scale(1.06,1.12)}
+ 45%,100%{transform:scale(1)}
+}
+@keyframes iceChips{
+ 0%,21%{opacity:0;transform:scale(.28,.1)}
+ 34%{opacity:1;transform:scale(.7,.75)}
+ 58%{opacity:1;transform:translateY(-2px) scale(1)}
+ 95%,100%{opacity:0;transform:translateY(4px) scale(1.16,.92)}
+}
+@keyframes lavaPool{
+ 0%{transform:scale(.71,.33)}25%{transform:scale(1,.95)}
+ 51%{transform:scale(.98,.89)}81%,100%{transform:scale(1,1.04)}
+}
+@keyframes lavaSplash{
+ 0%{transform:scale(.68,.1)}19%{transform:scale(.92,.84)}
+ 33%{transform:scale(1,1.01)}60%{transform:scale(.97,.85)}
+ 96%,100%{transform:scale(.74,.04)}
+}
+@keyframes lavaSparks{
+ 0%,9%{opacity:0;transform:scale(.4,.2)}
+ 28%{opacity:1;transform:scale(.89,.89)}
+ 44%{opacity:1;transform:scale(1)}
+ 80%,100%{opacity:0;transform:translateY(7px) scale(1.14,.79)}
+}
+/* The moving front meets the bed first. The floor then compresses downward. */
+@keyframes forceTrails{
+ 0%{transform:translateY(-8px);opacity:0}
+ 19%{transform:translateY(-4px);opacity:1}
+ 38%{transform:translateY(.5px);opacity:1}
+ 58%,100%{transform:translateY(5px);opacity:0}
+}
+@keyframes forceFront{
+ 0%{transform:translateY(-10px)}18%{transform:translateY(-7px)}
+ 35%{transform:translateY(0)}51%,100%{transform:translateY(2.3px)}
+}
+@keyframes forceBed{
+ 0%,34%{transform:scale(1)}50%{transform:scale(1.06,.58)}
+ 59%,100%{transform:scale(1,.64)}
+}
+@keyframes forceDebris{
+ 0%,33%{opacity:0;transform:translateY(4px) scaleX(.55)}
+ 42%{opacity:1;transform:translateY(1px) scaleX(.8)}
+ 61%{opacity:1;transform:translateY(-2px) scaleX(.96)}
+ 91%,100%{opacity:0;transform:translateY(3px) scaleX(1.17)}
+}
+@keyframes moonTurn{from{transform:rotate(-33deg)}to{transform:rotate(16deg)}}
+@keyframes shadowRun{0%,100%{transform:scale(.5,.25)}42%{transform:scale(1.16,.92)}}
+@keyframes nightThorns{0%{transform:scale(1,.04)}22%{transform:scale(.86,.64)}33%{transform:scale(1,1.04)}45%,79%{transform:scale(1)}100%{transform:scale(1,.28)}}
+@keyframes ravenBeat{0%,94%,100%{transform:scaleY(.3)}35%{transform:scaleY(1.04)}67%{transform:scaleY(.69)}}
+@keyframes talonFirst{0%{transform:translate(9px,-12px)}18%,76%{transform:translate(0)}100%{transform:translate(-4px,5px)}}
+@keyframes talonSecond{0%,8%{opacity:0;transform:translate(9px,-12px)}12%{opacity:1}26%,76%{transform:translate(0)}100%{transform:translate(-3px,4px)}}
+@keyframes talonThird{0%,16%{opacity:0;transform:translate(9px,-12px)}20%{opacity:1}34%,76%{transform:translate(0)}100%{transform:translate(-2px,3px)}}

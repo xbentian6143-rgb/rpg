@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="ja">
+<head>
+ <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+ <meta name="theme-color" content="#111d31"><title>装備見本 ｜ Giftale</title>
+ <link rel="stylesheet" href="ui/aura.css?v=64">
+ <link rel="stylesheet" href="ui/equipment.css?v=64">
+</head>
+<body>
+ <header><a href="./" class="logo">Giftale</a><h1>装備見本</h1><a href="./" class="home">試遊版へ</a></header>
+ <main>
+  <section id="viewer" aria-label="装備の試着">
+   <div class="scene">
+    <canvas aria-hidden="true"></canvas><div id="model" aria-hidden="true"></div>
+    <button id="prev" aria-label="ひとつ前の装備">前へ</button>
+    <button id="next" aria-label="次の装備">次へ</button>
+   </div>
+   <div class="caption" aria-live="polite"><p id="origin"></p><h2 id="item"></h2></div>
+   <div id="parts" role="group" aria-label="単品で試着"></div>
+   <p id="help"></p>
+  </section>
+  <section class="collection" aria-label="入手先から選ぶ">
+   <nav id="tabs" aria-label="装備の分類"></nav>
+   <div id="items"></div>
+  </section>
+ </main>
+ <footer>未入手の装備も表示しています。冒険の記録や所持品は変わりません。</footer>
+ <script src="core/release.js?v=journey-7.3"></script>
+ <script src="data/definitions.js"></script><script src="core/learning.js?v=talent-balance-1"></script>
+ <script src="core/endgame.js?v=journey-7.3"></script><script src="core/story-wardrobe.js?v=211-dev"></script>
+ <script src="core/store.js?v=renewal-6-4"></script><script src="core/pioneer.js?v=renewal-4"></script>
+ <script src="ui/gear-light.js?v=64"></script><script src="ui/avatars.js?v=journey-7.3"></script>
+ <script src="ui/horizon.js?v=desktop-62"></script><script src="ui/equipment.js?v=64"></script>
+</body>
+</html>

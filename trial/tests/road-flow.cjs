@@ -1,0 +1,208 @@
+// node tests/road-flow.cjs — real battle completion and story UI, without a browser.
+// Combat itself, deck permutations and the animated film have separate tests.
+const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
+const read=f=>fs.readFileSync('dist/'+f+'.js','utf8');
+const game=read('game');
+const part=(a,z)=>{const start=game.indexOf(a),stop=game.indexOf(z,start);assert(start>=0&&stop>start);return game.slice(start,stop)};
+const line=/^(const (learnShapeNames|learnForms|learnSpecialPrefixes|singleNames|areaNames|esc|chapterTitles|chapterNumbers|chapterStarts)=|function (learnDef|learnName|learnBaseName|roster|giftalePlayerName|companionBuild|renewalMagicManagement|learningAutoDeck|partyManagementUnlocked|chapterSize|partyUnlocked|chapterAvailable|pendingRecruit|renewalFirstRecruit|battleOwners)\()/;
+const ctx=vm.createContext({assert,window:{},document:{body:{append(){}},getElementById(){return {}}}});
+for(const f of ['core/spell-icons','data/definitions','data/learning-catalog','core/learning','core/learning-tuning','core/learning-performance','core/renewal','core/growth','core/learning-battle','core/presentation','core/spell-ui','core/endgame','core/battle','core/titles','core/first-journey','core/party-journey','core/road-honors','core/road-story','ui/awake-stage','ui/awake-journey','ui/road-book']){
+ vm.runInContext(read(f),ctx,{filename:f+'.js'});
+}
+vm.runInContext([
+ ...game.split('\n').filter(l=>line.test(l)),
+ part('function renewalCandidateCompatible(','function renewalCandidateCard('),
+ part('function giftaleDungeonResult(','function end(win)'),
+ part('function dungeonDisplayStars(', 'function companionCandidates('),
+ part('function end(win)','const battleColors='),
+ part('const chapterStories=','let storyChapter=')
+].join('\n'),ctx,{filename:'game-journey.js'});
+
+// Only button registration and the close event are relevant to dialogue flow.
+class Dialog{
+ handlers={};open=false;
+ addEventListener(name,cb){this.handlers[name]=cb}
+ set innerHTML(value){
+  assert.doesNotMatch(value,/undefined|NaN|null/);
+  this.html=value;this.buttons=[];
+  for(const m of value.matchAll(/<button[^>]*data-result-(forward|book|close)/g))this.buttons.push({dataset:{['result-'+m[1]]:''},addEventListener(k,fn){this.onclick=fn}});
+  for(const m of value.matchAll(/<button[^>]*data-([a-z]+)(?:="([^"]*)")?/g))this.buttons.push({dataset:{[m[1]]:m[2]||''}});
+ }
+ querySelectorAll(sel){return this.buttons.filter(b=>sel==='[data-'+Object.keys(b.dataset)[0]+']')}
+ querySelector(sel){return this.querySelectorAll(sel)[0]}
+ showModal(){this.open=true}
+ close(){assert(this.open);this.open=false;this.handlers.close()}
+ click(kind,value='0'){
+  const button=this.buttons.find(b=>b.dataset[kind]===String(value));
+  assert(button,'no '+kind+'='+value+' on '+this.html.slice(0,130));
+  button.onclick();
+ }
+ setAttribute(){}
+ focus(){}
+ remove(){}
+}
+ctx.Dialog=Dialog;
+vm.runInContext(`
+const storyRead=()=>true,panel=x=>x,btn=()=>'',giftaleStoryReplayButtons=()=>'',storyWardrobePreview=()=>'';
+const noop=()=>{},none=()=>[],giftaleAudio={scene:noop},playerAvatar=()=>({}),avatarSVG=()=>'<svg/>';
+const styleFinish=noop,giftaleRunCount=noop,friendRecordOutcome=noop,giftaleBondRecord=noop,friendDrain=noop,
+ storyWardrobeMigrate=noop,storyWardrobeGrant=none,storyWardrobeReward=noop,giftaleDiscoverAuras=none,
+ giftaleDawnCheck=noop,giftaleAnalyticsEvent=noop,giftaleFirstAdventure=()=>false,
+ giftaleSpellWorkshopCreate=noop,renewalWorkshopRequired=()=>false,renewalRecordFirstClear=noop,
+ giftaleMilestoneCard=noop,giftaleOfficialXPromptCheck=noop,giftaleLinkMilestone=noop,
+ render=noop,showNextGuide=noop,guideQueue=[],queueGuide=(title,body)=>guideQueue.push([title,body]);
+titleDiscover=none;endgameReward=none;
+let b,p,guideOpen=false,screen,raw,recruitChapter=0,storyChapter=1;
+const companionCandidates=()=>[{appearance:{}},{appearance:{}},{appearance:{}}];
+function save(){raw=JSON.stringify(p)}
+function reload(){
+ p=JSON.parse(raw);b=null;guideOpen=false;screen='dungeon';
+ guideQueue.length=0;giftaleJourneyResume();
+}
+const R=giftaleRoadStory,ui=giftaleRoadBook;
+function readDialog(page){
+ const [title,body]=guideQueue.shift()||[];
+ assert.equal(body?.roadPage,page,title);
+ const d=new Dialog();
+ ui.dialog(d,body);assert(d.open);return d;
+}
+function castMember(seed,name,role){
+ return {name,seed,appearance:{},uses:{},spellUses:{},achievementStats:{},journeyRole:role,renewalCandidateVersion:3,joined:role?p.level:1};
+}
+function recruit(ch){
+ assert.equal(pendingRecruit(),ch);
+ const a=renewalCompanionSeed(0,[]);
+ if(ch===1)p.companion=castMember(a,'リゼ','apprentice');
+ else p.extraCompanions=[castMember(a,'ノア','veteran')];
+ assert.equal(pendingRecruit(),0);
+}
+function conclude(id,win=true){
+ assert.equal(guideQueue.length,0);assert(!guideOpen);assert(chapterAvailable(id));
+ b={id,turn:5,startLevel:p.level,hp:10,party:[{hp:10},...roster().map(companion=>({hp:10,companion}))]};
+ end(win);assert.equal(b.win,win);assert.equal(screen,'dungeon');
+ const result=guideQueue.shift()[1];assert.equal(!!result.dungeonResult,win);
+ if(result.story){
+  const prior=JSON.stringify([p.records,p.level,p.returnMap.honors]);
+  reload();
+  const [title,page]=guideQueue.shift();
+  assert.deepEqual(page,result);
+  assert.equal(JSON.stringify([p.records,p.level,p.returnMap.honors]),prior);
+  const d=new Dialog();giftaleDungeonResultDialog(d,title,page);
+  let blocked=false;d.handlers.cancel({preventDefault(){blocked=true}});assert(blocked);
+  if(id===1||id===5){
+   assert(!d.querySelector('[data-result-close]'));d.click('result-forward','');
+   reload();const guild=readDialog(id===1?'guild':'guild3');
+   assert(guild.html.includes(id===1?'調査員２名募集':'三人以上'));
+   assert(guild.html.includes(id===1?'声をかける相手を選ぶ':'案内人を探す'));
+   if(id===5)assert.match(guild.html,/共闘の聖域.*双星の砦.*リゼ/);
+   assert(!guild.html.includes('閉じる'));
+   guild.click('action');
+   assert.equal(screen,'dex');assert.equal(recruitChapter,id===1?1:3);
+   screen='dungeon';recruitChapter=0;
+  }else if(result.forward)d.click('result-forward','');
+  else d.click('result-close','');
+  assert(!p.returnMap.result);
+ }
+ return result;
+}
+function journey(seed,light,old=false){
+ p={...castMember(seed,'主役'),avatarName:'主役',mapOrder:!old,records:{},level:2,giftaleIntro:'done',learning:learningCreate(seed)};
+ let beforeOld;
+ for(let i=0;i<15;i++){
+  p.level=i+2;learningAdvance(p.learning,p.level);p.learningDeck=p.learning.spells.slice(0,6).map(s=>s.id);
+  if(!old&&i<14)assert(!chapterAvailable(i+1));
+  if(i===2)recruit(1);
+  if(i===6)recruit(3);
+  assert(explorationPage().includes('★15'));
+  if(i>0)assert(ui.journey().includes(D[i][0]),'next stage '+i);
+  if(i===11){
+   conclude(i,false);assert(!R.passed(i));assert(!p.returnMap.pending);
+   if(old)beforeOld=companionBuild(p.companion.seed,p.level).learning.spells;
+  }
+  const result=conclude(i);
+  assert(result.story&&result.story===R.after(i));
+  assert.equal(result.chapter,1+Math.floor(i/3));
+  const copy=R.before(i)+result.story+ui.chapter(result.chapter)+R.letters().map(l=>l.letter+l.note).join('');
+  assert.doesNotMatch(copy,/地図|大鏡|印をつけた|峠を描いた|道を描い/);
+  if(i===3){assert.match(result.story,/子ども.*あなた/)}
+  if(i===4){assert.match(ui.chapter(2),/灯台.*魔物/);assert.match(R.before(i),/灯台.*魔物/);assert.match(result.story,/船が帰ってきた/)}
+  if(i===5){assert.match(R.before(i),/黒鉄の古城/);assert.match(result.story,/おふたりの腕/)}
+  if([3,4,5,7,14].includes(i)){
+   const stale={...result,story:'旧版',forward:'旧版'};
+   const prev=JSON.stringify(p);
+   R.refreshResult(stale);
+   assert.equal(stale.story,result.story);assert.equal(stale.forward,result.forward);
+   assert.equal(JSON.stringify(p),prev);
+  }
+  assert.doesNotMatch(result.story,/undefined|NaN/);
+  if(i===3){
+   assert(!p.companion.secondAwakened);assert(chapterAvailable(4));
+   if(old)Object.assign(p.companion,{secondAwakened:true,secondLevel:p.level});
+  }
+  if(i===6){
+   assert.equal(giftaleTeamCores().size,6);
+   if(old){assert(!p.returnMap.pending);continue}
+   reload();const choices=R.guesses(),actual=learningCreate(p.companion.seed).renewalSecondary;
+   assert(choices.includes(actual));const choice=light===0?actual:choices.find(c=>c!==actual);
+   readDialog('guess').click('guess',choice);
+   const pair=p.returnMap.guess;assert.equal(pair[0],choice);assert.notEqual(pair[0],pair[1]);
+   reload();assert.deepEqual(p.returnMap.guess,pair);
+   readDialog('folded').click('action');
+  }
+  if(i===8){
+   readDialog('invite').click('action');reload();
+   readDialog('joined').click('action');assert.equal(roster().length,2);
+  }
+  if(i===11){
+   assert(p.companion.secondAwakened);
+   if(old)assert.deepEqual(companionBuild(p.companion.seed,p.level).learning.spells,beforeOld);
+   reload();readDialog('lamp').click('lamp',light);
+   reload();const promise=readDialog('promise');
+   assert.equal(p.returnMap.lamp,light);assert(promise.html.includes(R.lights[light].now.split('\\n')[0]));
+   promise.click('action');
+   if(!old){
+    assert(guideQueue[0][1].awakening);const spell=giftaleSecondSpell(guideQueue[0][1].ally);
+    assert.equal(spell.level,p.level);
+    reload();const film=guideQueue.shift()[1];assert(film.awakening);
+    assert.deepEqual(giftaleSecondSpell(film.ally),spell);
+    film.onFinish();assert(!p.companion.awakeningPending);reload();
+    const answer=readDialog('answer');assert(answer.html.includes(giftaleIcons.name(p.returnMap.guess[0])));
+    answer.click('action');
+   }
+   assert.deepEqual(roster().map(c=>companionBuild(c.seed,p.level).learning.active.length),[2,2]);
+   assert(R.before(12).includes(R.lights[light].dawn));
+  }
+  if(i===12){
+   assert(result.variation);
+   assert.equal(result.variation.core,companionBuild(p.companion.seed,p.level).learning.renewalSecondary);
+  }
+  if(i===14){
+   reload();const honors=p.returnMap.honors;
+   assert.equal(honors.length,3);assert.equal(new Set(honors.map(h=>h.title)).size,3);
+   readDialog('summit').click('action');reload();readDialog('gate').click('action');reload();
+   const d=readDialog('honors');assert(honors.every(h=>d.html.includes(h.title)));
+   d.click('action');d.click('action');reload();
+   let inbox=readDialog('inbox');assert(inbox.html.includes(R.lights[light].title));
+   for(let j=0;j<3;j++){
+    const l=R.letters()[j];inbox.click('letter',j);assert(inbox.html.includes(l.letter.split('\\n')[0]));
+    reload();inbox=readDialog('letter');assert(inbox.html.includes(l.letter.split('\\n')[0]));
+    assert.equal(p.returnMap.answers?.[j],undefined);inbox.click('reply',j);
+   }
+   inbox.click('action');reload();assert.deepEqual(p.returnMap.answers,{0:0,1:1,2:2});
+   assert.deepEqual(p.returnMap.honors,honors);assert(ui.journey().includes('指名依頼'));
+   ui.open('honors');readDialog('honors').click('action');
+   ui.open('inbox');readDialog('inbox').click('action');
+  }
+  assert.equal(p.returnMap.pending,undefined);
+  if([6,8,11,12,14].includes(i)){
+   const snapshot=JSON.stringify([p.returnMap,p.companion.palaceSpell,p.companion.starSpell]);
+   const again=conclude(i);assert.equal(again.story,undefined);assert.equal(again.variation,undefined);
+   reload();assert.equal(guideQueue.length,0);
+   assert.equal(JSON.stringify([p.returnMap,p.companion.palaceSpell,p.companion.starSpell]),snapshot);
+  }
+ }
+}
+for(let i=0;i<3;i++)journey(101+i,i);
+journey(930,2,true);
+`,ctx,{filename:'road-flow-run'});
+console.log('PASS: all 15 first-clear events, all three lamps, guess, palace, awakening, star variant, epithets, letters, replies, interrupted saves, replays and old temple save');

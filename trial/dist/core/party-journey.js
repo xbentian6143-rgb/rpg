@@ -1,0 +1,175 @@
+// Only new companions opt in. An older save keeps its original spell and deck IDs.
+function giftaleCompanionProgress(member,state,level){
+ if(member?.journeyRole!=='apprentice'){
+  learningAdvance(state,level);
+  return;
+ }
+ // Reserve the seeded second spell and its ID. Before the palace, all ordinary
+ // level rolls are drawn from the basic element and arts alone. Replaying those
+ // same rolls after the event preserves tuning, proficiency and deck references.
+ learningAdvance(state,Math.min(level,2));
+ const second=state.renewalSecondary;
+ const special=state.spells.find(s=>s.core===second);
+ state.spells=state.spells.filter(s=>s.core!==second);
+ state.active=[state.renewalPrimary];
+ const at=member.secondAwakened?member.secondLevel:Infinity;
+ learningAdvance(state,Math.min(at,level));
+ if(level>=at&&(member.palaceSpell||special)){
+  state.active.push(second);
+  // Old temple saves already own the Lv.2 roll. For the palace and the
+  // star field, replay the grants after the ordinary rolls of that level.
+  if(member.palaceSpell)renewalAddSpell(state,{...member.palaceSpell},at,[]);
+  else state.spells.push(special);
+  const extra=member.starSpell;
+  if(extra&&extra.level<=level){
+   learningAdvance(state,extra.level);
+   renewalAddSpell(state,{...extra},extra.level,[]);
+  }
+  learningAdvance(state,level);
+ }else delete state.renewalSecondary;
+}
+
+// Keep both attributes in the initial automatic selection, even when someone
+// has levelled far past the expected recruitment level before meeting an ally.
+function giftaleCompanionAuto(member,n){
+ const deck=learningAutoDeck(n);
+ if(!member?.journeyRole)return deck;
+ const state=n.learning;
+ const starting=state.spells.filter(s=>s.level===1);
+ const second=state.spells.find(s=>s.core===state.renewalSecondary);
+ const justLearned=n.level===member.starSpell?.level?state.spells.at(-1):null;
+ const proposed=[starting[0],second,justLearned,starting[1],starting[2],state.spells.find(s=>s.core==='@mana')].filter(Boolean);
+ if(n.level===member.joined||n.level===member.secondLevel||justLearned)
+  return [...new Set([...proposed.map(s=>s.id),...deck])].slice(0,6);
+ const missing=state.active.filter(core=>!deck.some(id=>state.spells.some(s=>s.id===id&&s.core===core)));
+ if(!missing.length)return deck;
+ const required=state.active.map(core=>deck.find(id=>state.spells.some(s=>s.id===id&&s.core===core))||state.spells.find(s=>s.core===core)?.id).filter(Boolean);
+ return [...new Set([...required,...deck])].slice(0,6);
+}
+
+function giftaleAllyAwakePending(){
+ const member=p.companion;
+ if(!member?.awakeningPending||!member.secondAwakened)return null;
+ const build=companionBuild(member.seed,p.level);
+ const spell=build.learning.spells.find(s=>s.core===build.learning.renewalSecondary);
+ if(!spell)return null;
+ build.appearance=member.appearance;
+ return {member,build,spell};
+}
+function giftaleAllyAwaken(){
+ const member=p.companion;
+ if(member?.journeyRole!=='apprentice'||member.secondAwakened||p.level<2||!p.records?.['forgotten-palace'])return null;
+ const state=learningCreate(member.seed,!!member.renewalLegacyOpening,member.renewalCandidateVersion===3?3:2,member.talentRules??1);
+ const core=learningAttributes.find(a=>a.id===state.renewalSecondary);
+ const spell=renewalAwakeningSpell(state,core,p.level,learningRandom(member.seed^renewalHash('forgotten-palace')));
+ if(!spell)return null;
+ member.palaceSpell=spell;
+ member.secondAwakened=true;
+ member.secondLevel=p.level;
+ member.awakeningPending=true;
+ const event=giftaleAllyAwakePending();
+ if(!event){
+  delete member.secondAwakened;delete member.secondLevel;delete member.awakeningPending;delete member.palaceSpell;
+  return null;
+ }
+ return giftaleAllyEquipEvent(event);
+}
+function giftaleAllyEquipEvent(event){
+ const {member}=event;
+ // An explicitly filled deck belongs to its player. Do not displace a chosen
+ // spell. A free slot can safely take the newly discovered spell.
+ if(Array.isArray(member.manualDeck)&&member.manualDeck.length<6&&!member.manualDeck.includes(event.spell.id)){
+  member.manualDeck.push(event.spell.id);
+  event.build.learningDeck=[...member.manualDeck];
+ }
+ return event;
+}
+
+// The first star-field clear always teaches a different use of the same
+// affinity, even if the battle gave no level or the book is already full.
+function giftaleAllyVariation(){
+ const member=p.companion;
+ if(member?.journeyRole!=='apprentice'||!member.secondAwakened||member.starSpell||!p.records?.['star-waste'])return null;
+ const before=companionBuild(member.seed,p.level),state=before.learning;
+ const core=learningAttributes.find(a=>a.id===state.renewalSecondary);
+ const known=state.spells.filter(s=>s.core===core?.id);
+ if(!known.length)return null;
+ const r=learningRandom(member.seed^renewalHash('star-waste'));
+ let best=null,score=-1;
+ for(let i=0;i<96;i++){
+  const s=learningCandidate(state,core,p.level,r);
+  if(!s||s.form===known[0].form||known.some(old=>learningDominated(s,old)))continue;
+  const v=learningPerformance(state,s,before);
+  if(v.damage<15||v.mp>Math.min(before.mp,70)||(!v.range&&v.tiles<2))continue;
+  const rank=known.some(o=>s.form===o.form)?(known.some(o=>s.form===o.form&&s.shape===o.shape)?0:1):2;
+  if(rank>score){best=s;score=rank}
+  if(rank===2)break;
+ }
+ // High-level rolls can be prohibitively expensive. Guarantee a usable
+ // alternative with the same budget rules even for low MP aptitude.
+ if(!best){
+  const form=known[0].form==='basic'?'aura':'basic';
+  best={core:core.id,level:p.level,form,shape:form==='basic'?'point':'cross',target:'enemy',...(state.talentRules===2&&form==='basic'?{reach:'ranged'}:{}),
+   budget:(core.tier==='rare'?7:5)+10,
+   stats:{strength:2,efficiency:6,range:form==='basic'?2:0,area:0,duration:0}};
+ }
+ member.starSpell=best;
+ const build=companionBuild(member.seed,p.level);
+ return giftaleAllyEquipEvent({member,build,spell:build.learning.spells.at(-1)});
+}
+
+function giftaleTeamCores(){
+ const used=new Set(p.learning.active);
+ for(const c of roster()){
+  // Use the seed, not the visible book. It reserves the apprentice's latent
+  // affinity too, without revealing it to the player.
+  const state=learningCreate(c.seed,!!c.renewalLegacyOpening,c.renewalCandidateVersion===3?3:2,c.talentRules??1);
+  for(const core of state.active)used.add(core);
+ }
+ return used;
+}
+
+// The first companion needs an immediate contribution, even before awakening.
+// Compare innate opening spells at equal power and without any modifications.
+function giftaleOpeningEdge(state,hero=p.learning){
+ const pair=s=>s.spells.filter(x=>x.level===1&&x.core===s.renewalPrimary).slice(0,2).map(x=>learningPerformance(s,x));
+ const [mine,area]=pair(state),[theirs,other]=pair(hero);
+ if(!mine||!area||!theirs||!other)return '';
+ if(mine.range>theirs.range)return 'range';
+ if(area.tiles>other.tiles)return 'area';
+ if(mine.mp<theirs.mp)return 'mp';
+ if(mine.damage>theirs.damage)return 'power';
+ if(area.mp<other.mp)return 'efficient';
+ if(area.damage>other.damage)return 'wide';
+ return '';
+}
+function giftaleAllyGreeting(c,state){
+ const core=giftaleIcons.name(state.renewalPrimary);
+ return '私は'+c.name+'。'+core+'属性の魔法が使えるよ。これからよろしくね！';
+}
+
+// Display the short profile even when the candidate was rolled in the old story.
+// Keep the saved roster, profile and seed intact.
+function giftaleCandidateBlurb(c){
+ const text=c.personality&&c.hobby?c.personality+'。'+c.hobby+'。':c.description||c.personality||'';
+ return text.replace('地図を描くことが得意','木彫りが得意');
+}
+function giftaleRecruitmentPage(){
+ const ch=pendingRecruit(),selecting=ch&&recruitChapter===ch;
+ let html='<h2>仲間</h2>';
+ if(selecting){
+  const heading=ch===1?'最初の仲間を選ぶ':'聖域までの案内人を選ぶ';
+  const scene=ch===1?'炎の遺跡の調査に、誰を誘おう？':'聖域への道を知る三人が名乗り出た。どの人も、二つの属性を使えるそうだ。';
+  html+='<section class="recruit-section"><div class="companion-heading"><h3>'+heading+'</h3><p>'+scene+'</p><p>魔法は選んだ後に分かります。選び直しはできません。</p></div>'+
+   companionCandidates().map((c,i)=>companionCard({...c,description:giftaleCandidateBlurb(c)},i)).join('')+
+   '</section>';
+ }else if(ch){
+  html+=ch===1?panel('<p>冒険者ギルドで、炎の遺跡へ向かう仲間が待っています。</p>'+btn('ギルドに立ち寄る','renewalRecruitOpen()')):
+   panel('<p>第三章で、聖域までの案内人を選べます。</p>'+btn('ストーリーを読む','openStory(3)'));
+ }else if(!roster().length)html+=panel('<p>1-2「群れの森」をクリアすると、最初の仲間に出会えます。</p>');
+ if(roster().length){
+  const guiding=roster().some(c=>c.journeyRole==='veteran')&&!p.records?.['union-sanctuary'];
+  html+='<section class="joined-section"><div class="companion-heading"><h3>'+(guiding?'仲間と案内人':'旅の仲間')+'（'+roster().length+'人）</h3><p>ダンジョン開始時にあなたと同じレベルで参加します。'+(roster().length>2?'一度に出発できるのは主人公を含めて三人までです。':'')+'</p></div>'+joinedCompanionView()+'</section>';
+ }
+ return html;
+}

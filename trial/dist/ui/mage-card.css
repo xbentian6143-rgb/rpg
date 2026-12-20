@@ -1,0 +1,41 @@
+body dialog.mage-dialog[open]{
+ display:grid; grid-template-columns:minmax(0,1fr); align-items:center; gap:13px;
+ box-sizing:border-box; padding:16px; width:min(94vw,426px); max-width:96vw;
+ max-height:92vh;max-height:92dvh;overflow:auto;overscroll-behavior:contain;
+ color:#f8edd7!important;background:#101e33!important;border:1px solid #a48c60!important;
+ border-radius:14px; text-align:center;
+}
+body dialog.mage-dialog::backdrop{background:#050b19ca;backdrop-filter:blur(4px)}
+.mage-dialog .mage-main,.mage-dialog .mage-actions{display:grid;gap:10px;min-width:0}
+body dialog.mage-dialog h2{outline:none;font-size:20px;line-height:1.4;color:#f4d89d!important;margin:0}
+body dialog.mage-dialog p{color:#d6dfed!important;margin:0;font-size:14px;line-height:1.5}
+body dialog.mage-dialog .giftale-share-preview{
+ width:min(100%,51dvh);aspect-ratio:1;place-self:center;display:grid;place-items:center;
+ background:#0b172b;border:0;overflow:hidden;border-radius:5px;padding:0;
+}
+body dialog.mage-dialog .giftale-share-preview img{max-height:none;object-fit:contain;width:100%;height:auto}
+body dialog.mage-dialog button,body dialog.mage-dialog summary{
+ box-sizing:border-box;margin:0;min-width:0;min-height:44px;line-height:1.4;
+ font-weight:600;font-size:15px;padding:9px 4px;background:#1a2c45!important;
+ border:1px solid #897753!important;border-radius:7px;
+ color:#fff0d3!important;-webkit-text-fill-color:#fff0d3!important;
+}
+body dialog.mage-dialog [hidden]{display:none!important}
+body dialog.mage-dialog button.mage-primary{color:#172238!important;-webkit-text-fill-color:#172238!important;background:#f0d69f!important}
+.mage-dialog .mage-row{display:grid;gap:9px;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr)}
+body dialog.mage-dialog summary{cursor:pointer;color:#bfcfe5!important;-webkit-text-fill-color:#bfcfe5!important;
+ font-size:14px;font-weight:500;border:0!important;background:transparent!important;padding-block:11px}
+body dialog.mage-dialog p.mage-copy{text-align:left;white-space:pre-wrap;user-select:text;padding:11px 6px 14px}
+body dialog.mage-dialog [data-close]{background:transparent!important;border-color:#67778b!important}
+@media(max-height:705px) and (max-width:799px){
+ body dialog.mage-dialog[open]{padding:10px 12px;gap:8px;max-height:96dvh}
+ .mage-dialog .mage-actions{gap:6px}
+ body dialog.mage-dialog .giftale-share-preview{width:min(100%,45dvh)}
+}
+@media(min-width:800px){
+ body dialog.mage-dialog[open]{grid-template-columns:minmax(0,1.16fr) minmax(0,1fr);gap:26px;padding:24px;width:min(92vw,866px)}
+ body dialog.mage-dialog .giftale-share-preview{width:100%}
+}
+@media(max-width:360px){
+ body dialog.mage-dialog button{font-size:14px}
+}

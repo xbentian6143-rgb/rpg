@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#0e1725">
+  <meta name="robots" content="noindex,nofollow">
+  <meta http-equiv="Content-Security-Policy" content="script-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'self'">
+  <title>属性と術式の図鑑 ｜ Giftale</title>
+  <link rel="stylesheet" href="ui/spell-atlas.css?v=6">
+  <script defer src="core/spell-icons.js?v=journey-8.9"></script>
+  <script defer src="data/learning-catalog.js?v=journey-7.3"></script>
+  <script defer src="core/presentation.js?v=journey-7.3"></script>
+  <script defer src="ui/spell-atlas.js?v=6"></script>
+</head>
+<body>
+  <main>
+    <header>
+      <h1><span lang="en">Giftale</span> 魔法図鑑</h1>
+      <a href="./">遊んでみる</a>
+    </header>
+    <div class="inspector">
+      <nav aria-label="図鑑の種類">
+        <button type="button" data-kind="elements" aria-pressed="true" aria-controls="cards">攻撃属性</button>
+        <button type="button" data-kind="arts" aria-pressed="false" aria-controls="cards">術式</button>
+      </nav>
+      <div id="detail" role="status" aria-live="polite" aria-atomic="true"></div>
+    </div>
+    <div id="cards"></div>
+    <noscript>魔法図鑑の表示にはJavaScriptが必要です。</noscript>
+  </main>
+</body>
+</html>

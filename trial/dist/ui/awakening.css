@@ -1,0 +1,121 @@
+/* Scenic canvas, spell results and controls shared by the game and the theatre. */
+.aw-skin {
+ --aw-gold:#f2d399;--aw-line:#42536c;--aw-tint:#ceafff;--aw-ink:#fff5df;
+ font:400 16px/1.6 system-ui,"Hiragino Kaku Gothic ProN","Yu Gothic UI",sans-serif;
+ color:var(--aw-ink);background:radial-gradient(ellipse at 50% 0,#1d304b,transparent 70%),#0c1628;
+}
+.aw-skin *{box-sizing:border-box}
+.aw-skin :is(h1,h2,h3,p,figure){margin:0}
+.aw-skin button,.aw-skin a.aw-btn,.aw-entry{
+ display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:42px;
+ font:600 15px/1.4 system-ui,sans-serif;color:var(--aw-ink,#fff5df);text-decoration:none;
+ border:1px solid #847555;border-radius:7px;background:#15263e;
+ padding:8px 14px;box-shadow:none;touch-action:manipulation;cursor:pointer;text-align:center
+}
+.aw-skin button[aria-pressed=true],.aw-skin button.aw-gold{background:#efd399;color:#13223a;border-color:#ffe7b6}
+.aw-skin :focus-visible,.aw-entry:focus-visible{outline:2px solid #9bd8ff;outline-offset:3px}
+.aw-skin button:disabled{opacity:.48}
+@media (hover:hover){.aw-skin button:enabled:hover,.aw-entry:hover,.aw-skin a:hover{border-color:#ffe1a8;filter:brightness(1.15)}}
+.aw-skin .gt-glyph,.aw-entry .gt-glyph{display:inline-block;flex-shrink:0;width:24px;height:24px;vertical-align:middle;margin:0}
+.aw-stage{
+ position:relative;isolation:isolate;aspect-ratio:8/5;overflow:hidden;width:100%;
+ background:#071427;border-radius:6px;box-shadow:0 0 0 1px #847454,0 8px 20px #040d1b59
+}
+.aw-stage canvas,.aw-stage::after{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated}
+.aw-stage::after{content:"";box-shadow:inset 0 0 22px #06102192;pointer-events:none}
+.aw-stage .aw-actor{position:absolute;left:35%;bottom:17%;width:30%;height:48%;display:flex;align-items:flex-end;justify-content:center}
+.aw-stage .aw-actor svg{width:100%!important;height:100%!important;max-height:100%!important;margin:0!important}
+.aw-name{display:flex;align-items:center;justify-content:center;gap:9px;color:var(--aw-tint);font-weight:750;font-size:clamp(21px,3vw,28px)}
+.aw-name .gt-glyph{width:34px;height:34px;filter:drop-shadow(0 0 9px color-mix(in srgb,var(--aw-tint) 40%,transparent))}
+.aw-skin .aw-spell{display:grid;gap:12px;text-align:left;background:#15253c;border:1px solid var(--aw-line);border-top:2px solid var(--aw-tint);border-radius:6px;padding:14px}
+.aw-skin .aw-spell h3{display:flex;align-items:center;gap:8px;font-size:18px;line-height:1.4;letter-spacing:.02em;color:var(--aw-ink)}
+.aw-skin .aw-values{display:flex;gap:4px 15px;flex-wrap:wrap;font-size:14px;font-weight:650;color:var(--aw-gold);font-variant-numeric:tabular-nums}
+.aw-skin .aw-note{color:#bfcee1;font-size:14px;line-height:1.55}
+.aw-skin .aw-kicker{font-size:14px;font-weight:650;letter-spacing:.11em;color:var(--aw-gold)}
+.aw-skin .aw-text{border-color:transparent;background:transparent;color:#e6d5b3;font-size:14px;font-weight:500;padding:7px 10px}
+.aw-skin [hidden]{display:none!important}
+.aw-film .aw-discovery{margin:0;color:var(--aw-ink);font-size:clamp(19px,5.2vw,25px);line-height:1.4}
+.aw-skin .aw-discovery .gt-glyph{width:32px;height:32px}
+.aw-memory .aw-entry.aw-mage-entry{flex-basis:100%;color:#ffe4ac}
+.aw-memory .aw-mage-entry svg+svg{margin-left:-5px}
+/* Full-screen journey reveal. */
+body:has(dialog.aw-film[open]){overflow:hidden}
+dialog.aw-film[open]{
+ background:radial-gradient(ellipse at 50% 12%,#203653,transparent 73%),#0c1628!important;
+ color:var(--aw-ink)!important;border:none!important;
+ position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;
+ margin:0;width:100%;max-width:none;height:100dvh;max-height:none;outline:0;
+ padding:max(env(safe-area-inset-top),8px) 12px max(env(safe-area-inset-bottom),14px);
+ text-align:center;overflow-y:auto;overscroll-behavior:contain;border-radius:0;scrollbar-width:thin
+}
+body dialog.aw-film button{background:#15263e!important;color:#fff5df!important;border:1px solid #847555!important}
+body dialog.aw-film button.aw-text{background:transparent!important;color:#e6d5b3!important;border-color:transparent!important}
+body dialog.aw-film button.aw-gold{background:#efd399!important;color:#13223a!important;border-color:#ffe7b6!important}
+dialog.aw-film::backdrop{background:#080f1e}
+.aw-film header{display:flex;align-items:center;justify-content:space-between;width:min(100%,1040px);gap:4px;flex:none}
+.aw-film .aw-lv{font-size:15px;letter-spacing:.035em;color:var(--aw-gold);font-weight:650}
+.aw-film .aw-hold{display:grid;margin:auto 0;width:min(100%,590px);align-items:center;gap:18px;flex:none;padding-block:12px}
+.aw-film .aw-story h2{font:700 clamp(25px,5vw,34px)/1.4 "Yu Mincho","Hiragino Mincho ProN",serif;letter-spacing:.08em;color:var(--aw-gold);margin:4px 0 14px}
+.aw-film .aw-caption{min-height:96px;display:grid;justify-items:center;align-content:center;gap:5px}
+.aw-film .aw-caption p{font-size:16px;letter-spacing:.02em;text-wrap:balance}
+.aw-film .aw-caption strong{font-size:30px}
+.aw-film .aw-buttons{display:flex;gap:10px;justify-content:center}
+.aw-film .aw-buttons button{min-height:48px}
+.aw-film .aw-buttons .aw-gold{min-width:min(55%,210px);font-size:16px}
+.aw-film .aw-stage{width:min(100%,72dvh);margin-inline:auto}
+.aw-film .aw-gained{display:grid;gap:12px;min-width:0}
+.aw-film .aw-subject{display:grid;gap:10px}
+.aw-film .aw-mana{display:flex;gap:12px;text-align:left;padding:8px 12px;align-items:center}
+.aw-mana .gt-glyph{width:32px;height:32px}
+.aw-mana b{font-size:15px;color:#c4edff}
+.aw-film .aw-reveal{animation:aw-unveil .56s ease-out both}
+@keyframes aw-unveil{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.aw-film .aw-growth{color:#c6d7e9;font-size:14px;word-spacing:.1em;white-space:normal}
+.aw-film .aw-summary .aw-stage{width:min(100%,36dvh)}
+.aw-film .aw-summary .aw-caption{display:none}
+.aw-film .aw-summary{padding-top:4px;gap:12px}
+.aw-film .aw-summary .aw-subject{gap:10px}
+@media(min-width:820px) and (min-height:460px){
+ .aw-film .aw-summary{width:min(100%,1040px);grid-template-columns:1fr 1fr;gap:20px 32px}
+ .aw-film .aw-summary .aw-stage{width:100%}
+ .aw-film .aw-summary .aw-buttons{grid-column:1/-1}
+ .aw-film .aw-summary .aw-subject{gap:20px}
+ .aw-film .aw-spell{padding:20px}
+}
+@media(max-width:819px){
+ .aw-film .aw-summary{width:min(100%,440px);padding-block:6px;gap:9px}
+ .aw-film .aw-summary .aw-subject{gap:6px}
+ .aw-film .aw-summary .aw-gained{gap:8px}
+ .aw-film .aw-summary .aw-stage{width:min(100%,clamp(140px,calc((100dvh - 530px)*1.45),310px))}
+ .aw-film .aw-summary .aw-spell{gap:8px;padding:11px}
+ .aw-film .aw-summary .aw-mana{padding:4px 10px}
+ .aw-film .aw-summary .aw-growth{font-size:13px}
+}
+@media(max-height:775px) and (max-width:819px){
+ .aw-film .aw-summary .aw-kicker{letter-spacing:.04em}
+ .aw-film .aw-summary .aw-stage{max-width:42dvh}
+}
+@media(max-width:360px) {
+ .aw-film .aw-caption p{font-size:14px;letter-spacing:0}
+ .aw-film .aw-lv{font-size:13px}
+ .aw-film .aw-summary .aw-spell h3{font-size:16px}
+ .aw-film .aw-summary .aw-values{font-size:13px;gap:4px 9px}
+}
+@media(max-height:645px) and (max-width:819px){
+ .aw-film .aw-summary .aw-stage{display:none}
+ .aw-film .aw-stage{width:min(100%,60dvh)}
+ .aw-film .aw-hold,.aw-film .aw-gained{gap:9px}
+}
+@media(prefers-reduced-motion:reduce){.aw-film .aw-reveal{animation:none}}
+/* Entry links deliberately sit outside the six navigation slots. */
+.giftale-title a.aw-entry{min-height:38px;font-size:14px;padding:6px 13px;background:#101f36db;color:#f0dbad}
+body[data-screen=home] #app>.aw-memory{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;grid-column:1/-1;margin-block:4px}
+.aw-memory .aw-entry{flex:1;font-size:14px;white-space:nowrap;padding-inline:6px}
+.aw-memory .aw-entry svg,.giftale-title .aw-entry svg{width:20px;height:20px}
+@media(max-height:620px){.giftale-title a.aw-entry{min-height:34px}}
+
+.aw-compare-links{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap}
+.aw-memory .aw-compare-links{flex:1 0 100%}
+@media(max-width:430px){
+ .giftale-title .aw-compare-links a.aw-entry,.aw-memory .aw-compare-links .aw-entry{font-size:clamp(12px,3.7vw,14px);padding-inline:6px;gap:4px}
+}

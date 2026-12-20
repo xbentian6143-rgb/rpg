@@ -1,0 +1,185 @@
+/* All durations follow the same turn clock, including slow replay. */
+.battle-board{--art-ms:calc(360ms / var(--battle-speed,1))}
+.battle-board .gt-cast-path,.gt-effect,.gt-ready,.gt-trace,.gt-result,.gt-wall{
+ position:absolute;pointer-events:none;inset:0;width:100%;height:100%;display:grid;place-items:center;z-index:4
+}
+.battle-board .gt-cast-path{display:block;overflow:hidden;z-index:5}
+.battle-board .gt-art{height:100%;width:100%;margin:0;overflow:visible;display:block}
+.gt-wall{z-index:1}
+.battle-board .gt-wall .gt-art *{animation:none}
+.battle-board .gt-wall small{position:absolute;inset:auto 1px 0 auto;font-size:10px;line-height:1.2;color:#ffdfaa;background:#16132bcc;padding:0 2px}
+.gt-ready,.gt-trace{color:var(--gt-hue);box-shadow:inset 0 0 8px currentColor;border:1px solid;border-radius:4px}
+.gt-ready{inset:12% 4% auto;width:92%;height:75%;border-radius:50%;border:2px dashed}
+.gt-effect{background:radial-gradient(ellipse,transparent 26%,color-mix(in srgb,var(--gt-hue) 42%,transparent) 54%,transparent 74%);filter:drop-shadow(0 1px 1px #0b0c25aa)}
+.battle-board .gt-result{
+ z-index:7;height:auto;top:6%;bottom:auto;container-type:inline-size;color:#fff0cc
+}
+.gt-result b{
+ white-space:nowrap;background:#09172bfa;color:inherit;letter-spacing:0;line-height:1.16;border-radius:3px;
+ font-size:min(18px,var(--size));font-weight:800;text-shadow:0 1px #040813;padding:.04em .08em
+}
+.gt-result.gt-hp{color:#8dffc2}.gt-result.gt-mp{color:#85dfff}
+.gt-result.gt-amber{color:#ffd083}.gt-result.gt-lilac{color:#decbff}.gt-result.gt-wound{color:#ffaf9f}
+.battle-board > :has(> .giftale-unit[data-shift]){overflow:visible;z-index:3}
+.battle-board > :has(> .gt-effect,> .giftale-unit[data-shift]) > :is(small,.enemy-number){visibility:hidden}
+.gt-effect.gt-parry{--art-ms:calc(205ms / var(--battle-speed,1))}
+@media(prefers-reduced-motion:no-preference){
+ .gt-ready{animation:artFocus calc(.30s / var(--battle-speed,1)) ease-out both}
+ .gt-trace{animation:artTrace calc(.30s / var(--battle-speed,1)) ease-out both}
+ .gt-signal{animation:artSignal calc(.30s / var(--battle-speed,1)) linear both}
+ .gt-effect{animation:artShow var(--art-ms) linear both}
+ .gt-effect .gt-art :is(.gt-draw-in,.gt-rise-up,.gt-sustain,.gt-close,.gt-dodge,.gt-flare,.gt-pulse-dust,.gt-brick){animation:var(--action) var(--art-ms) linear both;transform-origin:12px 12px}
+ .gt-bloom-0{--d:0px}.gt-bloom-1{--d:3px}.gt-bloom-2{--d:6px}
+ .gt-draw-in{--action:artMp}.gt-rise-up{--action:artHp}.gt-sustain{--action:artLoop}
+ .gt-close{--action:artWard}.gt-dodge{--action:artDodge}.gt-brick{--action:artBuild}
+ .gt-flare,.gt-pulse-dust{--action:artDust}
+ .gt-result{animation:artCount calc(.29s / var(--battle-speed,1)) ease-out var(--art-ms) both}
+ .gt-blocked,.gt-return{animation:artCount calc(.38s / var(--battle-speed,1)) ease-out calc(.206s / var(--battle-speed,1)) both}
+ .giftale-unit[data-shift]{animation:artSlide var(--art-ms) ease-out both}
+ .giftale-unit[data-shift=warp]{animation-name:artWarp}
+}
+@keyframes artFocus{0%{opacity:0;transform:scale(1.4) rotate(-25deg)}55%{opacity:1}100%{opacity:0;transform:scale(.55) rotate(30deg)}}
+@keyframes artTrace{0%{opacity:0;transform:scale(.5)}72%{opacity:.8}100%{opacity:.42;transform:scale(.98)}}
+@keyframes artSignal{0%{opacity:0}15%,90%{opacity:1}100%{opacity:0;transform:translateX(var(--dist))}}
+@keyframes artSlide{0%{transform:translate(var(--from-x),var(--from-y))}83.333%,100%{transform:none}}
+@keyframes artWarp{0%{transform:translate(var(--from-x),var(--from-y))}40%,49%{opacity:0;transform:translate(var(--from-x),var(--from-y)) scale(.1,1.2)}50%,57%{transform:scale(.1,1.2);opacity:0}90%,100%{transform:none;opacity:1}}
+@keyframes artShow{0%{opacity:.45}12%,79%{opacity:1}100%{opacity:0}}
+@keyframes artCount{0%{opacity:0;transform:translateY(3px)}14%,92%{opacity:1;transform:none}100%{opacity:0}}
+@keyframes artMp{0%{transform:translateY(calc(-8px - var(--d)))}50%{transform:translateY(0)}100%{transform:translateY(8px) scale(.6)}}
+@keyframes artHp{0%{transform:translateY(calc(9px + var(--d)))}50%{transform:translateY(0)}100%{transform:translateY(-7px)}}
+@keyframes artLoop{to{transform:rotate(125deg)}}
+@keyframes artWard{0%{transform:scale(.18,1)}52%{transform:scale(1.08,1)}72%,100%{transform:scale(1)}}
+@keyframes artDodge{0%{transform:translateX(calc(-13px - var(--d)))}56%{transform:translateX(0)}100%{transform:translateX(16px)}}
+@keyframes artDust{0%{opacity:0;transform:scale(.2)}58%{opacity:1;transform:scale(1)}100%{opacity:.25;transform:scale(1.22)}}
+@keyframes artBuild{0%{transform:translateY(calc(10px + 2 * var(--d)));opacity:.1}60%,100%{transform:none}}
+@media(prefers-reduced-motion:reduce){
+ .gt-signal,.gt-cast-path:has(.gt-door,.gt-air,.gt-grip),.gt-ready{display:none}
+ .gt-effect:has(+.gt-result){opacity:.48}
+ .gt-result{top:0}
+}
+@media(prefers-reduced-motion:no-preference){
+ .gt-art [class^="m84-"]{animation:var(--m84) var(--art-ms,360ms) linear both;transform-origin:12px 12px}
+ .gt-art .m84-west{--m84:m84Latch}
+ .gt-art .m84-clasp{--m84:m84Clasp;transform-origin:12px 15px}
+ .gt-art .m84-flare{--m84:m84Burst}
+ .gt-art .m84-surge{--m84:m84Surge}
+ .gt-art .m84-fount{--m84:m84Rise}
+ .gt-art .m84-drop{--m84:m84Drop}
+ .gt-art .m84-shard-l{--m84:m84Split;--m84-x:-2px;--m84-r:-12deg}
+ .gt-art .m84-shard-r{--m84:m84Split;--m84-x:2px;--m84-r:14deg}
+ .gt-art .m84-crack{--m84:m84Crack;transform-origin:12px 2px}
+ .gt-art .m84-wilt{--m84:m84Wilt}
+ .gt-art .m84-sever{--m84:m84Cut}
+ .gt-art .m84-haze{--m84:m84Cloud}
+ .gt-art .m84-smog{--m84:m84Smoke}
+ .gt-art .m84-vapor{--m84:m84Vapor}
+}
+@keyframes m84Latch{0%{transform:translateX(-10px);opacity:.2}30%{transform:translateX(1px);opacity:1}42%{transform:translateX(-1px)}56%,100%{transform:none}}
+@keyframes m84Clasp{0%,25%{transform:scale(.2);opacity:0}39%{transform:scale(1.25);opacity:1}57%,100%{transform:none}}
+@keyframes m84Burst{0%,25%{opacity:0;transform:scale(.4)}40%{opacity:1;transform:scale(.75)}65%{opacity:1;transform:scale(1)}97%,100%{opacity:0;transform:scale(1.28)}}
+@keyframes m84Surge{0%{transform:translateY(11px) scale(.54);opacity:.15}29%{transform:translateY(-2px);opacity:1}44%,73%{transform:none}100%{transform:translateY(-4px)}}
+@keyframes m84Rise{0%{transform:translateY(12px);opacity:.18}38%{transform:translateY(2px);opacity:1}70%{transform:translateY(-2px);opacity:.94}100%{transform:translateY(-10px);opacity:0}}
+@keyframes m84Drop{0%{transform:translateY(-9px) scale(.54);opacity:.15}32%{transform:translateY(-1px);opacity:1}50%{transform:none}76%{transform:translateY(1px)}100%{transform:translateY(4px)}}
+@keyframes m84Split{0%,24%{transform:translateX(calc(var(--m84-x) * -.5))}43%{transform:translate(var(--m84-x),-1px) rotate(var(--m84-r))}74%{transform:translate(var(--m84-x),1px) rotate(var(--m84-r));opacity:1}100%{transform:translate(var(--m84-x),6px) rotate(var(--m84-r));opacity:.22}}
+@keyframes m84Crack{0%,8%{transform:scaleY(.03);opacity:0}27%{transform:scaleY(1);opacity:1}49%,100%{transform:scaleY(1);opacity:0}}
+@keyframes m84Wilt{0%{transform:scale(.5)}22%{transform:scale(1.14)}45%{transform:scale(.8)}65%,100%{opacity:.75;transform:scale(.94)}}
+@keyframes m84Cut{0%,17%{transform:translate(12px,-12px);opacity:0}37%{transform:translate(-1px,1px);opacity:1}50%,100%{transform:none}}
+@keyframes m84Cloud{0%{transform:translate(-6px,3px) scale(.3);opacity:0}39%{transform:translateX(1px);opacity:1}72%{transform:translate(-1px,-1px)}100%{transform:translate(1px,-4px);opacity:.3}}
+@keyframes m84Smoke{0%{transform:translateX(12px) scale(.2,.3);opacity:0}33%{transform:translateX(-2px);opacity:1}57%{transform:none}100%{transform:translate(3px,-3px);opacity:.5}}
+@keyframes m84Vapor{0%,22%{transform:translateY(4px);opacity:0}48%{transform:translateY(0);opacity:1}100%{transform:translateY(-6px);opacity:0}}
+@media (prefers-reduced-motion:no-preference){
+ .gt-art :is(.gs-tie,.gs-catch,.gs-wax,.gs-ring,.gs-anchor,.gs-chain,.gs-cuff,.gs-clink,.gs-mote,.gs-wash,.gs-star,.gs-star2,.gs-facet,.gs-prism,.gs-gem){
+  animation:var(--gs-part) var(--art-ms,360ms) linear both;
+  transform-box:view-box
+ }
+ .gt-art .gs-tie{--gs-part:gsTie}
+ .gt-art .gs-catch{--gs-part:gsCatch}
+ .gt-art .gs-wax{--gs-part:gsWax;transform-origin:12px 16px}
+ .gt-art .gs-ring{--gs-part:gsScatter;transform-origin:12px 13px}
+ .gt-art .gs-anchor{--gs-part:gsAnchor}
+ .gt-art .gs-chain{--gs-part:gsChain;transform-origin:2px 18px}
+ .gt-art .gs-cuff{--gs-part:gsCuff;transform-origin:12px 19px}
+ .gt-art .gs-clink{--gs-part:gsScatter;transform-origin:10px 19px}
+ .gt-art .gs-mote{--gs-part:gsMote}
+ .gt-art .gs-wash{--gs-part:gsWash}
+ .gt-art .gs-star{--gs-part:gsStar;transform-origin:7px 9px}
+ .gt-art .gs-star2{--gs-part:gsStar2;transform-origin:16px 5px}
+ .gt-art .gs-facet{--gs-part:gsFacet;transform-origin:12px 12px}
+ .gt-art .gs-prism{--gs-part:gsPrism;transform-origin:4px 6px}
+ .gt-art .gs-gem{--gs-part:gsGem;transform-origin:12px 12px}
+}
+@keyframes gsTie{0%{transform:translate(-9px,-2px)}26%{transform:translateX(1px)}35%,100%{transform:none}}
+@keyframes gsCatch{0%,10%{opacity:0;transform:translateY(-6px)}23%{opacity:1;transform:translateY(-4px)}41%{transform:translateY(1px)}51%,100%{transform:none}}
+@keyframes gsWax{0%,12%{transform:scale(.01)}30%{transform:scale(1)}42%{transform:scale(1.15,.87)}54%,100%{transform:none}}
+@keyframes gsScatter{0%,37%{transform:scale(.33);opacity:0}45%{opacity:1}70%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(1.18)}}
+@keyframes gsAnchor{0%{transform:translateY(9px)}28%{transform:translateY(-1px)}45%,100%{transform:none}}
+@keyframes gsChain{0%{transform:scaleX(.1) translateY(4px)}22%{transform:scaleX(.75) translateY(2px)}38%{transform:scaleX(1.08) translateY(-1px)}52%,100%{transform:none}}
+@keyframes gsCuff{0%,23%{opacity:0;transform:translateY(-4px) scale(.5)}35%{opacity:1}42%{transform:translateY(1px) scale(1.1,.85)}57%,100%{transform:none}}
+@keyframes gsMote{0%,16%{opacity:1;transform:none}31%{opacity:1;transform:translate(-1px,-2px)}54%,100%{opacity:0;transform:translate(-3px,-9px)}}
+@keyframes gsWash{0%{transform:translate(-1px,8px)}42%{transform:none}70%{opacity:1;transform:translate(1px,-5px)}100%{opacity:0;transform:translate(2px,-13px)}}
+@keyframes gsStar{0%,19%{transform:scale(.1);opacity:0}42%{transform:scale(1.13);opacity:1}66%{transform:scale(.94)}100%{transform:scale(.5)}}
+@keyframes gsStar2{0%,28%{transform:translateY(4px);opacity:0}55%{transform:none;opacity:1}83%,100%{transform:translateY(-1px)}}
+@keyframes gsFacet{0%{transform:translateX(-7px) scaleY(.54);opacity:.5}28%{transform:translateX(1px) scaleY(1)}41%,100%{transform:none;opacity:1}}
+@keyframes gsPrism{0%,26%{opacity:0;transform:scale(.3)}47%{opacity:1;transform:scale(1.14)}80%,100%{opacity:.65;transform:none}}
+@keyframes gsGem{0%,20%{opacity:0;transform:scale(.6,1.22)}39%{opacity:1;transform:scale(1.2,.92)}55%,100%{transform:none}}
+/* SVG groups are local to each affected unit, so mirrored and diagonal casts
+   use the same timing as the unit's displacement, independent of board size. */
+.gt-leave{--door-dark:#287dfb;--door-lit:#64edff}
+.gt-arrive{--door-dark:#633bda;--door-lit:#cfafff}
+@media(prefers-reduced-motion:no-preference){
+ .gt-air,.gt-grip,.gt-cords,.gt-knot,.gt-air-spray,.gt-door,.gt-gate,.gt-portal-flash,.gt-portal-dust{
+  animation-duration:var(--art-ms,360ms);animation-fill-mode:both;animation-timing-function:ease-out
+ }
+ .gt-air,.gt-grip{animation-name:gtForceMove}
+ .gt-air-spray{animation-name:gtForceFlecks}
+ .gt-cords{animation-name:gtTension}
+ .gt-knot{animation-name:gtKnot}
+ .gt-door{animation-name:gtThreshold}
+ .gt-leave .gt-gate{animation-name:gtEnter}
+ .gt-arrive .gt-gate{animation-name:gtExit}
+ .gt-door .gt-portal-dust{animation-name:gtPortalDust}
+ .gt-leave .gt-portal-dust{animation-direction:reverse}
+ .gt-door .gt-portal-flash{animation-name:gtGateFlash}
+ .gt-arrive .gt-portal-flash{animation-direction:reverse}
+}
+@keyframes gtForceMove{
+ 0%{opacity:.3;transform:translateX(0)}
+ 18%,68%{opacity:1}
+ 83.333%{transform:translateX(var(--art-span))}
+ 100%{opacity:0;transform:translateX(var(--art-span)) scale(.5,1.14)}
+}
+@keyframes gtForceFlecks{
+ 0%{opacity:0;transform:scale(.33,.6)}30%{opacity:1}
+ 100%{opacity:0;transform:scale(1.44,1.28)}
+}
+@keyframes gtTension{
+ 0%{opacity:.68;transform:scale(1,1.2)}
+ 18%,52%{opacity:1}
+ 83.333%,100%{opacity:0;transform:scale(.03,.12)}
+}
+@keyframes gtKnot{
+ 0%{transform:scale(.46);opacity:.28}
+ 30%{transform:scale(1);opacity:1}
+ 70%{transform:scale(1.18,.68);opacity:.82}
+ 90%,100%{transform:scale(.2);opacity:0}
+}
+@keyframes gtThreshold{0%{opacity:.14}14%,77%{opacity:1}100%{opacity:0}}
+@keyframes gtEnter{
+ 0%{transform:scale(.2,.7)}22%,39%{transform:scale(1)}59%,100%{transform:scale(.02,.14);opacity:0}
+}
+@keyframes gtExit{
+ 0%,32%{transform:scale(.04,.33);opacity:0}55%,76%{transform:scale(1);opacity:1}
+ 100%{transform:scale(.38,.9)}
+}
+@keyframes gtPortalDust{
+ 0%,38%{opacity:0;transform:scale(.32,.44)}55%,75%{opacity:1}
+ 100%{opacity:0;transform:scale(1.16,1.24)}
+}
+@keyframes gtGateFlash{
+ 0%,27%{opacity:0;transform:scale(.15,.23)}42%{opacity:1;transform:scale(1)}
+ 54%,100%{opacity:0;transform:scale(1.28,.21)}
+}
+@media(prefers-reduced-motion:reduce){
+ .gt-air,.gt-grip,.gt-cords,.gt-gate{opacity:.76}
+ .gt-knot,.gt-portal-flash,.gt-air-spray,.gt-portal-dust{display:none}
+}

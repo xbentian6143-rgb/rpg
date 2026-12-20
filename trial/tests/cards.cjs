@@ -1,0 +1,77 @@
+// From the repository root: node tests/cards.cjs
+const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
+const load=name=>fs.readFileSync('dist/'+name+'.js','utf8');
+const runtime=vm.createContext({assert});
+for(const name of ['core/spell-icons','data/learning-catalog','core/learning','core/learning-tuning','core/learning-performance','core/renewal','core/presentation','core/spell-ui']){
+ vm.runInContext(load(name),runtime);
+}
+const game=load('game').split('\n');
+vm.runInContext(game.filter(line=>/^(const (learnShapeNames|learnForms|learnSpecialPrefixes|singleNames|areaNames)=|function (learnDef|learnIcon|learnMeta|learnName|learnRecovery|learnBaseName)\()/.test(line)).join('\n'),runtime);
+vm.runInContext(`
+const esc=String,p={},giftalePlayerName=()=> '勇者';
+const arts=learningArts.filter(learningAvailableArt);
+const all=[...learningAttributes,...arts];
+assert.equal(learningAttributes.length,20);
+assert.equal(arts.length,23);
+assert.equal(new Set(all.map(a=>giftaleIcons.icon(a.id))).size,39);
+for(const a of all) {
+ assert.equal(giftaleIcons.name(a.id),a.name);
+ assert(giftaleIcons.chip(a.id).includes(a.id.startsWith('@')?'術式':a.name));
+ assert(giftaleMagicDescription(a).length>1);
+ assert(giftaleFxSvg(a.id).includes('gt-glyph'));
+}
+for(const a of learningArts.filter(a=>a.retired))assert.equal(giftaleIcons.icon(a.id),'');
+// Several equipped spells can share the field; each SVG must own its paint servers.
+const fields=[giftaleIcons.icon('magnet'),giftaleIcons.icon('magnet'),giftaleFxSvg('magnet')];
+const seenIds=new Set();
+for(const field of fields){
+ assert.ok(field.includes('data-core="magnet"') && field.includes('rotate(-30 24 24)'));
+ const ids=new Set(Array.from(field.matchAll(/ id="([^"]+)"/g),m=>m[1]));
+ for(const id of ids){assert(!seenIds.has(id));seenIds.add(id)}
+ for(const ref of field.matchAll(/url[(]#([^)]+)[)]/g))assert(ids.has(ref[1]));
+}
+assert.ok(fields[2].includes('gt-glyph fx-'));
+// The pink waveform uses inline gradients both in the deck and in PNG exports.
+for(const wave of [giftaleIcons.icon('sound'),giftaleIcons.icon('sound'),giftaleFxSvg('sound')]){
+ assert(wave.includes('data-core="sound"') && wave.includes('class="sw-core"'));
+ const ids=new Set(Array.from(wave.matchAll(/ id="([^"]+)"/g),m=>m[1]));
+ assert.equal(ids.size,2);
+ for(const id of ids){assert(!seenIds.has(id));seenIds.add(id)}
+ for(const ref of wave.matchAll(/url[(]#([^)]+)[)]/g))assert(ids.has(ref[1]));
+}
+const tested=new Set();
+let active;
+const battleChar=()=>p,b={},learningBattlePreview=()=>active;
+for(let seed=0;seed<1700&&tested.size<42;seed++){
+ const ch={hp:103,mp:103,power:119,learning:learningCreate(seed),name:'リゼ'};
+ learningAdvance(ch.learning,70);
+ const records=giftaleNewCoreCards(ch,[],ch.learning.spells);
+ for(const record of records){
+  assert.ok(record.performance.length>=2);
+  assert.doesNotMatch(JSON.stringify(record),/NaN|undefined/);
+ }
+ for(const s of ch.learning.spells) {
+  assert.notEqual(s.core,'space');
+  assert(!learnDef(s).retired);
+  if(tested.has(s.core))continue;
+  const c=learningPerformance(ch.learning,s,ch);
+  if(!c.attack) {
+   assert(giftaleArtSummary(c,ch));
+   assert(learnName(s,ch.learning).startsWith(giftaleIcons.name(s.core)));
+  }
+  const card=giftaleCardFace(s,c,ch,learnName(s,ch.learning));
+  assert.match(card,/gt-chip/);assert.match(card,/gt-glyph/);
+  assert.doesNotMatch(card,/NaN|undefined|MP 0|レンジブースト|レジストブレイク|ヘイスト|スロウ/);
+  active={s,c};
+  const caption=giftaleAimCaption({...s,name:learnName(s,ch.learning)});
+  assert.doesNotMatch(caption,/class="gt-effect"/);
+  if(c.core==='crystal'){
+   assert.doesNotMatch(caption,/障壁|軽減|gt-aim-detail/);
+   assert.ok(card.includes('味方に障壁<wbr>('+c.duration+'ターン)'));
+  }else assert.doesNotMatch(card,/gt-ward-note/);
+  tested.add(s.core);
+ }
+}
+assert.equal(tested.size,42);
+`,runtime);
+console.log("All 43 icons and descriptions validated. 42 playable cores rendered.");

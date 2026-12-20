@@ -1,0 +1,42 @@
+/* Use the same transport, two focus buttons and board sizing as elemental casts. */
+#art-link{font-size:14px;color:#ffe5af;min-height:40px;padding:6px 12px;white-space:nowrap;border-color:#ac8d56}
+#art-sets{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-bottom:12px}
+#art-sets button{padding:4px;min-height:40px;font-size:15px}
+.art-mode .cast-cell{isolation:auto}
+.art-mode .cast-lane .cast-spell{margin-top:7px;min-height:3.2em;line-height:1.5;letter-spacing:0;font-size:clamp(13px,8cqw,16px)}
+.art-mode .cast-spell strong,.art-mode .cast-spell span{display:block}
+.art-mode .cast-spell strong{color:#ffdea1}
+.art-mode .cast-spell span{color:#d6e5f6}
+.art-mode button.cast-side{padding-inline:23px 6px;font-size:clamp(14px,8.7cqw,17px);gap:4px;white-space:nowrap}
+.art-mode.cast-single button.cast-side{padding:4px}
+.art-mode .cast-heading{margin-bottom:5px}
+#art-list h3{font-size:14px;font-weight:600;color:#dfc08d;grid-column:1/-1;line-height:1.1;letter-spacing:.07em;margin:4px 0 2px}
+#art-list section{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin-top:9px}
+#art-list button{position:relative;background:#14243b;border:1px solid #405372;min-height:52px;gap:4px;padding:4px 1px;font-size:14px;line-height:1.25;font-weight:600}
+#art-list button[aria-pressed=true]{background:#2b394b;border-color:#e8c57d;color:#ffe4a8;box-shadow:inset 0 0 0 1px #eac987}
+#art-list button:has(b:not(:empty)){border-color:#ceb27a}
+#art-list b{position:absolute;left:4px;top:4px;font:700 12px Georgia;color:#f7d690}
+#art-list .gt-glyph{width:26px;height:26px;flex-shrink:0}
+#art-list span{white-space:nowrap}
+.art-mode .cast-player{align-self:start;margin:0 auto;position:sticky;top:10px}
+@media(max-width:920px){.art-mode .cast-player{position:relative;top:auto}#art-list section{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:1150px){#art-list button{flex-direction:column;gap:2px}}
+@media(max-width:520px){
+ .cast-theatre .ag-title{gap:6px}.cast-theatre .ag-title :is(#cast-toggle,#ag-compare,#art-link){font-size:14px;padding:5px 8px}
+ .art-mode .ag-title h1{font-size:19px;letter-spacing:.02em}
+ #art-list section{grid-template-columns:repeat(3,minmax(0,1fr))}
+ #art-list button{padding-block:5px}
+ #art-sets{margin-bottom:8px}
+ .art-mode .cast-side .gt-glyph{height:23px;width:23px}
+ .art-mode .cast-side b{left:6px}
+}
+@media(max-width:365px){
+ .cast-theatre .ag-title h1{font-size:16px;letter-spacing:0}
+ .cast-theatre .ag-title :is(#cast-toggle,#ag-compare,#art-link){font-size:13px;padding-inline:5px}
+ .art-mode button.cast-side{font-size:13px;padding-inline:16px 2px;gap:2px}
+ .art-mode .cast-side .gt-glyph{height:20px;width:20px}
+ .art-mode .cast-lane .cast-spell{font-size:12px}
+ #art-list button{font-size:13px}
+}
+@container (max-width:270px){.art-mode .battle-board{--tile-step:3px}}
+

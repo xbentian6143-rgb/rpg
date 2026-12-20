@@ -1,0 +1,100 @@
+/* Short chapter pages and the guild. Same navy, paper and brass as the spell book. */
+.map-dialog,#app .map-trail,#app .map-chapter{
+ --g-ink:#fff4dd;--g-gold:#f6d694;--g-quiet:#c3d2e6;
+ box-sizing:border-box;background:#102037;color:var(--g-ink);
+ border:1px solid #a38b61;border-radius:13px;overflow:hidden;text-align:left;
+}
+#app .map-trail{margin:12px 0 18px}
+#app .map-chapter{max-width:560px;margin:12px auto;padding:0;text-align:center}
+#app .map-chapter>small{display:block;margin:18px 0 0}
+#app .map-chapter h2{margin:4px auto 15px}
+.map-dialog *,.map-trail *,.map-chapter *{box-sizing:border-box}
+dialog.map-dialog{
+ width:min(93vw,462px);max-width:none;padding:0;max-height:92vh;max-height:92dvh;overflow-y:auto;
+ margin:auto;overscroll-behavior:contain;scrollbar-width:thin;
+ box-shadow:0 22px 64px #02081699;background:linear-gradient(175deg,#192f4b,#0c192c);
+}
+.map-dialog::backdrop{background:#030916c9;backdrop-filter:blur(3px)}
+dialog.map-dialog:focus{outline:none}
+dialog.map-dialog header{display:block;text-align:center;padding:18px 12px 14px;background:none;position:static;border:0}
+.map-dialog header small,#app :is(.map-trail,.map-chapter) small{color:var(--g-gold);font-size:.88rem;font-weight:500;letter-spacing:.06em;line-height:1.5}
+.map-dialog header h2,#app .map-trail h3,#app .map-chapter h3{font-size:1.24rem;line-height:1.45;letter-spacing:.02em;color:var(--g-ink);margin:3px 0 9px;padding:0;border:0}
+.map-dialog header h2{font-family:'Hiragino Mincho ProN','Yu Mincho',serif;font-size:1.48rem;margin:4px auto 0}
+.map-land{position:relative;isolation:isolate;aspect-ratio:320/116;overflow:hidden;background:#122445;border-bottom:1px solid #d9b86e66}
+.map-land canvas{position:absolute;width:100%;height:100%;inset:0;image-rendering:pixelated}
+.map-party{position:absolute;bottom:9%;height:50%;display:flex;justify-content:center;width:100%;align-items:end;gap:2%}
+.map-party>span{height:100%;aspect-ratio:58/66;flex:0 0 auto;max-width:31%;display:block;position:relative;filter:drop-shadow(0 2px 1px #121223aa)}
+.map-party>span::before{content:'';background:#06091b88;position:absolute;bottom:0;left:18%;width:64%;height:10%;border-radius:50%;z-index:-1}
+.map-party>span.map-far{height:89%;transform:translateY(-8%);filter:brightness(.77)}
+.map-party>span>svg,#app .map-party>span>svg{display:block;height:100%!important;width:100%!important;max-height:none;max-width:none;margin:0!important;aspect-ratio:58 / 66}
+.map-note{padding:16px 18px;font-size:1rem;overflow-wrap:anywhere}
+.map-note p,#app :is(.map-chapter,.map-trail) p{font-size:1rem;line-height:1.72;margin:0;color:var(--g-ink);text-align:left;text-wrap:pretty}
+.map-note p+p,#app :is(.map-chapter,.map-trail) p+p{margin-top:.45em}
+.map-note small{font-size:.88rem;color:var(--g-quiet);line-height:1.6}
+.map-note .map-gold,.map-talk small{color:var(--g-gold);font-weight:bold}
+.map-note hr{height:1px;width:28px;border:none;background:#a78e60;margin:14px 0}
+.map-note .map-gold{margin-top:16px!important;text-align:center;letter-spacing:.12em}
+.map-talk>div+div,.map-recollection{border-top:1px solid #6478907a;margin-top:10px;padding-top:10px}
+.map-talk>div+div:has(>small){margin-top:8px;padding-top:8px}
+.map-dialog footer{display:grid;padding:0 16px 16px;gap:8px;background:none;border:none;position:static}
+.map-dialog button,#app :is(.map-trail,.map-chapter) button{
+ border:1px solid #988053;color:var(--g-ink);background:#162c46;padding:10px;margin:0;
+ border-radius:8px;min-height:45px;line-height:1.45;width:100%;font-size:1rem;
+}
+#app :is(.map-trail,.map-chapter) button{margin:14px auto 0}
+.map-dialog button.map-main,#app :is(.map-trail,.map-chapter) button.map-main,.dungeon-result-dialog [data-result-forward]{
+ color:#17263c!important;-webkit-text-fill-color:#17263c!important;background:linear-gradient(#f5dfab,#eaca87)!important;font-weight:bold;border-color:#ffe4a7!important;min-height:47px;
+}
+.map-dialog button:focus-visible,.map-trail button:focus-visible{outline:2px solid #b4e1ff;outline-offset:2px}
+.map-dialog button:active,#app .map-trail button:active{filter:brightness(1.15)}
+.map-guess,.map-reply,.map-pair{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:14px 0 8px}
+.map-pair{grid-template-columns:1fr 1fr;margin:0;gap:10px}
+.map-guess button{display:flex;align-items:center;justify-content:center;gap:6px;padding:7px 2px;font-size:.94rem}
+.map-guess button svg,.map-found svg{height:24px;width:24px;vertical-align:middle;margin:0}
+.map-reply button{min-height:44px;padding:7px 0;font-size:.88rem}
+.map-lamps{display:grid;gap:9px;margin:14px 0 4px}
+.map-lamps button{display:grid;gap:3px;text-align:left;padding:10px 12px}
+.map-lamps strong{color:var(--g-gold);font-weight:600}
+.map-lamps span{font-size:.88rem;color:var(--g-quiet)}
+.map-note .map-honor{display:grid;grid-template-columns:20% 1fr;align-items:center;border-top:1px solid #b6a07277;padding-top:10px;margin-top:11px;gap:9px}
+.map-honor>span svg{width:100%;height:auto}
+.map-honor h3{color:var(--g-gold);margin:3px 0;font-size:1.12rem}
+.map-honor small{color:#ecf4ff}
+.map-honor p{font-size:.91rem;line-height:1.5}
+.map-paper{background:#f8eed3;border:2px solid #dbc086;box-shadow:inset 0 0 0 3px #f8eed3,inset 0 0 0 4px #c9b382;color:#282432;font-family:'Yu Mincho',serif;line-height:1.8;padding:18px 16px;margin-bottom:12px}
+.map-paper p,.map-paper small{display:block;color:#222c40}
+.map-paper small{margin-bottom:12px;font-weight:bold}
+.map-result,.map-order{border-left:2px solid #dab570;padding:3px 0 3px 12px;margin:15px 0}
+dialog .map-result p{font-size:1rem;text-align:left;color:#fff3d9;line-height:1.65;margin:0 0 4px;text-wrap:pretty}
+.map-found{color:#f5d291}
+#app .map-chapter .map-note>button+button{margin-top:8px}
+@media(min-width:780px){
+ #app .map-trail{display:grid;grid-template-columns:minmax(0,1fr) minmax(330px,1.08fr);align-items:center}
+ #app .map-trail .map-land{height:100%;width:100%;aspect-ratio:auto;min-height:184px;border:0}
+ #app .map-trail .map-land canvas{object-fit:cover}
+ #app .map-trail .map-note{padding:20px 24px}
+ #app .map-trail .map-party{height:min(50%,120px)}
+ #app .map-trail .map-main{width:auto;padding-inline:32px}
+}
+@media(max-height:660px){
+ .map-dialog header{padding:10px}
+ .map-dialog .map-note{padding:12px 14px}
+ .map-dialog .map-land{max-height:22vh}
+ .map-dialog:has(.map-lamps) header{padding:6px}
+ .map-dialog:has(.map-lamps) .map-land{max-height:16vh}
+ .map-dialog:has(.map-lamps) canvas{object-fit:cover}
+ .map-dialog:has(.map-lamps) footer:empty{display:none}
+ .map-dialog .map-lamps{gap:6px;margin:8px auto 0}
+ .map-dialog .map-lamps button{padding:7px 9px}
+ .map-dialog:has(.map-lamps) .map-note p{line-height:1.45}
+}
+@media(max-width:355px){.map-guess{gap:5px}.map-guess button{font-size:14px}.map-note{padding:12px}}
+
+
+/* Keep the invitation on the notice, and the reply with the speaker. */
+.map-dialog .map-hall .map-party{gap:4%;bottom:6%;height:49%}
+.map-dialog .map-request{color:var(--g-gold);font-weight:bold;text-align:center;letter-spacing:.045em;margin:0 auto 13px}
+.map-dialog .map-note p.map-thought{margin-top:14px}
+.map-dialog .map-talk p+p{margin-top:.18em}
+.map-dialog .map-talk>div+div{margin-top:12px;padding-top:12px}
+.map-result p:last-child:not(:first-child){margin-bottom:0}
