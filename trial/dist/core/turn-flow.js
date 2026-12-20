@@ -11,8 +11,37 @@ function* enemyPhase(p,b,api){
   if(b.enemies.every(e=>!e.hp)){clearFloor(b,api);yield 0;return}
   if(endgameSolo)for(let k of ['poison','burn','paralyze'])if(b.effects?.[k])b.effects[k].n++;
   learningResetAcceleration(b);decayEnemyPhaseEffects(b.effects);for(let e of b.enemies)decayEnemyPhaseEffects(e.effects);
-  if(endgameSolo&&b.effects?.paralyze){delete b.effects.paralyze;b.turn++;b.log.unshift(combatActor(b)+' は麻痺で行動不能');b.fx={kind:'enemy',cells:[{...b.pos}],impacts:[],message:'麻痺で行動不能'};yield 400;continue}
+  if(endgameSolo&&b.effects?.paralyze){delete b.effects.paralyze;b.turn++;b.log.unshift(combatActor(b)+' は麻痺で行動不能');b.fx={kind:'enemy',cells:[{...b.pos}],impacts:[],special:'skip',message:combatActor(b)+'は麻痺で行動不能'};yield 400;continue}
   b.busy=false;b.fx=null;b.phase='move';b.moveOrigin=null;api.save();yield 0;return
  }while(true)
 }
 function* playerCast(p,b,i,api){if(!resolveCast(p,b,i,api.calc,api.discover,api.applyEffect,api.xp))return;api.save();yield 650;b.fx=null;if(b.enemies.every(e=>!e.hp)){clearFloor(b,api);yield 0}else yield* enemyPhase(p,b,api)}
+
+// Only record the reason for a skipped action during the current party turn.
+// This display state must never enter a resume snapshot.
+const partyParalysisSkips=new WeakSet();
+function settlePartyEffects(b){
+ const stunned=[];
+ for(const m of b.party){
+  m.acted=false;
+  partyParalysisSkips.delete(m);
+  learningResetAcceleration(m);
+  for(const key of ['poison','burn','paralyze'])if(m.effects?.[key])m.effects[key].n++;
+  decayEnemyPhaseEffects(m.effects);
+  if(m.effects?.paralyze){
+   delete m.effects.paralyze;
+   if(m.hp)stunned.push(m);
+  }
+ }
+ // Preserve the existing fallback if nobody would be able to act.
+ if(stunned.length&&stunned.length===b.party.filter(m=>m.hp).length){
+  const message='生存者全員が麻痺したため、今回は行動できます';
+  b.log.unshift(message);
+  return {kind:'notice',special:'rally',message,cells:stunned.map(m=>({...m.pos})),impacts:[]};
+ }
+ for(const m of stunned){
+  m.acted=true;
+  partyParalysisSkips.add(m);
+  b.log.unshift(m.name+' は麻痺で行動不能');
+ }
+}

@@ -9,7 +9,7 @@ const ctx=vm.createContext({
  giftaleIcons:{color:()=>'#8dffc2'},giftaleImpactDefaults:{},
  end:()=>assert.fail('unexpected battle end')
 });
-for(const name of ['data/definitions','core/endgame','data/learning-catalog','core/geometry',
+for(const name of ['data/definitions','core/endgame','data/learning-catalog','ui/enemy-feedback','core/geometry',
  'core/learning','core/learning-performance','core/learning-tuning','core/renewal','core/battle',
  'core/effects','core/learning-effects','core/learning-battle','core/enemy-ai','core/turn-flow',
  'core/presentation','ui/art-fx','ui/battle-fx'])vm.runInContext(load(name),ctx,{filename:name});

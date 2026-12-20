@@ -1,0 +1,51 @@
+/* Keep meaning in the text as well as the palette. No extra row above the grid. */
+.ef-danger{--flash:#ff9985}.ef-aim{--flash:#ffc16b}.ef-poison{--flash:#c2f593}
+.ef-burn{--flash:#ffab82}.ef-skip,.ef-stun{--flash:#ffe68f}.ef-mana{--flash:#94e1ff}
+.ef-shell{--flash:#bfd3ff}.ef-push{--flash:#8cf2de}
+.ef-note,.ef-skip,.enemy-info small[class^=ef-],.battle-spell b[class^=ef-]{
+ background:#101d32;color:var(--flash);padding:1px 4px;border-radius:3px;
+ font-size:inherit;font-weight:700;line-height:1.35;overflow-wrap:anywhere
+}
+.ef-note{display:block;border-left:3px solid var(--flash);padding:2px 5px;color:#f4f4f3;text-align:left}
+.ef-note b{color:var(--flash);margin-right:4px;white-space:nowrap}
+.ef-note:before{content:"◆";display:inline-block;color:var(--flash);font-size:.75em;margin-right:4px;vertical-align:1px}
+.enemy-info small[class^=ef-]{grid-column:1/-1;font-size:10px;justify-self:start;text-align:left}
+.battle-deck .battle-spell:disabled:has(b[class^=ef-]){opacity:1}
+.battle-deck .battle-spell:has(.ef-skip){box-shadow:inset 0 0 0 1px #ffce66}
+.battle-spell b[class^=ef-]{padding-inline:2px;white-space:nowrap}
+.pc-skills .pc-summary p:has(.ef-note){font-size:14px!important}
+.pc-effects:has(.ef-skip){display:flex;flex-wrap:wrap;gap:4px}
+/* A transient mark is clipped to the affected cell and never catches taps. */
+.battle-board .ef-tile,.battle-board .ef-arrow,.battle-board .ef-loss,.battle-board .ef-hp,.battle-board .ef-armor{
+ position:absolute;inset:0;z-index:8;display:grid;justify-items:center;pointer-events:none;
+ color:var(--flash);font-weight:850;line-height:1.15;white-space:nowrap;letter-spacing:0;
+ text-shadow:0 1px 2px #050919;align-content:space-between;container-type:inline-size
+}
+.battle-board .ef-tile{
+ padding:1px 0;box-shadow:inset 0 0 0 2px var(--flash),inset 0 0 12px -2px var(--flash);
+ background:radial-gradient(circle,transparent 37%,#08132480 85%);border-radius:3px
+}
+.ef-tile b{border-radius:3px;padding:0 2px;font-size:clamp(9px,27cqw,16px);background:#0a1329f7}
+.ef-tile b+b{color:#ffae9c;font-size:clamp(10px,32cqw,18px)}
+.battle-board .ef-arrow{font-size:clamp(21px,6vw,35px);color:#a2ffee;align-content:center;background:#1024379e}
+.battle-board .ef-loss,.battle-board .ef-hp,.battle-board .ef-armor{
+ inset:auto 0 1px;background:#09172bf5;color:#95e1ff;font-size:clamp(9px,2.65vw,13px);
+ font-variant-numeric:tabular-nums;line-height:1.24
+}
+.battle-board .ef-hp{inset:1px 0 auto;color:#ffaf9f}
+.battle-board .ef-armor{color:#cedfff}
+@media (prefers-reduced-motion:no-preference){
+ .ef-tile b,.ef-hp,.ef-loss,.ef-armor,.ef-arrow{animation:ef-enter .14s ease-out both}
+ @keyframes ef-enter{from{opacity:.5;transform:translateY(3px) scale(.9)}to{opacity:1;transform:none}}
+}
+/* Keep a long boss name together on small phones. */
+@media(max-width:410px){
+ .battle-enemies .enemy-info>:is(strong,span){grid-column:1/-1}
+ .battle-enemies .enemy-info>strong{font-size:11px;line-height:1.2}
+ .enemy-info small[class^=ef-]{padding-inline:2px;letter-spacing:-.02em}
+}
+/* The HP readout should last as long as MP loss or armor, even at 3x. */
+.battle-board button:has(.ef-loss) .gt-blocked{animation:none}
+@media (prefers-reduced-motion:no-preference){
+ .battle-board button:has(.ef-armor) .impact-number{animation-name:ef-enter;animation-duration:.12s}
+}

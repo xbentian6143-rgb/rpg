@@ -44,13 +44,13 @@ const giftaleDesktop = (() => {
    const current=i===(b.actor??0), ch=member.character, live=current?b:member;
    const item=controls[i]||node('div','');
    item.removeAttribute('style');item.className='pc-member'+(current?' pc-current':'');
-   const state=!live.hp?'戦闘不能':member.acted?'行動済み':b.done||b.phase==='stairs'?'':b.phase==='enemy'?'':current&&!b.busy?'操作中':current?'行動中':'未行動';
+   const state=!live.hp?'戦闘不能':partyParalysisSkips.has(member)&&member.acted?'麻痺':member.acted?'行動済み':b.done||b.phase==='stairs'?'':b.phase==='enemy'?'':current&&!b.busy?'操作中':current?'行動中':'未行動';
    const stats=battleBar('HP',live.hp,battleMaxHP(ch,live),'#82d6a1')+battleBar('MP',live.mp,ch.mp,'#82bbf5');
    item.innerHTML='<span class="pc-portrait" aria-hidden="true">'+avatarSVG(battleAvatar(i),true)+'</span>'+
     '<div class="pc-info"><div class="pc-person"><strong>'+esc(member.name)+(member.friendUid?'（フレンド）':'')+'</strong><small>Lv.'+ch.level+'</small></div>'+
     '<div class="pc-bars">'+stats+'</div></div><small class="pc-state">'+state+'</small>';
    list.append(item);
-   const effects=node('div','pc-effects',statusLine(live.effects));
+   const effects=node('div','pc-effects',(state==='麻痺'?'<strong class="ef-skip">麻痺で行動不能</strong>':'')+statusLine(live.effects));
    if(effects.textContent.trim())list.append(effects);
   });
   if(group.length>2)list.classList.add('pc-squad');
@@ -95,7 +95,7 @@ const giftaleDesktop = (() => {
     message.innerHTML='移動先を選択 <small>最大 '+moveLimit(2,b.effects)+' マス</small>';
     summary.append(message,node('p','pc-note','緑のマスに移動すると、魔法を選べます。'+(b.party?'味方を選ぶと操作を切り替えられます。':'')));
    }else{
-    if(b.phase==='magic')message.textContent='魔法発動';
+    if(b.phase==='magic'&&!message.querySelector('.ef-note'))message.textContent='魔法発動';
     summary.append(message);
     if(detail)summary.append(detail);
    }

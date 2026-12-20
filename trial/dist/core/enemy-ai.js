@@ -8,10 +8,14 @@ if(missed||outOfReach||t.effects?.evade&&random()<learningArtCurve(t.effects.eva
  d=0;evaded=true;defense=outOfReach?null:{art:missed?'@blind':'@evade'};
 }
 if(d&&t.effects?.reflect&&e.hp){let reflected=Math.round(d*learningArtCurve(t.effects.reflect.q,.8));defense={art:'@reflect',returned:Math.min(e.hp,reflected)};delete t.effects.reflect;d=0;e.hp=Math.max(0,e.hp-reflected);b.log.unshift(name+'：攻撃を無効化し'+reflected+'ダメージ反射');if(!e.hp)awardKill(e)}else if(d&&t.effects?.nullify&&random()<learningArtCurve(t.effects.nullify.q,.8)){defense={art:'@nullify',saved:d};d=0;b.log.unshift(name+'：攻撃を無効化')}if(d&&t.effects?.shield){const prior=d;d=Math.max(0,d-Math.round(ch.hp*.15*t.effects.shield.q));defense={art:'@shield',saved:prior-d};delete t.effects.shield}
-styleDamage(ch,b,t,d,evaded?0:Math.max(0,reduced),evaded?0:Math.max(0,beforeMagic-d));achievementAdd(ch,'attackDamageTaken',Math.min(t.hp,d));achievementMax(ch,'maxDamageTaken',Math.min(t.hp,d));if(d===0)achievementAdd(ch,'zeroDamageHits');if(d>=t.hp)achievementAdd(ch,'knockouts');t.hp=Math.max(0,t.hp-d);hits.push({...t.pos,damage:d,...(defense?{defense}:{})});total+=d;b.log.unshift(combatEnemy(b,e)+'の'+kind+'：'+name+'に'+d+'ダメージ'+(typeof MVP_DEBUG!=='undefined'&&MVP_DEBUG&&d?'（防御力で'+reduced+'軽減）':'') );if(d>0&&t.hp>0&&e.hp&&!e.effects?.seal&&endgameBossAbilities(e).includes('drain')){let lost=Math.min(t.mp,Math.max(1,Math.round(ch.mp*.05)));t.mp-=lost;if(lost>0)b.log.unshift(combatEnemy(b,e)+'の魔力吸収：'+name+'のMP −'+lost)}if(!t.hp)b.log.unshift(name+'は戦闘不能になった');
+styleDamage(ch,b,t,d,evaded?0:Math.max(0,reduced),evaded?0:Math.max(0,beforeMagic-d));achievementAdd(ch,'attackDamageTaken',Math.min(t.hp,d));achievementMax(ch,'maxDamageTaken',Math.min(t.hp,d));if(d===0)achievementAdd(ch,'zeroDamageHits');if(d>=t.hp)achievementAdd(ch,'knockouts');t.hp=Math.max(0,t.hp-d);const hit={...t.pos,damage:d,...(defense?{defense}:{})};if(outOfReach)hit.outOfReach=true;hits.push(hit);total+=d;b.log.unshift(combatEnemy(b,e)+'の'+kind+'：'+name+'に'+d+'ダメージ'+(typeof MVP_DEBUG!=='undefined'&&MVP_DEBUG&&d?'（防御力で'+reduced+'軽減）':'') );if(d>0&&t.hp>0&&e.hp&&!e.effects?.seal&&endgameBossAbilities(e).includes('drain')){let lost=Math.min(t.mp,Math.max(1,Math.round(ch.mp*.05)));t.mp-=lost;if(lost>0){hit.mpLost=lost;hit.victim=name;b.log.unshift(combatEnemy(b,e)+'の魔力吸収：'+name+'のMP −'+lost)}}if(!t.hp)b.log.unshift(name+'は戦闘不能になった');
 }
 if(!victims.length)b.log.unshift(combatEnemy(b,e)+'の'+kind+'は誰にも命中しなかった');
-b.fx={kind:'enemy',source:{x:e.x,y:e.y},cells,impacts:hits,damage:hits.find(v=>v.x===b.pos.x&&v.y===b.pos.y)?.damage||0,message:kind};return true}
+b.fx={kind:'enemy',source:{x:e.x,y:e.y},cells,impacts:hits,damage:hits.find(v=>v.x===b.pos.x&&v.y===b.pos.y)?.damage||0,message:kind};
+if(pending||charged||hits.some(h=>h.mpLost)){
+ b.fx.special=hits.some(h=>h.mpLost)?'drain':pending?'bigHit':'chargedHit';
+}
+return true}
 
 
 const enemySpecials={'幻影の魔王':['paralyze'],'終焉の魔王':['regen'],'魔導兵':['burn'],'石像兵':['push'],'影蜘蛛':['poison'],'月光鳥':['heal'],'忘却の王':['regen'],'星界兵':['paralyze'],'虚空竜':['burn'],'星界の巨人':['push'],'虚空の守護竜':['regen'],'境界の魔王':['regen','push']};
@@ -52,16 +56,21 @@ function* enemyActionFlow(p,b,e,awardKill,random=Math.random){
  else{let wall=b.fields.find(f=>f.kind==='wall'&&dist(e,f)===1);if(wall){wall.hp-=e.atk;if(wall.hp<=0)b.fields=b.fields.filter(f=>f!==wall);show(combatEnemy(b,e)+'が壁を攻撃',[wall]);yield 600;return}}
  if(dist(e,b.pos)>(e.range||1)||!clearRay(b,e,b.pos))return;
  }
- if(e.warning&&e.warningDelay>1){e.warningDelay--;show(combatEnemy(b,e)+'は大技を準備中',e.warning);yield 500;return}
+ if(e.warning&&e.warningDelay>1){e.warningDelay--;show(combatEnemy(b,e)+'は大技を準備中',e.warning);b.fx.special='warning';b.fx.count=e.warningDelay;yield 500;return}
  let reach=(e.range||1)+(e.chargeTarget!=null?2:0),rangeCells=e.warning||Array.from({length:49},(_,i)=>({x:i%7,y:Math.floor(i/7)})).filter(v=>dist(e,v)>0&&dist(e,v)<=reach&&!battleBlocked(b,v.x,v.y)&&clearRay(b,e,v));
  show(combatEnemy(b,e)+'の攻撃準備',e.warning||[{...b.pos}]);b.fx.rangeCells=rangeCells;b.fx.rangeLabel=combatEnemy(b,e)+'：'+(e.warning?'予告攻撃（固定範囲）':(e.chargeTarget!=null?'溜め攻撃':'攻撃')+' 射程 '+reach+'マス');yield 650;
  b.fx={kind:'enemy',source:{x:e.x,y:e.y},cells:e.warning||[{...b.pos}],impacts:[],rangeCells,rangeLabel:b.fx?.rangeLabel};yield 300;
  b.fx=null;
  if(!resolveEnemyAction(p,b,e,awardKill,random))return;
- if(!b.fx)show(b.log[0]||e.name+' が力を溜めた',[]);
+ if(!b.fx){
+  // resolveEnemyAction has already logged this charge. Do not duplicate the line.
+  const area=!!e.warning;
+  b.fx={kind:'enemy',source:{x:e.x,y:e.y},cells:area?e.warning:[{...b.pos}],impacts:[],
+   special:area?'warning':'charge',count:e.warningDelay,message:b.log[0]};
+ }
  yield 600;
  if(!b.hp||!e.hp||!b.fx?.damage)return;
- for(let k of abilities){let chance={poison:.5,burn:.5,paralyze:.2}[k];if(chance&&random()<chance){b.effects??={};b.effects[k]={n:k==='poison'?3:k==='burn'?2:1,q:1,enemyInflicted:true};show(combatEnemy(b,e)+'は'+combatActor(b)+'に'+({poison:'毒',burn:'火傷',paralyze:'麻痺'}[k])+'を付与した',[{...b.pos}]);yield 400}
- if(k==='push'){let x=b.pos.x+Math.sign(b.pos.x-e.x),y=b.pos.y+Math.sign(b.pos.y-e.y);if(!battleBlocked(b,x,y)&&!battleOccupied(b,x,y)){b.pos={x,y};show(combatEnemy(b,e)+'は'+combatActor(b)+'を1マス押し出した',[{x,y}]);yield 400}}}
+ for(let k of abilities){let chance={poison:.5,burn:.5,paralyze:.2}[k];if(chance&&random()<chance){b.effects??={};b.effects[k]={n:k==='poison'?3:k==='burn'?2:1,q:1,enemyInflicted:true};show(combatEnemy(b,e)+'は'+combatActor(b)+'に'+({poison:'毒',burn:'火傷',paralyze:'麻痺'}[k])+'を付与した',[{...b.pos}]);b.fx.special=k;yield 400}
+ if(k==='push'){let x=b.pos.x+Math.sign(b.pos.x-e.x),y=b.pos.y+Math.sign(b.pos.y-e.y);if(!battleBlocked(b,x,y)&&!battleOccupied(b,x,y)){const from={...b.pos};b.pos={x,y};show(combatEnemy(b,e)+'は'+combatActor(b)+'を1マス押し出した',[{x,y}]);b.fx.special='push';b.fx.from=from;yield 400}}}
 }
-function* enemyPlayerStatus(p,b,random=Math.random){for(let k of ['poison','burn'])if(b.hp&&b.effects?.[k]){if(b.effects?.nullify&&random()<learningArtCurve(b.effects.nullify.q,.8)){b.log.unshift(combatActor(b)+'：'+(k==='poison'?'毒':'火傷')+'ダメージを無効化');continue}let d=Math.max(1,Math.round(p.hp*(k==='poison'?.05:.03)));achievementAdd(p,'statusDamageTaken',Math.min(b.hp,d));if(d>=b.hp)achievementAdd(p,'knockouts');b.hp=Math.max(0,b.hp-d);let message=combatActor(b)+'は'+(k==='poison'?'毒':'火傷')+'で'+d+'ダメージを受けた';b.log.unshift(message);b.fx={kind:'enemy',cells:[{...b.pos}],impacts:[{...b.pos,damage:d}],message};yield 400}}
+function* enemyPlayerStatus(p,b,random=Math.random){for(let k of ['poison','burn'])if(b.hp&&b.effects?.[k]){if(b.effects?.nullify&&random()<learningArtCurve(b.effects.nullify.q,.8)){const message=combatActor(b)+'：'+(k==='poison'?'毒':'火傷')+'ダメージを無効化';b.log.unshift(message);b.fx={kind:'notice',special:k,prevented:true,message,cells:[{...b.pos}],impacts:[]};yield 400;continue}let d=Math.max(1,Math.round(p.hp*(k==='poison'?.05:.03)));achievementAdd(p,'statusDamageTaken',Math.min(b.hp,d));if(d>=b.hp)achievementAdd(p,'knockouts');b.hp=Math.max(0,b.hp-d);let message=combatActor(b)+'は'+(k==='poison'?'毒':'火傷')+'で'+d+'ダメージを受けた';b.log.unshift(message);b.fx={kind:'enemy',cells:[{...b.pos}],impacts:[{...b.pos,damage:d}],special:k,message};yield 400}}
