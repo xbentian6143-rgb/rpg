@@ -49,3 +49,26 @@
 @media (prefers-reduced-motion:no-preference){
  .battle-board button:has(.ef-armor) .impact-number{animation-name:ef-enter;animation-duration:.12s}
 }
+
+/* A broken rim indicates a target. A solid rim and crystal stay until the
+   barrier is consumed or expires. Keep the tile and controls tappable. */
+.ef-shield,.ef-shield-status,.ef-shield-cap{--flash:#94f8ed}
+.ef-note+.ef-note{margin-top:2px}
+.ef-shield-status,.ef-shield-cap{
+ display:inline-block;background:#0b293a;color:var(--flash);border:1px solid #4aacae;
+ border-radius:4px;font-weight:700;line-height:1.45;padding:1px 4px
+}
+.ef-note.ef-shield span,.ef-shield-cap{display:inline-block;max-width:100%;overflow-wrap:anywhere}
+/* Switching aim should not move a second tap onto the next tile. */
+.ef-shield-aim{display:block;min-height:calc(2.9em + 8px)}
+.ef-shield-off{color:#ffcb92}
+.battle-board .ef-aegis{
+ position:absolute;inset:2px;z-index:5;pointer-events:none;border:2px solid #a3fff2;
+ border-radius:33% 33% 44% 44%;box-shadow:0 0 0 1px #0d3048,inset 0 0 8px #58f4ff;
+ background:linear-gradient(125deg,#86f5ff47,transparent 38% 72%,#65e8ff42)
+}
+.battle-board .ef-aegis.ef-preview:not(.ef-active){border-style:dashed;box-shadow:none;background:transparent}
+.battle-board .ef-aegis svg{
+ position:absolute;bottom:-4px;right:-4px;margin:0;width:46%;height:46%;
+ min-width:13px;min-height:13px;max-width:24px;max-height:24px
+}

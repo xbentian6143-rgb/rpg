@@ -50,7 +50,7 @@ const giftaleDesktop = (() => {
     '<div class="pc-info"><div class="pc-person"><strong>'+esc(member.name)+(member.friendUid?'（フレンド）':'')+'</strong><small>Lv.'+ch.level+'</small></div>'+
     '<div class="pc-bars">'+stats+'</div></div><small class="pc-state">'+state+'</small>';
    list.append(item);
-   const effects=node('div','pc-effects',(state==='麻痺'?'<strong class="ef-skip">麻痺で行動不能</strong>':'')+statusLine(live.effects));
+   const effects=node('div','pc-effects',(state==='麻痺'?'<strong class="ef-skip">麻痺で行動不能</strong>':'')+statusLine(live.effects,ch));
    if(effects.textContent.trim())list.append(effects);
   });
   if(group.length>2)list.classList.add('pc-squad');

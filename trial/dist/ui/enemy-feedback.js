@@ -29,9 +29,37 @@ const enemyFeedback=(()=>{
    const n=m.effects?.[k]?.n;
    if(n>0)effects.push('<b class="ef-'+colors[k]+'">'+label+n+'T</b>');
   }
+  const shield=m.effects?.shield;
+  if(shield?.n>0)effects.push('<b class="ef-shield">障壁 '+shield.n+'T 最大'+learningShieldAmount(m.character,shield.q)+'</b>');
   return action+(effects.length?'<br>'+effects.join(' '):'');
  }
+ function shieldStatus(ch,v){
+  return '<span class="ef-shield-status"><i class="gt-state-icon">'+giftaleStatus.icon('shield')+'</i>障壁 残り'+v.n+'ターン・次の一撃を最大'+learningShieldAmount(ch,v.q)+'軽減</span>';
+ }
+ function shieldMark(b,member,preview){
+  if(!member?.hp)return '';
+  const unit=!b.party||member.i===b.actor?b:member;
+  const active=unit.effects?.shield?.n>0;
+  if(!active&&!preview)return '';
+  const label=preview?(active?'障壁を更新':'障壁の対象'):'障壁あり';
+  return '<span class="ef-aegis'+(preview?' ef-preview':'')+(active?' ef-active':'')+'" role="img" aria-label="'+label+'">'+giftaleStatus.icon('shield')+'</span>';
+ }
+ function shieldNotice(f){
+  const note=(title,entries)=>'<strong class="ef-note ef-shield" role="status"><b>'+title+'</b> '+entries.map(text=>'<span>'+esc(text)+'</span>').join(' / ')+'</strong>';
+  if(f?.shields?.length){
+   const names=f.shields.map(v=>v.name+' 最大'+v.amount+'軽減');
+   return note('障壁付与 '+f.shields[0].turns+'ターン',names);
+  }
+  if(f?.kind==='enemy'){
+   const blocked=f.impacts?.filter(h=>h.defense?.art==='@shield')||[];
+   if(blocked.length)return note('障壁消費',blocked.map(h=>h.victim+' '+h.defense.saved+'軽減 → '+h.damage+'ダメージ'));
+  }
+  return '';
+ }
  function notice(b){
+  return specialNotice(b)+shieldNotice(b.fx);
+ }
+ function specialNotice(b){
   const f=b.fx,k=f?.special;
   if(!k)return '';
   const actor=combatActor(b),hits=f.impacts||[];
@@ -93,5 +121,5 @@ const enemyFeedback=(()=>{
   }
   return giftaleCellEffect(f,x,y);
  }
- return {notice,cell,member,intent};
+ return {notice,cell,member,intent,shieldStatus,shieldMark};
 })();

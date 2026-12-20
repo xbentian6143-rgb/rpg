@@ -1,4 +1,9 @@
 function clearFloor(b,api){b.busy=false;b.fx=null;if(b.tutorial||b.floor===(D[b.id]?.[2]?.length||3)-1){api.end(true);return}b.phase='stairs';b.fields=[];b.log.unshift('階層クリア！次の階層へ進めます。');api.save()}
+function decayAllyEffects(b,unit){
+ const expiring=unit.effects?.shield?.n===1;
+ decayEnemyPhaseEffects(unit.effects);
+ if(expiring)b.log.unshift((unit===b?combatActor(b):unit.name)+'の障壁が消えた（持続ターン終了）');
+}
 function* enemyPhase(p,b,api){
  const endgameSolo=!!endgameStage(b.id)&&!b.party;
  do{
@@ -10,7 +15,7 @@ function* enemyPhase(p,b,api){
   finishEnemyPhaseFields(b);
   if(b.enemies.every(e=>!e.hp)){clearFloor(b,api);yield 0;return}
   if(endgameSolo)for(let k of ['poison','burn','paralyze'])if(b.effects?.[k])b.effects[k].n++;
-  learningResetAcceleration(b);decayEnemyPhaseEffects(b.effects);for(let e of b.enemies)decayEnemyPhaseEffects(e.effects);
+  learningResetAcceleration(b);decayAllyEffects(b,b);for(let e of b.enemies)decayEnemyPhaseEffects(e.effects);
   if(endgameSolo&&b.effects?.paralyze){delete b.effects.paralyze;b.turn++;b.log.unshift(combatActor(b)+' は麻痺で行動不能');b.fx={kind:'enemy',cells:[{...b.pos}],impacts:[],special:'skip',message:combatActor(b)+'は麻痺で行動不能'};yield 400;continue}
   b.busy=false;b.fx=null;b.phase='move';b.moveOrigin=null;api.save();yield 0;return
  }while(true)
@@ -27,7 +32,7 @@ function settlePartyEffects(b){
   partyParalysisSkips.delete(m);
   learningResetAcceleration(m);
   for(const key of ['poison','burn','paralyze'])if(m.effects?.[key])m.effects[key].n++;
-  decayEnemyPhaseEffects(m.effects);
+  decayAllyEffects(b,m);
   if(m.effects?.paralyze){
    delete m.effects.paralyze;
    if(m.hp)stunned.push(m);
