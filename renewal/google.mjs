@@ -122,8 +122,17 @@ const save=()=>{if(giftaleReading)`);
     "function giftaleSetAuthFlow(flow){flow.tab=crypto.randomUUID();sessionStorage.setItem('giftale-v2-oauth-restore',flow.tab);try{localStorage.setItem(GIFTALE_RESTORE_KEY,JSON.stringify(flow))}catch(e){sessionStorage.removeItem('giftale-v2-oauth-restore');throw e}}");
   change("await giftaleArchiveLocal();giftaleSetAuthFlow(flow);",
     "await giftaleArchiveLocal();if(!v2DeviceCurrent())throw Error('stale tab');giftaleSetAuthFlow(flow);");
-  change("else if(giftaleRestorePending()){giftaleRestoreGate();giftaleCloudInit()}",
-    "else if(giftaleRestorePending()){v2ResumeLogin()}");
+  // OAuth callbacks have not installed the game's normal startup handlers yet.
+  // Share that setup, but let an explicit new-game choice replace the title.
+  change("else if(giftaleRestorePending()){giftaleRestoreGate();giftaleCloudInit()}else{giftaleReleaseInstall();",
+    `else if(giftaleRestorePending()){v2ResumeLogin()}else{v2StartGame()}
+function v2StartGame(newAdventure=false){
+ giftaleReleaseInstall();`);
+  change("giftaleRestoreResume();giftaleResumeReady=true;render();giftaleAwakeResume();",
+    `giftaleRestoreResume();giftaleResumeReady=true;
+ if(newAdventure&&screen==='intro'&&introStep==='title'&&giftaleDrawPending())giftaleNext();
+ else render();
+ giftaleAwakeResume();`);
   change("if(!flow)actions.push(['Googleアカウントを選び直す',giftaleRecoverChoose]);",
     "if(!flow||!actions.length)actions.push(['再読み込み',()=>location.reload()],['Googleアカウントを選び直す',giftaleRecoverChoose]);");
   change("const flow=giftaleAuthFlow();if(!flow)throw Error('no flow');","const flow=giftaleAuthFlow();v2CheckFlow(flow);");

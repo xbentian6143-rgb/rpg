@@ -8,7 +8,7 @@ vm.runInContext(fs.readFileSync(__dirname+'/../web/dev.js','utf8'),ctx);
    giftaleAccountOwner:a=>a.account.id,accountSave:{account:{id:null}},p:{giftaleIntro:'concept'},
    giftaleGoogleIdentities:u=>u.identities,
    giftaleRestoreGate:(_,buttons)=>{prompts=buttons},
-   giftaleClearRestore:()=>{},giftaleReturnOriginal:()=>{},location:{reload(){fresh=true}},
+   giftaleClearRestore:()=>{},giftaleReturnOriginal:()=>{},v2StartGame:newAdventure=>{fresh=newAdventure},
    v2CommitSession:async(flow,session,uid,install)=>{assert.equal(session.user.id,uid);switched++;await install()},
    giftaleAuthFailure:()=>{failures++}
  });
@@ -21,7 +21,7 @@ vm.runInContext(fs.readFileSync(__dirname+'/../web/dev.js','utf8'),ctx);
  assert.equal(switched,0);
  hasSave=true;
  await prompts[0][1]();
- assert.equal(switched,0);assert.equal(failures,1);
+ assert.equal(switched,0);assert.equal(failures,1);assert.equal(fresh,false);
  hasSave=false;
  await prompts[0][1]();
  assert.equal(switched,1);assert(fresh);

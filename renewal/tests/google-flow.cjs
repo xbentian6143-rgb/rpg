@@ -44,7 +44,7 @@ function session(id,google=true){
  return {user:{id,is_anonymous:!google,identities},refresh_token:'fixture-'+id,
    access_token:'mock.'+Buffer.from(JSON.stringify({session_id:SID})).toString('base64url')+'.mock'};
 }
-function browser({consent=true}={}){
+function browser({consent=true,perks=false}={}){
  const local=storage(),tab=storage(),backups=new Map(),rows=new Map(),writes=[],redirects=[];
  if(origin!=='https://giftale.games')tab.setItem('giftale-v2-google-test','ready');
  if(consent)local.setItem(CONSENT,'accepted');
@@ -63,7 +63,7 @@ function browser({consent=true}={}){
      if(k!==MAIN||!s||tokens.refresh_token!==s.refresh_token||tokens.access_token!==s.access_token)throw Error('Unexpected session');
      put(MAIN,s);return {data:{user:s.user,session:s}};
     }},
-   async rpc(name){if(!name.startsWith('giftale_v2_'))violations.push(name);return {data:false}},
+   async rpc(name){if(!name.startsWith('giftale_v2_'))violations.push(name);return {data:name==='giftale_v2_perks'&&perks}},
    from(table){
     if(![SAVES,PLAY,FUNNEL].includes(table))violations.push(table);
     const filters={};
@@ -126,7 +126,9 @@ function browser({consent=true}={}){
   assert.equal(page.run('giftaleAuthFlow().mode'),type);
  }
  async function draw(page){
-  page.run('giftaleNext();giftaleNext();giftaleConfirmGender("女")');
+  if(page.run("introStep==='title'"))page.run('giftaleNext()');
+  assert.equal(page.run('introStep'),'concept');
+  page.run('giftaleNext();giftaleConfirmGender("女")');
   await page.run('giftaleGender("女")');await settle();
   assert.equal(page.run('giftaleCloudReady'),true);
   await page.run('giftaleCloudFlush()');
@@ -148,18 +150,40 @@ const deadline=setTimeout(()=>{throw Error('Google flow timed out')},15000);
  assert.equal(title.run('giftaleRestorePending()'),false);
 
  // Google's first return should not create a save until explicit consent and the draw.
- const first=browser();await first.begin(await first.boot());
+ const first=browser({perks:{traveler:true,dawn:true,claimed:[]}}),entry=await first.boot();
+ assert.equal(entry.run('introStep'),'title');
+ await first.begin(entry);
  first.put(TEMP,session(USER));
  const initial=await first.boot();
  assert.equal(first.get(MAIN),null);assert.equal(first.writes.length,0);
  await initial.click('新版を始める');
- assert(initial.reloaded());assert.equal(first.get(MAIN).user.id,USER);assert.equal(first.get(TEMP),null);
- const start=await first.boot();assert.equal(first.writes.length,0);
- await first.draw(start);
+ assert(!initial.reloaded(),'New adventure must open the tutorial without reloading the title');
+ assert.equal(first.get(MAIN).user.id,USER);assert.equal(first.get(TEMP),null);
+ assert.equal(initial.run('giftaleRestorePending()'),false);
+ assert.equal(initial.run('screen'),'intro');
+ assert.equal(initial.run('introStep'),'concept');
+ assert.match(initial.app.innerHTML,/冒険へ/);
+ assert.doesNotMatch(initial.app.innerHTML,/giftale-main-start/);
+ assert.equal(first.writes.length,0);
+ await first.draw(initial);
  const adventure=first.rows.get(USER),id=adventure.payload.activeCharacterId;
  assert.equal(adventure.payload.characters[id].progress.level,1);
  assert.equal(adventure.payload.edition,'giftale-v2');
  assert.equal(adventure.payload.account.id,USER);
+ assert.match(initial.run('pioneerHomeCard()'),/引き継ぎ済み 3 件/);
+ assert.equal(initial.run('pioneerItems(pioneerState()).map(item=>item[0]).join(",")'),'原初の旅人,黎明の開拓者,始まりの星光');
+
+ // A manual refresh before the draw must resume the introduction, not reopen OAuth.
+ const refresh=browser();await refresh.begin(await refresh.boot());
+ refresh.put(TEMP,session(USER));
+ const accepted=await refresh.boot();await accepted.click('新版を始める');
+ const continued=await refresh.boot();
+ assert.equal(continued.run('introStep'),'concept');
+ assert.equal(refresh.writes.length,0);
+ continued.run('giftaleNext()');
+ assert.equal(continued.run('introStep'),'gender');
+ assert.equal((await refresh.boot()).run('introStep'),'gender');
+ assert.equal(refresh.writes.length,0);
 
  // New device, same Google identity. Require a confirmation before switching sessions.
  for(const outcome of ['confirm','cancel','offline','denied','wrong owner','different edition']){

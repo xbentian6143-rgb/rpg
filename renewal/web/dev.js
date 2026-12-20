@@ -45,15 +45,16 @@ async function v2NewIdentity(flow,temp,uid){
   if(flow.sourceUser||flow.recovery||giftaleAccountOwner(accountSave)||!['concept','gender'].includes(p.giftaleIntro)){
     throw Error('No destination adventure. Keep source intact.');
   }
-  giftaleRestoreGate('このGoogleアカウントには新版の冒険がありません。レベル1から始めますか？ 旧β版のデータは変わりません。',[
+  giftaleRestoreGate('このGoogleアカウントでレベル1から新版の冒険を始めます。β版の冒険はそのまま残ります。獲得済みのβ特典はチュートリアル後にホームで確認できます。',[
     ['新版を始める',async()=>{
       try{
         const u=await temp.auth.getUser(), t=await temp.auth.getSession();
         if(u.error||t.error||u.data.user?.id!==uid||u.data.user.is_anonymous||!giftaleGoogleIdentities(u.data.user).length||t.data.session?.user?.id!==uid)throw Error();
         const check=await temp.from('giftale_v2_saves').select('revision').eq('user_id',uid).maybeSingle();
         if(check.error||check.data)throw Error();
-        await v2CommitSession(flow,t.data.session,uid,()=>{ giftaleClearRestore(); location.reload() });
-      }catch{giftaleAuthFailure('アカウントを確認できませんでした。')}
+        await v2CommitSession(flow,t.data.session,uid,giftaleClearRestore);
+      }catch{giftaleAuthFailure('アカウントを確認できませんでした。');return}
+      v2StartGame(true);
     }],['戻る',giftaleReturnOriginal]
   ]);
 }
