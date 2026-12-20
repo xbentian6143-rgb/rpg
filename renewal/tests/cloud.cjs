@@ -7,7 +7,8 @@ const vm = require('node:vm');
 const {webcrypto} = require('node:crypto');
 if (!process.argv[2]) throw Error('Usage: node renewal/tests/cloud.cjs <dist> [host]');
 const root = path.resolve(process.argv[2]);
-const hostname = process.argv[3] || 'dev.play.giftale.games';
+const host = process.argv[3] || 'dev.play.giftale.games';
+const origin = new URL(host.startsWith('https://') ? host : 'https://'+host).origin;
 const read = name => fs.readFileSync(path.join(root, name), 'utf8');
 const html = read('index.html');
 const scripts = Array.from(html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/ig), ([,attrs,code]) => {
@@ -20,6 +21,8 @@ const USER = '00000000-0000-4000-8000-000000000101';
 const OTHER = '00000000-0000-4000-8000-000000000102';
 const SESSION = '00000000-0000-4000-8000-000000000201';
 const SAVE = 'giftale-v2-save-v1', AUTH = 'giftale-v2-auth-v1', MARKER = 'giftale-v2-cloud-marker';
+const PERKS = 'giftale_v2_perks';
+const rewards = {claimed:['hat','outfit','lower','cape','held','aura'],traveler:true,dawn:true};
 const SAVES = 'giftale_v2_saves', PLAY = 'giftale_v2_play_sessions', FUNNEL = 'giftale_v2_funnel';
 const old = ['giftale-map-save-v1','giftale-journey-save-v7','giftale-renewal-save-v1','magic-rpg-auto-learning-v1','giftale-dev-cloud-marker','giftale-dev-auth-v1'];
 const noop = () => {};
@@ -37,8 +40,8 @@ function element() {
     append:noop,appendChild:noop,replaceChildren:noop,remove:noop,showModal:noop,close:noop,focus:noop,
     querySelector:()=>null,querySelectorAll:()=>[]};
 }
-async function boot({saved,cloud,fail=false,uid=USER,consent=true}={}) {
-  const loc = new URL('https://'+hostname+'/?save=map');
+async function boot({saved,cloud,fail=false,uid=USER,consent=true,linked=false}={}) {
+  const loc = new URL('/?save=map',origin);
   const local = storage({...Object.fromEntries(old.map(k=>[k,'protected'])),...saved});
   if (consent) local.setItem('giftale-v2-consent-v1','accepted');
   const calls=[], writes=[], warnings=[], unexpected=[], archives=new Map();
@@ -63,20 +66,23 @@ async function boot({saved,cloud,fail=false,uid=USER,consent=true}={}) {
   const document = {...element(),visibilityState:'visible',referrer:'',body:element(),head:element(),
     documentElement:element(),getElementById:id=>nodes[id] || null,createElement:element};
   let session;
-  function signIn() {
-    session = {user:{id:uid,is_anonymous:true,identities:[]},
+  function signIn(google=false) {
+    session = {user:{id:uid,is_anonymous:!google,identities:google?[{provider:'google'}]:[]},
       access_token:'mock.'+Buffer.from(JSON.stringify({session_id:SESSION})).toString('base64url')+'.mock'};
     local.setItem(AUTH,'simulated');
     return {data:{session,user:session.user}};
   }
-  if (local.getItem(AUTH)) signIn();
+  if (local.getItem(AUTH)) signIn(linked);
   const remote = {row:structuredClone(cloud)};
   const client = {
     auth:{getSession:async()=>({data:{session}}),signInAnonymously:async()=>signIn(),
       getUser:async()=>({data:{user:session?.user}}),onAuthStateChange:noop},
-    async rpc(name) {
+    async rpc(name,...args) {
       calls.push(name);
-      if (name==='giftale_v2_perks') return {data:{claimed:[],traveler:false,dawn:false}};
+      if (name===PERKS) {
+        if (session?.user?.is_anonymous!==false || args.length) unexpected.push('invalid perks request');
+        return {data:structuredClone(rewards)};
+      }
       if (!name.startsWith('giftale_v2_')) unexpected.push(name);
       return {data:false};
     },
@@ -102,13 +108,23 @@ async function boot({saved,cloud,fail=false,uid=USER,consent=true}={}) {
       };
     }
   };
+  // Run the scheduled cloud callback explicitly, avoiding a real delay. A
+  // direct flush would mask an initialization that never queued its first save.
+  const timers=new Map();
+  let nextTimer=0;
+  function schedule(fn,ms) {
+    const id=++nextTimer;
+    if (ms>0 && ms<=1000) queueMicrotask(fn);
+    else if (ms>1000) timers.set(id,fn);
+    return id;
+  }
   const ctx = vm.createContext({
     console:{...console,warn:(...a)=>warnings.push(a.map(String).join(' '))},URL,URLSearchParams,structuredClone,
     localStorage:local,sessionStorage:storage(),document,location:loc,navigator:{onLine:true,userAgent:'vm'},
     indexedDB,performance,crypto:webcrypto,atob,btoa,TextEncoder,TextDecoder,Blob,AbortSignal,
     innerWidth:390,innerHeight:844,devicePixelRatio:1,history:{replaceState:noop},
     addEventListener:noop,removeEventListener:noop,scrollTo:noop,scrollBy:noop,focus:noop,alert:noop,
-    setTimeout(fn,ms){if(ms>0&&ms<=1000)queueMicrotask(fn);return 1},clearTimeout:noop,setInterval:noop,
+    setTimeout:schedule,clearTimeout:id=>timers.delete(id),setInterval:noop,
     clearInterval:noop,requestAnimationFrame:noop,cancelAnimationFrame:noop,queueMicrotask,
     matchMedia:()=>({matches:false,addEventListener:noop,addListener:noop}),
     fetch:async url=>{unexpected.push('fetch '+url);throw Error('unmocked fetch')},
@@ -121,6 +137,13 @@ async function boot({saved,cloud,fail=false,uid=USER,consent=true}={}) {
   const run=code=>vm.runInContext(code,ctx);
   for (const [filename,code] of scripts) vm.runInContext(code,ctx,{filename});
   await settle();
+  async function tickCloud() {
+    const id=run('giftaleCloudTimer'), flush=timers.get(id);
+    assert.equal(typeof flush,'function','The first cloud save was not scheduled');
+    timers.delete(id);
+    await flush();
+    await settle();
+  }
   function isolated() {
     assert.deepEqual(unexpected,[]);
     for (const key of old) {
@@ -128,12 +151,18 @@ async function boot({saved,cloud,fail=false,uid=USER,consent=true}={}) {
       assert(!local.writes.includes(key));
     }
   }
-  return {run,ctx,local,remote,calls,writes,warnings,isolated,app:nodes.app,archives,reloaded:()=>reloaded};
+  return {run,ctx,local,remote,calls,writes,warnings,isolated,tickCloud,app:nodes.app,archives,reloaded:()=>reloaded};
 }
 const deadline=setTimeout(()=>{throw Error('Unfinished cloud integration test')},10000);
 (async () => {
   const before=await boot({consent:false});
   assert.equal(before.run('giftaleBetaAccepted()'),false);
+  if (origin==='https://play.giftale.games'){
+    assert(before.run('v2GoogleEnabled'));
+    assert.match(before.app.innerHTML,/Googleで始める・つづきから/);
+    assert.match(before.app.innerHTML,/β版と同じGoogleアカウント/);
+    assert.equal(before.run('giftaleShareUrl()'),origin+'/');
+  }
   assert.deepEqual(before.writes,[]);
   assert.equal(before.local.getItem(AUTH),null);
   before.isolated();
@@ -147,10 +176,13 @@ const deadline=setTimeout(()=>{throw Error('Unfinished cloud integration test')}
   assert.equal(fresh.run('giftaleCloudReady'),true,fresh.warnings.join('\n'));
   assert.equal(fresh.run('p.avatarGender'),'女');
   assert.match(fresh.app.innerHTML,/はじまりの夜/);
-  if (!fresh.remote.row) await fresh.run('giftaleCloudFlush()');
+  if (!fresh.remote.row) await fresh.tickCloud();
   assert.equal(fresh.remote.row?.user_id,USER);
   assert(fresh.calls.includes(PLAY));
-  assert(fresh.calls.includes('giftale_v2_perks'));
+  assert(!fresh.calls.includes(PERKS));
+  assert(!fresh.run('pioneerVerified()'));
+  assert.match(fresh.run('pioneerPage()'),/ゲストでプレイ中/);
+  assert(!fresh.run('p.dawnRewardV1?.earned'));
   assert(fresh.calls.includes(FUNNEL),fresh.warnings.join('\n'));
   const rev=fresh.remote.row.revision;
   fresh.run('p.avatarName="星の旅人"; save()');
@@ -161,6 +193,45 @@ const deadline=setTimeout(()=>{throw Error('Unfinished cloud integration test')}
   assert.equal(fresh.remote.row.payload.edition,'giftale-v2');
   assert.deepEqual(JSON.parse(fresh.local.getItem(SAVE)),fresh.remote.row.payload);
   fresh.isolated();
+
+  // Model the reload after signing in with an existing Google identity that
+  // has beta perks and has never saved a v2 adventure. No guest sign-in here.
+  const linked=await boot({saved:{[AUTH]:'simulated'},linked:true});
+  assert.equal(linked.run('location.origin'),origin);
+  assert(!linked.writes.some(w=>w.table===SAVES));
+  linked.run('giftaleNext(); giftaleNext(); giftaleConfirmGender("女")');
+  await linked.run('giftaleGender("女")');
+  await settle();
+  assert(linked.run('giftaleCloudReady'),linked.warnings.join('\n'));
+  assert(linked.calls.includes(PERKS));
+  assert(linked.run('pioneerVerified()'));
+  assert.equal(linked.run('pioneerCount()'),6);
+  assert.match(linked.run('pioneerPage()'),/黎明の開拓者/);
+  assert.match(linked.run('pioneerPage()'),/始まりの星光/);
+  assert(linked.run('pioneerOwned("hat",9001)'));
+  assert(linked.run('giftaleAuraIds(p).includes(100)'));
+  if (!linked.remote.row) await linked.tickCloud();
+  const projected=linked.remote.row.payload;
+  assert.equal(projected.edition,'giftale-v2');
+  assert.equal(projected.account.id,USER);
+  const progress=projected.characters[projected.activeCharacterId].progress;
+  assert.equal(progress.level,1);
+  assert(progress.titleUnlocked.includes('tutorial-original-traveler'));
+  assert(progress.titleUnlocked.includes('beta-dawn-pioneer'));
+  assert.equal(progress.dawnRewardV1.earned,true);
+  assert.deepEqual(JSON.parse(linked.local.getItem(SAVE)),projected);
+  linked.isolated();
+  const returning=await boot({saved:linked.local.dump(),cloud:linked.remote.row,linked:true});
+  assert(returning.calls.includes(PERKS));
+  assert(returning.run('pioneerVerified()'));
+  assert.equal(returning.run('p.titleUnlocked.filter(t=>t==="beta-dawn-pioneer").length'),1);
+  assert(returning.run('pioneerOwned("aura",9001)'));
+  returning.isolated();
+  // A cold, offline start cannot deny unverified cosmetics.
+  const offline=await boot({consent:false});
+  assert.equal(offline.run('storyWardrobeNormalize({hat:9001}).hat'),9001);
+  assert(offline.run('p.avatarAppearance={aura:9001};p.auraUnlocked=[9001,100];giftaleMigrateAuraOwnership();p.avatarAppearance.aura===9001&&p.auraUnlocked.includes(100)'));
+  offline.isolated();
 
   const opt={saved:fresh.local.dump(),cloud:fresh.remote.row};
   const restored=await boot({saved:{[AUTH]:'simulated'},cloud:fresh.remote.row});
@@ -188,5 +259,5 @@ const deadline=setTimeout(()=>{throw Error('Unfinished cloud integration test')}
     assert.equal(JSON.parse(x.local.getItem(SAVE)).account.id,USER);
     x.isolated();
   }
-  console.log('V2 cloud: title, gender, isolated keys, sessions, remote restore, record/reload, stale revision, fetch failure and owner mismatch passed.');
+  console.log('V2 cloud: title, guest, first Google save and perks, isolated keys, sessions, remote restore, record/reload, stale revision, fetch failure and owner mismatch passed.');
 })().catch(e=>{console.error(e);process.exitCode=1}).finally(()=>clearTimeout(deadline));

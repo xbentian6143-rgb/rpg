@@ -67,6 +67,18 @@ begin
  result:=public.giftale_v2_friend('remove',profile_b);
  if result->'links'<>'[]' then raise exception 'remove'; end if;
  perform set_config('request.jwt.claims',jsonb_set(ja::jsonb,'{is_anonymous}','true')::text,true);
+ -- Authenticated anonymous guest sessions can save only their own adventure.
+ if (select count(*) from public.giftale_v2_saves)<>1
+    or exists(select 1 from public.giftale_v2_saves where user_id<>a)
+    or exists(select 1 from public.giftale_v2_play_sessions where user_id<>a)
+    or exists(select 1 from public.giftale_v2_funnel where user_id<>a)
+    then raise exception 'guest read another account'; end if;
+ update public.giftale_v2_saves set revision=revision+1 where user_id=b;
+ if found then raise exception 'guest updated other account'; end if;
+ update public.giftale_v2_saves set revision=revision+1 where user_id=a;
+ if not found then raise exception 'guest save failed'; end if;
+ if public.giftale_v2_perks() is distinct from '{"claimed":[],"traveler":false,"dawn":false}'::jsonb then
+   raise exception 'guest received beta perks'; end if;
  begin
   perform public.giftale_v2_friend('list');
   raise exception 'anonymous friend permitted';

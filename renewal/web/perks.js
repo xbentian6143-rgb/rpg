@@ -32,14 +32,45 @@ function pioneerVerified() { return !!pioneerResult?.perks && pioneerActive(pion
 function pioneerState() { return pioneerVerified() ? pioneerResult.perks : null }
 function pioneerCount() { return pioneerState()?.claimed.length ?? 0 }
 
-function pioneerSyncTitles({ traveler, dawn }) {
-  // These two title IDs and the dawn glow are projections of the response.
-  // Do not copy an old character or use local reward flags as credentials.
+// Retire only the exclusive items absent from a *successful* reply. Running the
+// entire wardrobe normalizer here could change unrelated gear or story loot.
+function pioneerReconcileEquipment({ claimed, glow }) {
+  let changed = false;
+  for (const c of [p, ...roster()]) {
+    const look = c === p ? p.avatarAppearance : c.appearance;
+    const allowed = id => id === pioneerID ? claimed.includes('aura') : id !== 100 || (c === p && glow);
+    if (look) {
+      for (const [key, value, , reward] of pioneerParts) {
+        if (key === 'aura' || look[key] !== value || claimed.includes(reward)) continue;
+        // The two exclusive colours are literal values, not numeric item IDs.
+        // Leave them alone if an ordinary, paid or endgame item uses one too.
+        if (typeof value === 'string' && (storyWardrobeItem(key, value) ||
+            endgamePart(key, value) || cosmeticParts(key).some(item => item.v === value))) continue;
+        const starter = storyWardrobeStarter.find(item => item.kind === key);
+        if (starter) {
+          look[key] = starter.v;
+          changed = true;
+        }
+      }
+      if (!allowed(look.aura)) {
+        look.aura = 0;
+        changed = true;
+      }
+    }
+    if (Array.isArray(c.auraUnlocked) && c.auraUnlocked.some(id => !allowed(id))) {
+      c.auraUnlocked = c.auraUnlocked.filter(allowed);
+      changed = true;
+    }
+  }
+  return changed;
+}
+
+function pioneerSyncTitles({ traveler, dawn, glow }) {
   const beta = ['tutorial-original-traveler', 'beta-dawn-pioneer'];
   const wanted = beta.filter((_, index) => index ? dawn : traveler);
   const owned = p.titleUnlocked ?? [];
   if (!wanted.length && !owned.some(id => beta.includes(id)) &&
-      !beta.includes(p.titleEquipped) && !p.dawnRewardV1) return;
+      !beta.includes(p.titleEquipped) && !p.dawnRewardV1 && !glow) return false;
   let changed = titleMigrate(p);
   const kept = (p.titleUnlocked ?? []).filter(id => !beta.includes(id) || wanted.includes(id));
   for (const id of wanted) if (!kept.includes(id)) kept.push(id);
@@ -51,14 +82,14 @@ function pioneerSyncTitles({ traveler, dawn }) {
     p.titleEquipped = '';
     changed = true;
   }
-  if (dawn && (!p.dawnRewardV1?.earned || !p.dawnRewardV1.presented)) {
+  if (glow && (!p.dawnRewardV1?.earned || !p.dawnRewardV1.presented)) {
     p.dawnRewardV1 = { earned: true, presented: true };
     changed = true;
-  } else if (!dawn && p.dawnRewardV1) {
+  } else if (!glow && p.dawnRewardV1) {
     delete p.dawnRewardV1;
     changed = true;
   }
-  if (changed) save();
+  return changed;
 }
 
 async function pioneerRefresh() {
@@ -68,24 +99,39 @@ async function pioneerRefresh() {
   pioneerRequest = ctx;
   if (screen === 'pioneer') render();
   try {
-    const sameSession = async () => {
+    const linkedSession = async () => {
       const { data, error } = await ctx.client.auth.getSession();
-      return !error && data?.session?.user?.id === ctx.uid &&
-        pioneerRequest === ctx && pioneerActive(ctx);
+      if (pioneerRequest !== ctx || !pioneerActive(ctx)) return false;
+      if (error) throw Error('session unavailable');
+      const user = data?.session?.user;
+      if (user?.id !== ctx.uid || typeof user.is_anonymous !== 'boolean') {
+        pioneerResult = { ...ctx, failed: true };
+        return false;
+      }
+      if (user.is_anonymous) {
+        pioneerResult = { ...ctx, guest: true };
+        return false;
+      }
+      return true;
     };
-    if (!await sameSession()) throw Error('session changed');
+    if (!await linkedSession()) return;
     const { data, error } = await ctx.client.rpc('giftale_v2_perks');
-    if (error || !Array.isArray(data?.claimed) || typeof data.traveler !== 'boolean' ||
-        typeof data.dawn !== 'boolean' || !await sameSession()) throw Error('unavailable');
+    if (!await linkedSession()) return;
+    if (error || !Array.isArray(data?.claimed) || data.claimed.some(v => typeof v !== 'string') ||
+        typeof data.traveler !== 'boolean' || typeof data.dawn !== 'boolean' ||
+        (data.glow !== undefined && typeof data.glow !== 'boolean')) throw Error('unavailable');
     const perks = Object.freeze({
       claimed: Object.freeze(pioneerRewards.filter(key => data.claimed.includes(key))),
       traveler: data.traveler,
-      dawn: data.dawn
+      dawn: data.dawn,
+      glow: data.glow ?? data.dawn
     });
+    if (pioneerRequest !== ctx || !pioneerActive(ctx)) return;
     pioneerResult = { ...ctx, perks };
-    pioneerSyncTitles(perks);
+    const changed = pioneerSyncTitles(perks);
+    if (pioneerReconcileEquipment(perks) || changed) save();
   } catch {
-    // Do not revoke or grant anything on an interrupted request.
+    // An interrupted check never means the server has revoked a reward.
     if (pioneerRequest === ctx && pioneerActive(ctx)) {
       pioneerResult = { ...ctx, perks: pioneerState(), failed: true };
     }
@@ -101,33 +147,55 @@ function pioneerOpen() {
   go('pioneer');
   if (screen === 'pioneer') void pioneerRefresh();
 }
+function pioneerRetry() {
+  if (giftaleResetting || giftaleCloudConflict || giftaleRestorePending()) return;
+  if (!giftaleCloudReady) return giftaleCloudReconnect(true);
+  return pioneerRefresh();
+}
+function pioneerItems(s) {
+  const items = [];
+  if (s?.traveler) items.push(['原初の旅人', '称号']);
+  if (s?.dawn) items.push(['黎明の開拓者', '称号']);
+  if (s?.glow) items.push(['始まりの星光', '主人公限定のオーラ']);
+  for (const reward of s?.claimed ?? []) {
+    const parts = pioneerParts.filter(x => x[3] === reward);
+    items.push([parts.map(x => x[2]).join('・'), reward === 'aura' ? '限定オーラ' : '限定衣装']);
+  }
+  return items;
+}
 function pioneerHomeCard() {
-  const s = pioneerState();
-  const total = s ? s.claimed.length + Number(s.traveler) + Number(s.dawn) : 0;
-  return '<section class="pioneer-banner"><div><strong>βテスター特典</strong><small>' +
-    (total ? '引き継ぎ済み ' + total + ' 件' : '原初の旅人・黎明の開拓者') +
+  const s = pioneerState(), total = pioneerItems(s).length;
+  const text = total ? '引き継ぎ済み ' + total + ' 件' :
+    pioneerActive(pioneerResult) && pioneerResult.guest ? 'ゲストでプレイ中' :
+    s ? '引き継ぎ対象なし' : '称号・衣装・オーラ';
+  return '<section class="pioneer-banner"><div><strong>βテスター特典</strong><small>' + text +
     '</small></div><button onclick="pioneerOpen()">特典を見る</button></section>';
 }
 function pioneerPage() {
   const s = pioneerState(), busy = pioneerActive(pioneerRequest);
-  const failed = pioneerActive(pioneerResult) && pioneerResult.failed;
-  const row = (name, detail) => '<article class="pioneer-task"><div><strong>' + name +
-    '</strong><span class="pioneer-status">引き継ぎ済み</span></div><small>' + detail + '</small></article>';
-  const items = [];
-  if (s?.traveler) items.push(row('原初の旅人', '称号'));
-  if (s?.dawn) items.push(row('黎明の開拓者', '称号と限定オーラ「始まりの星光」'));
-  for (const reward of s?.claimed ?? []) {
-    const parts = pioneerParts.filter(x => x[3] === reward);
-    items.push(row(parts.map(x => x[2]).join('・'), reward === 'aura' ? '限定オーラ' : '限定衣装'));
-  }
+  const result = pioneerActive(pioneerResult) ? pioneerResult : null;
+  const items = pioneerItems(s);
+  const paused = giftaleCloudConflict || giftaleResetting || giftaleRestorePending();
+  let status = '';
+  if (busy) status = '特典を確認中…';
+  else if (paused) status = 'セーブの同期が止まっています。先にアカウントの状態をご確認ください。';
+  else if (result?.guest) status = 'ゲストでプレイ中です。' + (window.v2GoogleEnabled ?
+    'β版でGoogle連携を済ませ、タイトルから同じGoogleアカウントでログインしてください。ゲストの冒険を残すには、別のブラウザでログインしてください。' :
+    'この確認用URLではGoogleログインが使えません。');
+  else if (result?.failed) status = '特典を確認できませんでした。通信状況を確認してから再度お試しください。' +
+    (items.length ? '前回確認できた特典を表示しています。' : '');
+  else if (!s) status = 'クラウドに接続すると特典を確認できます。';
+  else if (!items.length) status = 'このアカウントに引き継げる特典はありません。β版で使ったGoogleアカウントをご確認ください。';
   return '<section class="pioneer-page"><button onclick="go(\'home\')">← ホーム</button>' +
-    '<h2>βテスター特典</h2><p>β版と同じアカウントで獲得した称号・衣装・オーラを使えます。冒険の進み具合は別々に保存されます。</p>' +
-    (busy ? '<p role="status">特典を確認中…</p>' :
-     failed ? '<p role="alert">確認できませんでした。通信状況を確認してから再度お試しください。</p>' :
-     !s ? '<p role="status">クラウドに接続すると特典を確認できます。</p>' :
-     !items.length ? '<p>このアカウントに引き継げる特典はありません。</p>' : '') +
-    (items.length ? '<p class="muted">ホームの「称号を選ぶ」「着せ替え」から装備できます。</p>' + items.join('') : '') +
-    '<button onclick="pioneerRefresh()"' + (busy ? ' disabled' : '') + '>もう一度確認する</button></section>';
+    '<h2>βテスター特典</h2><p>β版と同じGoogleアカウントで獲得した称号・衣装・オーラを使えます。冒険の進み具合は別々に保存されます。</p>' +
+    (status ? '<p role="status">' + status + '</p>' : '') +
+    (items.length ? '<h3>引き継ぎ済み ' + items.length + ' 件</h3>' : '') +
+    items.map(([name, detail]) => '<article class="pioneer-task"><small>' + detail +
+      '</small><div><strong>' + name + '</strong></div></article>').join('') +
+    (s?.traveler || s?.dawn ? '<button onclick="titleOpen(-1)">主人公の称号を選ぶ</button>' : '') +
+    (s?.glow || s?.claimed.length ? '<button onclick="playerAppearanceEdit()">主人公の着せ替え</button>' : '') +
+    '<button onclick="pioneerRetry()"' + (busy || paused ? ' disabled' : '') + '>' +
+    (giftaleCloudReady ? 'もう一度確認する' : 'クラウドに再接続') + '</button></section>';
 }
 
 function pioneerEquipSet(){if(!pioneerRewards.every(r=>pioneerState()?.claimed?.includes(r)))return;if(screen==='appearance'){let a=pioneerPreview(playerAvatar());if(!wardrobeTransfer(a,p))return;p.avatarAppearance=a;p.auraAuto=false;save();render()}else if(screen==='companionAppearance'&&companionAppearanceDraft){companionAppearanceDraft.next=pioneerPreview(companionAppearanceDraft.next);companionAppearanceDraft.auraAuto=false;render()}}

@@ -23,6 +23,11 @@ begin
  perform set_config('request.jwt.claims',jsonb_build_object('sub',b,'is_anonymous',false)::text,true);
  result:=pg_temp.check_v2_bridge();
  if result is distinct from '{"claimed":["aura"],"traveler":false,"dawn":true}'::jsonb then raise exception 'owner b'; end if;
+ update pg_temp.v2_test_history set payload='{"activeCharacterId":"new","characters":{"new":{"progress":{"titleUnlocked":["beta-dawn-pioneer"]}},"old":{"progress":{"titleUnlocked":["tutorial-original-traveler"]}}}}' where user_id=b;
+ update pg_temp.v2_test_clothes set claimed='{outfit,held,aura,hat,lower,cape,unknown}' where user_id=b;
+ if pg_temp.check_v2_bridge() is distinct from '{"claimed":["aura","cape","hat","held","lower","outfit"],"traveler":false,"dawn":true}'::jsonb then raise exception 'active character, full set'; end if;
+ perform set_config('request.jwt.claims',jsonb_build_object('sub',b)::text,true);
+ if pg_temp.check_v2_bridge() is distinct from '{"claimed":[],"traveler":false,"dawn":false}'::jsonb then raise exception 'missing authentication flag'; end if;
  perform set_config('request.jwt.claims',jsonb_build_object('sub',a,'is_anonymous',true)::text,true);
  if pg_temp.check_v2_bridge() is distinct from '{"claimed":[],"traveler":false,"dawn":false}'::jsonb then raise exception 'guest'; end if;
 end
