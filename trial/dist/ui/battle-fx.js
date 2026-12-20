@@ -32,6 +32,11 @@ function giftaleNumber(f,value,heal=false){
 }
 function giftaleCellEffect(f,x,y,variant=giftaleImpactDefaults[f?.core]){
  if(!f?.kind)return '';
+ if(f.kind==='enemy-heal'){
+  const hit=f.impacts.find(h=>h.x===x&&h.y===y);
+  if(!hit)return '';
+  return giftaleArtLayer(f.core,'gt-enemy-heal')+giftaleArtText('+'+hit.heal,'gt-hp');
+ }
  if(f.kind==='magic'&&f.core?.startsWith('@')&&(f.phase||f.results))return giftaleArtCell(f,x,y);
  if(f.kind==='enemy'&&f.impacts?.some(h=>h.defense&&h.x===x&&h.y===y))return giftaleArtDefense(f,x,y);
  const area=f.cells?.some(v=>v.x===x&&v.y===y);

@@ -19,7 +19,7 @@ const noop=()=>'',ctx=vm.createContext({
 });
 for(const name of ['battleBar','statusLine','giftaleAimCaption','terrainGround','terrainObstacle','giftaleImpactClass',
  'giftaleArtUnit','battleAvatarMarkup','monsterArt','battleCellFx','giftaleBattleTrajectory','giftaleCaveHint','enemyCards'])ctx[name]=noop;
-for(const file of ['data/learning-catalog','core/learning','core/learning-performance','core/learning-tuning',
+for(const file of ['data/learning-catalog','ui/enemy-feedback','core/learning','core/learning-performance','core/learning-tuning',
  'core/renewal','core/geometry','core/battle','core/effects','core/learning-effects','core/learning-battle','core/onboarding']){
  vm.runInContext(load(file),ctx,{filename:file+'.js'});
 }
