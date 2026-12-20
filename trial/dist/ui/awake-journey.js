@@ -104,7 +104,9 @@ function giftaleAwakeDialog(d,body){
    (mana?'<div class="aw-mana">'+giftaleIcons.icon('@mana')+'<div><b>術式　マナチャージ</b><p class="aw-note">最大HPを'+mp.hpCost+'消費し、MPを'+Math.round(owner.mp*.15*mp.strength)+'回復</p></div></div>':'')+
    (growth?'<p class="aw-growth">'+growth+'</p>':'');
   gained.querySelector('.aw-kicker').textContent=body.replay?'習得時の魔法・現在の能力で試す':ally?allyName+'が覚えた魔法':'新しい魔法を覚えた';
-  actions(body.replay?'ホームへ戻る':body.boss?(body.reading?'新しい魔法で道を開く':'戦闘に戻る'):ally?(body.recallAlly?'第四章の記録へ':'そばへ駆け寄る'):'冒険へ',close,'もう一度',play);
+  const finishLabel=body.replay?'ホームへ戻る':body.boss?(body.reading?'新しい魔法で道を開く':'戦闘に戻る'):ally?(body.recallAlly?'第四章の記録へ':'そばへ駆け寄る'):'冒険へ';
+  const showTalent=typeof giftaleTalentDialogPage==='function'&&!body.replay&&!body.recallAlly&&!body.reading&&!(typeof giftaleReading!=='undefined'&&giftaleReading);
+  actions(showTalent?'才能を確認する':finishLabel,showTalent?()=>{clean?.();clean=null;giftaleTalentDialogPage(d,owner.learning,ally?allyName:giftalePlayerName(p.avatarName),actor,close,finishLabel)}:close,'もう一度',play);
   clean=giftaleAwakeSpellPanel(at('.aw-spell'),{...owner,avatarAppearance:actor},spell,learnName(spell,owner.learning));
   d.scrollTop=0;
  }

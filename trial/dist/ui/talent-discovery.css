@@ -1,0 +1,14 @@
+.talent-summary{box-sizing:border-box;width:100%;flex-basis:100%;min-width:0;text-align:left;margin:12px 0;padding:12px 14px;border:1px solid color-mix(in srgb,var(--accent,#d9bb78) 45%,transparent);border-radius:12px;background:rgba(12,20,37,.14)}
+.talent-summary h3{font-size:16px;margin:0 0 7px;color:var(--accent,#d9bb78)}
+.talent-core{padding:9px 0;border-top:1px solid rgba(148,152,168,.22)}
+.talent-core:first-of-type{border-top:0;padding-top:3px}.talent-core:last-child{padding-bottom:0}
+.talent-core h4{display:flex;align-items:center;gap:6px;margin:0 0 5px;font-size:14px}
+.talent-core h4 svg,.talent-core h4 img{width:22px;height:22px;flex:none}
+.talent-line{display:grid;grid-template-columns:6em minmax(0,1fr);gap:7px;align-items:start;text-align:left;font-size:13px;line-height:1.55;margin:4px 0;overflow-wrap:anywhere}
+.talent-tier{font-size:12px;font-weight:700;white-space:nowrap;color:var(--text,#eef0f5)}
+.talent-tier.talent-exceptional{color:var(--accent,#eac979)}
+.talent-discovery-dialog .talent-summary{margin:8px auto 12px;max-width:540px;color:inherit}
+.talent-discovery-avatar{display:flex;justify-content:center;margin:8px auto}.talent-discovery-avatar svg{width:84px;height:84px}
+.talent-discovery-note{text-align:center;font-size:13px;line-height:1.5;margin:8px 14px}
+.talent-discovery-dialog{max-height:90dvh;overflow:auto}
+@media(max-width:400px){.talent-summary{padding:10px}.talent-line{grid-template-columns:5.4em minmax(0,1fr);gap:5px}}
