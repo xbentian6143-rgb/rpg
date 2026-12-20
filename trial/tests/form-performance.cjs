@@ -117,7 +117,7 @@ for(const eff of [0,100]){
  assert(!ally.effects.shield);
 }
 const fresh={level:1};
-assert.equal(api.learningInitCharacter(fresh,1234).talentRules,3);
+assert.equal(api.learningInitCharacter(fresh,1234).talentRules,4);
 for(const version of [1,2]){
  const learning=api.learningCreate(1234,false,3,version),spells=JSON.stringify(learning.spells),rolls=JSON.stringify(learning.talents);
  const prior=learning.talentRules;

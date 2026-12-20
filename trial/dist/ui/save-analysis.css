@@ -2,8 +2,10 @@
 
 h4{font-size:15px;margin:16px 0 5px;color:var(--ink)}.talent-high{color:#8de3ae;font-weight:700}.talent-low{color:#f7ae85;font-weight:600}.talent-normal{font-variant-numeric:tabular-nums}td,th{font-variant-numeric:tabular-nums}
 .attribute-talents{margin:14px 0 20px;padding-top:12px;border-top:1px solid var(--line)}
-.attribute-talents h4{margin:0;color:var(--gold);font-size:18px}
-.attribute-talents .metrics{margin:8px 0}
+.attribute-talents h4,.art-talents h5{margin:0;color:var(--gold);font-size:18px}
+.attribute-talents .metrics{margin:8px 0;grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}
 .attribute-talents th:first-child,.attribute-talents td:first-child{min-width:0;white-space:nowrap}
 .attribute-talents td:last-child{color:var(--muted)}
+.art-talents .active-form{background:#2d3c50}
+.art-talents .active-form td:last-child{color:var(--gold);font-weight:700}
 @media(max-width:380px){.attribute-talents th,.attribute-talents td{padding-inline:3px}.attribute-talents .metric{padding-inline:6px}}

@@ -9,7 +9,12 @@ function learningFormKey(spell){
 }
 function learningSpellTalents(state,spell){
  const shared=state.talents[spell.core];
- if(state.talentRules!==3||spell.core.startsWith('@'))return shared;
+ if(state.talentRules===4&&spell.artForm){
+  const art=state.artTalents[spell.core],form=art?.forms[spell.artForm];
+  if(!form)throw Error('Unsupported art form: '+spell.core+'/'+spell.artForm);
+  return [art.metric==='strength'?form.strength:50,...shared.slice(1)];
+ }
+ if(!(state.talentRules>=3)||spell.core.startsWith('@'))return shared;
  const form=state.formTalents[spell.core][learningFormKey(spell)];
  if(!form)throw Error('Unsupported elemental form: '+spell.core+'/'+learningFormKey(spell));
  return [form.power,shared[1],shared[2],shared[3]];
@@ -60,13 +65,148 @@ function learningAssignFormTalents(state){
   if(Math.max(t[0],t[3])<50)t[t[0]>=t[3]?0:3]=50;
  }
 }
+// C: determine the usable forms before rolling their aptitudes. The form
+// order never reads the rolls, including when a guarantee needs to be applied.
+function learningArtPool(a){
+ if(a.effect==='dash')return ['area','aura'];
+ if(a.effect==='wall')return ['basic','placement','emission','aura'];
+ const pool=['basic','aura','emission','area'];
+ // Healing oneself already has its own common spell for both resources.
+ if(a.target==='ally'&&!['cure','supply'].includes(a.effect))pool.push('self');
+ return pool;
+}
+function learningArtOrder(a,r){
+ const pool=learningArtPool(a);
+ if(pool.length===2)return pool;
+ // Five possible forms: 50/30/15/5 percent. Four: 50/45/5 percent.
+ const p=r(),count=p<.50?2:p>=.95?pool.length:pool.length===5&&p>=.80?4:3;
+ const rest=pool.slice(1),take=()=>rest.splice(Math.floor(r()*rest.length),1)[0];
+ // Include one directed single target and one multi-target form at acquisition.
+ const wide=rest.filter(k=>k!=='self');
+ const second=wide[Math.floor(r()*wide.length)];
+ rest.splice(rest.indexOf(second),1);
+ const order=['basic',second];
+ while(order.length<count)order.push(take());
+ return order;
+}
+function learningDrawArtTalents(state){
+ const defs=learningArts.filter(a=>!a.retired&&a.tier!=='basic');
+ const orders=defs.map(a=>learningArtOrder(a,learningRandom(state.seed^renewalHash('arts:order:'+a.id))));
+ state.artTalents={};
+ defs.forEach((a,i)=>{
+  const order=orders[i],metric=['clean','dash'].includes(a.effect)?null:
+   ['root','block','seal'].includes(a.effect)?'duration':'strength';
+  const rng=learningRandom(state.seed^renewalHash('arts:values:'+a.id));
+  const roll=()=>Math.floor(rng()*101);
+  const forms=Object.fromEntries(order.map(k=>[k,{strength:metric?roll():null}]));
+  state.artTalents[a.id]={order,metric,forms};
+  // Every possible repertoire has a ranged target and a footprint to expand.
+  const utility=learningUtilityFloor([roll(),roll(),roll()],rng);
+  const avg=metric?Math.round(learningMean(order.map(k=>forms[k].strength))):null;
+  state.talents[a.id]=[avg,...utility];
+ });
+}
+function learningGuaranteeArts(state){
+ const pool=[];
+ for(const [id,art] of Object.entries(state.artTalents)){
+  if(!state.arts.includes(id)){
+   delete state.artTalents[id];
+   // No pseudo-strength for an unrolled form or an ineligible technique.
+   delete state.talents[id];
+  }else if(art.metric)for(const k of art.order)pool.push([id,k]);
+ }
+ // There is always at least one promoted art with a real effect strength.
+ if(!pool.length)throw Error('No usable art specialty');
+ if(pool.some(([id,k])=>state.artTalents[id].forms[k].strength>=90))return;
+ const r=learningRandom(state.seed^renewalHash('arts:guarantee'));
+ const [id,k]=pool[Math.floor(r()*pool.length)],art=state.artTalents[id];
+ art.forms[k].strength=90+Math.floor(r()*5);
+ state.talents[id][0]=Math.round(learningMean(art.order.map(f=>art.forms[f].strength)));
+}
+function learningArtUnlockLevel(spell,index){
+ return spell.level+3*Math.max(0,index-1);
+}
+// All variants keep one learned ID. Regenerate the same stats for a variant
+// whether a saved hero advanced one level at a time or an ally was rebuilt.
+function learningArtVariantBase(state,a,level,artForm,budget){
+ const rng=learningRandom(state.seed^renewalHash('arts:spell:'+a.id+':'+artForm+':'+level));
+ const art=state.artTalents[a.id],self=artForm==='self',form=self?'basic':artForm;
+ const shapes=form==='placement'?['cross','square']:form==='area'&&a.target==='ally'?['diamond','cross','square']:learningShape[form];
+ const canExtend=!self&&!['aura','emission'].includes(form);
+ const duration=art.metric==='duration'?(a.effect==='root'?2:1):0;
+ const hasDuration=['regen','manaregen','guard','boost','weak','evade','break','shield','blind','wall','root','block','seal','reflect','nullify'].includes(a.effect);
+ const caps={efficiency:8};
+ if(art.metric==='strength')caps.strength=8;
+ if(canExtend)caps.range=5;
+ if(form!=='basic')caps.area=4;
+ if(hasDuration)caps.duration=['reflect','seal'].includes(a.effect)?1:
+  ['guard','boost','weak','evade','break','blind','nullify'].includes(a.effect)?2:5;
+ const cost=(a.tier==='rare'?7:5)+learningFormCost(a,form);
+ const make=(shape,stats)=>({core:a.id,level,artForm,form,shape,budget,stats,target:self?'self':a.target,
+  ...(art.metric!=='strength'?{fixedStrength:true}:{})});
+ const valid=spell=>{
+  const c=learningPerformance(state,spell,{hp:100});
+  return c.mp<=Math.min(110,48+level*1.5)&&c.hpCost<=40;
+ };
+ const t=state.talents[a.id],weights={strength:art.forms[artForm].strength,efficiency:t[3],area:t[1],range:t[2],duration:50};
+ const shape=shapes[Math.floor(rng()*shapes.length)];
+ for(let i=0;i<12;i++){
+  const stats={strength:0,efficiency:0,range:0,area:0,duration};
+  let left=budget-cost-duration;
+  while(left-->0){
+   const fields=Object.keys(caps).filter(k=>stats[k]<caps[k]);if(!fields.length)break;
+   const k=learningPick(fields,k=>25+weights[k]+(k==='efficiency'?i*25:0),rng);
+   stats[k]++;
+  }
+  const spell=make(shape,stats);
+  if(valid(spell))return spell;
+ }
+ // An expensive roll must not turn an unlocked specialty into a dead option.
+ const compact=({basic:'point',emission:'line',area:'cross',aura:'cross',placement:'cross'})[form];
+ const stats={strength:0,efficiency:Math.min(8,budget-cost-duration),range:0,area:0,duration};
+ const fallback=make(compact,stats);
+ if(!valid(fallback))throw Error('Unaffordable art '+a.id+'/'+artForm);
+ return fallback;
+}
+function learningNewArt(state,a,level){
+ const art=state.artTalents[a.id],r=learningRandom(state.seed^renewalHash('arts:budget:'+a.id+':'+level));
+ const budget=Math.max((a.tier==='rare'?7:5)+10,learningBudget(level,r));
+ const [first,second]=art.order;
+ const variants={};
+ for(const key of [first,second])variants[key]=learningArtVariantBase(state,a,level,key,budget);
+ return {...variants[first],artVariants:variants};
+}
+function learningNewArtForms(state,previousLevel){
+ const news=[];
+ for(const spell of state.spells){
+  if(!spell.artVariants)continue;
+  const order=state.artTalents[spell.core].order;
+  const keys=order.filter((key,i)=>spell.artVariants[key]&&learningArtUnlockLevel(spell,i)>previousLevel);
+  if(keys.length)news.push({spell,keys});
+ }
+ return news;
+}
+function learningUnlockArtForms(state){
+ if(state.talentRules!==4)return;
+ for(const spell of state.spells){
+  if(!spell.artVariants)continue;
+  const order=state.artTalents[spell.core].order;
+  for(let i=2;i<order.length&&state.processedLevel>=learningArtUnlockLevel(spell,i);i++){
+   const key=order[i];
+   if(!spell.artVariants[key]){
+    const a=learningArts.find(x=>x.id===spell.core);
+    spell.artVariants[key]=learningArtVariantBase(state,a,spell.level,key,spell.budget);
+   }
+  }
+ }
+}
 // The legacy roll remains the source of the fixed attribute identities.
 function learningCreate(seed,legacyOpening=false,openingVersion=3,talentRules=1){
  const state=learningCreateLegacy(seed,legacyOpening,openingVersion);
- if(talentRules!==2&&talentRules!==3)return state;
+ if(![2,3,4].includes(talentRules))return state;
  const r=learningRandom(state.seed^0x841ac136),draw=()=>Math.floor(r()*101);
  state.talentRules=talentRules;state.balanceVersion=2;
- if(talentRules===3)learningAssignFormTalents(state);
+ if(talentRules>=3)learningAssignFormTalents(state);
  else{
   for(const id of state.active){
    while(learningMean(state.talents[id])<45)state.talents[id]=Array.from({length:4},draw);
@@ -79,6 +219,7 @@ function learningCreate(seed,legacyOpening=false,openingVersion=3,talentRules=1)
  // Keep the old number of eligible techniques and the rare-technique penalty,
  // but prefer the talents that a technique can actually use.
  const count=state.arts.filter(id=>!['@heal','@mana'].includes(id)&&!giftalePromotedArts.includes(id)).length;
+ if(talentRules===4)learningDrawArtTalents(state);
  const weight=a=>{const q=learningArtAptitude(state,a);return 10+q*q/25};
  const common=learningArts.filter(a=>a.tier==='basic'&&!a.retired).map(a=>a.id);
  const promoted=learningPick(learningArts.filter(a=>giftalePromotedArts.includes(a.id)),weight,r);
@@ -88,6 +229,7 @@ function learningCreate(seed,legacyOpening=false,openingVersion=3,talentRules=1)
   const a=learningPick(pool,a=>weight(a)*(a.tier==='rare'?.2:1),r);
   state.arts.push(a.id);pool.splice(pool.indexOf(a),1);
  }
+ if(talentRules===4)learningGuaranteeArts(state);
  state.artReplacements={};state.promotedArtsVersion=1;
  renewalInitialSpells(state,legacyOpening,openingVersion);
  state.renewalVersion=2;
@@ -95,6 +237,10 @@ function learningCreate(seed,legacyOpening=false,openingVersion=3,talentRules=1)
 }
 function learningArtAptitude(state,a){
  const t=state.talents[a.id];
+ if(state.talentRules===4&&state.artTalents?.[a.id]){
+  const [strength,area,range,efficiency]=t;
+  return strength===null?(area+range+efficiency)/3:(2*strength+area+range+2*efficiency)/6;
+ }
  const weights=a.target==='self'&&['heal','mana'].includes(a.effect)?[1,0,0,1]:
  ['clean','dash','root','seal','block'].includes(a.effect)?[0,1,1,1]:
  ['wall','push','pull'].includes(a.effect)?[1,1,1,1]:[2,1,1,2];
@@ -122,6 +268,7 @@ function learningAdvance(state,toLevel){
   }
   state.processedLevel=level;
  }
+ learningUnlockArtForms(state);
  if(state.balanceVersion===2)learningEnableBalance(state);
  return added;
 }

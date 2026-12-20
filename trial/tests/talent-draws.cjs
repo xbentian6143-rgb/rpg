@@ -26,7 +26,7 @@ for(const a of learningAttributes){
  assert.deepEqual(high.shared,[100,100,100,100]);
 }
 for(let seed=0;seed<100;seed++){
- const hero={level:1},s=learningInitCharacter(hero,seed);
+ const hero={level:1},s=learningInitCharacter(hero,seed,3);
  assert.equal(s.talentRules,3);
  assert.deepEqual(s.active,[s.renewalPrimary,s.renewalSecondary]);
  assert.equal(tier(s.renewalPrimary),'basic');

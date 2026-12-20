@@ -1,6 +1,7 @@
 // The first adventure. The save holds the reward and the checkpoint together.
 // Preserve the spell IDs of the regular Lv.2 draw across the two rewards.
 function giftaleJourneySwitch(){
+ if(typeof giftaleArtSlot!=='undefined'&&giftaleArtSlot)return '<a class="aw-entry road-slot" href="./arts.html">術式の抽選例を見る</a><a class="aw-entry road-slot" href="./?save=map">元の冒険に戻る</a>';
  if(typeof giftaleTalentSlot!=='undefined'&&giftaleTalentSlot)return '<a class="aw-entry road-slot" href="./talents.html">新しい才能の抽選例を見る</a><a class="aw-entry road-slot" href="./?save=map">元の冒険に戻る</a>';
  if(typeof giftaleMapSlot!=='undefined'&&giftaleMapSlot)return '<a class="aw-entry road-slot" href="./">通常のセーブに戻る</a>';
  const back=giftalePreviousSlot;

@@ -63,6 +63,7 @@ assert.equal(sample.arts.find(x=>x.id==='@heal').mean,25);
 assert(!load('ui/save-analysis').match(/localStorage\s*\.\s*(setItem|removeItem|clear)/));
 assert(!load('core/save-analysis').match(/\.(setItem|removeItem|clear)\(/));
 assert(html.includes('value="talents"'));
+assert(html.includes('value="arts"'));
 vm.runInContext(`
 const newHero=JSON.parse(JSON.stringify(hero));
 newHero.learning=learningCreate(659,false,3,3);
@@ -93,6 +94,76 @@ for(const [i,m] of v3.members.entries()){
 }
 const newRaw=JSON.stringify({schemaVersion:1,activeCharacterId:'h',characters:{h:{progress:newHero}}});
 `,ctx);
+vm.runInContext(`
+assert.equal(analysisSlots.arts.key,'giftale-arts-save-v1');
+assert.equal(analysisSlots.arts.url,'./?save=arts');
+const artsHero=JSON.parse(JSON.stringify(hero));
+artsHero.learning=learningCreate(659,false,3,4);
+const first=analysisReport({learning:artsHero.learning,level:1},'arts').members[0];
+assert.deepEqual(first.attributes.map(a=>a.id),[artsHero.learning.renewalPrimary]);
+assert(!first.cores.some(x=>x.id===artsHero.learning.renewalSecondary));
+assert.equal(first.talents.attributes.find(a=>a.id===artsHero.learning.renewalSecondary).status,'inactive');
+learningAdvance(artsHero.learning,artsHero.level);
+function switchArt(state){
+ const spell=state.spells.find(s=>s.artVariants&&Object.keys(s.artVariants).length>1);
+ assert(spell,'the sample needs a learned art with alternate forms');
+ const artForm=Object.keys(spell.artVariants).find(k=>k!==spell.artForm);
+ learningTuneSave(state,spell.id,{artForm});
+ assert.equal(learningEffectiveSpell(state,spell.id).artForm,artForm);
+}
+switchArt(artsHero.learning);
+for(const c of [artsHero.companion,...artsHero.extraCompanions]){
+ c.talentRules=4;
+ const book=analysisCompanion(c,artsHero).learning;
+ switchArt(book);
+ c.magicTuning=book.tuning;
+}
+const snapshot=JSON.stringify(artsHero),v4=analysisReport(artsHero,'arts');
+assert.equal(JSON.stringify(artsHero),snapshot,'report must not change saved spells, choices or progress');
+assert.deepEqual(v4.members.map(m=>m.attributes.length),[2,1,2]);
+assert(v4.notes.some(line=>line.includes('levelsAfterLearning')));
+for(const [i,m] of v4.members.entries()){
+ const state=i===0?artsHero.learning:analysisCompanion(i===1?artsHero.companion:artsHero.extraCompanions[i-2],artsHero).learning;
+ assert(!m.buildError);
+ assert(m.talents.attributes.some(a=>a.forms.melee&&a.forms.ranged));
+ assert(m.spells.some(s=>s.artForm&&s.artForm!==s.initialArtForm),'report must reflect the saved selection for '+m.name);
+ for(const a of m.talents.arts){
+  if(['@heal','@mana'].includes(a.id)){
+   assert.equal(a.forms,undefined);assert.equal(a.mean,learningMean(state.talents[a.id]));
+   continue;
+  }
+  const talent=state.artTalents[a.id];
+  if(!talent){assert.equal(a.status,'ineligible');continue}
+  const spell=state.spells.find(s=>s.core===a.id);
+  assert.equal(a.status,spell?'learned':'eligible');
+  assert.equal(a.learnedLevel,spell?.level??null);
+  assert.equal(a.strength,null);assert.equal(a.mean,null);
+  assert.equal(a.metric,talent.metric);
+  assert.deepEqual(a.order,talent.order);
+  assert.deepEqual(Object.keys(a.forms),talent.order);
+  assert.deepEqual([a.area,a.range,a.efficiency],state.talents[a.id].slice(1));
+  const items=state.talents[a.id].slice(1).filter(Number.isFinite);
+  assert.equal(a.utilityMean,Math.round(items.reduce((u,v)=>u+v,0)*100/items.length)/100);
+  const selected=spell?learningEffectiveSpell(state,spell.id):null;
+  assert.equal(a.selectedForm,selected?.artForm??null);
+  if(spell){
+   const actual=m.spells.find(s=>s.id===spell.id);
+   assert.equal(actual.artForm,selected.artForm);assert.equal(actual.form,selected.form);assert.equal(actual.shape,selected.shape);
+   assert(actual.performance);
+  }
+  for(const [index,key] of a.order.entries()){
+   const t=a.forms[key],delay=Math.max(index-1,0)*3;
+   assert.equal(t.strength,talent.forms[key].strength);
+   assert.equal(t.unlocked,!!spell?.artVariants?.[key]);
+   assert.equal(t.selected,selected?.artForm===key);
+   assert.equal(t.levelsAfterLearning,delay);
+   assert.equal(t.unlockLevel,spell?spell.level+delay:null);
+  }
+ }
+}
+assert(v4.members.some(m=>m.talents.arts.some(a=>a.forms&&a.status==='eligible')));
+const artsRaw=JSON.stringify({schemaVersion:1,activeCharacterId:'h',characters:{h:{progress:artsHero}}});
+`,ctx);
 // The actual script must select the independent slot, then switch back to a
 // legacy adventure without retaining its predecessor's values or doing writes.
 const node=()=>({children:[],append(c){this.children.push(c)},classList:{add(){}},replaceChildren(){this.children=[]},addEventListener(k,fn){this[k]=fn}});
@@ -100,7 +171,7 @@ const nodes=Object.fromEntries([...html.matchAll(/\bid="([^"]+)"/g)].map(m=>[m[1
 const getText=x=>[x.textContent,...x.children.map(getText)].join(' ');
 const access=[];
 Object.assign(ctx,{URLSearchParams,document:{getElementById:id=>nodes[id],createElement:node},location:{search:'?save=talents'},
- localStorage:{getItem(k){access.push(k);return vm.runInContext(k==='giftale-talents-save-v1'?'newRaw':'raw',ctx)}}});
+ localStorage:{getItem(k){access.push(k);return vm.runInContext(k==='giftale-arts-save-v1'?'artsRaw':k==='giftale-talents-save-v1'?'newRaw':'raw',ctx)}}});
 vm.runInContext(load('ui/save-analysis'),ctx);
 assert.equal(nodes.slot.value,'talents');
 assert.equal(nodes.back.href,'./?save=talents');
@@ -109,10 +180,19 @@ assert.match(getText(nodes.members),/全方式共通の3項目/);
 assert.match(getText(nodes.members),/近距離単点/);
 assert.match(getText(nodes.members),/遠距離単点/);
 assert.match(getText(nodes.members),/補助効果/);
+nodes.slot.value='arts';
+nodes.slot.change();
+assert.equal(nodes.back.href,'./?save=arts');
+assert.equal(JSON.parse(nodes.export.value).slot,'arts');
+assert.match(getText(nodes.members),/選択中/);
+assert.match(getText(nodes.members),/解放済み/);
+assert.match(getText(nodes.members),/解放Lv/);
+assert.match(getText(nodes.members),/解放時期/);
 nodes.slot.value='map';
 nodes.slot.change();
 assert.equal(nodes.back.href,'./?save=map');
 assert.doesNotMatch(getText(nodes.members),/全方式共通の3項目/);
 assert.match(getText(nodes.members),/全方式で属性ごとの強度が共通/);
-assert.deepEqual(access,['giftale-talents-save-v1','giftale-map-save-v1']);
-console.log('read-only analysis: hero + 2 allies, old and per-form talents, hidden second, independent slot selection, spellbooks and future arts');
+assert.doesNotMatch(getText(nodes.members),/選択中/);
+assert.deepEqual(access,['giftale-talents-save-v1','giftale-arts-save-v1','giftale-map-save-v1']);
+console.log('read-only analysis: hero + 2 allies, legacy and per-form attributes/arts, unlock schedules, saved form choices and independent slots');

@@ -3,27 +3,58 @@ const el=id=>document.getElementById(id),fmt=n=>Number.isFinite(n)?n.toLocaleStr
 const make=(tag,value,cls)=>{const x=document.createElement(tag);if(value!=null)x.textContent=value;if(cls)x.className=cls;return x};
 const add=(parent,tag,value,cls)=>{const x=make(tag,value,cls);parent.append(x);return x};
 const talentClass=v=>v>=90?'talent-high':v<30?'talent-low':'talent-normal';
-function table(parent,headers,rows){
+function table(parent,headers,rows,selected=-1){
  const wrap=add(parent,'div',null,'table-wrap'),t=add(wrap,'table'),head=add(add(t,'thead'),'tr');
  for(const h of headers)add(head,'th',h);
- const body=add(t,'tbody');for(const row of rows){const tr=add(body,'tr');for(const v of row){const td=add(tr,'td',v);if(typeof v==='number'&&(headers.includes('強度')||headers.includes('威力')))td.classList.add(talentClass(v))}}
+ const hasTalent=headers.some(h=>['強度','威力','持続適性'].includes(h));
+ const body=add(t,'tbody');
+ for(const [i,row] of rows.entries()){
+  const tr=add(body,'tr',null,i===selected?'active-form':'');
+  for(const v of row){const td=add(tr,'td',v);if(typeof v==='number'&&hasTalent)td.classList.add(talentClass(v))}
+ }
 }
 const talentStatus={learned:'習得済み',eligible:'習得候補',ineligible:'対象外',inactive:'現在対象外',unknown:'不明'};
 const talentHeaders=['名称','状態','強度','空間','射程','効率','平均'];
 const talentRows=rows=>rows.map(r=>[r.name,talentStatus[r.status],r.strength??'—',r.area??'—',r.range??'—',r.efficiency??'—',r.mean??'—']);
-function drawAttribute(parent,m,r){
- const panel=add(parent,'div',null,'attribute-talents');
- add(panel,'h4',r.name+'の才能');
- add(panel,'p','全方式共通の3項目　平均 '+fmt(r.utilityMean),'muted');
+function drawUtility(panel,r){
+ const items=[['射程',r.range],['範囲展開',r.area],['消費効率',r.efficiency]].filter(([,value])=>!r.order||value!==null);
+ if(!items.length)return;
+ add(panel,'p','全方式共通の'+items.length+'項目　平均 '+fmt(r.utilityMean),'muted');
  const grid=add(panel,'div',null,'metrics');
- for(const [name,value] of [['射程',r.range],['範囲展開',r.area],['消費効率',r.efficiency]]){
+ for(const [name,value] of items){
   const metric=add(grid,'div',null,'metric');add(metric,'small',name);
   add(metric,'strong',fmt(value),Number.isFinite(value)?talentClass(value):'');
  }
+}
+function drawAttribute(parent,m,r){
+ const panel=add(parent,'div',null,'attribute-talents');
+ add(panel,'h4',r.name+'の才能');
+ drawUtility(panel,r);
  const learned=new Set(m.spells.filter(s=>s.core===r.id).map(s=>s.reach||s.form));
  const rows=Object.entries(r.forms).map(([form,t])=>[analysisFormNames[form],t.power??'—',t.effect??'—',learned.has(form)?'済':'未']);
  if(rows.length)table(panel,['方式','威力','補助効果','習得'],rows);
  else add(panel,'p','方式別の才能を確認できませんでした。','muted');
+}
+function drawArts(parent,arts){
+ if(!arts.length){add(parent,'p','該当なし','muted');return}
+ const common=arts.filter(r=>!r.forms);
+ if(common.length)table(parent,talentHeaders,talentRows(common));
+ for(const r of arts.filter(r=>r.forms)){
+  const panel=add(parent,'div',null,'attribute-talents art-talents');
+  const learned=r.status==='learned';
+  add(panel,'h5',r.name+'　'+(learned?'Lv.'+fmt(r.learnedLevel)+' 習得':talentStatus[r.status]));
+  if(r.metric==='duration')add(panel,'p','持続適性が高いほど、持続を延ばすときの追加MPが少なくなります。','muted');
+  if(r.metric===null)add(panel,'p','この術式には強度・持続適性がありません。','muted');
+  drawUtility(panel,r);
+  const headers=['方式',...(r.metric?[r.metric==='duration'?'持続適性':'強度']:[]),learned?'解放Lv':'解放時期','状態'];
+  const rows=r.order.map(key=>{
+   const t=r.forms[key];
+   const time=learned?fmt(t.unlockLevel):t.levelsAfterLearning?'+'+t.levelsAfterLearning+'Lv':'習得時';
+   const status=t.selected?'選択中':t.unlocked?'解放済み':learned?'未解放':'候補';
+   return [analysisArtFormNames[key],...(r.metric?[t.strength??'—']:[]),time,status];
+  });
+  table(panel,headers,rows,r.order.indexOf(r.selectedForm));
+ }
 }
 function drawTalents(m,parent){
  add(parent,'h3','才能・習得適性');
@@ -47,12 +78,19 @@ function drawTalents(m,parent){
   table(attr,talentHeaders,talentRows(other));
  }
  add(parent,'h4','習得済みの術式（'+known.length+'種）');
- if(known.length)table(parent,talentHeaders,talentRows(known));else add(parent,'p','該当なし','muted');
+ if(arts.some(r=>r.forms))add(parent,'p','方式を選べる術式は習得時に2方式まで、以後3Lvごとに1方式ずつ解放されます。','muted');
+ drawArts(parent,known);
  add(parent,'h4','今後習得可能な術式（'+future.length+'種）');
  add(parent,'p','現在の適性に基づく未習得の候補です。習得時期・習得そのものは保証されません。','muted');
- if(future.length)table(parent,talentHeaders,talentRows(future));else add(parent,'p','該当なし','muted');
- const rest=add(parent,'details');add(rest,'summary','その他の術式の才能（'+remaining.length+'種）');
- if(remaining.length)table(rest,talentHeaders,talentRows(remaining));
+ drawArts(parent,future);
+ const rest=add(parent,'details');
+ if(arts.some(r=>r.forms)){
+  add(rest,'summary','習得対象外の術式（'+remaining.length+'種）');
+  add(rest,'p',remaining.map(r=>r.name).join('、'),'muted');
+ }else{
+  add(rest,'summary','その他の術式の才能（'+remaining.length+'種）');
+  if(remaining.length)table(rest,talentHeaders,talentRows(remaining));
+ }
 }
 function drawMember(m,parent){
  const a=add(parent,'article');add(a,'h2',m.name+'  Lv.'+m.level);add(a,'p',m.role+' / '+(m.attributes.map(x=>x.name).join('・')||'属性情報なし'),'muted');
@@ -62,7 +100,8 @@ function drawMember(m,parent){
  for(const [label,v] of [['使用回数',uses],['実ダメージ',total.damage],['HP回復',total.heal]]){const b=add(grid,'div',null,'metric');add(b,'strong',fmt(v));add(b,'small',label)}
  add(a,'h3','属性・術式別');table(a,['名称','使用','ダメージ','消費MP'],m.cores.slice().sort((a,b)=>b.uses-a.uses).map(c=>[c.name,fmt(c.uses),fmt(c.recorded.damage),fmt(c.recorded.mp)]));
  const details=add(a,'details');details.open=true;add(details,'summary','魔法別使用回数（'+m.spells.length+'件）');
- table(details,['魔法','系統','習得Lv','使用','装備'],m.spells.slice().sort((a,b)=>b.uses-a.uses).map(s=>[s.name,analysisFormNames[s.reach||s.form]||(s.form==='basic'?'基礎':'—'),fmt(s.learnedLevel),fmt(s.uses),s.unknown?'—':s.equipped?'○':'—']));
+ if(m.spells.some(s=>s.artForm))add(details,'p','術式の系統は現在選択中の方式です。使用回数は全方式の合計です。','muted');
+ table(details,['魔法','系統','習得Lv','使用','装備'],m.spells.slice().sort((a,b)=>b.uses-a.uses).map(s=>[s.name,analysisArtFormNames[s.artForm]||analysisFormNames[s.reach||s.form]||(s.form==='basic'?'基礎':'—'),fmt(s.learnedLevel),fmt(s.uses),s.unknown?'—':s.equipped?'○':'—']));
  add(a,'p','詳細統計：記録済み '+fmt(total.casts)+'回／直近履歴 '+fmt(m.recentCastCount)+'回（最大300）','muted');
 }
 let exported='';

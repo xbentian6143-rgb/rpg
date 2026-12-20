@@ -1,3 +1,11 @@
+// A saved recruit, including an unversioned one, owns their original roll.
+// Only fresh previews and isolated simulations inherit the current generation.
+function giftaleCompanionBook(seed,member){
+ const rules=member?(member.talentRules??1):(p.learning?.talentRules>=3?p.learning.talentRules:1);
+ const opening=member&&member.renewalCandidateVersion!==3?2:3;
+ return learningCreate(seed,!!member?.renewalLegacyOpening,opening,rules);
+}
+
 // Only new companions opt in. An older save keeps its original spell and deck IDs.
 function giftaleCompanionProgress(member,state,level){
  if(member?.journeyRole!=='apprentice'){
@@ -59,7 +67,7 @@ function giftaleAllyAwakePending(){
 function giftaleAllyAwaken(){
  const member=p.companion;
  if(member?.journeyRole!=='apprentice'||member.secondAwakened||p.level<2||!p.records?.['forgotten-palace'])return null;
- const state=learningCreate(member.seed,!!member.renewalLegacyOpening,member.renewalCandidateVersion===3?3:2,member.talentRules??1);
+ const state=giftaleCompanionBook(member.seed,member);
  const core=learningAttributes.find(a=>a.id===state.renewalSecondary);
  const spell=renewalAwakeningSpell(state,core,p.level,learningRandom(member.seed^renewalHash('forgotten-palace')));
  if(!spell)return null;
@@ -123,7 +131,7 @@ function giftaleTeamCores(){
  for(const c of roster()){
   // Use the seed, not the visible book. It reserves the apprentice's latent
   // affinity too, without revealing it to the player.
-  const state=learningCreate(c.seed,!!c.renewalLegacyOpening,c.renewalCandidateVersion===3?3:2,c.talentRules??1);
+  const state=giftaleCompanionBook(c.seed,c);
   for(const core of state.active)used.add(core);
  }
  return used;

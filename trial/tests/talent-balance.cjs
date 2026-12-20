@@ -51,7 +51,7 @@ learningEnableBalance(legacy);
 assert.equal(ranged.reach,'ranged');assert.equal(JSON.stringify(legacy.tuning),saved);
 assert.equal(learningEffectiveSpell(legacy,ranged.id).stats.range,ranged.stats.range-1);
 assert(learningPerformance(legacy,learningEffectiveSpell(legacy,ranged.id)).range>=2);
-const hero={level:1};learningInitCharacter(hero,53);assert.equal(hero.learning.talentRules,3);
+const hero={level:1};learningInitCharacter(hero,53);assert.equal(hero.learning.talentRules,4);
 assert.equal(hero.learning.balanceVersion,2);
 const original=JSON.stringify(hero.learning);learningInitCharacter(hero,999);assert.equal(JSON.stringify(hero.learning),original);
 const owner={seed:53,renewalCandidateVersion:3,talentRules:2,uses:{},spellUses:{}};
