@@ -22,6 +22,16 @@
 .gt-result.gt-amber{color:#ffd083}.gt-result.gt-lilac{color:#decbff}.gt-result.gt-wound{color:#ffaf9f}
 .battle-board > :has(> .giftale-unit[data-shift]){overflow:visible;z-index:3}
 .battle-board > :has(> .gt-effect,> .giftale-unit[data-shift]) > :is(small,.enemy-number){visibility:hidden}
+/* Keep the gain visible until the enemy resumes its action, even at 3x. */
+.enemy-recovery-note,.enemy-card.enemy-recovering .enemy-info>span{color:#8dffc2}
+.enemy-card.enemy-recovering{box-shadow:inset 0 0 0 1px #6ef1b3}
+.enemy-card.enemy-recovering .enemy-hp i{background:#6ef1b3}
+.gt-effect.gt-enemy-heal{--art-ms:max(400ms,calc(550ms / var(--battle-speed,1)))}
+.battle-board .gt-enemy-heal+.gt-result{animation:none}
+@media(prefers-reduced-motion:no-preference){
+ .battle-board .gt-enemy-heal+.gt-result{animation:enemyHealRise .16s ease-out both}
+}
+@keyframes enemyHealRise{from{transform:translateY(25%)}to{transform:none}}
 .gt-effect.gt-parry{--art-ms:calc(205ms / var(--battle-speed,1))}
 @media(prefers-reduced-motion:no-preference){
  .gt-ready{animation:artFocus calc(.30s / var(--battle-speed,1)) ease-out both}

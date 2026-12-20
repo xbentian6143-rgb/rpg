@@ -15,13 +15,30 @@ b.fx={kind:'enemy',source:{x:e.x,y:e.y},cells,impacts:hits,damage:hits.find(v=>v
 
 
 const enemySpecials={'幻影の魔王':['paralyze'],'終焉の魔王':['regen'],'魔導兵':['burn'],'石像兵':['push'],'影蜘蛛':['poison'],'月光鳥':['heal'],'忘却の王':['regen'],'星界兵':['paralyze'],'虚空竜':['burn'],'星界の巨人':['push'],'虚空の守護竜':['regen'],'境界の魔王':['regen','push']};
+// Recovery precedes the next action. Use the actual HP gained, including the cap.
+function* enemyRecovery(b,caster,target,rate){
+ const heal=Math.min(target.max-target.hp,Math.round(target.max*rate));
+ if(heal<=0)return;
+ target.hp+=heal;
+ const self=caster===target,cell={x:target.x,y:target.y};
+ const message=combatEnemy(b,caster)+(self?' の自己再生':' の治癒 → '+combatEnemy(b,target))+'　HP +'+heal;
+ b.log.unshift(message);
+ b.fx={kind:'enemy-heal',core:self?'@regen':'@cure',source:{x:caster.x,y:caster.y},
+       cells:[cell],impacts:[{...cell,heal}],message};
+ yield 950;
+}
 function* enemyActionFlow(p,b,e,awardKill,random=Math.random){
  if(!e.hp)return;
  const abilities=e.effects?.seal?[]:(endgameMonster(e.name)?endgameBossAbilities(e):(enemySpecials[storyLegacyMonster(e.name)]||[])), show=(message,cells,impacts=[])=>{b.log.unshift(message);b.fx={kind:'enemy',source:{x:e.x,y:e.y},cells,impacts,message}};
  b.fx=null;
- if(abilities.includes('regen')&&!e.effects?.block&&!e.effects?.seal&&e.hp<e.max){let gain=Math.min(e.max-e.hp,Math.round(e.max*(endgameMonster(e.name)?.regen??.03)));e.hp+=gain;show(e.name+'：自己再生 HP +'+gain,[{x:e.x,y:e.y}],[{x:e.x,y:e.y,damage:'+'+gain}]);yield 420}
+ if(abilities.includes('regen')&&!e.effects?.block){
+  yield* enemyRecovery(b,e,e,endgameMonster(e.name)?.regen??.03);
+ }
  if(e.effects?.freeze||e.effects?.paralyze&&random()<.3){show(e.name+' は行動不能',[{x:e.x,y:e.y}]);yield 350;return}
- if(abilities.includes('heal')){let t=b.enemies.filter(t=>t!==e&&t.hp&&t.hp/t.max<=.7&&!t.effects?.block&&dist(e,t)<=3&&clearRay(b,e,t)).sort((a,c)=>a.hp/a.max-c.hp/c.max)[0];if(t){let gain=Math.min(t.max-t.hp,Math.round(t.max*.1));t.hp+=gain;show(combatEnemy(b,e)+'の治癒：'+combatEnemy(b,t)+'のHPが'+gain+'回復した',[{x:t.x,y:t.y}],[{x:t.x,y:t.y,damage:'+'+gain}]);yield 550;return}}
+ if(abilities.includes('heal')){
+  const t=b.enemies.filter(t=>t!==e&&t.hp&&t.hp/t.max<=.7&&!t.effects?.block&&dist(e,t)<=3&&clearRay(b,e,t)).sort((a,c)=>a.hp/a.max-c.hp/c.max)[0];
+  if(t){yield* enemyRecovery(b,e,t,.1);return}
+ }
  let hadWarning=!!e.warning;
  show(combatEnemy(b,e)+'の行動',[]);yield 200;
  if(!hadWarning&&e.chargeTarget==null&&(dist(e,b.pos)>(e.range||1)||!clearRay(b,e,b.pos))){
