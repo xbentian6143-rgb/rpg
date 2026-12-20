@@ -65,8 +65,8 @@ function giftaleShieldAim(ch,spell,c,cells){
   const hint=spell.form==='emission'?'放出は範囲内の仲間だけが対象':c.tiles===1?'自分か味方を狙うと付与':'自分か味方を範囲に入れると付与';
   return '<b class="ef-shield-off">障壁の付与なし</b>　'+hint;
  }
- const caps=targets.map(v=>'<b class="ef-shield-cap">'+esc(v.name)+' 最大'+v.amount+'軽減</b>');
- return '障壁 '+c.duration+'ターン・次の一撃　'+caps.join(' / ');
+ const caps=targets.map(v=>'<b class="ef-shield-cap">'+esc(v.name)+'</b>');
+ return '障壁 '+c.duration+'ターン　'+caps.join(' / ');
 }
 function giftaleAimCaption(s){
  const ch=battleChar(),{s:spell,c,cells}=learningBattlePreview(ch,b,s.id);

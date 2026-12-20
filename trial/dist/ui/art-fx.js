@@ -228,8 +228,9 @@ function giftaleArtGlyph(id){
   :giftaleSealArt(id)||giftaleMartialArt(id)||giftaleWardArt(id);
  return '<svg class="gt-art" viewBox="0 0 24 24" shape-rendering="crispEdges" aria-hidden="true">'+sprite+'</svg>';
 }
-function giftaleArtWall(hp){
- return '<span class="gt-wall">'+giftaleArtGlyph('@wall')+'<small>'+hp+'</small></span>';
+function giftaleArtWall(hp,n){
+ const turns=n>0?'<b aria-label="壁生成 '+n+'ターン">'+n+'ターン</b>':'';
+ return '<span class="gt-wall">'+giftaleArtGlyph('@wall')+turns+'<small>'+hp+'</small></span>';
 }
 function giftaleArtUnit(f,x,y){
  const move=f?.moves?.find(m=>m.to.x===x&&m.to.y===y);
@@ -255,6 +256,8 @@ function giftaleArtCell(f,x,y){
  }
  const result=f.results?.find(matches)||f.impacts?.find(matches);
  if(!result)return '';
+ const named=f.labels?.some(matches);
+ if(named&&(id==='@clean'||id==='@dash'))return result.cleared?.length?giftaleArtLayer(id):'';
  if(result.steps!=null){
   if(!result.steps)return giftaleArtText('移動不可');
   return giftaleArtText(id==='@dash'?'転移':result.steps+'マス',id==='@push'?'gt-amber':'gt-lilac');
@@ -266,6 +269,7 @@ function giftaleArtCell(f,x,y){
   const gain=(mp?result.mana:result.heal)||0;
   return (gain?mark:'')+giftaleArtText(gain?'+'+gain:'満タン',mp?'gt-mp':'gt-hp');
  }
+ if(named&&result.turns)return mark;
  return mark+giftaleArtText(result.cleared?'浄化':result.turns?result.turns+'T':'');
 }
 function giftaleArtDefense(f,x,y){
@@ -273,6 +277,7 @@ function giftaleArtDefense(f,x,y){
  if(!hit)return '';
  const {art,saved}=hit.defense;
  const label=({'@nullify':'無効','@evade':'回避','@reflect':'反射','@blind':'ミス'})[art]||'';
+ if(label&&art!=='@blind'&&f.labels?.some(l=>l.x===x&&l.y===y))return giftaleArtLayer(art,'gt-parry');
  const text=label||(!hit.damage?saved+'軽減':String(hit.damage));
  return giftaleArtLayer(art,'gt-parry')+giftaleArtText(text,'gt-blocked'+(hit.damage?' gt-wound':''));
 }

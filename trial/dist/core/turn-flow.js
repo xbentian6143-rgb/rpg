@@ -4,12 +4,31 @@ function decayAllyEffects(b,unit){
  decayEnemyPhaseEffects(unit.effects);
  if(expiring)b.log.unshift((unit===b?combatActor(b):unit.name)+'の障壁が消えた（持続ターン終了）');
 }
+// Run all ongoing effects exactly once, then show the results together
+// before any enemy can move, heal, attack or leave the board.
+function* ongoingBattleEffects(b,tick){
+ let labels;
+ beginEnemyPhase(b,()=>{
+  labels=tick()||[];
+  if(!b.party)return;
+  partyStore();
+  for(const member of b.party){
+   if(member===b.party[b.actor]||!member.hp)continue;
+   for(const key of ['regen','manaregen'])tickRegeneration(b,member.character,member,member.name,key,labels);
+  }
+ });
+ if(labels.length){
+  b.fx={kind:'notice',cells:[],impacts:[],labels};
+  yield 850;
+  b.fx=null;
+ }
+}
 function* enemyPhase(p,b,api){
  const endgameSolo=!!endgameStage(b.id)&&!b.party;
  do{
   decayAttackDebuffs(b.enemies);b.phase='enemy';b.busy=true;
   if(endgameSolo){yield* enemyPlayerStatus(p,b);for(let k of ['poison','burn'])if(b.effects?.[k]&&--b.effects[k].n<=0)delete b.effects[k];if(!b.hp){b.busy=false;api.end(false);return}}
-  beginEnemyPhase(b,api.tick);
+  yield* ongoingBattleEffects(b,api.tick);
   if(b.enemies.every(e=>!e.hp)){clearFloor(b,api);yield 0;return}
   for(let e of b.enemies){yield* enemyActionFlow(p,b,e,api.awardKill);if(!b.hp){b.busy=false;api.end(false);return}}
   finishEnemyPhaseFields(b);

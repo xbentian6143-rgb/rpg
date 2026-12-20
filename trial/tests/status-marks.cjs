@@ -21,7 +21,8 @@ for(const ex of Object.values(artExamples)){
   }
  }
 }
-assert.match(statusLine({shield:{q:1,n:2}},{hp:200}),/障壁 残り2ターン・次の一撃を最大30軽減/);
+assert.match(statusLine({shield:{q:1,n:2}},{hp:200}),/障壁 2ターン<\/span>/);
+assert.doesNotMatch(statusLine({shield:{q:1,n:2}},{hp:200}),/軽減|最大/);
 const fx={guard:{n:2},boost:{n:1},root:{n:1}};
 assert.match(statusLine(fx),/拘束 1ターン/);
 decayEnemyPhaseEffects(fx);

@@ -20,8 +20,8 @@ function learningSpellTalents(state,spell){
  return [form.power,shared[1],shared[2],shared[3]];
 }
 function learningScalableEffect(a,form){
- // Roots have a duration but no variable strength. A basic push/pull
- // originates at the targeted cell, so it cannot move its only occupant.
+ // Keep the existing talent rolls for single-target displacement.
+ // Movement direction is resolved separately from these talent slots.
  if(['push','pull'].includes(a.effect))return !['melee','ranged'].includes(form);
  return ['freeze','burn','heal','blind','poison','shield','resonance','gravity','time','life','pierce'].includes(a.effect);
 }

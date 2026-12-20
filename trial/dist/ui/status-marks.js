@@ -36,7 +36,7 @@ const giftaleStatus=(()=>{
  const art={boost:sword(true),weak:sword(false),guard,shield,root,seal,resonance,ccCooldown};
  const sub={burn:'fire',poison:'poison',paralyze:'thunder',freeze:'ice',voidWeak:'void',erode:'void',
   slow:'time',rangebuff:'@boost',movebuff:'@dash',mpbuff:'@mana',effectbuff:'@boost',teamboost:'@boost',teamguard:'@guard'};
- const names={burn:'火傷',poison:'毒',paralyze:'麻痺',freeze:'凍結',resonance:'共鳴',voidWeak:'耐性無効化',erode:'耐性低下',ccCooldown:'行動不能耐性',
+ const names={burn:'火傷',poison:'毒',paralyze:'麻痺',freeze:'凍結',resonance:'共鳴',voidWeak:'耐性無効化',erode:'耐性低下',ccCooldown:'凍結耐性',
   slow:'鈍足',rangebuff:'射程強化',movebuff:'移動強化',mpbuff:'消費軽減',effectbuff:'効果強化',teamboost:'戦意強化',teamguard:'集団防御'};
  const cached=new Map();
  function icon(k){

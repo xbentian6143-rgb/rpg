@@ -72,8 +72,9 @@ for(let seed=0;seed<1700&&tested.size<42;seed++){
    b.actor=0;
    active.cells.push(b.pos);
    const yes=giftaleAimCaption({...s,name:learnName(s,ch.learning)});
-   assert(yes.includes('自分 最大'+Math.round(160*.15*c.strength)+'軽減'));
-   assert(yes.includes('ジゼル 最大'+Math.round(240*.15*c.strength)+'軽減'));
+   assert(yes.includes('障壁 '+c.duration+'ターン'));
+   assert(yes.includes('自分</b>')&&yes.includes('ジゼル</b>'));
+   assert(!yes.includes('最大'));
    delete b.party;
    assert.ok(card.includes('範囲内の味方に障壁<wbr>('+c.duration+'ターン)'));
   }else assert.doesNotMatch(card,/gt-ward-note/);
