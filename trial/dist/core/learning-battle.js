@@ -1,5 +1,5 @@
 // Bridge between learned spells and the existing dungeon/turn engine.
-function learningInitCharacter(p,seed=Math.floor(Math.random()*4294967296)){if(!p.learning)p.learning=learningCreate(seed,false,3,2);else renewalUpgradeCharacter(p);p.uses??={};p.spellUses??={};learningAdvance(p.learning,p.level);learningEnableBalance(p.learning);p.learningDeck??=p.learning.spells.slice(0,6).map(s=>s.id);return p.learning}
+function learningInitCharacter(p,seed=Math.floor(Math.random()*4294967296)){if(!p.learning)p.learning=learningCreate(seed,false,3,3);else renewalUpgradeCharacter(p);p.uses??={};p.spellUses??={};learningAdvance(p.learning,p.level);learningEnableBalance(p.learning);p.learningDeck??=p.learning.spells.slice(0,6).map(s=>s.id);return p.learning}
 function learningGrantExperience(p,x,random=Math.random){grantExperience(p,x,random);return learningAdvance(p.learning,p.level)}
 function learningBattlePreview(p,b,id,aim=b.aim){let s=learningEffectiveSpell(p.learning,id),c=learningPerformance(p.learning,s,p);if(b.effects?.rangebuff&&c.range>0&&s.form!=='emission'&&s.reach!=='melee')c.range=Math.min(6,c.range+learningArtDistance(b.effects.rangebuff.q));let cells=learningTargetCells(s,c,b.pos,aim,(x,y)=>battleBlocked(b,x,y));if(s.form==='emission'||c.range===1&&c.effect!=='dash')cells=cells.filter(v=>clearRay(b,b.pos,v));
  if(c.effect==='wall'){

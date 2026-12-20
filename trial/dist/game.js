@@ -486,7 +486,7 @@ function giftaleTitleParty(){
  return [{gender:'男',hair:2,hairColor:'#765039',palette:0},{gender:'女',hair:5,hairColor:'#c4c5ce',palette:3},{gender:'男',hair:7,hairColor:'#343747',palette:4}].map((a,i)=>avatarSVG({...storyWardrobeDefault(avatarData(18+i*31)),...a,eyeShape:i%3,mouth:1,aura:0,...Object.fromEntries(outfits[i])},true)).join('')
 }
 function renderGiftaleIntro(){document.body.setAttribute('data-screen','intro');document.getElementById('stats').innerHTML='';document.getElementById('giftale-help-button').hidden=true;document.getElementById('nav').innerHTML='';let h='',spell=p.learning.spells[0],a=spell&&learnDef(spell);
-if(introStep==='title')h='<section class="giftale-title"><span class="giftale-monsters">'+monsterArt('スライム')+monsterArt('ドラゴン')+monsterArt('狼')+'</span><span class="giftale-kicker">才能発見型・魔法育成RPG</span><span class="giftale-logo">Giftale</span><span class="giftale-kana">ギフテイル</span><span class="giftale-scene">'+giftaleTitleParty()+'</span><span class="giftale-copy">自分の才能を見つける旅に出よう。</span><button class="giftale-main-start" onclick="giftaleNext()">'+(p.giftaleIntro&&p.giftaleIntro!=='done'?'はじめから':'つづきから')+'</button><a class="aw-entry read-link" href="./?story=1">物語を読む（戦闘なし）</a><div class="aw-compare-links"><a class="aw-entry" href="./awakening.html">'+giftaleIcons.icon('crystal')+'覚醒を見比べる</a><a class="aw-entry" href="./casting.html">'+giftaleIcons.icon('fire')+'発動を見比べる</a></div><small>'+(giftaleMapSlot?'門の向こうへ・別セーブ':'独立した検証版・端末内保存')+'</small>'+giftaleJourneySwitch()+'</section>';
+if(introStep==='title')h='<section class="giftale-title"><span class="giftale-monsters">'+monsterArt('スライム')+monsterArt('ドラゴン')+monsterArt('狼')+'</span><span class="giftale-kicker">才能発見型・魔法育成RPG</span><span class="giftale-logo">Giftale</span><span class="giftale-kana">ギフテイル</span><span class="giftale-scene">'+giftaleTitleParty()+'</span><span class="giftale-copy">自分の才能を見つける旅に出よう。</span><button class="giftale-main-start" onclick="giftaleNext()">'+(p.giftaleIntro&&p.giftaleIntro!=='done'?'はじめから':'つづきから')+'</button><a class="aw-entry read-link" href="./?story=1">物語を読む（戦闘なし）</a><div class="aw-compare-links"><a class="aw-entry" href="./awakening.html">'+giftaleIcons.icon('crystal')+'覚醒を見比べる</a><a class="aw-entry" href="./casting.html">'+giftaleIcons.icon('fire')+'発動を見比べる</a></div><small>'+(giftaleTalentSlot?'方式別の才能・専用セーブ':giftaleMapSlot?'門の向こうへ・別セーブ':'独立した検証版・端末内保存')+'</small>'+giftaleJourneySwitch()+'</section>';
 else if(introStep==='concept')h='<section class="giftale-panel"><span class="giftale-kicker">YOUR OWN ADVENTURE</span><h2>まだ知らない、<br>自分の可能性へ。</h2><p><span style="display:block;white-space:nowrap;font-size:min(1em,4.05vw)">生まれ持った才能も、</span><span style="display:block;white-space:nowrap;font-size:min(1em,4.05vw)">習得する魔法も、人それぞれ。</span></p><p><span style="display:block;white-space:nowrap;font-size:min(1em,4.05vw)">能力の伸び方、</span><span style="display:block;white-space:nowrap;font-size:min(1em,4.05vw)">魔法の属性・射程・範囲・特殊効果。</span><span style="display:block;white-space:nowrap;font-size:min(1em,4.05vw)">冒険を通して自分の個性を知り、</span><span style="display:block;white-space:nowrap;font-size:min(1em,4.05vw)">あなただけの戦い方を見つけよう。</span></p><button onclick="giftaleNext()">冒険へ</button></section>';
 else if(introStep==='gender')h='<section class="giftale-panel"><h2>あなたの分身</h2><p>主人公の性別を選んでください。</p><div class="giftale-choices"><button onclick="giftaleConfirmGender(\'男\')">男性</button><button onclick="giftaleConfirmGender(\'女\')">女性</button></div></section>';
 else if(introStep==='genderConfirm')h='<section class="giftale-panel"><h2>あなたの分身</h2><p>性別は「'+(giftaleSelectedGender==='女'?'女性':'男性')+'」でよろしいですか？</p><small>冒険開始後は性別を変更できません。</small><button onclick="giftaleGender(giftaleSelectedGender)">この姿で冒険を始める</button><button onclick="introStep=\'gender\';render()">選び直す</button></section>';
@@ -950,7 +950,7 @@ function companionTuneCommit(reset=false){let t=companionTuneDraft,c=t&&roster()
 function companionTunePage(){let t=companionTuneDraft,owner=t&&roster()[t.i];if(!renewalMagicManagement()||!owner)return panel(btn('戻る',"go('dex')"));let n=companionBuild(owner.seed,p.level),s=n.learning.spells.find(s=>s.id===t.id);if(!s)return panel(btn('魔法書に戻る','giftaleBookBack()'));return renewalTuneEditor(s,t.patch,n,true)}
 function giftaleCompanionResetConfirm(){if(confirm('この魔法の改良を取り消し、習得時の性能に戻しますか？'))companionTuneCommit(true)}
 
-function companionBuild(seed,level,isolated=false){let owner=isolated?null:roster().find(c=>c.seed===seed),n={level,achievementStats:owner?(owner.achievementStats??={}):{},uses:owner?(owner.uses??={}):{},spellUses:owner?(owner.spellUses??={}):{},learning:learningCreate(seed,!!owner?.renewalLegacyOpening,owner&&owner.renewalCandidateVersion!==3?2:3,owner?.talentRules??1)};rebuildBaseStats(n,learningRandom(seed^0x63c52b8e));giftaleCompanionProgress(owner,n.learning,level);retireEffectBuff(n);if(owner&&renewalMagicManagement()&&owner.magicTuning){n.learning.tuning={};for(const [id,patch] of Object.entries(owner.magicTuning)){let s=n.learning.spells.find(x=>x.id===id);if(s&&learningStoredPatch(s,patch))n.learning.tuning[id]=JSON.parse(JSON.stringify(patch))}}learningEnableBalance(n.learning);if(owner&&renewalMagicManagement()&&Array.isArray(owner.manualDeck)){let d=[...new Set(owner.manualDeck)].filter(id=>n.learning.spells.some(s=>s.id===id)).slice(0,6);if(d.length){n.learningDeck=d;return n}}n.learningDeck=giftaleCompanionAuto(owner,n);return n}
+function companionBuild(seed,level,isolated=false){let owner=isolated?null:roster().find(c=>c.seed===seed),n={level,achievementStats:owner?(owner.achievementStats??={}):{},uses:owner?(owner.uses??={}):{},spellUses:owner?(owner.spellUses??={}):{},learning:learningCreate(seed,!!owner?.renewalLegacyOpening,owner&&owner.renewalCandidateVersion!==3?2:3,owner?.talentRules??(!owner&&p.learning?.talentRules===3?3:1))};rebuildBaseStats(n,learningRandom(seed^0x63c52b8e));giftaleCompanionProgress(owner,n.learning,level);retireEffectBuff(n);if(owner&&renewalMagicManagement()&&owner.magicTuning){n.learning.tuning={};for(const [id,patch] of Object.entries(owner.magicTuning)){let s=n.learning.spells.find(x=>x.id===id);if(s&&learningStoredPatch(s,patch))n.learning.tuning[id]=JSON.parse(JSON.stringify(patch))}}learningEnableBalance(n.learning);if(owner&&renewalMagicManagement()&&Array.isArray(owner.manualDeck)){let d=[...new Set(owner.manualDeck)].filter(id=>n.learning.spells.some(s=>s.id===id)).slice(0,6);if(d.length){n.learningDeck=d;return n}}n.learningDeck=giftaleCompanionAuto(owner,n);return n}
 function partyNPC(){return companionBuild(p.companion.seed,p.level)}
 const companionTraits=['穏やかで思慮深く、困っている人を放っておけない','明るく行動的で、初対面の相手にも気軽に話しかける','口数は少ないが、周囲の小さな変化によく気づく','几帳面で責任感が強く、約束を大切にする','おおらかで、失敗しても気持ちを切り替えるのが早い','好奇心旺盛で、知らないことには夢中になる'];
 const companionOrigins=['鍛冶屋の家で育ち、幼い頃から道具の手入れを任されていた','神殿で古い記録を整理する仕事をしていた','旅商人の一行と各地を巡りながら育った','山間の農村で季節ごとの収穫を手伝っていた','港町の図書館で見習いとして働いていた','街道沿いの宿屋で旅人を迎える仕事をしていた'];
@@ -1007,9 +1007,9 @@ function explorationPage(){if(endgameTab!=='story')return endgameNav()+endgameEx
 
 function companionCandidates(){let ch=pendingRecruit()||1,key=ch===1?'companionCandidates':'companionCandidates'+(ch+1);
  if(Array.isArray(p[key])&&p[key].length===3&&p[key].some(c=>c.renewalCandidateVersion!==3||!c.journeyCandidate)){
-  let out=[];for(const [i,c] of p[key].entries()){const seed=renewalCandidateCompatible(c.seed)?c.seed:renewalCompanionSeed(i,out);out.push({...c,seed,renewalCandidateVersion:3,journeyCandidate:true})}p[key]=out;save();
+  let out=[];for(const [i,c] of p[key].entries()){const rules=c.talentRules??1,seed=renewalCandidateCompatible(c.seed,rules)?c.seed:renewalCompanionSeed(i,out,rules);out.push({...c,seed,renewalCandidateVersion:3,journeyCandidate:true})}p[key]=out;save();
  }
- if(!p[key]||p[key].some(c=>!c.profileV2||c.appearance.face===undefined)){let old=p[key]||[],out=[],used={name:roster().map(c=>c.name)};let pick=(key,values)=>{let pool=values.filter(v=>!(used[key]||[]).includes(v));let v=pool[Math.floor(Math.random()*pool.length)];(used[key]??=[]).push(v);return v};let genders=Math.random()<.5?['男','女','男']:['女','男','女'];for(let i=0;i<3;i++){let seed=old[i]?.seed??renewalCompanionSeed(i,out),c=avatarProfile(seed),gender=genders[i];if(old.length===3&&new Set(old.map(x=>x.appearance?.gender)).size===2)gender=old[i].appearance.gender;c.appearance.gender=gender;c.appearance.hair=pick('hair',gender==='男'?[0,1,2,6,7,8]:[3,4,5,9,10,11]);c.appearance.face=pick('face',[0,1,2,3]);c.appearance.eyeShape=pick('eyeShape',[0,1,2,3]);c.appearance.mouth=pick('mouth',[0,1,2,3]);c.appearance.palette=pick('palette',[0,1,2,3,4,5,6,7]);c.appearance.style=pick('style',[0,1,2,3]);let names=giftaleCompanionNames(gender);c.name=pick('name',old[i]&&typeof old[i].name==='string'&&old[i].name.trim()&&!(used.name||[]).includes(old[i].name)?[old[i].name]:names);c.personality=pick('personality',companionTraits);c.past=pick('past',companionOrigins);c.hobby=pick('hobby',companionHobbies);c.motive=pick('motive',companionMotives);c.description=[c.personality+'。'+c.past+'。'+c.hobby+'で、'+c.motive+'。',c.past+'。'+c.personality+'。'+c.hobby+'。'+c.motive+'。',c.hobby+'。'+c.past+'。'+c.personality+'。'+c.motive+'。'][i];out.push({...c,seed,profileV2:true,renewalCandidateVersion:3,journeyCandidate:true,talentRules:old[i]?.talentRules??(old[i]?1:(p.learning.balanceVersion===2?2:1))})}p[key]=out;save()}return p[key]}
+ if(!p[key]||p[key].some(c=>!c.profileV2||c.appearance.face===undefined)){let old=p[key]||[],out=[],used={name:roster().map(c=>c.name)};let pick=(key,values)=>{let pool=values.filter(v=>!(used[key]||[]).includes(v));let v=pool[Math.floor(Math.random()*pool.length)];(used[key]??=[]).push(v);return v};let genders=Math.random()<.5?['男','女','男']:['女','男','女'];for(let i=0;i<3;i++){let seed=old[i]?.seed??renewalCompanionSeed(i,out),c=avatarProfile(seed),gender=genders[i];if(old.length===3&&new Set(old.map(x=>x.appearance?.gender)).size===2)gender=old[i].appearance.gender;c.appearance.gender=gender;c.appearance.hair=pick('hair',gender==='男'?[0,1,2,6,7,8]:[3,4,5,9,10,11]);c.appearance.face=pick('face',[0,1,2,3]);c.appearance.eyeShape=pick('eyeShape',[0,1,2,3]);c.appearance.mouth=pick('mouth',[0,1,2,3]);c.appearance.palette=pick('palette',[0,1,2,3,4,5,6,7]);c.appearance.style=pick('style',[0,1,2,3]);let names=giftaleCompanionNames(gender);c.name=pick('name',old[i]&&typeof old[i].name==='string'&&old[i].name.trim()&&!(used.name||[]).includes(old[i].name)?[old[i].name]:names);c.personality=pick('personality',companionTraits);c.past=pick('past',companionOrigins);c.hobby=pick('hobby',companionHobbies);c.motive=pick('motive',companionMotives);c.description=[c.personality+'。'+c.past+'。'+c.hobby+'で、'+c.motive+'。',c.past+'。'+c.personality+'。'+c.hobby+'。'+c.motive+'。',c.hobby+'。'+c.past+'。'+c.personality+'。'+c.motive+'。'][i];out.push({...c,seed,profileV2:true,renewalCandidateVersion:3,journeyCandidate:true,talentRules:old[i]?.talentRules??(old[i]?1:renewalCandidateRules())})}p[key]=out;save()}return p[key]}
 function companionChoose(i){
  const ch=pendingRecruit(),owner=p;
  if(screen!=='dex'||!ch||recruitChapter!==ch||document.querySelector('dialog[open]'))return;
@@ -1370,7 +1370,16 @@ h+=panel('<h3>基礎能力・成長傾向：主人公 Lv.'+p.level+'</h3><p>毎�
 for(let c of roster()){let n=companionBuild(c.seed,p.level);h+=panel('<h3>基礎能力・成長傾向：'+esc(c.name)+' Lv.'+n.level+'</h3>'+growthType(n)+table(['能力','現在値','成長適性','配分確率','Lv毎の期待増加'],growthRows(n)))}
 
 const talent=v=>'<span style="color:'+(v>=90?'#21744a':v<30?'#a34b36':'inherit')+';font-weight:'+(v>=90?'bold':'normal')+'">'+v+'</span>';
-for(let tier of ['basic','advanced','rare'])for(let [defs,active,label] of [[learningAttributes,l.active,'属性'],[learningArts,l.arts,'術式']]){let rows=defs.filter(a=>a.tier===tier&&!a.retired&&Array.isArray(l.talents[a.id])).map(a=>[giftaleIcons.icon(a.id)+' '+esc(a.name),active.includes(a.id)?'○':'×',...l.talents[a.id].map(talent)]);h+=panel('<h3>'+({basic:'基本',advanced:'上位',rare:'希少'}[tier])+label+'</h3>'+table(['名称','適性','強度','空間','射程','効率'],rows))}
+if(l.talentRules===3){
+ const forms={melee:'近距離単点',ranged:'遠距離単点',aura:'周囲',emission:'放出',area:'範囲',placement:'設置'};
+ for(const a of learningAttributes.filter(a=>l.active.includes(a.id))){
+  const [,area,range,efficiency]=l.talents[a.id];
+  const rows=Object.entries(l.formTalents[a.id]).map(([key,t])=>[forms[key],talent(t.power),t.effect==null?'―':talent(t.effect)]);
+  h+=panel('<h3>'+giftaleIcons.icon(a.id)+' '+esc(a.name)+'属性の才能</h3>'+
+   table(['方式','威力','補助効果'],rows)+table(['射程','範囲展開','消費効率'],[[range,area,efficiency].map(talent)]));
+ }
+}
+for(let tier of ['basic','advanced','rare'])for(let [defs,active,label] of [[learningAttributes,l.active,'属性'],[learningArts,l.arts,'術式']]){if(l.talentRules===3&&defs===learningAttributes)continue;let rows=defs.filter(a=>a.tier===tier&&!a.retired&&Array.isArray(l.talents[a.id])).map(a=>[giftaleIcons.icon(a.id)+' '+esc(a.name),active.includes(a.id)?'○':'×',...l.talents[a.id].map(talent)]);h+=panel('<h3>'+({basic:'基本',advanced:'上位',rare:'希少'}[tier])+label+'</h3>'+table(['名称','適性','強度','空間','射程','効率'],rows))}
 h+=panel('<h3>属性・術式熟練度</h3>'+table(['名称','使用回数','倍率'],[...learningAttributes,...learningArts].filter(a=>!a.retired&&(l.active.includes(a.id)||l.arts.includes(a.id))).map(a=>{let u=p.uses[a.id]||0;return [giftaleIcons.icon(a.id)+' '+esc(a.name),u,(1+.5*u/(u+50)).toFixed(3)+'倍']})));
 h+=panel('<h3>個別魔法熟練度・構築予算</h3>'+table(['魔法','予算','使用回数','倍率'],l.spells.map(s=>{let u=p.spellUses[s.id]||0;return [esc(learnName(s)),s.budget,u,(1+.5*u/(u+50)).toFixed(3)+'倍']})));
 h+=panel('<h3>キャラクター生成テスト</h3>'+btn('再抽選','rerollGallery()')+avatarGallery());return h}
@@ -1758,18 +1767,23 @@ function renewalRecruitOpen(){
  if(!renewalFirstRecruit()){screen='home';render();return}
  giftaleRoadBook.guild();
 }
-function renewalCandidateCompatible(seed){
+function renewalCandidateCompatible(seed,rules=renewalCandidateRules()){
  const occupied=giftaleTeamCores();
- return learningCreate(seed).active.every(a=>!occupied.has(a));
+ return learningCreate(seed,false,3,rules).active.every(a=>!occupied.has(a));
 }
-function renewalCompanionSeed(i,out){
- const used=giftaleTeamCores(),prior=new Set(out.map(c=>learningCreate(c.seed).renewalPrimary));
+// Existing recruits keep the roll stored on their profile. New recruits in
+// older campaigns still use the same selection rules that campaign used.
+function renewalCandidateRules(){
+ return p.learning.talentRules===3?3:p.learning.balanceVersion===2?2:1;
+}
+function renewalCompanionSeed(i,out,rules=renewalCandidateRules()){
+ const used=giftaleTeamCores(),prior=new Set(out.map(c=>learningCreate(c.seed,false,3,c.talentRules??rules).renewalPrimary));
  const rnd=learningRandom((p.learning.seed^0x638c735d^Math.imul(i+1,0x9e3779b9)^Math.imul(roster().length+1,0x3c6ef372))>>>0);
  let fallback=null;
  for(let k=0;k<2048;k++){
-  const seed=Math.floor(rnd()*4294967296),c=learningCreate(seed,false,3,p.learning.balanceVersion===2?2:1);
+  const seed=Math.floor(rnd()*4294967296),c=learningCreate(seed,false,3,rules);
   if(c.active.some(a=>used.has(a)))continue;
-  if(prior.has(c.renewalPrimary)&&k<180)continue;
+  if(prior.has(c.renewalPrimary)&&(rules===3||k<180))continue;
   if(roster().length||giftaleOpeningEdge(c))return seed;
   fallback??=seed;
   if(k>=48)return fallback;

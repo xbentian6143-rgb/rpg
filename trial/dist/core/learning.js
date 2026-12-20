@@ -2,18 +2,79 @@
 function learningRandom(seed){let x=seed>>>0;return ()=>{x=(x+0x6D2B79F5)>>>0;let t=Math.imul(x^(x>>>15),1|x);t^=t+Math.imul(t^(t>>>7),61|t);return ((t^(t>>>14))>>>0)/4294967296}}
 const learningMean=a=>a.reduce((s,x)=>s+x,0)/a.length;
 function learningCreateLegacy(seed,legacyOpening=false,openingVersion=3){const r=learningRandom(seed),active=learningDrawAttributes(r),pool=learningLegacyArts.filter(a=>a.tier!=='basic'&&!giftalePromotedArts.includes(a.id)),arts=learningArts.filter(a=>a.tier==='basic'||giftalePromotedArts.includes(a.id)).map(a=>a.id);let q=r(),n=q<.7?3:q<.9?4:q<.97?5:q<.995?6:q<.9995?7:8;for(let i=0;i<n;i++){let a=learningPick(pool,x=>x.tier==='rare'?20:100,r);arts.push(a.id);pool.splice(pool.indexOf(a),1)}let talents;do{talents=Object.fromEntries([...learningAttributes,...learningArts].map(a=>[a.id,Array.from({length:4},()=>Math.floor(r()*101))]))}while([0,1,2,3].some(i=>!active.some(k=>learningAttributes.find(a=>a.id===k).tier!=='rare'&&talents[k][i]>=90))||['basic','advanced','rare'].some(t=>{let a=active.filter(k=>learningAttributes.find(x=>x.id===k).tier===t).flatMap(k=>talents[k]);return a.length&&learningMean(a)<45}));let state={version:1,magicRevision:2,seed:seed>>>0,active,arts,talents,processedLevel:1,discoveryIntro:1,spells:learningAttributes.filter(a=>a.tier==='basic').map((a,i)=>({id:'learn-1-'+i,core:a.id,level:1,form:'basic',shape:'point',budget:10,stats:{strength:0,efficiency:0,range:0,area:0,duration:0},target:'enemy'}))};let pool1=learningAttributes.filter(a=>active.includes(a.id)&&a.tier!=='basic'&&!['space','life'].includes(a.effect));if(!pool1.length)pool1=learningAttributes.filter(a=>a.tier==='basic');for(let i=0;i<100;i++){let a=learningPick(pool1,a=>1+learningMean(talents[a.id]),r),spell=learningCandidate(state,a,1,r,true);if(spell){spell.id='learn-1-5';state.spells.push(spell);break}}migratePromotedArts({learning:state});learningNormalizeArts(state);return renewalLimitAttributes(renewalInitialSpells(state,legacyOpening,openingVersion))}
+// V3 reuses the seeded pair of elements, then draws each element's talents
+// independently. Never infer a version from level, available forms or slot.
+function learningFormKey(spell){
+ return spell.form==='basic'?spell.reach:spell.form;
+}
+function learningSpellTalents(state,spell){
+ const shared=state.talents[spell.core];
+ if(state.talentRules!==3||spell.core.startsWith('@'))return shared;
+ const form=state.formTalents[spell.core][learningFormKey(spell)];
+ if(!form)throw Error('Unsupported elemental form: '+spell.core+'/'+learningFormKey(spell));
+ return [form.power,shared[1],shared[2],shared[3]];
+}
+function learningScalableEffect(a,form){
+ // Roots have a duration but no variable strength. A basic push/pull
+ // originates at the targeted cell, so it cannot move its only occupant.
+ if(['push','pull'].includes(a.effect))return !['melee','ranged'].includes(form);
+ return ['freeze','burn','heal','blind','poison','shield','resonance','gravity','time','life','pierce'].includes(a.effect);
+}
+function learningUtilityFloor(values,random){
+ const deficit=90-values.reduce((sum,v)=>sum+v,0);
+ if(deficit<=0)return values;
+ // Keep the gaps between utility talents to within one point of the draw.
+ // Rotate the residue so no one talent always gets the extra point.
+ const start=Math.floor(random()*3);
+ return values.map((v,i)=>v+Math.floor(deficit/3)+Number((i-start+3)%3<deficit%3));
+}
+function learningDrawFormTalents(a,random){
+ const roll=()=>Math.floor(random()*101),forms={},pool=[];
+ const keys=learningAllowedForms(a,1).flatMap(f=>f==='basic'?['melee','ranged']:[f]);
+ for(const key of keys){
+  const row=forms[key]={power:roll(),effect:learningScalableEffect(a,key)?roll():null};
+  pool.push([row,'power']);
+  if(row.effect!==null)pool.push([row,'effect']);
+ }
+ const utility=[roll(),roll(),roll()]; // area, range, efficiency
+ if(!pool.some(([row,k])=>row[k]>=90)){
+  const [row,k]=pool[Math.floor(random()*pool.length)];
+  row[k]=90+Math.floor(random()*5);
+ }
+ // The legacy 4-vector still feeds the core-selection weights. Combat and
+ // tuning use the actual form via learningSpellTalents, never this summary.
+ const mean=Math.round(learningMean(Object.values(forms).map(row=>row.power)));
+ return {forms,shared:[mean,...learningUtilityFloor(utility,random)]};
+}
+function learningAssignFormTalents(state){
+ state.formTalents={};
+ for(const id of state.active){
+  const def=learningAttributes.find(a=>a.id===id);
+  const {forms,shared}=learningDrawFormTalents(def,learningRandom(state.seed^renewalHash('v3:element:'+id)));
+  state.formTalents[id]=forms;
+  state.talents[id]=shared;
+ }
+ // The two free self-recovery techniques have no use for range or area.
+ for(const id of ['@heal','@mana']){
+  const t=state.talents[id];
+  if(Math.max(t[0],t[3])<50)t[t[0]>=t[3]?0:3]=50;
+ }
+}
 // The legacy roll remains the source of the fixed attribute identities.
 function learningCreate(seed,legacyOpening=false,openingVersion=3,talentRules=1){
  const state=learningCreateLegacy(seed,legacyOpening,openingVersion);
- if(talentRules!==2)return state;
+ if(talentRules!==2&&talentRules!==3)return state;
  const r=learningRandom(state.seed^0x841ac136),draw=()=>Math.floor(r()*101);
- state.talentRules=2;state.balanceVersion=2;
- for(const id of state.active){
-  while(learningMean(state.talents[id])<45)state.talents[id]=Array.from({length:4},draw);
- }
- if(!state.active.some(id=>state.talents[id].some(v=>v>=90))){
-  const id=state.active[Math.floor(r()*state.active.length)],t=state.talents[id],i=t.indexOf(Math.max(...t));
-  t[i]=90+Math.floor(r()*11);
+ state.talentRules=talentRules;state.balanceVersion=2;
+ if(talentRules===3)learningAssignFormTalents(state);
+ else{
+  for(const id of state.active){
+   while(learningMean(state.talents[id])<45)state.talents[id]=Array.from({length:4},draw);
+  }
+  if(!state.active.some(id=>state.talents[id].some(v=>v>=90))){
+   const id=state.active[Math.floor(r()*state.active.length)],t=state.talents[id],i=t.indexOf(Math.max(...t));
+   t[i]=90+Math.floor(r()*11);
+  }
  }
  // Keep the old number of eligible techniques and the rare-technique penalty,
  // but prefer the talents that a technique can actually use.
@@ -41,7 +102,7 @@ function learningArtAptitude(state,a){
 }
 function learningAllowedForms(a,level){if(a.effect==='dash')return ['area','aura'];if(a.target==='self'||a.tier==='basic'&&a.target==='enemy')return ['basic'];let f=['basic'];{if(!['gravity','life','cure','supply','regen','manaregen'].includes(a.effect))f.push('emission');f.push('area')}f.push('aura');if(['field','burn','gravity','life','regen','wall'].includes(a.effect))f.push('placement');return f}
 const learningShape={basic:['point'],emission:['line','fan'],area:['cross','square','diamond','ring'],aura:['cross','square','diamond'],placement:['point','cross','square']};
-function learningCandidate(state,a,level,r,initial=false){let t=state.talents[a.id],form=learningPick(learningAllowedForms(a,level).filter(f=>!initial||!learningAttributes.includes(a)||f!=='basic'||learningAllowedForms(a,level).length===1),f=>learningSupport(a)?(f==='basic'?15:45+t[1]+(f==='emission'?t[2]:0)):(f==='basic'?70:30+t[1]+(f==='emission'?t[2]:0)),r),shape=learningPick(learningShape[form],()=>1,r),budget=learningBudget(level,r),cost=(a.tier==='basic'?3:a.tier==='advanced'?5:7)+learningFormCost(a,form);if(cost>budget)return null;const reach=state.talentRules===2&&learningAttributes.includes(a)&&form==='basic'?(r()<.5?'melee':'ranged'):undefined;let stats={strength:0,efficiency:0,range:0,area:0,duration:0},remaining=budget-cost;let fields=['seal','root','block','clean','dash'].includes(a.effect)&&a.id.startsWith('@')?['efficiency']:['strength','efficiency'];if(a.target!=='self'&&form!=='aura'&&form!=='emission'&&reach!=='melee')fields.push('range');if(form!=='basic')fields.push('area');if(['field','burn','gravity','freeze','pierce','regen','manaregen','root','blind','poison','guard','boost','weak','shield','wall','slow','break','mpbuff','teamguard','teamboost','evade','movebuff','rangebuff','effectbuff','block','seal','erode','reflect','nullify'].includes(a.effect))fields.push('duration');let caps={strength:8,efficiency:8,range:5,area:4,duration:a.id.startsWith('@')&&['reflect','seal'].includes(a.effect)?1:a.id.startsWith('@')&&['blind','boost','guard','weak','break','evade','nullify'].includes(a.effect)?2:5},weights={strength:t[0],efficiency:t[3],range:t[2],area:t[1]+(learningSupport(a)?45:0),duration:50};while(remaining>0){let options=fields.filter(k=>stats[k]<caps[k]);if(!options.length)break;let k=learningPick(options,k=>25+weights[k],r);stats[k]++;remaining--}return {core:a.id,level,form,shape,budget,stats,target:a.target||'enemy',...(reach?{reach}:{}),...(!fields.includes('strength')?{fixedStrength:true}:{})}}
+function learningCandidate(state,a,level,r,initial=false){let t=state.talents[a.id],form=learningPick(learningAllowedForms(a,level).filter(f=>!initial||!learningAttributes.includes(a)||f!=='basic'||learningAllowedForms(a,level).length===1),f=>learningSupport(a)?(f==='basic'?15:45+t[1]+(f==='emission'?t[2]:0)):(f==='basic'?70:30+t[1]+(f==='emission'?t[2]:0)),r),shape=learningPick(learningShape[form],()=>1,r),budget=learningBudget(level,r),cost=(a.tier==='basic'?3:a.tier==='advanced'?5:7)+learningFormCost(a,form);if(cost>budget)return null;const reach=state.talentRules>=2&&learningAttributes.includes(a)&&form==='basic'?(r()<.5?'melee':'ranged'):undefined;let stats={strength:0,efficiency:0,range:0,area:0,duration:0},remaining=budget-cost;let fields=['seal','root','block','clean','dash'].includes(a.effect)&&a.id.startsWith('@')?['efficiency']:['strength','efficiency'];if(a.target!=='self'&&form!=='aura'&&form!=='emission'&&reach!=='melee')fields.push('range');if(form!=='basic')fields.push('area');if(['field','burn','gravity','freeze','pierce','regen','manaregen','root','blind','poison','guard','boost','weak','shield','wall','slow','break','mpbuff','teamguard','teamboost','evade','movebuff','rangebuff','effectbuff','block','seal','erode','reflect','nullify'].includes(a.effect))fields.push('duration');let caps={strength:8,efficiency:8,range:5,area:4,duration:a.id.startsWith('@')&&['reflect','seal'].includes(a.effect)?1:a.id.startsWith('@')&&['blind','boost','guard','weak','break','evade','nullify'].includes(a.effect)?2:5},weights={strength:t[0],efficiency:t[3],range:t[2],area:t[1]+(learningSupport(a)?45:0),duration:50};while(remaining>0){let options=fields.filter(k=>stats[k]<caps[k]);if(!options.length)break;let k=learningPick(options,k=>25+weights[k],r);stats[k]++;remaining--}return {core:a.id,level,form,shape,budget,stats,target:a.target||'enemy',...(reach?{reach}:{}),...(!fields.includes('strength')?{fixedStrength:true}:{})}}
 function learningDominated(s,old){return old.core===s.core&&old.form===s.form&&old.shape===s.shape&&(!s.reach||old.reach===s.reach)&&Object.keys(s.stats).every(k=>old.stats[k]>=s.stats[k])}
 function learningAdvance(state,toLevel){
  if(!Number.isInteger(toLevel)||toLevel<state.processedLevel)throw Error('invalid level');

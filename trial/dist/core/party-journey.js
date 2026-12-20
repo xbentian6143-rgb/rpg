@@ -109,7 +109,7 @@ function giftaleAllyVariation(){
  // alternative with the same budget rules even for low MP aptitude.
  if(!best){
   const form=known[0].form==='basic'?'aura':'basic';
-  best={core:core.id,level:p.level,form,shape:form==='basic'?'point':'cross',target:'enemy',...(state.talentRules===2&&form==='basic'?{reach:'ranged'}:{}),
+  best={core:core.id,level:p.level,form,shape:form==='basic'?'point':'cross',target:'enemy',...(state.talentRules>=2&&form==='basic'?{reach:'ranged'}:{}),
    budget:(core.tier==='rare'?7:5)+10,
    stats:{strength:2,efficiency:6,range:form==='basic'?2:0,area:0,duration:0}};
  }

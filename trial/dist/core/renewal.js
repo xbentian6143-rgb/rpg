@@ -9,12 +9,12 @@ function renewalInitialSpells(state,legacyOpening=false,openingVersion=3){
  const original=state.spells.find(s=>s.level===1&&!s.core.startsWith('@')&&learningAttributes.find(a=>a.id===s.core)?.tier!=='basic');
  const pool=learningAttributes.filter(a=>state.active.includes(a.id)&&a.tier!=='basic'&&a.id!=='space');
  const fallback=legacyOpening?learningAttributes.filter(a=>state.active.includes(a.id)&&a.tier==='basic'):learningAttributes.filter(a=>a.tier==='advanced'&&learningMean(state.talents[a.id])>=45);
- const a=state.talentRules===2&&state.renewalPrimary?learningAttributes.find(a=>a.id===state.renewalPrimary):openingVersion===3
+ const a=state.talentRules>=2&&state.renewalPrimary?learningAttributes.find(a=>a.id===state.renewalPrimary):openingVersion===3
   ?learningPick(learningAttributes.filter(a=>a.tier==='basic'),a=>1+learningMean(state.talents[a.id]),r)
   :pool.find(a=>a.id===original?.core)||learningPick(pool.length?pool:fallback.length?fallback:learningAttributes.filter(a=>a.tier==='advanced'),a=>1+learningMean(state.talents[a.id]),r);
  if(openingVersion===3)state.renewalOpeningVersion=3;
- const talent=state.talents[a.id],baseCost=a.tier==='basic'?3:a.tier==='advanced'?5:7;
- const mk=(form,shape,stats,budget)=>({core:a.id,level:1,form,shape,budget,stats:{strength:0,efficiency:0,range:0,area:0,duration:0,...stats},target:'enemy',...(state.talentRules===2&&form==='basic'?{reach:'ranged'}:{})});
+ const talent=state.talentRules===3?learningSpellTalents(state,{core:a.id,form:'basic',reach:'ranged'}):state.talents[a.id],baseCost=a.tier==='basic'?3:a.tier==='advanced'?5:7;
+ const mk=(form,shape,stats,budget)=>({core:a.id,level:1,form,shape,budget,stats:{strength:0,efficiency:0,range:0,area:0,duration:0,...stats},target:'enemy',...(state.talentRules>=2&&form==='basic'?{reach:'ranged'}:{})});
  // Fixed construction budget, with talent-dependent distribution and a minimum usable reach/damage/MP envelope.
  const budget=12, choices=[]; 
  for(let strength=0;strength<=8;strength++)for(let efficiency=0;efficiency<=8;efficiency++)for(let range=0;range<=5;range++){
@@ -79,7 +79,7 @@ function renewalAwakeningSpell(state,a,level,r){
  const base=a.tier==='advanced'?5:7,choices=[];
  for(let budget=12;!choices.length&&budget<=18;budget++)for(let strength=0;strength<=8;strength++)for(let range=0;range<=5;range++){
   const efficiency=budget-base-strength-range;if(efficiency<0||efficiency>8)continue;
-  const s={core:a.id,level,form:'basic',shape:'point',budget,stats:{strength,efficiency,range,area:0,duration:0},target:'enemy',...(state.talentRules===2?{reach:'ranged'}:{})},v=learningAcquisitionPerformance(state,s);
+  const s={core:a.id,level,form:'basic',shape:'point',budget,stats:{strength,efficiency,range,area:0,duration:0},target:'enemy',...(state.talentRules>=2?{reach:'ranged'}:{})},v=learningAcquisitionPerformance(state,s);
   if(v.damage>=25&&v.range>=2&&v.mp<=40)choices.push(s);
  }
  if(choices.length)return learningPick(choices,()=>1,r);
@@ -157,7 +157,7 @@ function renewalUpgradeCharacter(ch){
 function renewalPatchKey(spell,patch={}){const s=learningTunePreview(spell,patch);return JSON.stringify([s.shape,...Object.keys(spell.stats).map(k=>s.stats[k])])}
 function renewalPerformanceKey(v){return JSON.stringify([v.damage,v.mp,v.hpCost,v.range,v.tiles,v.duration,Math.round(v.strength*1000),v.special])}
 function renewalOptions(state,spell){
- const fields=learningTuneFields(spell),base=learningPerformance(state,spell),t=state.talents[spell.core],r=learningRandom((state.seed^renewalHash(spell.id)^0x42c145f9)>>>0),seen=new Set([renewalPerformanceKey(base)]),all=[];
+ const fields=learningTuneFields(spell),base=learningPerformance(state,spell),t=state.talentRules===3?learningSpellTalents(state,spell):state.talents[spell.core],r=learningRandom((state.seed^renewalHash(spell.id)^0x42c145f9)>>>0),seen=new Set([renewalPerformanceKey(base)]),all=[];
  const vector=v=>[v.damage,-v.mp,-v.hpCost,v.range,v.tiles,v.duration,v.strength];
  // Enumerate paired transfers, always from base (never stack), reject invisible or strictly-better/worse outcomes.
  for(const up of fields)for(const down of fields)if(up!==down)for(let n=1;n<=Math.max(1,Math.min(4,Math.floor(spell.budget*.3)));n++){

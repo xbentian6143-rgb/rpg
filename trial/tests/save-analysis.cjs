@@ -41,7 +41,78 @@ assert.equal(JSON.stringify(loaded),before,'do not mutate input');
 assert.equal(analysisRead(storage,'normal'),null);
 assert.equal(reads.join(','),'giftale-map-save-v1,giftale-journey-save-v7');
 assert(!JSON.stringify(report).includes('activeCharacterId'));
+assert(!JSON.stringify(report).includes('utilityMean'),'legacy format is unchanged');
+assert.equal(analysisSlots.talents.key,'giftale-talents-save-v1');
+assert.equal(analysisSlots.talents.url,'./?save=talents');
+assert.equal(analysisRead(storage,'talents'),null);
+assert.equal(reads.at(-1),'giftale-talents-save-v1');
+const sample=analysisTalents({
+ talentRules:3,active:['fire'],arts:['@heal'],spells:[{core:'fire'},{core:'@heal'}],
+ talents:{fire:[50,0,30,61],water:[60,61,62,63],'@heal':[10,20,30,40]},
+ formTalents:{fire:{melee:{power:100,effect:null},ranged:{power:0,effect:92}},water:{aura:{power:99,effect:1}}}
+});
+const fire=sample.attributes.find(x=>x.id==='fire');
+assert.equal(fire.utilityMean,30.33);
+assert.equal(fire.strength,null);
+assert.equal(fire.mean,null);
+assert.deepEqual(fire.forms,{melee:{power:100,effect:null},ranged:{power:0,effect:92}});
+assert.deepEqual(sample.attributes.find(x=>x.id==='water').forms,{});
+assert.equal(sample.attributes.find(x=>x.id==='water').utilityMean,null);
+assert.equal(sample.arts.find(x=>x.id==='@heal').mean,25);
 `,ctx);
 assert(!load('ui/save-analysis').match(/localStorage\s*\.\s*(setItem|removeItem|clear)/));
 assert(!load('core/save-analysis').match(/\.(setItem|removeItem|clear)\(/));
-console.log('read-only analysis: 3 party members, current spellbooks, recorded usage, all talent values, future arts, no storage writes');
+assert(html.includes('value="talents"'));
+vm.runInContext(`
+const newHero=JSON.parse(JSON.stringify(hero));
+newHero.learning=learningCreate(659,false,3,3);
+const lv1=analysisReport({learning:newHero.learning,level:1},'talents').members[0];
+assert.deepEqual(lv1.attributes.map(a=>a.id),[newHero.learning.renewalPrimary]);
+assert(!lv1.cores.some(x=>x.id===newHero.learning.renewalSecondary));
+assert.equal(lv1.talents.attributes.find(a=>a.id===newHero.learning.renewalSecondary).status,'inactive');
+learningAdvance(newHero.learning,newHero.level);
+for(const c of [newHero.companion,...newHero.extraCompanions])c.talentRules=3;
+const original=JSON.stringify(newHero),v3=analysisReport(newHero,'talents');
+assert.equal(newHero.learning.talentRules,3);
+assert.equal(JSON.stringify(newHero),original,'new rules must leave source unchanged');
+assert.deepEqual(v3.members.map(m=>m.attributes.length),[2,1,2]);
+assert(v3.notes.some(line=>line.includes('utilityMean')));
+for(const [i,m] of v3.members.entries()){
+ assert(!m.buildError);
+ const state=i===0?newHero.learning:analysisCompanion(i===1?newHero.companion:newHero.extraCompanions[i-2],newHero).learning;
+ for(const a of m.talents.attributes){
+  if(a.status==='inactive'){assert.deepEqual(a.forms,{});continue}
+  assert.equal(a.strength,null);
+  assert.equal(a.mean,null);
+  assert.deepEqual([a.area,a.range,a.efficiency],state.talents[a.id].slice(1));
+  assert(a.utilityMean>=30);
+  assert.deepEqual(a.forms,state.formTalents[a.id]);
+  assert(a.forms.melee&&a.forms.ranged);
+ }
+ assert(m.talents.arts.some(a=>a.status==='eligible'));
+}
+const newRaw=JSON.stringify({schemaVersion:1,activeCharacterId:'h',characters:{h:{progress:newHero}}});
+`,ctx);
+// The actual script must select the independent slot, then switch back to a
+// legacy adventure without retaining its predecessor's values or doing writes.
+const node=()=>({children:[],append(c){this.children.push(c)},classList:{add(){}},replaceChildren(){this.children=[]},addEventListener(k,fn){this[k]=fn}});
+const nodes=Object.fromEntries([...html.matchAll(/\bid="([^"]+)"/g)].map(m=>[m[1],node()]));
+const getText=x=>[x.textContent,...x.children.map(getText)].join(' ');
+const access=[];
+Object.assign(ctx,{URLSearchParams,document:{getElementById:id=>nodes[id],createElement:node},location:{search:'?save=talents'},
+ localStorage:{getItem(k){access.push(k);return vm.runInContext(k==='giftale-talents-save-v1'?'newRaw':'raw',ctx)}}});
+vm.runInContext(load('ui/save-analysis'),ctx);
+assert.equal(nodes.slot.value,'talents');
+assert.equal(nodes.back.href,'./?save=talents');
+assert.equal(JSON.parse(nodes.export.value).slot,'talents');
+assert.match(getText(nodes.members),/全方式共通の3項目/);
+assert.match(getText(nodes.members),/近距離単点/);
+assert.match(getText(nodes.members),/遠距離単点/);
+assert.match(getText(nodes.members),/補助効果/);
+nodes.slot.value='map';
+nodes.slot.change();
+assert.equal(nodes.back.href,'./?save=map');
+assert.doesNotMatch(getText(nodes.members),/全方式共通の3項目/);
+assert.match(getText(nodes.members),/全方式で属性ごとの強度が共通/);
+assert.deepEqual(access,['giftale-talents-save-v1','giftale-map-save-v1']);
+console.log('read-only analysis: hero + 2 allies, old and per-form talents, hidden second, independent slot selection, spellbooks and future arts');
