@@ -2,7 +2,7 @@
 const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
 const load=name=>fs.readFileSync('dist/'+name+'.js','utf8');
 const runtime=vm.createContext({assert});
-for(const name of ['core/spell-icons','data/learning-catalog','core/learning','core/learning-tuning','core/learning-performance','core/renewal','core/presentation','core/spell-ui']){
+for(const name of ['core/spell-icons','data/learning-catalog','core/learning','core/learning-tuning','core/learning-performance','core/renewal','core/presentation','core/learning-effects','core/spell-ui']){
  vm.runInContext(load(name),runtime);
 }
 const game=load('game').split('\n');
@@ -41,7 +41,8 @@ for(const wave of [giftaleIcons.icon('sound'),giftaleIcons.icon('sound'),giftale
 }
 const tested=new Set();
 let active;
-const battleChar=()=>p,b={},learningBattlePreview=()=>active;
+const battleChar=()=>p,b={hp:70,pos:{x:2,y:1}},combatActor=()=>'自分',learningBattlePreview=()=>active;
+p.hp=160;
 for(let seed=0;seed<1700&&tested.size<42;seed++){
  const ch={hp:103,mp:103,power:119,learning:learningCreate(seed),name:'リゼ'};
  learningAdvance(ch.learning,70);
@@ -62,12 +63,20 @@ for(let seed=0;seed<1700&&tested.size<42;seed++){
   const card=giftaleCardFace(s,c,ch,learnName(s,ch.learning));
   assert.match(card,/gt-chip/);assert.match(card,/gt-glyph/);
   assert.doesNotMatch(card,/NaN|undefined|MP 0|レンジブースト|レジストブレイク|ヘイスト|スロウ/);
-  active={s,c};
+  active={s,c,cells:[{x:2,y:2}]};
   const caption=giftaleAimCaption({...s,name:learnName(s,ch.learning)});
   assert.doesNotMatch(caption,/class="gt-effect"/);
   if(c.core==='crystal'){
-   assert.doesNotMatch(caption,/障壁|軽減|gt-aim-detail/);
-   assert.ok(card.includes('味方に障壁<wbr>('+c.duration+'ターン)'));
+   assert.match(caption,/障壁の付与なし/);
+   b.party=[{pos:{x:0,y:0},hp:75,name:'自分',character:p},{pos:{x:2,y:2},hp:15,name:'ジゼル',character:{hp:240}}];
+   b.actor=0;
+   active.cells.push(b.pos);
+   const yes=giftaleAimCaption({...s,name:learnName(s,ch.learning)});
+   assert(yes.includes('障壁 '+c.duration+'ターン'));
+   assert(yes.includes('自分</b>')&&yes.includes('ジゼル</b>'));
+   assert(!yes.includes('最大'));
+   delete b.party;
+   assert.ok(card.includes('範囲内の味方に障壁<wbr>('+c.duration+'ターン)'));
   }else assert.doesNotMatch(card,/gt-ward-note/);
   tested.add(s.core);
  }

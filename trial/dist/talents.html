@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#101a2a">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>方式別の才能・100人の抽選結果｜Giftale 開発用</title>
+<style>
+:root{color-scheme:dark;--ink:#fff6df;--pale:#bdcce0;--gold:#f4d092;--rule:#40526c;--deep:#101a2a;--panel:#18263b}
+*{box-sizing:border-box}
+body{margin:0;background:var(--deep);color:var(--ink);font:15px/1.6 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+main{margin:auto;max-width:940px;padding:0 16px calc(30px + env(safe-area-inset-bottom))}
+header{display:flex;justify-content:space-between;align-items:center;padding:18px 0 10px;border-bottom:1px solid #76613f;color:var(--gold)}
+header b{font:25px Georgia,serif;letter-spacing:.05em}
+header span{display:flex;align-items:center;gap:6px;font-size:12px}
+h1,h2,h3,p{margin:0}
+h1,h2{font-family:serif;letter-spacing:.04em}
+h1{font-size:clamp(21px,5vw,28px);margin-top:15px}
+p,small{font-size:13px;color:var(--pale)}
+#summary{display:grid;grid-template-columns:repeat(3,1fr);margin:14px 0 8px;padding:10px 0;background:#1c2c44;border-block:1px solid var(--rule);text-align:center}
+#summary div+div{border-left:1px solid var(--rule)}
+#summary span{display:block;color:var(--pale);font-size:clamp(12px,3vw,14px)}
+#summary strong{font:600 24px/1.4 Georgia,serif;color:var(--gold)}
+#summary small{margin-left:3px}
+.picker{position:sticky;z-index:1;top:0;background:var(--deep);padding:14px 0 10px;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px}
+button,select{min-height:46px;font:600 16px system-ui,sans-serif;color:var(--ink);border:1px solid #907b56;border-radius:7px;padding:0 12px;background:#1c2d46;cursor:pointer}
+select{width:100%;text-align:center;text-align-last:center}
+button{background:#efd29e;color:#192435}
+button:disabled,select:disabled{opacity:.6}
+button:hover,select:hover{border-color:#ffe3ad}
+:focus-visible{outline:2px solid #92cfff;outline-offset:3px}
+.guide{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12px;color:var(--pale);margin-bottom:10px}
+.guide b,.high{color:var(--gold)}
+#pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:start}
+article{border:1px solid var(--rule);background:var(--panel);border-radius:10px;overflow:hidden}
+h2{font-size:21px;display:flex;align-items:center;gap:10px;padding:12px 14px;background:linear-gradient(95deg,color-mix(in srgb,var(--tone) 14%,#15243b),#15243b);border-left:3px solid var(--tone)}
+h2 svg{width:34px;height:34px}
+h2 small{font:13px system-ui,sans-serif;letter-spacing:0;margin-left:auto}
+.content{padding:8px 14px 16px}
+table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:14px}
+th,td{padding:6px 0;text-align:right;border-bottom:1px solid #30435c}
+thead th{font-size:12px;color:var(--pale);font-weight:500}
+th:first-child{text-align:left;width:33%;font-weight:500}
+td+td{padding-left:12px}
+td span{display:flex;align-items:center;gap:6px;justify-content:end;font-weight:600}
+.track{flex:1;background:#0c1829;height:5px;min-width:12px}
+.track i{display:block;background:var(--tone);height:100%}
+.high .track i{background:var(--gold)}
+td b{min-width:28px;font-size:15px}
+.none{color:#8093aa}
+h3{display:flex;justify-content:space-between;align-items:center;color:var(--pale);font-size:13px;font-weight:600;margin:14px 0 7px}
+h3 strong{color:#c0e6d5}
+h3 strong.low,#warning{color:#ffb095}
+.common{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;text-align:center}
+.common div{background:#101e31;border-radius:6px;padding:6px 0}
+.common small,.common b{display:block}
+.common b{font-size:18px}
+.spell{display:flex;justify-content:space-between;align-items:baseline;gap:4px 8px;flex-wrap:wrap;font-size:14px;padding-block:2px}
+.spell small{font-size:12px}
+footer{margin-top:14px}
+nav{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:8px}
+a{display:inline-flex;align-items:center;min-height:44px;color:var(--gold);text-underline-offset:4px}
+@media(max-width:700px){#pair{grid-template-columns:1fr}}
+@media(max-width:365px){main{padding-inline:10px}.content{padding-inline:10px}.picker{gap:5px}button,select{padding-inline:6px}#summary strong{font-size:21px}td+td{padding-left:6px}}
+</style>
+</head>
+<body>
+<main>
+<header><b>Giftale</b><span id="badge">開発用・抽選テスト</span></header>
+<h1>100人の魔法使いの才能</h1>
+<p>主人公100人分を同じ条件で抽選し、1人ずつ2属性の才能を比較できます。セーブの読み書きはありません。</p>
+<div id="summary">
+ <div><span>最低保証を達成</span><strong id="passed">…</strong><small>/ 200</small></div>
+ <div><span>共通平均の最低</span><strong id="lowest">…</strong></div>
+ <div><span>才能100の属性</span><strong id="perfect">…</strong><small>属性</small></div>
+</div>
+<p>属性ごとに、威力か補助効果に90以上が1つ以上あり、共通3項目の平均が30以上なら達成です。</p>
+<p id="warning" role="status">抽選中…</p>
+<div class="picker">
+ <button type="button" id="prev" aria-label="前の人" disabled>‹ 前</button>
+ <select id="pick" aria-label="抽選した主人公" disabled></select>
+ <button type="button" id="next" aria-label="次の人" disabled>次 ›</button>
+</div>
+<div class="guide"><b>金色は90以上</b><span>★ は才能100あり</span><span>― は個別抽選なし</span></div>
+<div id="pair" aria-live="polite"></div>
+<footer>
+<p>初期魔法の威力は魔力100、使用回数0での基準値です。共通のヒールとマナチャージは省略しています。</p>
+<p>サンプルの番号は固定です。新規試遊では別の主人公が生まれます。</p>
+<nav><a href="./?save=talents">新しい才能で試遊する</a><a href="./analysis.html?save=talents">試遊セーブの才能を見る</a></nav>
+</footer>
+</main>
+<script src="data/learning-catalog.js?v=form-talents-1"></script>
+<script src="core/learning.js?v=battle-labels-1"></script>
+<script src="core/learning-tuning.js?v=form-talents-1"></script>
+<script src="core/learning-performance.js?v=form-talents-1"></script>
+<script src="core/renewal.js?v=form-talents-1"></script>
+<script src="core/analysis-spell-names.js?v=form-talents-1"></script>
+<script src="core/spell-icons.js?v=form-talents-1"></script>
+<script>
+'use strict';
+(()=>{
+ const el=id=>document.getElementById(id);
+ const picker=el('pick'),samples=[];
+ const formNames={melee:'近距離単点',ranged:'遠距離単点',aura:'周囲',emission:'放出',area:'範囲',placement:'設置'};
+ const tiers={basic:'基本',advanced:'上位',rare:'希少'};
+ const effects={freeze:'凍結',burn:'火傷',heal:'回復',blind:'暗闇',poison:'毒',resonance:'共鳴',gravity:'割合攻撃',time:'再行動',life:'回復',pierce:'耐性貫通',push:'押し出し',pull:'引き寄せ',shield:'障壁'};
+ const shared=['射程','範囲展開','消費効率'];
+ const high=value=>value>=90?'high':'';
+ const meanText=n=>Number(n.toFixed(1)).toString();
+ function sample(seed){
+  const state=learningCreate(seed,false,3,3);
+  learningAdvance(state,2);
+  const attributes=state.active.map(id=>{
+   const core=learningAttributes.find(a=>a.id===id);
+   const forms=state.formTalents[id];
+   const values=Object.values(forms).flatMap(f=>[f.power,f.effect]).filter(Number.isFinite);
+   const [,area,range,efficiency]=state.talents[id],common=[range,area,efficiency];
+   const sum=range+area+efficiency;
+   const passed=values.some(v=>v>=90)&&sum>=90;
+   const perfect=common.includes(100)||values.includes(100);
+   const spells=state.spells.filter(s=>s.core===id).map(s=>{
+    const v=learningPerformance(state,s);
+    return {name:learnName(s,state),form:formNames[learningFormKey(s)],damage:v.damage,mp:v.mp};
+   });
+   return {core,forms,common,passed,perfect,average:sum/3,spells};
+  });
+  return attributes;
+ }
+ function meter(n){
+  return Number.isFinite(n)?'<td><span class="'+high(n)+'"><i class="track"><i style="width:'+n+'%"></i></i><b>'+n+'</b></span></td>':'<td class="none">―</td>';
+ }
+ function card({core,forms,common,average,spells}){
+  const effect=Object.values(forms).some(f=>Number.isFinite(f.effect))?effects[core.effect]:'';
+  const rows=Object.entries(formNames).filter(([key])=>forms[key]).map(([key,label])=>
+    '<tr><th scope="row">'+label+'</th>'+meter(forms[key].power)+meter(forms[key].effect)+'</tr>').join('');
+  return '<article style="--tone:'+giftaleIcons.color(core.id)+'"><h2>'+giftaleIcons.icon(core.id)+core.name+'属性<small>'+tiers[core.tier]+'属性</small></h2>'+
+   '<div class="content"><table aria-label="'+core.name+'の方式別の才能"><thead><tr><th scope="col">方式</th><th scope="col">威力</th><th scope="col">'+(effect||'補助効果')+'</th></tr></thead><tbody>'+rows+'</tbody></table>'+
+   '<h3>属性共通<strong class="'+(average<30?'low':'')+'">平均 '+meanText(average)+'</strong></h3>'+
+   '<div class="common">'+common.map((n,i)=>'<div><small>'+shared[i]+'</small><b class="'+high(n)+'">'+n+'</b></div>').join('')+'</div>'+
+   '<h3>Lv2までの攻撃魔法</h3>'+spells.map(s=>'<div class="spell"><span>'+s.name+'</span><small>'+s.form+' ・ 威力'+s.damage+' / MP'+s.mp+'</small></div>').join('')+'</div></article>';
+ }
+ function show(index){
+  picker.value=String(index);
+  el('pair').innerHTML=samples[index].map(card).join('');
+ }
+ function draw(){
+  try{
+   const stop=Math.min(100,samples.length+5);
+   while(samples.length<stop){
+    const seed=samples.length,attributes=sample(seed);
+    samples.push(attributes);
+    const label='No. '+String(seed+1).padStart(3,'0')+'　'+attributes.map(x=>x.core.name).join('・')+(attributes.some(x=>x.perfect)?' ★':'');
+    picker.add(new Option(label,String(seed)));
+   }
+   if(stop===5)show(0);
+   if(stop<100){
+    el('warning').textContent='抽選中… '+stop+' / 100人';
+    setTimeout(draw,0);
+    return;
+   }
+   const all=samples.flat();
+   const failures=samples.flatMap((pair,i)=>pair.some(x=>!x.passed)?[i+1]:[]);
+   el('passed').textContent=all.filter(x=>x.passed).length;
+   el('lowest').textContent=meanText(Math.min(...all.map(x=>x.average)));
+   el('perfect').textContent=all.filter(x=>x.perfect).length;
+   el('warning').textContent=failures.length?'最低保証を満たさない人　No. '+failures.join('、'):'';
+   for(const id of ['prev','next','pick'])el(id).disabled=false;
+  }catch{el('warning').textContent='抽選結果を表示できません。ページを再読み込みしてください。'}
+ }
+ el('badge').innerHTML=giftaleIcons.icon('crystal')+'開発用・抽選テスト';
+ el('prev').onclick=()=>show((Number(picker.value)+99)%100);
+ el('next').onclick=()=>show((Number(picker.value)+1)%100);
+ picker.onchange=()=>show(Number(picker.value));
+ draw();
+})();
+</script>
+</body></html>

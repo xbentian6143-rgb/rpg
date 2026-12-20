@@ -42,7 +42,7 @@ edit('index.html',[
  ["connect-src 'none'","connect-src 'self' "+url],
  [/<title>.*?<\/title>/,'<title>Giftale｜新版 開発テスト</title>'],
  [/<script src="game\.js\?[^"]+">/,'<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js" crossorigin="anonymous"></script><script>window.v2GoogleEnabled=location.origin==='+JSON.stringify(googleOrigin)+'</script><script id="giftale-game-script" src="game.js?v=v2-dev-1">'],
- ['giftaleMapSlot?"門の向こうへ":"新序章 v8"','"新版テスト"'],
+ ['(typeof giftaleTalentSlot!=="undefined"&&giftaleTalentSlot)?"新しい才能・別セーブ":giftaleMapSlot?"門の向こうへ":"新序章 v8"','"新版テスト"'],
  ['</head>','<style>.v2-beta{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:0 12px;margin:4px auto}.v2-beta a,.giftale-title .v2-beta a{display:inline-flex;align-items:center;min-height:44px;padding:3px;color:#f9d580;font-size:14px;text-underline-offset:4px;text-decoration:underline}.giftale-title .v2-notice{font-size:14px;line-height:1.55;margin-top:6px;color:#f9eed9;text-align:center}.giftale-title .v2-notice a{color:#ffdb92;display:inline-block;padding:8px}.pioneer-page p{line-height:1.7}.pioneer-page button{min-height:44px}.pioneer-page .pioneer-task{margin-block:8px}.pioneer-page .pioneer-task strong{overflow-wrap:anywhere}.giftale-title .v2-google{font-size:16px;min-height:46px;width:min(100%,320px)}.giftale-beta-consent p{line-height:1.7;text-align:left}#giftale-sync-status{font-size:12px}</style></head>']
 ]);
 edit('storage/account.js',[

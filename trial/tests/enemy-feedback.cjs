@@ -59,7 +59,16 @@ play();assert(enemyCards().includes('あと1行動'));assert(notice().includes('
 b.pos={x:0,y:0};play();assert(!enemyCards().includes('大技まで'));assert(notice().includes('対象なし'));
 setup('星喰いの魔竜',true);e.warning=b.party.map(m=>({...m.pos}));e.warningDelay=1;
 b.party[1].mp=3;b.party[1].effects.shield={n:1,q:.2};b.party[2].mp=0;
+assert(partyPanel().includes('障壁 1ターン'));
+assert(!partyPanel().includes('最大15'));
 play();
+assert(notice().includes('ジゼル 15軽減'));
+assert(notice().includes('障壁消費'));
+assert(!partyPanel().includes('障壁 1ターン'));
+const shieldFx={shields:[{name:'<本人>',amount:45,turns:2},{name:'仲間',amount:18,turns:2}]};
+assert.match(enemyFeedback.notice({fx:shieldFx}),/障壁付与 2ターン.*&lt;本人>.*仲間/);
+assert(!enemyFeedback.notice({fx:shieldFx}).includes('最大'));
+assert.equal(enemyFeedback.notice({fx:{shields:[]}}),'');
 assert.deepEqual(b.fx.impacts.map(h=>h.mpLost||0),[10,3,0]);
 assert(notice().includes('2人 合計 MP−13'));assert(tile().includes('MP−10'));
 assert(battleCellFx(4,4).includes('MP−3'));assert(battleCellFx(4,4).includes('gt-blocked'));

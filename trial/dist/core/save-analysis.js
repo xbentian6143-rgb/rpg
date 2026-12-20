@@ -1,5 +1,5 @@
 // Independent, read-only report. Never load game.js or account.js.
-const analysisSlots={map:{key:'giftale-map-save-v1',label:'門の向こうへ',url:'./?save=map'},normal:{key:'giftale-journey-save-v7',label:'新序章',url:'./'},previous:{key:'giftale-renewal-save-v1',label:'以前の冒険',url:'./?save=previous'}};
+const analysisSlots={map:{key:'giftale-map-save-v1',label:'門の向こうへ',url:'./?save=map'},talents:{key:'giftale-talents-save-v1',label:'方式別の才能',url:'./?save=talents'},arts:{key:'giftale-arts-save-v1',label:'術式の方式選択',url:'./?save=arts'},normal:{key:'giftale-journey-save-v7',label:'新序章',url:'./'},previous:{key:'giftale-renewal-save-v1',label:'以前の冒険',url:'./?save=previous'}};
 const analysisDefs=new Map([...learningAttributes,...learningArts].map(a=>[a.id,a]));
 const analysisName=id=>analysisDefs.get(id)?.name||id;
 const analysisNum=n=>Number.isFinite(n)?n:0;
@@ -13,7 +13,7 @@ function analysisRead(storage,slot){
  return p;
 }
 function analysisCompanion(owner,hero){
- const n={level:hero.level,learning:learningCreate(owner.seed,!!owner.renewalLegacyOpening,owner.renewalCandidateVersion===3?3:2,owner.talentRules??1),uses:{...owner.uses},spellUses:{...owner.spellUses}};
+ const n={level:hero.level,learning:giftaleCompanionBook(owner.seed,owner),uses:{...owner.uses},spellUses:{...owner.spellUses}};
  rebuildBaseStats(n,learningRandom(owner.seed^0x63c52b8e));
  giftaleCompanionProgress(owner,n.learning,hero.level);
  retireEffectBuff(n);
@@ -31,18 +31,59 @@ function analysisCompanion(owner,hero){
 }
 // Raw aptitude values are not affected by tuning or proficiency. Do not infer
 // missing values from a spell's current performance.
+const analysisFormNames={melee:'近距離単点',ranged:'遠距離単点',aura:'周囲',emission:'放出',area:'範囲',placement:'設置'};
+const analysisArtFormNames={self:'自分単点',basic:'指定単点',aura:'周囲',emission:'放出',area:'範囲',placement:'設置'};
+function analysisActive(state){
+ const active=state?.active||[];
+ // V3+ reserves a second attribute before it is awakened. Keep its identity private.
+ return state?.talentRules>=3?active.filter(id=>state.spells?.some(s=>s.core===id)):active;
+}
+function analysisFormTalents(state,id){
+ const forms=state.formTalents?.[id],out={};
+ for(const key of Object.keys(analysisFormNames)){
+  const t=forms?.[key];if(!t)continue;
+  out[key]={power:Number.isFinite(t.power)?t.power:null,effect:Number.isFinite(t.effect)?t.effect:null};
+ }
+ return out;
+}
+function analysisArtTalents(state,id){
+ const talent=state.artTalents[id],spell=state.spells?.find(s=>s.core===id);
+ const learnedLevel=spell?.level??null,forms={};
+ let selectedForm=null;
+ if(spell){try{selectedForm=learningEffectiveSpell(state,spell.id).artForm??null}catch{}}
+ const order=talent.order.filter(key=>Object.hasOwn(analysisArtFormNames,key));
+ for(const [i,key] of order.entries()){
+  const strength=talent.forms[key]?.strength,levelsAfterLearning=learningArtUnlockLevel({level:0},i);
+  // The unlock schedule is relative until the art is learned. Only report
+  // actually available forms as unlocked, even for incomplete saves.
+  forms[key]={strength:talent.metric&&Number.isFinite(strength)?strength:null,
+   levelsAfterLearning,unlockLevel:learnedLevel===null?null:learnedLevel+levelsAfterLearning,
+   unlocked:!!spell?.artVariants?.[key],selected:key===selectedForm};
+ }
+ return {metric:talent.metric,learnedLevel,selectedForm,order,forms};
+}
 function analysisTalents(state){
  if(!state?.talents)return null;
- const learned=new Set((state.spells||[]).map(s=>s.core));
+ const learned=new Set((state.spells||[]).map(s=>s.core)),active=analysisActive(state);
  const fields=['strength','area','range','efficiency'];
  const row=(a,status)=>{
   const raw=state.talents[a.id];
   const values=Object.fromEntries(fields.map((key,i)=>[key,Number.isFinite(raw?.[i])?raw[i]:null]));
+  const art=state.talentRules===4&&state.artTalents?.[a.id];
+  if(art||(state.talentRules>=3&&!a.id.startsWith('@'))){
+   // Slot zero is a compatibility aggregate. It is not the strength of any spell.
+   const active=status==='learned'||status==='eligible';
+   const {area,range,efficiency}=active?values:{area:null,range:null,efficiency:null};
+   const utility=[area,range,efficiency].filter(Number.isFinite);
+   const utilityMean=utility.length>0&&(art||utility.length===3)?Math.round(utility.reduce((a,b)=>a+b,0)*100/utility.length)/100:null;
+   const detail=art&&active?analysisArtTalents(state,a.id):{forms:active?analysisFormTalents(state,a.id):{}};
+   return {id:a.id,name:a.name,tier:a.tier,status,strength:null,area,range,efficiency,mean:null,...detail,utilityMean};
+  }
   const mean=fields.every(k=>values[k]!==null)?Math.round(fields.reduce((sum,k)=>sum+values[k],0)/4*100)/100:null;
   return {id:a.id,name:a.name,tier:a.tier,status,...values,mean};
  };
  return {
-  attributes:learningAttributes.map(a=>row(a,learned.has(a.id)?'learned':Array.isArray(state.active)?(state.active.includes(a.id)?'eligible':'inactive'):'unknown')),
+  attributes:learningAttributes.map(a=>row(a,learned.has(a.id)?'learned':Array.isArray(state.active)?(active.includes(a.id)?'eligible':'inactive'):'unknown')),
   arts:learningArts.filter(a=>!a.retired).map(a=>row(a,learned.has(a.id)?'learned':Array.isArray(state.arts)?(state.arts.includes(a.id)?'eligible':'ineligible'):'unknown'))
  };
 }
@@ -52,17 +93,21 @@ function analysisMember(owner,hero,index){
  if(index!==0){try{n=analysisCompanion(owner,hero)}catch{buildError=true}}
  const state=n?.learning,style=owner.achievementStats?.styleV1||{},uses=analysisMap(owner.uses),spellUses=analysisMap(owner.spellUses);
  const learned=(state?.spells||[]).map(s=>{
-  let name=s.core,performance=null;
+  let name=s.core,performance=null,selected=s;
   try{name=learnName(s,state)}catch{}
-  try{const effective=learningEffectiveSpell(state,s.id);const c=learningPerformance(state,effective,n);
+  try{const effective=learningEffectiveSpell(state,s.id);
+   if(s.artVariants)selected=effective;
+   const c=learningPerformance(state,effective,n);
    performance={mp:c.mp,damage:c.damage,range:c.range,tiles:c.tiles,effect:c.effect,duration:c.duration};
   }catch{}
-  return {id:s.id,name,core:s.core,attribute:analysisName(s.core),learnedLevel:s.level,form:s.form,shape:s.shape,reach:s.reach??null,
+  return {id:s.id,name,core:s.core,attribute:analysisName(s.core),learnedLevel:s.level,form:selected.form,shape:selected.shape,reach:selected.reach??null,
+   ...(s.artVariants?{artForm:selected.artForm,initialArtForm:s.artForm}:{}),
    equipped:(n?.learningDeck||[]).includes(s.id),uses:analysisNum(spellUses[s.id]),performance};
  });
  const known=new Set(learned.map(s=>s.id));
  for(const [id,count] of Object.entries(spellUses))if(!known.has(id))learned.push({id,name:'過去・不明の魔法 '+id,core:null,uses:count,unknown:true});
- const byCore=analysisNested(style.byCore),cores=[...new Set([...Object.keys(uses),...Object.keys(byCore),...(state?.active||[]),...learned.map(s=>s.core).filter(Boolean)])].map(id=>({id,name:analysisName(id),kind:id.startsWith('@')?'術式':'属性',uses:analysisNum(uses[id]),recorded:byCore[id]||{}}));
+ const active=analysisActive(state);
+ const byCore=analysisNested(style.byCore),cores=[...new Set([...Object.keys(uses),...Object.keys(byCore),...active,...learned.map(s=>s.core).filter(Boolean)])].map(id=>({id,name:analysisName(id),kind:id.startsWith('@')?'術式':'属性',uses:analysisNum(uses[id]),recorded:byCore[id]||{}}));
  // Preserve the bounded histories, aggregated for easy copying. Old missing samples are not inferred.
  const sampleGroups=new Map();
  for(const e of style.casts||[]){
@@ -73,13 +118,20 @@ function analysisMember(owner,hero,index){
  }
  const runs=(style.runs||[]).map(r=>({id:r.id,outcome:r.outcome,...analysisMap(r)}));
  return {role:index===0?'主人公':'仲間'+index,name:index===0?(hero.avatarName||'あなた'):(owner.name||'仲間'+index),level:hero.level,
-  joinedLevel:index===0?1:owner.joined??null,attributes:(state?.active||[]).map(id=>({id,name:analysisName(id)})),
+  joinedLevel:index===0?1:owner.joined??null,attributes:active.map(id=>({id,name:analysisName(id)})),
   secondAwakened:index===0?null:owner.secondAwakened??null,buildError,stats:n?Object.fromEntries(['hp','mp','power','defense'].map(k=>[k,n[k]??null])):null,
   talents:analysisTalents(state),cores,spells:learned,recordedTotals:analysisMap(style.totals),attackDamage:style.attackDamageV1?{...analysisMap(style.attackDamageV1),complete:style.attackDamageV1.complete===true}:null,
   recentCastCount:(style.casts||[]).length,recentCastGroups:[...sampleGroups.values()],recentRuns:runs};
 }
 function analysisReport(hero,slot){
  const members=[hero,hero.companion,...(hero.extraCompanions||[])].filter(Boolean);
- return {format:'Giftale-analysis-v1',slot,level:hero.level,notes:['uses = 保存済み使用回数。recordedTotals / recorded = チュートリアルを除く記録済み戦闘統計。','recentCastGroups = 最大300発の保存履歴を属性・形式・形状・効果別に集約。recentRuns = 最大50戦の履歴。','ダメージは実際に減ったHP（過剰ダメージを除く）。詳細記録は魔法ID別ではない。','仲間の魔法書は保存された設定から再構成。過去・不明IDも残す。未記録の戦闘は推測しない。','talents = 属性・術式ごとの生まれ持つ才能（0〜100）。strength=効果強度、area=空間展開、range=射程、efficiency=消費効率。meanは4項目の平均。nullは不明。','術式status: learned=習得済み、eligible=未習得・習得候補、ineligible=習得対象外。候補は習得を保証しない。廃止術式は除外。属性inactive=現在の習得対象外（未覚醒の属性も含む）。'],
+ const rules=members.map((m,i)=>i===0?m.learning?.talentRules:m.talentRules);
+ const notes=rules.some(rule=>rule>=3)?
+  ['方式別の属性は forms に威力（power）と補助効果（effect）を記録。melee=近距離単点、ranged=遠距離単点、aura=周囲、emission=放出、area=範囲、placement=設置。effect のない方式は null。未習得方式も含む。',
+   'forms がある属性は strength と mean を使わず、utilityMean に射程・範囲展開・消費効率の平均を表示。現在対象外の属性は数値を非表示。']:[];
+ if(rules.includes(4))notes.push(
+  '方式別の術式の forms は解放順。self=自分単点、basic=指定単点、aura=周囲、emission=放出、area=範囲、placement=設置。方式ごとの strength は metric が strength なら効果強度、duration なら持続適性（持続延長時の追加MPを抑える）、null なら対象外。utilityMean は対象外（null）を除いた共通項目の平均。',
+  'unlocked=解放済み、selected=選択中、unlockLevel=解放Lv（未習得は null）、levelsAfterLearning=習得から解放までのLv差。魔法の artForm は選択中の方式。使用回数は全方式の合計。');
+ return {format:'Giftale-analysis-v1',slot,level:hero.level,notes:['uses = 保存済み使用回数。recordedTotals / recorded = チュートリアルを除く記録済み戦闘統計。','recentCastGroups = 最大300発の保存履歴を属性・形式・形状・効果別に集約。recentRuns = 最大50戦の履歴。','ダメージは実際に減ったHP（過剰ダメージを除く）。詳細記録は魔法ID別ではない。','仲間の魔法書は保存された設定から再構成。過去・不明IDも残す。未記録の戦闘は推測しない。','talents = 属性・術式ごとの生まれ持つ才能（0〜100）。strength=効果強度、area=空間展開、range=射程、efficiency=消費効率。meanは4項目の平均。nullは不明。','術式status: learned=習得済み、eligible=未習得・習得候補、ineligible=習得対象外。候補は習得を保証しない。廃止術式は除外。属性inactive=現在の習得対象外（未覚醒の属性も含む）。',...notes],
   dungeonRecords:Object.entries(hero.records||{}).map(([id,r])=>({id,...analysisMap(r)})),members:members.map((m,i)=>analysisMember(m,hero,i))};
 }

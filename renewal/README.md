@@ -1,6 +1,6 @@
 # Giftale 新版
 
-専用ブランチ `giftale-v2-dev` で管理する。試遊版 v43 の `trial/` は `trial-spellbook` の ae0bfd55 と同一。既存の `auto-learning/`、旧開発、redesign-v2、魔法陣ゲーム、試遊版は変更しない。旧βの復旧用クライアントは本番で使っていたソースを `beta-origin/` に固定して組み立てる。変更はこのブランチで機能ごとにコミットする。
+専用ブランチ `giftale-v2-dev` で管理する。試遊版 v47 の `trial/` は `trial-spellbook` の 1530a5e3 と同一。既存の `auto-learning/`、旧開発、redesign-v2、魔法陣ゲーム、試遊版は変更しない。旧βの復旧用クライアントは本番で使っていたソースを `beta-origin/` に固定して組み立てる。変更はこのブランチで機能ごとにコミットする。
 
 - [非公開の開発テスト](https://giftale-v2-check.poeticanvil18.chatgpt.site/) は giftale-dev に接続。通常はゲスト同期を使う。[Google連携の確認](https://giftale-v2-check.poeticanvil18.chatgpt.site/google-check.html)で開発環境の設定確認後に、該当タブだけ有効化する。
 - [β版救済の表示例](https://giftale-v2-check.poeticanvil18.chatgpt.site/beta-rescue/) は4種類。実データへのアクセス、実際の復元、認証は行わない。
@@ -36,6 +36,18 @@ node renewal/tests/targets.mjs
 node renewal/tests/regression.mjs out/dist
 ```
 
-`regression.mjs` は一時コピーに比較用サンプルを足し、工房・物語・戦闘・演出・才能など20本を実行する。配信するファイルは変更しない。DB では `tests/preflight.sql` がカタログだけを参照する。開発 DB でのみ `tests/isolation.sql` と `tests/perks.sql` をそれぞれ BEGIN と ROLLBACK で挟んで一括実行する。架空の UID を使い、既存プレイヤーで試さない。
+`regression.mjs` は一時コピーに比較用サンプルを足し、工房・物語・戦闘・演出・才能など32本を実行する。配信するファイルは変更しない。DB では `tests/preflight.sql` がカタログだけを参照する。開発 DB でのみ `tests/isolation.sql` と `tests/perks.sql` をそれぞれ BEGIN と ROLLBACK で挟んで一括実行する。架空の UID を使い、既存プレイヤーで試さない。
+
+### v47 の統合
+
+新しい冒険では、主人公と仲間に方式別の属性・術式の才能を抽選する。既存の新版の冒険は従来の才能ルールを維持し、戦闘の効果表示と移動処理の更新を受け取る。試遊版のスロットと旧β版の進行は取り込まない。
+
+同じ開発用の設定で、統合前（6f5b21dc）と現在のコミットを別々にビルドして次を実行する。実際のアカウントには接続しない。
+
+```sh
+node renewal/tests/upgrade-v47.cjs old/dist out/dist
+```
+
+ゲストの戦闘途中からの再開、Google連携済みの3人の才能・魔法・改良・デッキ・使用回数、β特典、保存先が維持されることを検証する。新規の3人についても保存・再開後に才能が変化しないことを検証する。
 
 開発テストの更新は上記の出力先のみを同じ非公開 Sites プロジェクトに配布する。GitHub の更新だけでこのプレビューは更新されない。試遊版を取り込む際は元のコミット、置換箇所、検証結果を確認する。

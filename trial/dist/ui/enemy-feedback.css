@@ -49,3 +49,68 @@
 @media (prefers-reduced-motion:no-preference){
  .battle-board button:has(.ef-armor) .impact-number{animation-name:ef-enter;animation-duration:.12s}
 }
+
+/* A broken rim indicates a target. A solid rim and crystal stay until the
+   barrier is consumed or expires. Keep the tile and controls tappable. */
+.ef-shield,.ef-shield-status,.ef-shield-cap{--flash:#94f8ed}
+.ef-note+.ef-note{margin-top:2px}
+.ef-shield-status,.ef-shield-cap{
+ display:inline-block;background:#0b293a;color:var(--flash);border:1px solid #4aacae;
+ border-radius:4px;font-weight:700;line-height:1.45;padding:1px 4px
+}
+.ef-note.ef-shield span,.ef-shield-cap{display:inline-block;max-width:100%;overflow-wrap:anywhere}
+/* Switching aim should not move a second tap onto the next tile. */
+.ef-shield-aim{display:block;min-height:calc(2.9em + 8px)}
+.ef-shield-off{color:#ffcb92}
+.battle-board .ef-aegis{
+ position:absolute;inset:2px;z-index:5;pointer-events:none;border:2px solid #a3fff2;
+ border-radius:33% 33% 44% 44%;box-shadow:0 0 0 1px #0d3048,inset 0 0 8px #58f4ff;
+ background:linear-gradient(125deg,#86f5ff47,transparent 38% 72%,#65e8ff42)
+}
+.battle-board .ef-aegis.ef-preview:not(.ef-active){border-style:dashed;box-shadow:none;background:transparent}
+.battle-board .ef-aegis svg{
+ position:absolute;bottom:-4px;right:-4px;margin:0;width:46%;height:46%;
+ min-width:13px;min-height:13px;max-width:24px;max-height:24px
+}
+
+/* Status duration stays on the card. A short cue above the target names
+   what just took effect. Adjacent units share the free space between them. */
+.ef-buff,.ef-good{--flash:#acffce}
+.ef-harm{--flash:#ffb592}
+.ef-neutral{--flash:#e2dcff}
+.ef-muted{--flash:#e5e7ef}
+.battle-spell small:has(>b[class^=ef-]){min-width:0;white-space:normal;overflow:visible;line-height:1.55}
+.battle-spell b[class^=ef-]{display:inline-block;font-size:clamp(9px,2.55vw,11px);letter-spacing:-.025em}
+.battle-enemies .enemy-info>div:last-child span{font-size:clamp(10px,2.8vw,11px);line-height:1.3;word-break:keep-all;overflow-wrap:anywhere}
+.battle-board .gt-wall{container-type:inline-size}
+.battle-board .gt-wall b{
+ position:absolute;inset:0 0 auto;background:#101d32ed;color:#ffdfaa;font-size:clamp(8px,24cqw,12px);
+ white-space:nowrap;line-height:1.22;text-align:center
+}
+.battle-board>.ef-heads{
+ position:absolute;inset:0;z-index:10;display:grid;gap:2px;
+ grid-template:repeat(7,minmax(0,1fr))/repeat(7,minmax(0,1fr));
+ pointer-events:none;user-select:none
+}
+.ef-head{position:relative;container-type:inline-size}
+.ef-head>div{
+ position:absolute;bottom:76%;left:-42%;width:184%;
+ display:flex;flex-direction:column;align-items:center;gap:1px
+}
+.ef-head.ef-left>div{left:0;width:140%;align-items:flex-start}
+.ef-head.ef-right>div{left:auto;right:0;width:140%;align-items:flex-end}
+.ef-head.ef-tight>div{left:0;width:100%}
+.ef-head.ef-top>div{top:-3%;bottom:auto}
+.battle-board:has(>.ef-heads) :is(.damage-fx.impact-number,.gt-result){top:31%}
+.battle-board:has(>.ef-heads) .ef-hp{top:33%}
+.battle-board:has(>.ef-heads) button:nth-child(-n+7) :is(.damage-fx.impact-number,.gt-result){top:46%}
+.ef-head b{
+ box-sizing:border-box;max-width:100%;background:#0a142bfa;color:var(--flash);
+ box-shadow:0 1px 3px #0009,inset 0 -1px var(--flash);border-radius:4px;
+ font-size:clamp(10px,27cqw,15px);font-weight:800;line-height:1.22;letter-spacing:-.025em;
+ text-align:center;white-space:normal;overflow-wrap:anywhere;padding:1px 3px 2px
+}
+.ef-head:is(.ef-tight,.ef-left,.ef-right) b{font-size:clamp(9px,23cqw,14px);padding-inline:1px}
+@media(prefers-reduced-motion:no-preference){
+ .ef-head>div{animation:ef-enter .14s ease-out both}
+}

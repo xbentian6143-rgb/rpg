@@ -24,7 +24,8 @@ const SAVE = 'giftale-v2-save-v1', AUTH = 'giftale-v2-auth-v1', MARKER = 'giftal
 const PERKS = 'giftale_v2_perks';
 const rewards = {claimed:['hat','outfit','lower','cape','held','aura'],traveler:true,dawn:true};
 const SAVES = 'giftale_v2_saves', PLAY = 'giftale_v2_play_sessions', FUNNEL = 'giftale_v2_funnel';
-const old = ['giftale-map-save-v1','giftale-journey-save-v7','giftale-renewal-save-v1','magic-rpg-auto-learning-v1','giftale-dev-cloud-marker','giftale-dev-auth-v1'];
+const old = ['giftale-map-save-v1','giftale-arts-save-v1','giftale-talents-save-v1',
+  'giftale-journey-save-v7','giftale-renewal-save-v1','magic-rpg-auto-learning-v1','giftale-dev-cloud-marker','giftale-dev-auth-v1'];
 const noop = () => {};
 const settle = () => new Promise(resolve => setImmediate(resolve));
 function storage(initial={}) {
@@ -40,8 +41,8 @@ function element() {
     append:noop,appendChild:noop,replaceChildren:noop,remove:noop,showModal:noop,close:noop,focus:noop,
     querySelector:()=>null,querySelectorAll:()=>[]};
 }
-async function boot({saved,cloud,fail=false,uid=USER,consent=true,linked=false}={}) {
-  const loc = new URL('/?save=map',origin);
+async function boot({saved,cloud,fail=false,uid=USER,consent=true,linked=false,slot='map'}={}) {
+  const loc = new URL('/?save='+slot,origin);
   const local = storage({...Object.fromEntries(old.map(k=>[k,'protected'])),...saved});
   if (consent) local.setItem('giftale-v2-consent-v1','accepted');
   const calls=[], writes=[], warnings=[], unexpected=[], archives=new Map();
@@ -183,6 +184,7 @@ const deadline=setTimeout(()=>{throw Error('Unfinished cloud integration test')}
   await settle();
   assert.equal(fresh.run('giftaleCloudReady'),true,fresh.warnings.join('\n'));
   assert.equal(fresh.run('p.avatarGender'),'女');
+  assert.equal(fresh.run('p.learning.talentRules'),4);
   assert.match(fresh.app.innerHTML,/はじまりの夜/);
   if (!fresh.remote.row) await fresh.tickCloud();
   assert.equal(fresh.remote.row?.user_id,USER);
@@ -224,6 +226,7 @@ const deadline=setTimeout(()=>{throw Error('Unfinished cloud integration test')}
   assert.equal(projected.account.id,USER);
   const progress=projected.characters[projected.activeCharacterId].progress;
   assert.equal(progress.level,1);
+  assert.equal(progress.learning.talentRules,4);
   assert(progress.titleUnlocked.includes('tutorial-original-traveler'));
   assert(progress.titleUnlocked.includes('beta-dawn-pioneer'));
   assert.equal(progress.dawnRewardV1.earned,true);
@@ -242,6 +245,13 @@ const deadline=setTimeout(()=>{throw Error('Unfinished cloud integration test')}
   offline.isolated();
 
   const opt={saved:fresh.local.dump(),cloud:fresh.remote.row};
+  for(const slot of ['arts','talents']){
+    const reopened=await boot({...opt,slot});
+    assert.equal(reopened.run('ACCOUNT_SAVE_KEY'),SAVE);
+    assert.equal(reopened.run('p.avatarName'),'星の旅人');
+    assert.equal(reopened.run('giftaleCloudReady'),true);
+    reopened.isolated();
+  }
   const restored=await boot({saved:{[AUTH]:'simulated'},cloud:fresh.remote.row});
   await settle();
   assert(restored.reloaded(),restored.warnings.join('\n'));

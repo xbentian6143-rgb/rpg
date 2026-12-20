@@ -25,13 +25,41 @@ const enemyFeedback=(()=>{
   const skip=m.acted&&partyParalysisSkips.has(m);
   const action=skip?'<b class="ef-skip">麻痺で行動不能</b>':m.acted?'行動済み':current?'操作中':'未行動';
   const effects=[];
-  for(const [k,label] of Object.entries(status)){
-   const n=m.effects?.[k]?.n;
-   if(n>0)effects.push('<b class="ef-'+colors[k]+'">'+label+n+'T</b>');
+  for(const [k,v] of Object.entries(m.effects||{})){
+   if(!(v?.n>0))continue;
+   const label=k==='shield'?'障壁':status[k]||learnEffectNames[k]||'状態変化';
+   const color=colors[k]||({shield:'shield',manaregen:'mana'})[k]||'buff';
+   effects.push('<b class="ef-'+color+'">'+label+' '+v.n+'ターン</b>');
   }
   return action+(effects.length?'<br>'+effects.join(' '):'');
  }
+ function shieldStatus(ch,v){
+  return '<span class="ef-shield-status"><i class="gt-state-icon">'+giftaleStatus.icon('shield')+'</i>障壁 '+v.n+'ターン</span>';
+ }
+ function shieldMark(b,member,preview){
+  if(!member?.hp)return '';
+  const unit=!b.party||member.i===b.actor?b:member;
+  const active=unit.effects?.shield?.n>0;
+  if(!active&&!preview)return '';
+  const label=preview?(active?'障壁を更新':'障壁の対象'):'障壁あり';
+  return '<span class="ef-aegis'+(preview?' ef-preview':'')+(active?' ef-active':'')+'" role="img" aria-label="'+label+'">'+giftaleStatus.icon('shield')+'</span>';
+ }
+ function shieldNotice(f){
+  const note=(title,entries)=>'<strong class="ef-note ef-shield" role="status"><b>'+title+'</b> '+entries.map(text=>'<span>'+esc(text)+'</span>').join(' / ')+'</strong>';
+  if(f?.shields?.length){
+   const names=f.shields.map(v=>v.name);
+   return note('障壁付与 '+f.shields[0].turns+'ターン',names);
+  }
+  if(f?.kind==='enemy'){
+   const blocked=f.impacts?.filter(h=>h.defense?.art==='@shield')||[];
+   if(blocked.length)return note('障壁消費',blocked.map(h=>h.victim+' '+h.defense.saved+'軽減 → '+h.damage+'ダメージ'));
+  }
+  return '';
+ }
  function notice(b){
+  return specialNotice(b)+shieldNotice(b.fx);
+ }
+ function specialNotice(b){
   const f=b.fx,k=f?.special;
   if(!k)return '';
   const actor=combatActor(b),hits=f.impacts||[];
@@ -68,6 +96,31 @@ const enemyFeedback=(()=>{
   }else return '';
   return '<strong role="status" class="ef-note ef-'+colors[k]+'"><b>'+esc(label)+'</b> '+esc(detail)+'</strong>';
  }
+ // A separate layer avoids button clipping and keeps all 49 targets tappable.
+ function heads(f){
+  if(!f?.labels?.length)return '';
+  const groups=new Map();
+  for(const {x,y,text,tone} of f.labels){
+   if(!text||![x,y].every(n=>Number.isInteger(n)&&n>=0&&n<7))continue;
+   const id=y*7+x;
+   if(!groups.has(id))groups.set(id,new Map());
+   groups.get(id).set(text,tone);
+  }
+  if(!groups.size)return '';
+  let html='';
+  for(const [id,tags] of groups){
+   const x=id%7,y=Math.floor(id/7);
+   const left=x===0||groups.has(id-1),right=x===6||groups.has(id+1);
+   const align=left&&right?'tight':left?'left':right?'right':'free';
+   html+='<div class="ef-head ef-'+align+(y?'':' ef-top')+'" style="grid-area:'+(y+1)+'/'+(x+1)+'"><div>';
+   for(const [text,tone] of tags){
+    const type=['harm','mana','good','neutral','muted'].includes(tone)?tone:'neutral';
+    html+='<b class="ef-'+type+'">'+String(text).replaceAll('&','&amp;').replaceAll('<','&lt;')+'</b>';
+   }
+   html+='</div></div>';
+  }
+  return '<div class="ef-heads" role="status">'+html+'</div>';
+ }
  function cell(f,x,y){
   const k=f?.special;
   if(!k)return giftaleCellEffect(f,x,y);
@@ -93,5 +146,5 @@ const enemyFeedback=(()=>{
   }
   return giftaleCellEffect(f,x,y);
  }
- return {notice,cell,member,intent};
+ return {notice,cell,heads,member,intent,shieldStatus,shieldMark};
 })();

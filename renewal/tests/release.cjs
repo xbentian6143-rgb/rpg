@@ -35,7 +35,7 @@ const tags = (doc, name) => [...doc.matchAll(new RegExp('<'+name+'\\b[^>]*>','ig
 const meta = tags(html,'meta');
 const title = html.match(/<title>([^<]*)<\/title>/i)?.[1] || '';
 assert(/Giftale/i.test(title) && !/開発|試遊|テスト|β版|\b(?:beta|dev|trial)\b/i.test(title), 'Wrong Giftale release title');
-assert(!/開発テスト|新版テスト|試遊版へ|\?save=(?:previous|map)\b|v2-dev-/.test(html+release), 'Trial or dev branding/link');
+assert(!/開発テスト|新版テスト|試遊版へ|\?save=(?:previous|map|arts|talents)\b|v2-dev-/.test(html+release), 'Trial or dev branding/link');
 assert(tags(html,'link').some(t=>t.rel==='canonical' && t.href===origin+'/'), 'Canonical URL');
 assert(meta.some(t=>t.property==='og:url' && t.content===origin+'/'), 'OG URL');
 
@@ -79,7 +79,7 @@ for (const name of files) {
   const text = read(name);
   if (/\.js$/i.test(name)) {
     try { new vm.Script(text); } catch { throw Error('Malformed JavaScript in '+name); }
-    assert(!/試遊版へ|\?save=(?:previous|map)\b/.test(text), 'Trial link in '+name);
+    assert(!/試遊版へ|\?save=(?:previous|map|arts|talents)\b/.test(text), 'Trial link in '+name);
   }
   assert(!/sb_secret_|\b(?:sk|rk)_(?:live|test)_|-----BEGIN [A-Z ]*PRIVATE KEY-----|postgres(?:ql)?:\/\/|\beyJ[\w-]+\.eyJ[\w-]+\.[\w-]+|sourceMappingURL\s*=/i.test(text), 'Credential or source map in '+name);
   if (name==='beta-rescue/index.html') {
@@ -87,7 +87,7 @@ for (const name of files) {
     assert(!/\.setItem\(|\.removeItem\(|\.clear\(|\bfetch\(|<script src|\.supabase\.|giftale-v2-save-v1|giftale-dev-auth/.test(text));
     continue;
   }
-  assert(!/\b(?:giftale_(?:saves|master|dev_reset|store|pioneer|friend|play_sessions|funnel)|giftale-(?:(?:map|renewal|journey)-(?:save|legacy)|dev-(?:auth|cloud)|switch-auth|oauth|local-recovery)|magic-rpg-auto-learning-v1)\b|\.unlinkIdentity\s*\(/.test(text), 'Legacy client in '+name);
+  assert(!/\b(?:giftale_(?:saves|master|dev_reset|store|pioneer|friend|play_sessions|funnel)|giftale-(?:(?:map|renewal|journey|arts|talents)-(?:save|legacy)|dev-(?:auth|cloud)|switch-auth|oauth|local-recovery)|magic-rpg-auto-learning-v1)\b|\.unlinkIdentity\s*\(/.test(text), 'Legacy client in '+name);
   for (const [url] of text.matchAll(/https?:\/\/[\w-]+\.supabase\.co\b/gi)) assert(url===project, 'Wrong project in '+name);
   for (const [,table] of text.matchAll(/\.(?:rpc|from)\(\s*['"](giftale_\w+)['"]/g)) assert(table.startsWith('giftale_v2_'), 'Cross-version call in '+name);
 }

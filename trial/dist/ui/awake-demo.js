@@ -19,32 +19,31 @@ function giftaleAwakeDemo(host, character, spell) {
    const aim={x:3,y},cells=learningTargetCells(spell,c,pos,aim),self=covers(cells,pos);
    const available=cells.filter(v=>!same(v,pos));
    if(!available.length)continue;
-   const score=(c.core==='crystal'&&self?1000:0)+cells.length*25+distance(pos,aim)*4-Math.abs(row-5)-Math.abs(y-2);
+   const runway=c.core==='blast'?Math.min(y,c.special.distance):0;
+   const score=(c.core==='crystal'&&self?1000:0)+cells.length*25+runway*8+distance(pos,aim)*4-Math.abs(row-5)-Math.abs(y-2);
    if(!best||score>best.score)best={score,pos,aim,cells,self,available};
   }
  }
  if(!best){host.replaceChildren();return ()=>{}}
  const {pos,aim,cells,self,available}=best;
  const moving=['magnet','blast'].includes(c.core);
- const origin=['aura','emission'].includes(spell.form)?pos:aim;
  const move=v=>{
   const end={...v};
   if(!moving)return end;
   for(let i=0;i<c.special.distance;i++){
    const sign=c.core==='magnet'?-1:1;
-   const x=end.x+Math.sign(end.x-origin.x)*sign,y=end.y+Math.sign(end.y-origin.y)*sign;
-   if(!inBounds(x,y)||same({x,y},pos)||same(end,origin))break;
+   const x=end.x+Math.sign(end.x-pos.x)*sign,y=end.y+Math.sign(end.y-pos.y)*sign;
+   if(!inBounds(x,y)||same({x,y},pos))break;
    Object.assign(end,{x,y});
   }
   return end;
  };
- // Push is radial around the aimed cell. A target on the near side
- // can move closer to the caster; do not promise a retreat in that case.
+ // Prefer a clear lane where the enemy can travel the full distance.
  const weight=v=>{
   const shifted=move(v);
-  const away=c.core==='blast'&&distance(shifted,pos)>distance(v,pos);
+  const steps=Math.max(Math.abs(shifted.x-v.x),Math.abs(shifted.y-v.y));
   const farEdge=c.core==='crystal'&&self&&v.y<aim.y;
-  return (away||farEdge?50:0)+(moving&&!same(shifted,v)?1000:0)-Math.abs(v.x-3)*8-Math.abs(v.y-2);
+  return (farEdge?50:0)+steps*1000-Math.abs(v.x-3)*8-Math.abs(v.y-2);
  };
  const enemies=[available.slice().sort((a,b)=>weight(b)-weight(a))[0]];
  const center=enemies[0];
@@ -59,8 +58,8 @@ function giftaleAwakeDemo(host, character, spell) {
  const hit=distance(center,pos),shield=c.core==='crystal'&&self;
  const time=c.duration+'ターン';
  const effect={
-  blast:same(shifted,center)?'爆心の敵はその場でダメージを受ける。':distance(shifted,pos)>hit?'敵を爆心から押し出し、距離をとる。':'爆心から敵を押し出す。狙う位置で飛ぶ向きが変わる。',
-  magnet:same(shifted,center)?'中心の敵は動かず、ダメージを受ける。':'中心に向けて敵を引き寄せる。次は範囲攻撃の好機。',
+  blast:same(shifted,center)?'敵を自分から遠ざける。盤の端ではそれ以上押せない。':'攻撃した敵を自分から遠ざけ、距離をとる。',
+  magnet:same(shifted,center)?'敵を自分の方へ引き寄せる。隣にいる敵は動かない。':'攻撃した敵を自分の方へ引き寄せる。',
   ice:'凍結が決まれば、'+time+'のあいだ敵の動きを止められる。',
   lava:'火傷で'+time+'にわたり追加のダメージを与える。',
   plant:time+'のあいだ敵の移動を封じる。離れた位置から狙おう。',

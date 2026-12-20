@@ -4,12 +4,12 @@ const read=id=>fs.readFileSync('dist/'+id+'.js','utf8');
 const game=read('game'),gallery=read('ui/cast-gallery');
 const status=game.split('\n').find(s=>s.startsWith('function statusLine('));
 const {statusLine,artExamples,decayEnemyPhaseEffects,consumeActionBuffs,actionBuffSnapshot,decayAttackDebuffs}=
- Function(['core/spell-icons','core/effects','ui/status-marks','ui/art-examples'].map(read).join('\n')+'\n'+status+
+ Function(['core/spell-icons','core/effects','core/learning-effects','ui/enemy-feedback','ui/status-marks','ui/art-examples'].map(read).join('\n')+'\n'+status+
  '\nreturn {statusLine,artExamples,decayEnemyPhaseEffects,consumeActionBuffs,actionBuffSnapshot,decayAttackDebuffs}')();
 for(const src of [game,gallery,read('ui/status-marks')]){
  assert.doesNotMatch(src,/giftaleStatus\.marks\(|gt-status\b|gt-sign\b|gt-shell\b/);
 }
-assert.match(game,/statusLine\(b.effects\)/);
+assert.match(game,/statusLine\(b.effects,battleChar\(\)\)/);
 assert.match(game,/statusLine\(e.effects\)/);
 for(const ex of Object.values(artExamples)){
  for(const phase of ex.phases){
@@ -21,6 +21,8 @@ for(const ex of Object.values(artExamples)){
   }
  }
 }
+assert.match(statusLine({shield:{q:1,n:2}},{hp:200}),/障壁 2ターン<\/span>/);
+assert.doesNotMatch(statusLine({shield:{q:1,n:2}},{hp:200}),/軽減|最大/);
 const fx={guard:{n:2},boost:{n:1},root:{n:1}};
 assert.match(statusLine(fx),/拘束 1ターン/);
 decayEnemyPhaseEffects(fx);

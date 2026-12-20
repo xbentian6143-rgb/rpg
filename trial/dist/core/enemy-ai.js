@@ -1,17 +1,44 @@
+// Feedback is tied to the actual resolution, not a second roll or a preview.
+function enemyTriggerLabel({x,y},text){return {x,y,text,tone:'good'}}
+function* preventedEnemyEffect(b,target,label,detail){
+ const message=combatEnemy(b,target)+'：'+detail;
+ b.log.unshift(message);
+ b.fx={kind:'notice',cells:[],impacts:[],message,labels:[enemyTriggerLabel(target,label)]};
+ yield 650;
+}
 function resolveEnemyAction(p,b,e,awardKill,random=Math.random){if(!e.hp){return false}if(e.effects?.freeze||e.effects?.paralyze&&random()<.3){b.log.unshift(e.name+' は行動不能');return false}let pending=e.effects?.seal?null:e.warning,charged=!e.effects?.seal&&e.chargeTarget!=null;delete e.chargeTarget;if(pending){delete e.warning;}if(!pending&&!charged&&(dist(e,b.pos)>(e.range||1)||!clearRay(b,e,b.pos))){if(!e.effects?.root&&(!e.effects?.slow||b.turn%2===0)){let opts=[[1,0],[-1,0],[0,1],[0,-1]].map(([dx,dy])=>({x:e.x+dx,y:e.y+dy})).filter(v=>!battleBlocked(b,v.x,v.y)&&!battleOccupied(b,v.x,v.y)).sort((a,c)=>dist(a,b.pos)-dist(c,b.pos));let wall=b.fields.find(f=>f.kind==='wall'&&dist(e,f)===1&&dist(f,b.pos)<dist(e,b.pos));if(wall&&(!opts.length||dist(opts[0],b.pos)>=dist(e,b.pos))){wall.hp-=e.atk;b.log.unshift(e.name+' が壁を攻撃');if(wall.hp<=0)b.fields=b.fields.filter(f=>f!==wall)}else if(opts.length){e.x=opts[0].x;e.y=opts[0].y}}return false}let seq=[[1],[0,1],[0,0,1],[.4,1],[.4,0,1]][e.pattern],mult=e.effects?.seal?1:pending?(e.warningPower||1.8):charged?1.5:seq[e.turn++%seq.length];if(e.boss&&!pending&&mult===0){let pos={...b.pos},special=endgameWarning(e),radius=special?.radius??(b.id>=12?2:1);e.warning=Array.from({length:49},(_,i)=>({x:i%7,y:Math.floor(i/7)})).filter(v=>radius>=2?Math.abs(v.x-pos.x)<=radius&&Math.abs(v.y-pos.y)<=radius:dist(v,pos)<=radius);e.warningDelay=special?.delay??(b.id>=12?2:1);e.warningPower=special?.power??(b.id>=12?2.5:1.8);b.log.unshift(e.name+' が大技を溜めた！ 赤いマスから離れよう');return true}if(!pending&&!charged&&mult===0){e.chargeTarget=b.actor??0;b.log.unshift(combatEnemy(b,e)+'は'+combatActor(b)+'を狙って力を溜めた');return true}let cells=pending||[{...b.pos}],hits=[],total=0,kind=pending?'予告攻撃':charged?'溜め攻撃':'通常攻撃',actor=b.actor??0;
 let victims=b.party?b.party.map((m,i)=>({m,i})).filter(({m,i})=>(i===actor?b.hp:m.hp)>0&&(pending?cells.some(v=>v.x===(i===actor?b.pos:m.pos).x&&v.y===(i===actor?b.pos:m.pos).y):i===actor)):[{m:null,i:actor}].filter(()=>!pending||cells.some(v=>v.x===b.pos.x&&v.y===b.pos.y));
 let missed=e.effects?.blind&&random()<Math.min(.8,.3*e.effects.blind.q);
+const labels=[];
+let weakened=false;
 for(let {m,i} of victims){let active=i===actor,t=active?b:m,ch=active?p:m.character,name=m?.name||combatActor(b),raw=e.atk*mult*(1-learningArtCurve(e.effects?.weak?.q||0,.8)),def=100/Math.max(100,ch.defense||100),reduced=Math.round(raw)-Math.round(raw*def),d=Math.round(raw*def*(1-learningArtCurve(t.effects?.guard?.q||0,.8)));
 let beforeMagic=Math.round(raw*def),evaded=false,defense=beforeMagic>d?{art:'@guard',saved:beforeMagic-d}:null;
+const guardSaved=beforeMagic-d;
 const outOfReach=!missed&&charged&&(dist(e,t.pos)>(e.range||1)+2||!clearRay(b,e,t.pos));
 if(missed||outOfReach||t.effects?.evade&&random()<learningArtCurve(t.effects.evade.q,.6)){
  d=0;evaded=true;defense=outOfReach?null:{art:missed?'@blind':'@evade'};
 }
-if(d&&t.effects?.reflect&&e.hp){let reflected=Math.round(d*learningArtCurve(t.effects.reflect.q,.8));defense={art:'@reflect',returned:Math.min(e.hp,reflected)};delete t.effects.reflect;d=0;e.hp=Math.max(0,e.hp-reflected);b.log.unshift(name+'：攻撃を無効化し'+reflected+'ダメージ反射');if(!e.hp)awardKill(e)}else if(d&&t.effects?.nullify&&random()<learningArtCurve(t.effects.nullify.q,.8)){defense={art:'@nullify',saved:d};d=0;b.log.unshift(name+'：攻撃を無効化')}if(d&&t.effects?.shield){const prior=d;d=Math.max(0,d-Math.round(ch.hp*.15*t.effects.shield.q));defense={art:'@shield',saved:prior-d};delete t.effects.shield}
-styleDamage(ch,b,t,d,evaded?0:Math.max(0,reduced),evaded?0:Math.max(0,beforeMagic-d));achievementAdd(ch,'attackDamageTaken',Math.min(t.hp,d));achievementMax(ch,'maxDamageTaken',Math.min(t.hp,d));if(d===0)achievementAdd(ch,'zeroDamageHits');if(d>=t.hp)achievementAdd(ch,'knockouts');t.hp=Math.max(0,t.hp-d);const hit={...t.pos,damage:d,...(defense?{defense}:{})};if(outOfReach)hit.outOfReach=true;hits.push(hit);total+=d;b.log.unshift(combatEnemy(b,e)+'の'+kind+'：'+name+'に'+d+'ダメージ'+(typeof MVP_DEBUG!=='undefined'&&MVP_DEBUG&&d?'（防御力で'+reduced+'軽減）':'') );if(d>0&&t.hp>0&&e.hp&&!e.effects?.seal&&endgameBossAbilities(e).includes('drain')){let lost=Math.min(t.mp,Math.max(1,Math.round(ch.mp*.05)));t.mp-=lost;if(lost>0){hit.mpLost=lost;hit.victim=name;b.log.unshift(combatEnemy(b,e)+'の魔力吸収：'+name+'のMP −'+lost)}}if(!t.hp)b.log.unshift(name+'は戦闘不能になった');
+if(d&&t.effects?.reflect&&e.hp){let reflected=Math.round(d*learningArtCurve(t.effects.reflect.q,.8));defense={art:'@reflect',returned:Math.min(e.hp,reflected)};delete t.effects.reflect;d=0;e.hp=Math.max(0,e.hp-reflected);b.log.unshift(name+'：攻撃を無効化し'+reflected+'ダメージ反射');if(!e.hp)awardKill(e)}else if(d&&t.effects?.nullify&&random()<learningArtCurve(t.effects.nullify.q,.8)){defense={art:'@nullify',saved:d};d=0;b.log.unshift(name+'：攻撃を無効化')}if(d&&t.effects?.shield){const prior=d;d=Math.max(0,d-learningShieldAmount(ch,t.effects.shield.q));defense={art:'@shield',saved:prior-d};delete t.effects.shield}
+// An evaded or cancelled attack is not also credited to guard. A barrier,
+ // however, absorbs only what remains after guard, even when it absorbs all.
+ const proc=defense?.art;
+ if(!evaded&&proc!=='@reflect'&&proc!=='@nullify'){
+  if(e.effects?.weak&&Math.round(e.atk*mult*def)>beforeMagic)weakened=true;
+  if(guardSaved>0)labels.push(enemyTriggerLabel(t.pos,!d&&proc==='@guard'?'防御強化':'防御 '+guardSaved+'軽減'));
+ }
+ if(proc==='@shield')labels.push(enemyTriggerLabel(t.pos,d?'障壁 '+defense.saved+'軽減':'障壁'));
+ else if(proc==='@evade')labels.push(enemyTriggerLabel(t.pos,'回避'));
+ else if(proc==='@nullify')labels.push(enemyTriggerLabel(t.pos,'無効化'));
+ else if(proc==='@reflect')labels.push(enemyTriggerLabel(t.pos,'反射'));
+styleDamage(ch,b,t,d,evaded?0:Math.max(0,reduced),evaded?0:Math.max(0,beforeMagic-d));achievementAdd(ch,'attackDamageTaken',Math.min(t.hp,d));achievementMax(ch,'maxDamageTaken',Math.min(t.hp,d));if(d===0)achievementAdd(ch,'zeroDamageHits');if(d>=t.hp)achievementAdd(ch,'knockouts');t.hp=Math.max(0,t.hp-d);const hit={...t.pos,damage:d,...(defense?{defense}:{})};if(defense?.art==='@shield')hit.victim=name;if(outOfReach)hit.outOfReach=true;hits.push(hit);total+=d;b.log.unshift(combatEnemy(b,e)+'の'+kind+'：'+name+'に'+d+'ダメージ'+(defense?.art==='@shield'?'（障壁で'+defense.saved+'軽減・障壁消費）':'')+(typeof MVP_DEBUG!=='undefined'&&MVP_DEBUG&&d?'（防御力で'+reduced+'軽減）':'') );if(d>0&&t.hp>0&&e.hp&&!e.effects?.seal&&endgameBossAbilities(e).includes('drain')){let lost=Math.min(t.mp,Math.max(1,Math.round(ch.mp*.05)));t.mp-=lost;if(lost>0){hit.mpLost=lost;hit.victim=name;b.log.unshift(combatEnemy(b,e)+'の魔力吸収：'+name+'のMP −'+lost)}}if(!t.hp)b.log.unshift(name+'は戦闘不能になった');
 }
 if(!victims.length)b.log.unshift(combatEnemy(b,e)+'の'+kind+'は誰にも命中しなかった');
 b.fx={kind:'enemy',source:{x:e.x,y:e.y},cells,impacts:hits,damage:hits.find(v=>v.x===b.pos.x&&v.y===b.pos.y)?.damage||0,message:kind};
+// Source-wide effects are shown once, even when a warning hits three allies.
+if(missed&&hits.length)labels.push(enemyTriggerLabel(e,'暗闇'));
+if(weakened)labels.push(enemyTriggerLabel(e,'攻撃低下'));
+if(e.effects?.seal&&seq[e.turn%seq.length]===0)labels.push(enemyTriggerLabel(e,'溜め封印'));
+if(labels.length)b.fx.labels=labels;
 if(pending||charged||hits.some(h=>h.mpLost)){
  b.fx.special=hits.some(h=>h.mpLost)?'drain':pending?'bigHit':'chargedHit';
 }
@@ -33,15 +60,31 @@ function* enemyRecovery(b,caster,target,rate){
 }
 function* enemyActionFlow(p,b,e,awardKill,random=Math.random){
  if(!e.hp)return;
- const abilities=e.effects?.seal?[]:(endgameMonster(e.name)?endgameBossAbilities(e):(enemySpecials[storyLegacyMonster(e.name)]||[])), show=(message,cells,impacts=[])=>{b.log.unshift(message);b.fx={kind:'enemy',source:{x:e.x,y:e.y},cells,impacts,message}};
+ const native=endgameMonster(e.name)?endgameBossAbilities(e):(enemySpecials[storyLegacyMonster(e.name)]||[]);
+ const sealed=!!e.effects?.seal,abilities=sealed?[]:native;
+ const show=(message,cells,impacts=[])=>{b.log.unshift(message);b.fx={kind:'enemy',source:{x:e.x,y:e.y},cells,impacts,message}};
  b.fx=null;
- if(abilities.includes('regen')&&!e.effects?.block){
-  yield* enemyRecovery(b,e,e,endgameMonster(e.name)?.regen??.03);
+ if(native.includes('regen')){
+  const rate=endgameMonster(e.name)?.regen??.03;
+  if(!sealed&&!e.effects?.block)yield* enemyRecovery(b,e,e,rate);
+  else if(e.hp<e.max&&Math.round(e.max*rate)>0)
+   yield* preventedEnemyEffect(b,e,sealed?'再生封印':'回復阻害',sealed?'封印で再生を阻止':'回復阻害で再生を阻止');
  }
- if(e.effects?.freeze||e.effects?.paralyze&&random()<.3){show(e.name+' は行動不能',[{x:e.x,y:e.y}]);yield 350;return}
- if(abilities.includes('heal')){
-  const t=b.enemies.filter(t=>t!==e&&t.hp&&t.hp/t.max<=.7&&!t.effects?.block&&dist(e,t)<=3&&clearRay(b,e,t)).sort((a,c)=>a.hp/a.max-c.hp/c.max)[0];
-  if(t){yield* enemyRecovery(b,e,t,.1);return}
+ if(e.effects?.freeze||e.effects?.paralyze&&random()<.3){
+  const label=e.effects.freeze?'凍結':'麻痺';
+  show(e.name+' は'+label+'で行動不能',[{x:e.x,y:e.y}]);
+  b.fx.labels=[enemyTriggerLabel(e,label+'で停止')];
+  yield 350;return
+ }
+ if(native.includes('heal')){
+  const choices=b.enemies.filter(t=>t!==e&&t.hp&&t.hp/t.max<=.7&&dist(e,t)<=3&&clearRay(b,e,t)).sort((a,c)=>a.hp/a.max-c.hp/c.max);
+  const t=choices.find(t=>!t.effects?.block);
+  if(sealed&&t)yield* preventedEnemyEffect(b,e,'治癒封印','封印で治癒を阻止');
+  else if(!sealed){
+   // If another ally can be healed the healer still uses the original fallback.
+   if(choices[0]?.effects?.block)yield* preventedEnemyEffect(b,choices[0],'回復阻害','回復阻害で治癒を阻止');
+   if(t){yield* enemyRecovery(b,e,t,.1);return}
+  }
  }
  let hadWarning=!!e.warning;
  show(combatEnemy(b,e)+'の行動',[]);yield 200;
@@ -52,8 +95,10 @@ function* enemyActionFlow(p,b,e,awardKill,random=Math.random){
  let queue=[{x:e.x,y:e.y,path:[]}],seen=new Set([e.x+','+e.y]),route=null;
  for(let i=0;i<queue.length;i++){let v=queue[i];if(v.path.length&&dist(v,b.pos)<=(e.range||1)&&clearRay(b,v,b.pos)){route=v.path;break}for(let [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){let x=v.x+dx,y=v.y+dy,k=x+','+y;if(seen.has(k)||battleBlocked(b,x,y)||battleOccupied(b,x,y))continue;seen.add(k);queue.push({x,y,path:[...v.path,{x,y}]})}}
  let best=route&&moveLimit(base,e.effects)>0?{path:route.slice(0,moveLimit(base,e.effects))}:opts.find(v=>dist(v,b.pos)<dist(e,b.pos));
+ if(e.effects?.root&&(route||moveReach(b,e,base).some(v=>dist(v,b.pos)<dist(e,b.pos))))
+  yield* preventedEnemyEffect(b,e,'拘束','拘束で移動できない');
  if(best){for(let v of best.path){e.x=v.x;e.y=v.y;show(combatEnemy(b,e)+'が移動',[v]);yield 350}}
- else{let wall=b.fields.find(f=>f.kind==='wall'&&dist(e,f)===1);if(wall){wall.hp-=e.atk;if(wall.hp<=0)b.fields=b.fields.filter(f=>f!==wall);show(combatEnemy(b,e)+'が壁を攻撃',[wall]);yield 600;return}}
+ else{let wall=b.fields.find(f=>f.kind==='wall'&&dist(e,f)===1);if(wall){wall.hp-=e.atk;if(wall.hp<=0)b.fields=b.fields.filter(f=>f!==wall);show(combatEnemy(b,e)+'が壁を攻撃',[wall]);b.fx.labels=[enemyTriggerLabel(wall,wall.hp>0?'壁で防御':'壁破壊')];yield 600;return}}
  if(dist(e,b.pos)>(e.range||1)||!clearRay(b,e,b.pos))return;
  }
  if(e.warning&&e.warningDelay>1){e.warningDelay--;show(combatEnemy(b,e)+'は大技を準備中',e.warning);b.fx.special='warning';b.fx.count=e.warningDelay;yield 500;return}
@@ -67,6 +112,13 @@ function* enemyActionFlow(p,b,e,awardKill,random=Math.random){
   const area=!!e.warning;
   b.fx={kind:'enemy',source:{x:e.x,y:e.y},cells:area?e.warning:[{...b.pos}],impacts:[],
    special:area?'warning':'charge',count:e.warningDelay,message:b.log[0]};
+ }
+ // A seal suppresses guaranteed skill triggers. Never roll a blocked status
+ // just to guess whether a random secondary effect would have fired.
+ if(sealed&&e.hp&&b.hp&&b.fx.damage&&!b.fx.labels?.some(v=>v.text==='溜め封印')){
+  const x=b.pos.x+Math.sign(b.pos.x-e.x),y=b.pos.y+Math.sign(b.pos.y-e.y);
+  if(native.includes('drain')&&b.mp>0||native.includes('push')&&!battleBlocked(b,x,y)&&!battleOccupied(b,x,y))
+   (b.fx.labels??=[]).push(enemyTriggerLabel(e,native.includes('drain')?'吸収封印':'押出封印'));
  }
  yield 600;
  if(!b.hp||!e.hp||!b.fx?.damage)return;

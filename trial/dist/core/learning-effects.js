@@ -1,6 +1,22 @@
-// Learned spell effects for the solo grid. Team targets can be added later.
-function learningApplyEffect(p,b,s,c,targets,cells,api){const {blocked,occupied,random=Math.random}=api,q=c.strength,n=c.duration,e=c.effect,hitSelf=cells.some(v=>v.x===b.pos.x&&v.y===b.pos.y),origin=s.form==='emission'||s.form==='aura'||(s.form==='basic'&&['@push','@pull'].includes(s.core))?b.pos:b.aim;
-if(b.party&&s.target!=='self'){for(let [i,m] of b.party.entries()){if(i===b.actor||!m.hp||!cells.some(v=>v.x===m.pos.x&&v.y===m.pos.y))continue;let k={teamboost:'boost',teamguard:'guard'}[e]||e;m.effects??={};if(['heal','cure','life'].includes(e))m.hp=Math.min(m.character.hp-m.hpSacrifice,m.hp+Math.round((e==='cure'?40:30)*p.power/100*q));if(['mana','supply'].includes(e))m.mp=Math.min(m.character.mp,m.mp+Math.round(p.mp*.15*q));if(['clean','life'].includes(e))for(let k of ['burn','poison','freeze','paralyze','blind','seal','weak','break','erode','block','slow','root'])delete m.effects[k];if(['regen','manaregen','boost','guard','evade','shield','reflect','nullify','mpbuff','rangebuff','movebuff','effectbuff'].includes(k))m.effects[k]={q,n,...(k==='regen'?{amount:Math.round(12*p.power/100*q)}:k==='manaregen'?{amount:Math.round(p.mp*.05*q)}:{})};}}
+// Use the active unit's live position. Its party entry can still be at the
+// position it occupied before moving. Other units use their own HP and tiles.
+function learningHitAllies(b,s,cells){
+ if(!b.party||s.target==='self')return [];
+ return b.party.filter((m,i)=>i!==b.actor&&m.hp>0&&cells.some(v=>v.x===m.pos.x&&v.y===m.pos.y));
+}
+function learningShieldAmount(ch,q){return Math.round(ch.hp*.15*q)}
+function learningShieldTargets(p,b,s,c,cells){
+ const allies=learningHitAllies(b,s,cells);
+ if(b.hp>0&&cells.some(v=>v.x===b.pos.x&&v.y===b.pos.y))
+  allies.unshift({name:combatActor(b),pos:b.pos,character:p});
+ return allies.map(({name,pos,character})=>({x:pos.x,y:pos.y,name,amount:learningShieldAmount(character,c.strength),turns:c.duration}));
+}
+function learningApplyEffect(p,b,s,c,targets,cells,api){const {blocked,occupied,random=Math.random}=api,q=c.strength,n=c.duration,e=c.effect,hitSelf=cells.some(v=>v.x===b.pos.x&&v.y===b.pos.y);
+// Blast and magnet act along the caster-to-enemy direction even at the
+// aimed tile. Area push/pull arts still radiate from their selected center.
+const fromCaster=s.core==='blast'||s.core==='magnet'||s.form==='emission'||s.form==='aura'||(s.form==='basic'&&['@push','@pull'].includes(s.core));
+const origin=fromCaster?b.pos:b.aim;
+for(const m of learningHitAllies(b,s,cells)){let k={teamboost:'boost',teamguard:'guard'}[e]||e;m.effects??={};if(['heal','cure','life'].includes(e))m.hp=Math.min(m.character.hp-m.hpSacrifice,m.hp+Math.round((e==='cure'?40:30)*p.power/100*q));if(['mana','supply'].includes(e))m.mp=Math.min(m.character.mp,m.mp+Math.round(p.mp*.15*q));if(['clean','life'].includes(e))for(let k of ['burn','poison','freeze','paralyze','blind','seal','weak','break','erode','block','slow','root'])delete m.effects[k];if(['regen','manaregen','boost','guard','evade','shield','reflect','nullify','mpbuff','rangebuff','movebuff','effectbuff'].includes(k))m.effects[k]={q,n,...(k==='regen'?{amount:Math.round(12*p.power/100*q)}:k==='manaregen'?{amount:Math.round(p.mp*.05*q)}:{})};}
 b.effects??={};const status=(t,k,value=q,turns=n)=>{t.effects??={};t.effects[k]={q:value,n:turns,...(['break','erode','voidWeak','resonance'].includes(k)?{fresh:true}:{})}};
 const heal=amount=>{b.hp=Math.min(Math.max(1,p.hp-(b.hpSacrifice||0)),b.hp+Math.round(amount))};
 const mana=amount=>{b.mp=Math.min(p.mp,b.mp+Math.round(amount))};

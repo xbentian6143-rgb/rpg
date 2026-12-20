@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#101a2a">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>術式の才能と解放順・100人の抽選結果｜Giftale 開発用</title>
+<style>
+:root{color-scheme:dark;--ink:#fff6df;--pale:#bdcce0;--gold:#f4d092;--rule:#40526c;--deep:#101a2a;--panel:#18263b}
+*{box-sizing:border-box}
+body{margin:0;background:var(--deep);color:var(--ink);font:15px/1.6 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+main{margin:auto;max-width:940px;padding:0 16px calc(30px + env(safe-area-inset-bottom))}
+header{display:flex;justify-content:space-between;align-items:center;padding:18px 0 10px;border-bottom:1px solid #76613f;color:var(--gold)}
+header b{font:25px Georgia,serif;letter-spacing:.05em}
+header span{display:flex;align-items:center;gap:6px;font-size:12px}
+h1,h2,h3,h4,p{margin:0}
+h1,h3{font-family:serif;letter-spacing:.04em}
+h1{font-size:clamp(21px,5vw,28px);margin-top:15px}
+p,small{font-size:13px;color:var(--pale)}
+#summary{display:grid;grid-template-columns:repeat(3,1fr);margin:14px 0 8px;padding:10px 0;background:#1c2c44;border-block:1px solid var(--rule);text-align:center}
+#summary div+div{border-left:1px solid var(--rule)}
+#summary span{display:block;color:var(--pale);font-size:clamp(12px,3vw,14px)}
+#summary strong{font:600 24px/1.4 Georgia,serif;color:var(--gold)}
+#summary small{margin-left:3px}
+.picker{position:sticky;z-index:1;top:0;background:var(--deep);padding:14px 0 10px;display:grid;grid-template-columns:auto minmax(0,1fr) minmax(85px,30%) auto;gap:8px}
+button,select{min-height:46px;font:600 16px system-ui,sans-serif;color:var(--ink);border:1px solid #907b56;border-radius:7px;padding:0 12px;background:#1c2d46;cursor:pointer}
+select{width:100%;text-align:center;text-align-last:center;padding-inline:4px}
+button{background:#efd29e;color:#192435}
+button:disabled,select:disabled{opacity:.6}
+button:hover,select:hover{border-color:#ffe3ad}
+:focus-visible{outline:2px solid #92cfff;outline-offset:3px}
+.guide{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12px;color:var(--pale)}
+.guide b,.high{color:var(--gold)}
+.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:start}
+article{border:1px solid var(--rule);background:var(--panel);border-radius:10px;overflow:hidden}
+h3{font-size:clamp(17px,4.8vw,21px);display:flex;align-items:center;gap:10px;padding:12px 14px;background:linear-gradient(95deg,color-mix(in srgb,var(--tone) 14%,#15243b),#15243b);border-left:3px solid var(--tone)}
+h3 svg{width:34px;height:34px}
+h3 small{font:13px system-ui,sans-serif;letter-spacing:0;margin-left:auto}
+.content{padding:8px 14px 16px}
+table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:14px}
+th,td{padding:6px 0;text-align:right;border-bottom:1px solid #30435c}
+thead th{font-size:12px;color:var(--pale);font-weight:500}
+th:first-child{text-align:left;width:27%;font-weight:500}
+thead th:last-child{width:39%}
+td+td{padding-left:8px}
+td span{display:flex;align-items:center;gap:6px;justify-content:end;font-weight:600}
+.track{flex:1;background:#0c1829;height:5px;min-width:12px}
+.track i{display:block;background:var(--tone);height:100%}
+.high .track i{background:var(--gold)}
+td b{min-width:28px;font-size:15px}
+.none{color:#8093aa}
+h4{display:flex;justify-content:space-between;align-items:center;color:var(--pale);font-size:13px;font-weight:600;margin:14px 0 7px}
+h4 strong{color:#c0e6d5}
+h4 strong.low,#warning{color:#ffb095}
+.common{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;text-align:center}
+.common div{background:#101e31;border-radius:6px;padding:6px 0}
+.common small,.common b{display:block}
+.common b{font-size:18px}
+footer{margin-top:14px}
+nav{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:8px}
+a{display:inline-flex;align-items:center;min-height:44px;color:var(--gold);text-underline-offset:4px}
+@media(max-width:700px){.cards{grid-template-columns:1fr}}
+@media(max-width:365px){main{padding-inline:10px}.content{padding-inline:10px}.picker{gap:5px}button,select{padding-inline:6px}#summary strong{font-size:21px}td+td{padding-left:6px}}
+
+td:last-child{font-size:13px;color:var(--pale)}
+td.open,h3 .open{color:#a6eccf}
+td.current{font-weight:700}
+h2{font:600 17px system-ui,sans-serif;padding:12px 0 8px}
+#result>p{margin:0 0 9px}
+details{font-size:14px;color:var(--pale)}
+summary{cursor:pointer;padding-block:10px;color:var(--gold)}
+details p{margin-bottom:6px}
+#result p.available{margin:8px 0;padding:9px 12px;background:#1b3140;color:#bcf2e0;border-left:2px solid #6ec9af}
+.basics{display:flex;gap:6px 16px;flex-wrap:wrap;padding:8px 0;border-block:1px solid var(--rule);margin-top:16px}
+.basics span{display:inline-flex;gap:6px;align-items:center}
+.basics svg{width:23px;height:23px}
+@media(max-width:365px){h3{padding-inline:10px;gap:6px}h3 svg{width:28px;height:28px}td:last-child{font-size:12px}}
+</style>
+</head>
+<body>
+<main>
+<header><b>Giftale</b><span id="badge">開発用・術式 C案</span></header>
+<h1>術式の才能と解放順</h1>
+<p>主人公100人の抽選サンプルです。番号とレベルを切り替えて成長を比べられます。セーブの読み書きはありません。</p>
+<div id="summary">
+ <div><span>90以上あり</span><strong id="peak">…</strong><small>/ 100人</small></div>
+ <div><span>共通平均30以上</span><strong id="shared">…</strong><small id="total"></small></div>
+ <div><span>両方達成</span><strong id="passed">…</strong><small>/ 100人</small></div>
+</div>
+<p>適性のある固有術式のうち、効果か持続の才能が90以上の方式を1つ以上保証します。射程・範囲展開・消費効率は術式ごとに、使える項目の平均を30以上にします。</p>
+<p id="warning" role="status">抽選中…</p>
+<div class="picker">
+ <button type="button" id="prev" aria-label="前の人" disabled>‹ 前</button>
+ <select id="pick" aria-label="主人公の番号" disabled></select>
+ <select id="level" aria-label="表示レベル" disabled></select>
+ <button type="button" id="next" aria-label="次の人" disabled>次 ›</button>
+</div>
+<div class="guide"><b>金色は90以上</b><span>― は対象外</span><span>持続適性は延長時の追加MPを軽減</span></div>
+<details>
+ <summary>方式ごとの効果と消費量</summary>
+ <p>最大5方式の術式は、2方式が50%、3方式が30%、4方式が15%、5方式が5%です。最大4方式なら順に50%、45%、5%で、転移は範囲と周囲の2方式です。</p>
+ <p>表の数字は補正前の才能値です。効果の強さがある術式では、自分単点に＋20%、周囲に＋10%の補正があります。自分単点の消費量は15%減ります。</p>
+ <p>味方を対象にした放出は自分のマスも含みます。</p>
+ <p>拘束・回復阻害・封印は持続適性が高いほど、持続を1ターン延ばすときの追加MPが減ります。浄化・転移は方式ごとの効果や持続の抽選がありません。</p>
+</details>
+<div id="result" aria-live="polite"></div>
+<footer>
+<p>抽選結果は毎回同じです。番号を選んでも試遊には引き継がれません。</p>
+<nav><a href="./?save=arts">新しい術式で試遊する</a><a href="./analysis.html?save=arts">試遊セーブの才能を見る</a></nav>
+</footer>
+</main>
+<script src="data/learning-catalog.js?v=art-forms-1"></script>
+<script src="core/learning.js?v=battle-labels-1"></script>
+<script src="core/learning-tuning.js?v=art-forms-1"></script>
+<script src="core/learning-performance.js?v=art-forms-1"></script>
+<script src="core/renewal.js?v=art-forms-1"></script>
+<script src="core/spell-icons.js?v=art-forms-1"></script>
+<script>
+'use strict';
+(()=>{
+ const el=id=>document.getElementById(id);
+ const picker=el('pick'),levels=el('level'),samples=[];
+ const query=new URLSearchParams(location.search);
+ const readChoice=(name,fallback)=>{
+  const n=Number(query.get(name));
+  return Number.isInteger(n)&&n>=1&&n<=100?n:fallback;
+ };
+ const initial=readChoice('sample',1)-1;
+ const formNames={self:'自分単点',basic:'指定単点',aura:'周囲',emission:'放出',area:'範囲',placement:'設置'};
+ const shared=['射程','範囲展開','消費効率'];
+ const nameOf=id=>learningArts.find(a=>a.id===id).name;
+ const high=n=>n>=90?'high':'';
+ const meanText=n=>String(Number(n.toFixed(1)));
+ function common(state,id){
+  const [,area,range,efficiency]=state.talents[id];
+  const values=[range,area,efficiency],valid=values.filter(Number.isFinite);
+  return {values,average:valid.reduce((a,b)=>a+b,0)/valid.length};
+ }
+ function sample(seed){
+  const state=learningCreate(seed,false,3,4);
+  const arts=Object.entries(state.artTalents);
+  const peak=arts.some(([,art])=>art.metric&&art.order.some(key=>art.forms[key].strength>=90));
+  const count=arts.filter(([id])=>common(state,id).average>=30).length;
+  return {opening:JSON.stringify(state),peak,count,total:arts.length};
+ }
+ function meter(n){
+  return Number.isFinite(n)?'<td><span class="'+high(n)+'"><i class="track"><i style="width:'+n+'%"></i></i><b>'+n+'</b></span></td>':'<td class="none">―</td>';
+ }
+ function card(state,id){
+  const {order,metric,forms}=state.artTalents[id];
+  const {values,average}=common(state,id);
+  const spell=state.spells.find(s=>s.core===id);
+  const status=spell?'<small class="open">Lv'+spell.level+' 習得</small>':'<small>未習得</small>';
+  const label=metric==='duration'?'持続適性':'効果強度';
+  const rows=order.map((key,i)=>{
+   const unlock=learningArtUnlockLevel(spell??{level:0},i);
+   const open=spell?.artVariants[key],current=spell?.artForm===key;
+   const when=spell?'Lv'+unlock+' '+(current?'選択中':open?'解放済み':'予定'):(unlock?'習得の'+unlock+'Lv後':'習得時');
+   return '<tr><th scope="row">'+formNames[key]+'</th>'+meter(forms[key].strength)+'<td class="'+(open?'open':'')+(current?' current':'')+'">'+when+'</td></tr>';
+  }).join('');
+  return '<article style="--tone:'+giftaleIcons.color(id)+'"><h3>'+giftaleIcons.icon(id)+nameOf(id)+status+'</h3>'+
+   '<div class="content"><table aria-label="'+nameOf(id)+'の方式別の才能"><thead><tr><th scope="col">方式</th><th scope="col">'+label+'</th><th scope="col">解放時期</th></tr></thead><tbody>'+rows+'</tbody></table>'+
+   '<h4>方式共通<strong class="'+(average<30?'low':'')+'">平均 '+meanText(average)+'</strong></h4>'+
+   '<div class="common">'+values.map((n,i)=>'<div><small>'+shared[i]+'</small><b class="'+high(n)+'">'+(n??'―')+'</b></div>').join('')+'</div></div></article>';
+ }
+ function show(index){
+  picker.value=String(index);
+  // Advance only the selected character. Keep the Lv1 sample intact when moving back.
+  const state=JSON.parse(samples[index].opening),level=Number(levels.value);
+  learningAdvance(state,level);
+  const learned=state.spells.filter(s=>state.artTalents[s.core]).map(s=>s.core);
+  const candidates=Object.keys(state.artTalents).filter(id=>!learned.includes(id));
+  const available=learned.filter(id=>{
+   const art=state.artTalents[id];
+   const spell=state.spells.find(s=>s.core===id);
+   return art.metric&&Object.keys(spell.artVariants).some(k=>art.forms[k].strength>=90);
+  });
+  const progress=available.length?'才能90以上の方式を使える術式　'+available.map(nameOf).join('・'):'才能90以上の方式はまだ解放されていません。';
+  const cards=ids=>'<div class="cards">'+ids.map(id=>card(state,id)).join('')+'</div>';
+  const basics=['@heal','@mana'].map(id=>{
+   const spell=state.spells.find(s=>s.core===id);
+   return '<span>'+giftaleIcons.icon(id)+nameOf(id)+'<small>'+(spell?'Lv'+spell.level+' 習得':'Lv2 予定')+'</small></span>';
+  }).join('');
+  el('result').innerHTML='<p class="available">'+progress+'</p><h2>習得済みの固有術式　'+learned.length+'種</h2>'+
+   '<p>習得時に2方式が解放されます。3つ目以降の方式がある場合は、3レベルごとに1つずつ増えます。</p>'+
+   cards(learned)+'<h2>今後の習得候補　'+candidates.length+'種</h2>'+
+   (candidates.length?'<p>習得できた場合の解放順です。習得は確定していません。</p>'+cards(candidates):'<p>適性のある固有術式はすべて習得済みです。</p>')+
+   '<div class="basics"><small>全員共通</small>'+basics+'</div>';
+ }
+ function draw(){
+  try{
+   const stop=Math.min(100,samples.length+5);
+   while(samples.length<stop){
+    const seed=samples.length;
+    samples.push(sample(seed));
+    picker.add(new Option('No. '+String(seed+1).padStart(3,'0'),String(seed)));
+   }
+   if(initial>=stop-5&&initial<stop)show(initial);
+   if(stop<100){
+    el('warning').textContent='抽選中… '+stop+' / 100人';
+    setTimeout(draw,0);
+    return;
+   }
+   const failures=samples.flatMap((s,i)=>!s.peak||s.count!==s.total?[i+1]:[]);
+   el('peak').textContent=samples.filter(s=>s.peak).length;
+   el('shared').textContent=samples.reduce((n,s)=>n+s.count,0);
+   el('total').textContent='/ '+samples.reduce((n,s)=>n+s.total,0)+'件';
+   el('passed').textContent=samples.length-failures.length;
+   el('warning').textContent=failures.length?'最低保証を満たさない人　No. '+failures.join('、'):'';
+   for(const id of ['prev','next','pick','level'])el(id).disabled=false;
+  }catch{el('warning').textContent='抽選結果を表示できません。ページを再読み込みしてください。'}
+ }
+ el('badge').innerHTML=giftaleIcons.icon('@shield')+'開発用・術式 C案';
+ for(let lv=1;lv<=100;lv++)levels.add(new Option('Lv'+lv,String(lv)));
+ levels.value=String(readChoice('level',20));
+ el('prev').onclick=()=>show((Number(picker.value)+99)%100);
+ el('next').onclick=()=>show((Number(picker.value)+1)%100);
+ picker.onchange=levels.onchange=()=>show(Number(picker.value));
+ draw();
+})();
+</script>
+</body></html>

@@ -88,11 +88,11 @@
    }
    if(arts){
     const wall=phase.fields.find(v=>hit(v,x,y)&&v.kind==='wall');
-    if(wall)body+=giftaleArtWall(wall.hp);
+    if(wall)body+=giftaleArtWall(wall.hp,wall.n);
    }
    html+='<div class="cast-cell" style="background:'+ground+';border:'+border+'">'+body+giftaleCellEffect(f,x,y,lane.variant)+'</div>';
   }
-  lane.board.innerHTML=html+giftaleBattleTrajectory(f,lane.variant);
+  lane.board.innerHTML=html+giftaleBattleTrajectory(f,lane.variant)+enemyFeedback.heads(f);
   // Pause the battle's own CSS animations and seek both lanes with a single clock.
   lane.animations=lane.board.getAnimations({subtree:true});
   for(const anim of lane.animations)anim.pause();

@@ -9,12 +9,12 @@ function renewalInitialSpells(state,legacyOpening=false,openingVersion=3){
  const original=state.spells.find(s=>s.level===1&&!s.core.startsWith('@')&&learningAttributes.find(a=>a.id===s.core)?.tier!=='basic');
  const pool=learningAttributes.filter(a=>state.active.includes(a.id)&&a.tier!=='basic'&&a.id!=='space');
  const fallback=legacyOpening?learningAttributes.filter(a=>state.active.includes(a.id)&&a.tier==='basic'):learningAttributes.filter(a=>a.tier==='advanced'&&learningMean(state.talents[a.id])>=45);
- const a=state.talentRules===2&&state.renewalPrimary?learningAttributes.find(a=>a.id===state.renewalPrimary):openingVersion===3
+ const a=state.talentRules>=2&&state.renewalPrimary?learningAttributes.find(a=>a.id===state.renewalPrimary):openingVersion===3
   ?learningPick(learningAttributes.filter(a=>a.tier==='basic'),a=>1+learningMean(state.talents[a.id]),r)
   :pool.find(a=>a.id===original?.core)||learningPick(pool.length?pool:fallback.length?fallback:learningAttributes.filter(a=>a.tier==='advanced'),a=>1+learningMean(state.talents[a.id]),r);
  if(openingVersion===3)state.renewalOpeningVersion=3;
- const talent=state.talents[a.id],baseCost=a.tier==='basic'?3:a.tier==='advanced'?5:7;
- const mk=(form,shape,stats,budget)=>({core:a.id,level:1,form,shape,budget,stats:{strength:0,efficiency:0,range:0,area:0,duration:0,...stats},target:'enemy',...(state.talentRules===2&&form==='basic'?{reach:'ranged'}:{})});
+ const talent=state.talentRules>=3?learningSpellTalents(state,{core:a.id,form:'basic',reach:'ranged'}):state.talents[a.id],baseCost=a.tier==='basic'?3:a.tier==='advanced'?5:7;
+ const mk=(form,shape,stats,budget)=>({core:a.id,level:1,form,shape,budget,stats:{strength:0,efficiency:0,range:0,area:0,duration:0,...stats},target:'enemy',...(state.talentRules>=2&&form==='basic'?{reach:'ranged'}:{})});
  // Fixed construction budget, with talent-dependent distribution and a minimum usable reach/damage/MP envelope.
  const budget=12, choices=[]; 
  for(let strength=0;strength<=8;strength++)for(let efficiency=0;efficiency<=8;efficiency++)for(let range=0;range<=5;range++){
@@ -79,7 +79,7 @@ function renewalAwakeningSpell(state,a,level,r){
  const base=a.tier==='advanced'?5:7,choices=[];
  for(let budget=12;!choices.length&&budget<=18;budget++)for(let strength=0;strength<=8;strength++)for(let range=0;range<=5;range++){
   const efficiency=budget-base-strength-range;if(efficiency<0||efficiency>8)continue;
-  const s={core:a.id,level,form:'basic',shape:'point',budget,stats:{strength,efficiency,range,area:0,duration:0},target:'enemy',...(state.talentRules===2?{reach:'ranged'}:{})},v=learningAcquisitionPerformance(state,s);
+  const s={core:a.id,level,form:'basic',shape:'point',budget,stats:{strength,efficiency,range,area:0,duration:0},target:'enemy',...(state.talentRules>=2?{reach:'ranged'}:{})},v=learningAcquisitionPerformance(state,s);
   if(v.damage>=25&&v.range>=2&&v.mp<=40)choices.push(s);
  }
  if(choices.length)return learningPick(choices,()=>1,r);
@@ -104,7 +104,11 @@ function renewalNextSpell(state,level,r){
   return a.tier!=='basic'&&(!a.retired||slots[a.id])&&!moved.has(a.id)&&state.arts.includes(id)&&a.level<=level&&!old.some(s=>s.core===id);
  });
  if(artCount<renewalArtTarget(level)&&availableArts.length){
-  const a=learningPick(availableArts,a=>10+learningMean(state.talents[a.id])+Math.max(...state.talents[a.id]),r);
+  const a=learningPick(availableArts,a=>{
+   if(state.talentRules===4)return 10+learningArtAptitude(state,a)+Math.max(...state.talents[a.id].filter(Number.isFinite));
+   return 10+learningMean(state.talents[a.id])+Math.max(...state.talents[a.id]);
+  },r);
+  if(state.talentRules===4)return learningNewArt(state,a,level);
   for(let i=0;i<40;i++){const s=learningCandidate(state,a,level,r);if(s&&learningAcquisitionPerformance(state,s).mp<=Math.min(110,48+level*1.5))return slots[a.id]?learningReplacementSpell(state,slots[a.id],level):s}
  }
  const cores=learningAttributes.filter(a=>state.active.includes(a.id));
@@ -154,10 +158,14 @@ function renewalUpgradeCharacter(ch){
  }
  return true;
 }
-function renewalPatchKey(spell,patch={}){const s=learningTunePreview(spell,patch);return JSON.stringify([s.shape,...Object.keys(spell.stats).map(k=>s.stats[k])])}
+function renewalPatchKey(spell,patch={}){const s=learningTunePreview(spell,patch);return JSON.stringify([...(s.artForm?[s.artForm]:[]),s.shape,...Object.keys(spell.stats).map(k=>s.stats[k])])}
 function renewalPerformanceKey(v){return JSON.stringify([v.damage,v.mp,v.hpCost,v.range,v.tiles,v.duration,Math.round(v.strength*1000),v.special])}
-function renewalOptions(state,spell){
- const fields=learningTuneFields(spell),base=learningPerformance(state,spell),t=state.talents[spell.core],r=learningRandom((state.seed^renewalHash(spell.id)^0x42c145f9)>>>0),seen=new Set([renewalPerformanceKey(base)]),all=[];
+function renewalOptions(state,spell,artForm=spell.artForm){
+ if(spell.artVariants){
+  const variant=learningVariantForPatch(spell,{artForm});
+  return renewalOptions(state,variant).map(o=>({...o,patch:{...o.patch,artForm}}));
+ }
+ const fields=learningTuneFields(spell),base=learningPerformance(state,spell),t=state.talentRules>=3?learningSpellTalents(state,spell):state.talents[spell.core],r=learningRandom((state.seed^renewalHash(spell.id)^0x42c145f9)>>>0),seen=new Set([renewalPerformanceKey(base)]),all=[];
  const vector=v=>[v.damage,-v.mp,-v.hpCost,v.range,v.tiles,v.duration,v.strength];
  // Enumerate paired transfers, always from base (never stack), reject invisible or strictly-better/worse outcomes.
  for(const up of fields)for(const down of fields)if(up!==down)for(let n=1;n<=Math.max(1,Math.min(4,Math.floor(spell.budget*.3)));n++){
@@ -180,14 +188,14 @@ function renewalOptions(state,spell){
 function renewalOptionName(c,state,spell,ch){
  if(!c?.up)return '未改良（習得時の性能）';
  if(!state||!spell)return '性能交換型';
- const a=learningPerformance(state,spell,ch),b=learningPerformance(state,learningTunePreview(spell,c.patch),ch);
+ const a=learningPerformance(state,learningVariantForPatch(spell,c.patch),ch),b=learningPerformance(state,learningTunePreview(spell,c.patch),ch);
  const metrics=[['威力',b.damage-a.damage],['消費MP',a.mp-b.mp],['最大HP消費',a.hpCost-b.hpCost],['射程',b.range-a.range],['範囲',b.tiles-a.tiles],['持続',b.duration-a.duration],['効果',b.strength-a.strength]];
  const preferred={strength:'威力',efficiency:'消費MP',range:'射程',area:'範囲',duration:'持続'}[c.up];
  const plus=metrics.find(([k,v])=>k===preferred&&v>0)||metrics.find(([,v])=>v>0);
  const minus=metrics.find(([,v])=>v<0);
  return (plus?plus[0]+'重視':'性能交換')+'型'+(minus?'（'+minus[0]+'と交換）':'');
 }
-function renewalValidPatch(state,spell,patch){let k;try{k=renewalPatchKey(spell,patch)}catch{return false}return renewalOptions(state,spell).some(c=>renewalPatchKey(spell,c.patch)===k)}
+function renewalValidPatch(state,spell,patch){let k;try{k=renewalPatchKey(spell,patch)}catch{return false}return renewalOptions(state,spell,patch?.artForm).some(c=>renewalPatchKey(spell,c.patch)===k)}
 function renewalApplyTuning(state,spell,patch){if(!renewalValidPatch(state,spell,patch))throw Error('選択肢にない改良です');if(renewalPatchKey(spell,patch)===renewalPatchKey(spell,{})){learningTuneReset(state,spell.id);return spell}return learningTuneSave(state,spell.id,patch)}
 // Observed values in the bestiary use the same rules as the damage calculation.
 function renewalStoryResistance(id,core){

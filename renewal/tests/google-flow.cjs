@@ -19,7 +19,7 @@ const MARKER='giftale-v2-cloud-marker',CONSENT='giftale-v2-consent-v1';
 const SAVES='giftale_v2_saves',PLAY='giftale_v2_play_sessions',FUNNEL='giftale_v2_funnel';
 const USER='00000000-0000-4000-8000-000000000101',GUEST='00000000-0000-4000-8000-000000000102';
 const SID='00000000-0000-4000-8000-000000000201';
-const protectedKeys=['giftale-map-save-v1','giftale-arts-save-v1','giftale-journey-save-v7','giftale-renewal-save-v1',
+const protectedKeys=['giftale-map-save-v1','giftale-arts-save-v1','giftale-talents-save-v1','giftale-journey-save-v7','giftale-renewal-save-v1',
  'magic-rpg-auto-learning-v1','magic-rpg-auto-learning-legacy-v1','giftale-dev-auth-v1','giftale-dev-cloud-marker',
  'giftale-oauth-pending-v2','giftale-oauth-restore','giftale-switch-auth-v1'];
 const noop=()=>{},settle=()=>new Promise(resolve=>setImmediate(resolve));
@@ -168,6 +168,7 @@ const deadline=setTimeout(()=>{throw Error('Google flow timed out')},15000);
  await first.draw(initial);
  const adventure=first.rows.get(USER),id=adventure.payload.activeCharacterId;
  assert.equal(adventure.payload.characters[id].progress.level,1);
+ assert.equal(adventure.payload.characters[id].progress.learning.talentRules,4);
  assert.equal(adventure.payload.edition,'giftale-v2');
  assert.equal(adventure.payload.account.id,USER);
  assert.match(initial.run('pioneerHomeCard()'),/引き継ぎ済み 3 件/);
@@ -202,6 +203,16 @@ const deadline=setTimeout(()=>{throw Error('Google flow timed out')},15000);
    assert.equal(x.get(MAIN).user.id,USER);assert.deepEqual(x.get(SAVE),updated.payload);
    assert.deepEqual(x.get(MARKER),{user:USER,revision:updated.revision});
    const resumed=await x.boot();assert.equal(resumed.run('p.level'),7);
+   // The remote level changed after the prompt. Boot learns the missing levels
+   // while retaining all original talents, eligible arts and starting spells.
+   const beforeLevelUp=adventure.payload.characters[id].progress.learning;
+   const current=x.get(SAVE).characters[id].progress.learning;
+   for(const key of ['seed','talentRules','active','talents','formTalents','artTalents','arts']){
+    assert.deepEqual(current[key],beforeLevelUp[key],key);
+   }
+   assert.equal(current.processedLevel,7);
+   assert(current.spells.length>beforeLevelUp.spells.length);
+   for(const spell of beforeLevelUp.spells)assert.deepEqual(current.spells.find(s=>s.id===spell.id),spell);
   }else{
    if(outcome!=='cancel')assert(!callback.controls().some(c=>c.textContent==='この冒険に切り替える'));
    await callback.click('元の冒険に戻る');
@@ -240,6 +251,8 @@ const deadline=setTimeout(()=>{throw Error('Google flow timed out')},15000);
   assert.equal(x.writes.length,count);assert.equal(x.get(MAIN).user.id,GUEST);
   assert.equal(x.get(MAIN).user.is_anonymous,outcome!=='linked');
   assert.equal(x.get(SAVE).activeCharacterId,source.activeCharacterId);
+  assert.deepEqual(x.get(SAVE).characters[source.activeCharacterId].progress.learning,
+   source.characters[source.activeCharacterId].progress.learning);
   assert.equal(x.get(SAVE).account.id,GUEST);assert(x.backups.size>0);
  }
  assert.deepEqual(violations,[]);
