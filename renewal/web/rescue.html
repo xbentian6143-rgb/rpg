@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0e192b">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex,nofollow">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>β版の冒険を探す｜Giftale</title>
+<style>
+*{box-sizing:border-box}html{color-scheme:dark;background:#0e192b;font:16px/1.65 system-ui,sans-serif;color:#f4f1e9}body{margin:0;background:radial-gradient(ellipse at top,#29415c,transparent 550px);min-height:100vh}
+main{width:min(100%,540px);margin:auto;padding:16px 17px max(26px,env(safe-area-inset-bottom))}header{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px}
+header strong{font:700 29px Georgia,serif;color:#f5d498}a{color:#f2d99c;text-underline-offset:4px}header a{padding:9px 0;font-size:14px}
+h1,h2{font-family:serif;color:#ffe1a3;line-height:1.45;margin:0 0 8px}h1{font-size:clamp(22px,6vw,29px)}h2{font-size:19px}p{margin:6px 0 14px;text-wrap:pretty}
+article{background:#15273ed9;border:1px solid #a88d5d;box-shadow:inset 0 0 0 4px #15273e,inset 0 0 0 5px #92754f4a,0 6px 18px #05102670;border-radius:10px;padding:20px;margin:18px 0}
+.hero{display:flex;gap:14px;align-items:center;margin:0 0 14px}.hero svg{width:58px;flex:none;filter:drop-shadow(0 4px 0 #051325)}.hero h2{margin:0}
+nav{display:grid;gap:10px}.action,button,select{font:inherit;min-height:46px;line-height:1.5;padding:11px;border-radius:7px;display:block;width:100%;text-align:center;border:1px solid #9b8c70;color:#ffdda2;background:#1b304a;text-decoration:none;cursor:pointer}
+.primary{background:linear-gradient(#ffe6ad,#e8bc72);color:#272331;font-weight:750;border-color:#ffeab4}
+small,.hint{display:block;font-size:14px;color:#bbcadb}.hint{margin:9px 0 1px}
+details{border-block-start:1px solid #b0c5d339;margin-top:10px}summary{cursor:pointer;color:#f6deb0;padding:14px 0}
+.test{border:1px solid #7ccabb;color:#b4f2e5;background:#102b36;border-radius:8px;padding:12px;margin-bottom:20px;font-size:14px}.test select{margin-top:8px;color:#e3fcf6;font-size:16px;text-align:left}
+[hidden]{display:none!important}footer{margin-top:20px;text-align:center}footer a{display:inline-block;padding:10px}
+</style>
+</head>
+<body><main>
+<header><strong>Giftale</strong><a href="/">タイトルへ戻る</a></header>
+<!--test-only-->
+<h1>β版の冒険を探す</h1>
+<p>β版を遊んだときと同じブラウザで開いてください。ホーム画面から遊んでいた方は、同じアイコンから開き直してください。</p>
+<article>
+<div class="hero"><svg viewBox="0 0 32 30" shape-rendering="crispEdges" aria-hidden="true">
+<path fill="#8cbfc9" d="M5 8h2v6H5zm2-2h6v2H7zm6 2h2v6h-2z"/><path fill="#061427" d="M2 13h3v-2h21v2h3v14H2z"/>
+<path fill="#ad6540" d="M4 14h23v11H4z"/><path fill="#783d38" d="M4 17h23v2H4zm0 5h23v2H4z"/>
+<path fill="#f8c76d" d="M4 13h23v2H4zm0 5h23v2H4zm1-4h2v11H5zm19 0h2v11h-2zm-11 3h5v5h-5z"/>
+<path fill="#432639" d="M15 18h1v3h-1z"/><path fill="#fff0aa" d="M23 1h1v3h3v1h-3v3h-1V5h-3V4h3zm-6 5h1v3h-1zm-1 1h3v1h-3z"/>
+</svg><div aria-live="polite"><small>このブラウザの記録</small><h2 id="status">確認中…</h2><div id="character"></div></div></div>
+<p id="hint"></p>
+<nav id="actions"></nav>
+<p class="hint" id="result" role="status"></p>
+</article>
+<h2>β版の新しいURLで続けるには</h2>
+<p>未連携の方は、以前の冒険を開いて「アカウント連携」からGoogleに連携してください。その後、移転先のβ版で「Googleでデータ引き継ぎ」を選び、同じアカウントでログインします。</p>
+<nav id="linked"></nav>
+<details><summary>認証が切れたときは端末専用のコピーで遊ぶ</summary>
+<p>この端末に冒険が残っていれば、元の記録を残したままコピーで遊べます。コピーの進行はこのブラウザ専用です。コピーからのGoogle連携、端末間の同期、特典の引き継ぎはできません。</p>
+<a class="action" role="button" tabindex="0" id="local">端末専用のコピーを開く</a><p role="status" id="local-note"></p></details>
+<details><summary>セーブが見つからないとき</summary>
+<p>別の端末やブラウザの記録はここには表示されません。以前の端末で開き、記録を確認できるまではサイトのデータを消さないでください。</p>
+<p>直前のバックアップや保護された控えが残っている場合があります。控えのファイルは復旧の相談用です。第三者に渡さないでください。</p></details>
+<details><summary>正式版に引き継げるもの</summary>
+<p>正式版ではレベル1から冒険を始めます。β版の進行状況はβ版で続けられます。獲得済みのβテスター特典は、正式版を始める前に同じGoogleアカウントでログインすると確認できます。</p></details>
+<footer><small>このページで記録を確認しても、セーブは変更されません。</small><a href="/">タイトルへ戻る</a></footer>
+</main>
+<script>
+/*GUIDE*/
+</script></body></html>

@@ -6,16 +6,19 @@ const path = require('node:path');
 const vm = require('node:vm');
 if (!process.argv[2]) throw Error('Usage: node renewal/tests/release.cjs <official-output>');
 const root = path.resolve(process.argv[2]);
-const origin = 'https://play.giftale.games';
+const origin = 'https://giftale.games';
 const project = 'https://hyofjttopgcaroabclpt.supabase.co';
 const files = new Set();
 function walk(dir = '') {
   for (const item of fs.readdirSync(path.join(root, dir), {withFileTypes:true})) {
     const name = path.posix.join(dir, item.name);
     assert(!/^(?:\.|node_modules$|trial$|renewal$|supabase$|tests?$|promo$|auto-learning$|functions$)/i.test(item.name), 'Non-release path: '+name);
-    if (item.isDirectory()) { walk(name); continue; }
+    if (item.isDirectory()) {
+      if(name==='beta-rescue/play'||name==='beta-rescue/local')continue; // Compared byte-for-byte to an independent rebuild below.
+      walk(name); continue;
+    }
     assert(item.isFile() && fs.statSync(path.join(root,name)).size, 'Not a regular nonempty file: '+name);
-    assert(/^(?:_headers|_redirects|robots\.txt|sitemap\.xml|(?:index|recovery|404)\.html|manifest\.webmanifest)$|\.(?:js|css|png|jpe?g|webp|ico|svg|woff2?|avif|mp3|ogg|wav)$/i.test(name), 'Unexpected file: '+name);
+    assert(name==='beta-rescue/index.html'||/^(?:_headers|_redirects|robots\.txt|sitemap\.xml|(?:index|recovery|404)\.html|manifest\.webmanifest)$|\.(?:js|css|png|jpe?g|webp|ico|svg|woff2?|avif|mp3|ogg|wav)$/i.test(name), 'Unexpected file: '+name);
     assert(!/(?:^|\/)(?:save-analysis|analysis-spell-names|promo|audio-(?:lab|test|demo)|(?:art|cast|awake)-(?:gallery|examples|studies))\./i.test(name), 'Developer assets: '+name);
     files.add(name);
   }
@@ -71,7 +74,7 @@ for (const name of files) {
   }
 }
 for (const name of files) {
-  if (/\.(js|css)$/i.test(name)) assert(linked.has(name), 'Unused executable or stylesheet: '+name);
+  if (name!=='sw.js'&&/\.(js|css)$/i.test(name)) assert(linked.has(name), 'Unused executable or stylesheet: '+name);
   if (!/\.(js|css|html|svg|webmanifest|txt|xml)$|^_(headers|redirects)$/i.test(name)) continue;
   const text = read(name);
   if (/\.js$/i.test(name)) {
@@ -79,6 +82,11 @@ for (const name of files) {
     assert(!/試遊版へ|\?save=(?:previous|map)\b/.test(text), 'Trial link in '+name);
   }
   assert(!/sb_secret_|\b(?:sk|rk)_(?:live|test)_|-----BEGIN [A-Z ]*PRIVATE KEY-----|postgres(?:ql)?:\/\/|\beyJ[\w-]+\.eyJ[\w-]+\.[\w-]+|sourceMappingURL\s*=/i.test(text), 'Credential or source map in '+name);
+  if (name==='beta-rescue/index.html') {
+    assert(text.includes('connect-src \'none\'')&&text.includes('magic-rpg-auto-learning-v1'));
+    assert(!/\.setItem\(|\.removeItem\(|\.clear\(|\bfetch\(|<script src|\.supabase\.|giftale-v2-save-v1|giftale-dev-auth/.test(text));
+    continue;
+  }
   assert(!/\b(?:giftale_(?:saves|master|dev_reset|store|pioneer|friend|play_sessions|funnel)|giftale-(?:(?:map|renewal|journey)-(?:save|legacy)|dev-(?:auth|cloud)|switch-auth|oauth|local-recovery)|magic-rpg-auto-learning-v1)\b|\.unlinkIdentity\s*\(/.test(text), 'Legacy client in '+name);
   for (const [url] of text.matchAll(/https?:\/\/[\w-]+\.supabase\.co\b/gi)) assert(url===project, 'Wrong project in '+name);
   for (const [,table] of text.matchAll(/\.(?:rpc|from)\(\s*['"](giftale_\w+)['"]/g)) assert(table.startsWith('giftale_v2_'), 'Cross-version call in '+name);
@@ -102,6 +110,12 @@ for (const doc of [html,recovery]) {
   assert.deepEqual(redirects,[origin+'/']);
 }
 assert(!html.includes('noindex'));
+assert(release.includes('https://beta.giftale.games/')&&release.includes('./beta-rescue/'));
+assert(files.has('beta-rescue/index.html'));
+assert(read('sw.js').includes('registration.unregister()'));
+assert(!html.includes('https://play.giftale.games'));
+assert(!read('core/ga4.js').includes("PROD=location.hostname==='giftale.games'"));
+require('node:child_process').execFileSync(process.execPath,[path.join(__dirname,'check-bundles.mjs'),root],{stdio:'inherit'});
 assert(!files.has('perks-check.html'));
 assert(!release.includes('βテスター募集'));
 console.log('Giftale official output verified ('+files.size+' files, '+linked.size+' linked assets)');

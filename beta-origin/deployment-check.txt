@@ -1,0 +1,4 @@
+Giftale deployment check
+Version: v228
+Environment: production release
+Magic circle laboratory, personal best rankings and initial spell transfer

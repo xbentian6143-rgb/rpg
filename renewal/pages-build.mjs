@@ -15,9 +15,14 @@ function run(file,args=[],input){
  execFileSync(process.execPath,['renewal/'+file,...args],{cwd:root,input,stdio:['pipe','inherit','inherit']});
 }
 run('build.mjs',[out],JSON.stringify({
- target:'release',url:'https://hyofjttopgcaroabclpt.supabase.co',key,googleOrigin:'https://play.giftale.games'
+ target:'release',url:'https://hyofjttopgcaroabclpt.supabase.co',key,googleOrigin:'https://giftale.games'
 }));
 run('tests/release.cjs',[out]);
-run('tests/cloud.cjs',[out,'play.giftale.games']);
+run('tests/cloud.cjs',[out,'giftale.games']);
+run('tests/google-flow.cjs',[out,'https://giftale.games']);
+run('tests/google-recovery.cjs',[out,'https://giftale.games']);
+run('tests/beta.cjs',['beta-origin']);
+run('tests/rescue.cjs',[out]);
+run('tests/local-copy.cjs',[out]);
 for(const test of ['identity','friends','perks'])run('tests/'+test+'.cjs');
 run('tests/regression.mjs',[out]);

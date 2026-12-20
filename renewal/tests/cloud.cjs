@@ -157,11 +157,14 @@ const deadline=setTimeout(()=>{throw Error('Unfinished cloud integration test')}
 (async () => {
   const before=await boot({consent:false});
   assert.equal(before.run('giftaleBetaAccepted()'),false);
-  if (origin==='https://play.giftale.games'){
+  if (origin==='https://giftale.games'){
     assert(before.run('v2GoogleEnabled'));
     assert.match(before.app.innerHTML,/Googleで始める・つづきから/);
     assert.match(before.app.innerHTML,/β版と同じGoogleアカウント/);
     assert.equal(before.run('giftaleShareUrl()'),origin+'/');
+  }else{
+    assert.equal(before.run('v2GoogleEnabled'),false);
+    assert.doesNotMatch(before.app.innerHTML,/Googleで始める・つづきから/);
   }
   assert.deepEqual(before.writes,[]);
   assert.equal(before.local.getItem(AUTH),null);

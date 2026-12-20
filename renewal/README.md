@@ -1,10 +1,11 @@
 # Giftale 新版
 
-専用ブランチ `giftale-v2-dev` で管理する。試遊版 v43 の `trial/` は `trial-spellbook` の ae0bfd55 と同一。既存の `auto-learning/`、β版、旧開発、redesign-v2、魔法陣ゲーム、試遊版は配布対象外。変更はこのブランチで機能ごとにコミットする。
+専用ブランチ `giftale-v2-dev` で管理する。試遊版 v43 の `trial/` は `trial-spellbook` の ae0bfd55 と同一。既存の `auto-learning/`、旧開発、redesign-v2、魔法陣ゲーム、試遊版は変更しない。旧βの復旧用クライアントは本番で使っていたソースを `beta-origin/` に固定して組み立てる。変更はこのブランチで機能ごとにコミットする。
 
-- [非公開の開発テスト](https://giftale-v2-check.poeticanvil18.chatgpt.site/) は giftale-dev に接続。現在はゲスト同期を使用する。Google ログインは開発用の戻り先を確認後に有効化する。
+- [非公開の開発テスト](https://giftale-v2-check.poeticanvil18.chatgpt.site/) は giftale-dev に接続。通常はゲスト同期を使う。[Google連携の確認](https://giftale-v2-check.poeticanvil18.chatgpt.site/google-check.html)で開発環境の設定確認後に、該当タブだけ有効化する。
+- [β版救済の表示例](https://giftale-v2-check.poeticanvil18.chatgpt.site/beta-rescue/) は4種類。実データへのアクセス、実際の復元、認証は行わない。
 - [β特典の表示例](https://giftale-v2-check.poeticanvil18.chatgpt.site/perks-check.html) は架空のプレイヤーで5パターンを切り替える。ゲーム本体や認証を起動せず、セーブを読まず、通信もしない。正式版には同梱しない。
-- 正式版の予定先は `play.giftale.games`。本番 DB に新版の領域を追加済み。一般公開と独自ドメインの切り替えは未実施。[公開準備・復旧手順](RELEASE.md)を参照。
+- 正式版は `giftale.games`、β版は `beta.giftale.games` を予定。元ドメインに `/beta-rescue/` を残す。本番 DB に新版の領域を追加済み。一般公開と独自ドメインの切り替えは未実施。[公開準備・復旧手順](RELEASE.md)を参照。
 
 ## β特典
 
@@ -21,7 +22,12 @@ Node 22 以降でリポジトリ直下から実行する。出力先は空ディ
 
 ```sh
 node renewal/build.mjs out/dist < "$DEV_SETTINGS_FILE"
-node renewal/tests/cloud.cjs out/dist
+node renewal/tests/cloud.cjs out/dist giftale-v2-check.poeticanvil18.chatgpt.site
+node renewal/tests/rescue.cjs out/dist --preview
+# googleOrigin が https://giftale-v2-check.poeticanvil18.chatgpt.site の開発ビルド
+node renewal/tests/google-check.cjs out/dist
+node renewal/tests/google-flow.cjs out/dist
+node renewal/tests/google-recovery.cjs out/dist
 node renewal/tests/identity.cjs
 node renewal/tests/friends.cjs
 node renewal/tests/perks.cjs

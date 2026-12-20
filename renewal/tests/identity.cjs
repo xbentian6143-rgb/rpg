@@ -9,7 +9,7 @@ vm.runInContext(fs.readFileSync(__dirname+'/../web/dev.js','utf8'),ctx);
    giftaleGoogleIdentities:u=>u.identities,
    giftaleRestoreGate:(_,buttons)=>{prompts=buttons},
    giftaleClearRestore:()=>{},giftaleReturnOriginal:()=>{},location:{reload(){fresh=true}},
-   giftaleAuthClient:()=>({auth:{setSession:async()=>{switched++;return {data:{user:{id:'a'}}}}}}),
+   v2CommitSession:async(flow,session,uid,install)=>{assert.equal(session.user.id,uid);switched++;await install()},
    giftaleAuthFailure:()=>{failures++}
  });
  const temp={auth:{getUser:async()=>({data:{user:{id:'a',is_anonymous:false,identities:[{}]}}}),getSession:async()=>({data:{session:{user:{id:'a'}}}})},

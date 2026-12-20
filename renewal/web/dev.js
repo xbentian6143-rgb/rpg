@@ -18,11 +18,14 @@ function giftaleBetaGate(next){
   d.querySelector('[data-close]').onclick=()=>d.close();
   d.addEventListener('close',()=>d.remove()); document.body.append(d);d.showModal();return false;
 }
-function giftaleBetaInfoLink(){return ''}
+function v2BetaLinks(){
+  return '<nav class="v2-beta" aria-label="β版のご案内"><a href="./beta-rescue/">β版セーブの救済を試す</a></nav>';
+}
+function giftaleBetaInfoLink(){return v2BetaLinks()}
 function v2TitleActions(){
   const google=window.v2GoogleEnabled?'<button class="aw-entry v2-google" onclick="giftaleGoogleRestore()">Googleで始める・つづきから</button>':'';
   return google+'<a class="aw-entry read-link" href="./?story=1">物語を読む（戦闘なし）</a>'+
-    '<small class="v2-notice">新版テスト専用の冒険です。<br>旧β版・試遊版のセーブは変わりません。</small>';
+    '<small class="v2-notice">新版テスト専用の冒険です。<br>旧β版・試遊版のセーブは変わりません。</small>'+v2BetaLinks();
 }
 function v2CloudAvailable(){
   return giftaleBetaAccepted()&&!giftaleReading&&!!window.supabase?.createClient;
@@ -32,7 +35,7 @@ function v2SyncDialog(){
   d.className='guide-dialog giftale-account-dialog';
   const synced=giftaleCloudReady&&giftaleCloudLastOK&&!giftaleCloudConflict;
   d.innerHTML='<h2>開発版のセーブ</h2><p>'+(synced?'開発サーバーと同期済みです。':'同期を確認できていません。端末のデータは消さずに接続を確認してください。')+'</p>'+
-    '<p>Google連携はこの確認用URLでは準備中です。ゲストの冒険は同じブラウザで開いてください。</p><button data-retry>同期を確認</button><button data-close>閉じる</button>';
+    '<p>'+(window.v2GoogleEnabled?'認証サービスに接続できません。通信を確認してください。':'Google連携はこの確認用URLでは準備中です。')+'ゲストの冒険は同じブラウザで開いてください。</p><button data-retry>同期を確認</button><button data-close>閉じる</button>';
   d.querySelector('[data-retry]').onclick=()=>{d.close();if(giftaleCloudReady)void giftaleCloudFlush();else giftaleCloudReconnect(true)};
   d.querySelector('[data-close]').onclick=()=>d.close();
   d.addEventListener('close',()=>d.remove());document.body.append(d);d.showModal();
@@ -49,9 +52,7 @@ async function v2NewIdentity(flow,temp,uid){
         if(u.error||t.error||u.data.user?.id!==uid||u.data.user.is_anonymous||!giftaleGoogleIdentities(u.data.user).length||t.data.session?.user?.id!==uid)throw Error();
         const check=await temp.from('giftale_v2_saves').select('revision').eq('user_id',uid).maybeSingle();
         if(check.error||check.data)throw Error();
-        const s=await giftaleAuthClient().auth.setSession({access_token:t.data.session.access_token,refresh_token:t.data.session.refresh_token});
-        if(s.error||s.data.user?.id!==uid)throw Error();
-        giftaleClearRestore(); location.reload();
+        await v2CommitSession(flow,t.data.session,uid,()=>{ giftaleClearRestore(); location.reload() });
       }catch{giftaleAuthFailure('アカウントを確認できませんでした。')}
     }],['戻る',giftaleReturnOriginal]
   ]);

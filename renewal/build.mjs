@@ -1,6 +1,8 @@
 // Assemble an isolated dev or release build. trial/ stays byte-identical to the Sites checkout.
 // stdin JSON: url, key (public Supabase publishable key), optional target and googleOrigin
 import {readFileSync,writeFileSync,cpSync,mkdirSync,readdirSync} from 'node:fs';
+import {buildGuide} from './rescue.mjs';
+import {hardenGoogle} from './google.mjs';
 import {settings,publishFiles} from './targets.mjs';
 import {join,resolve,dirname,relative} from 'node:path';
 import {fileURLToPath} from 'node:url';
@@ -41,7 +43,7 @@ edit('index.html',[
  [/<title>.*?<\/title>/,'<title>Giftale｜新版 開発テスト</title>'],
  [/<script src="game\.js\?[^"]+">/,'<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js" crossorigin="anonymous"></script><script>window.v2GoogleEnabled=location.origin==='+JSON.stringify(googleOrigin)+'</script><script id="giftale-game-script" src="game.js?v=v2-dev-1">'],
  ['giftaleMapSlot?"門の向こうへ":"新序章 v8"','"新版テスト"'],
- ['</head>','<style>.giftale-title .v2-notice{font-size:14px;line-height:1.55;margin-top:6px;color:#f9eed9;text-align:center}.giftale-title .v2-notice a{color:#ffdb92;display:inline-block;padding:8px}.pioneer-page p{line-height:1.7}.pioneer-page button{min-height:44px}.pioneer-page .pioneer-task{margin-block:8px}.pioneer-page .pioneer-task strong{overflow-wrap:anywhere}.giftale-title .v2-google{font-size:16px;min-height:46px;width:min(100%,320px)}.giftale-beta-consent p{line-height:1.7;text-align:left}#giftale-sync-status{font-size:12px}</style></head>']
+ ['</head>','<style>.v2-beta{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:0 12px;margin:4px auto}.v2-beta a,.giftale-title .v2-beta a{display:inline-flex;align-items:center;min-height:44px;padding:3px;color:#f9d580;font-size:14px;text-underline-offset:4px;text-decoration:underline}.giftale-title .v2-notice{font-size:14px;line-height:1.55;margin-top:6px;color:#f9eed9;text-align:center}.giftale-title .v2-notice a{color:#ffdb92;display:inline-block;padding:8px}.pioneer-page p{line-height:1.7}.pioneer-page button{min-height:44px}.pioneer-page .pioneer-task{margin-block:8px}.pioneer-page .pioneer-task strong{overflow-wrap:anywhere}.giftale-title .v2-google{font-size:16px;min-height:46px;width:min(100%,320px)}.giftale-beta-consent p{line-height:1.7;text-align:left}#giftale-sync-status{font-size:12px}</style></head>']
 ]);
 edit('storage/account.js',[
  [/^[\s\S]*?(?=function validCharacter)/,"const giftalePreviousSlot=false,giftaleMapSlot=false;\nconst LEGACY_SAVE_KEY='giftale-v2-unused',ACCOUNT_SAVE_KEY='giftale-v2-save-v1';\n"],
@@ -61,6 +63,7 @@ edit('core/funnel.js',[
  ["if(navigator.onLine===false||!window.supabase)return;","if(navigator.onLine===false||!window.supabase||!giftaleCloudReady)return;"]
 ]);
 edit('core/store.js',[
+ [/giftale-stripe-return/g,'giftale-v2-stripe-return'],
  [/^async function storeRPC\(.*$/m,"async function storeRPC(op){if(op==='catalog')return renewalStoreCatalog;if(op==='summary')return {owned:[],unread:0,friends:0,linked:false};if(op==='inbox')return [];throw Error('現在は購入できません')}"],
  [/^function storeStripeDev\(\).*$/m,'function storeStripeDev(){return false}'],
  [/^async function storeStripeCall\([\s\S]*?\n\}/m,"async function storeStripeCall(){throw Error('決済は無効です')}"],
@@ -68,7 +71,12 @@ edit('core/store.js',[
  [/!giftaleHosted\(\)/g,'true']
 ]);
 edit('ui/awake-journey.js',[[/<div class="aw-compare-links">.*?<\/div>/,'']]);
+// The previous beta and v2 will share the same origin. Keep existing choices intact.
+edit('core/audio.js',[['giftale-audio-v1','giftale-v2-audio-v1']]);
+edit('core/pwa.js',[['giftale-pwa-link-complete','giftale-v2-pwa-link-complete']]);
+edit('core/ga4.js',[["PROD=location.hostname==='giftale.games'","PROD=false"],['giftale-ga4-consent-v1','giftale-v2-ga4-consent-v1']]);
 const game=[
+ [/rpg-battle-speed/g,'giftale-v2-battle-speed'],['giftale-rune-claim-v1','giftale-v2-rune-claim-v1'],
  [/^function giftaleUpgradeMagic\(\).*$/m,'function giftaleUpgradeMagic(){}'],
  ["marker.revision!==q.data.revision){await giftaleClaimPlay(data.session);","marker.revision!==q.data.revision){"],
  ["setInterval(giftaleCheckPlay,5000)","setInterval(()=>{if(document.visibilityState==='visible')giftaleCheckPlay()},30000)"],
@@ -117,7 +125,14 @@ const game=[
  [/^   giftaleRestoreGate\('現在の冒険（Lv\..*$/m,'']
 ];
 edit('game.js',game);
+put('game.js',hardenGoogle(get('game.js')));
 publishFiles(config,put,get,replace);
+buildGuide(out,config.release);
+if(!config.release&&googleOrigin){
+ put('google-check.html',web('google-check.html').replace('/*ORIGIN*/',JSON.stringify(googleOrigin)));
+ const gate="(()=>{try{return sessionStorage.getItem('giftale-v2-google-test')==='ready'}catch{return false}})()";
+ put('index.html',replace(get('index.html'),'window.v2GoogleEnabled=location.origin===','window.v2GoogleEnabled='+gate+'&&location.origin==='));
+}
 if(!config.release)put('perks-check.html',web('perks-check.html'));
 for(const f of ['game.js','core/pioneer.js','core/store.js','core/friends.js','core/funnel.js','storage/account.js']){
  const js=readFileSync(join(out,f),'utf8');

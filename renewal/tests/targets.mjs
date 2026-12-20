@@ -3,11 +3,11 @@ import {settings} from '../targets.mjs';
 const [prodKey,devKey]=[process.env.GIFTALE_V2_PUBLISHABLE_KEY,process.env.GIFTALE_DEV_PUBLISHABLE_KEY];
 const dev={url:'https://nzwlwmeqlpbqkkadvuua.supabase.co',key:devKey};
 const prod={url:'https://hyofjttopgcaroabclpt.supabase.co',key:prodKey,
- target:'release',googleOrigin:'https://play.giftale.games'};
+ target:'release',googleOrigin:'https://giftale.games'};
 for(const input of [
- {...dev,key:'sb_secret_invalid'}, {...prod,key:'sb_secret_invalid'}, {...prod,googleOrigin:''},
- {...prod,googleOrigin:prod.googleOrigin+'/'}, {...prod,googleOrigin:'https://giftale.games'},
- {...prod,googleOrigin:'https://play.giftale.games.evil.invalid'},
+ {...dev,key:'sb_secret_invalid'}, {...prod,key:'sb_secret_invalid'}, {...prod,googleOrigin:''}, {...prod,googleOrigin:'https://play.giftale.games'},
+ {...prod,googleOrigin:prod.googleOrigin+'/'}, {...prod,googleOrigin:'https://beta.giftale.games'},
+ {...prod,googleOrigin:'https://giftale.games.evil.invalid'},
  {...dev,googleOrigin:prod.googleOrigin}, {...prod,target:'development'},
  {...dev,target:'release'}, {...dev,target:'unknown'}, {...dev,key:'sb_publishable_fake'},
  {...prod,key:devKey},{...dev,key:prodKey}
