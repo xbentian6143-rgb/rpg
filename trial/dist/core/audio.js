@@ -1,9 +1,12 @@
 // Giftale original synthesized score and effects. No external recordings or assets.
 const giftaleAudio=(()=>{
+ // Only the stand-alone sound room opts in. Never read/write player settings there.
+ const audition=document.currentScript?.hasAttribute?.('data-audition')===true;
+ let meter=null;
  const inGallery=!!document.body?.classList?.contains('aw-theatre');
  const key=inGallery?'giftale-gallery-audio-v1':'giftale-audio-v1',defaults={bgm:30,se:50,mute:false};
  const clamp=v=>Math.max(0,Math.min(100,Number.isFinite(+v)?+v:0));
- let settings={...defaults};try{let x=JSON.parse(localStorage.getItem(key)||'null');if(x)settings={bgm:clamp(x.bgm??30),se:clamp(x.se??50),mute:x.mute===true}}catch(e){}
+ let settings={...defaults};if(!audition)try{let x=JSON.parse(localStorage.getItem(key)||'null');if(x)settings={bgm:clamp(x.bgm??30),se:clamp(x.se??50),mute:x.mute===true}}catch(e){}
  // Eight bars each; melody pairs are MIDI pitch and duration in beats. 0 is a rest.
  const tracks={
  lab:{bpm:72,chords:[[57,60,64],[53,57,64],[55,59,62],[52,56,59],[57,60,67],[53,57,60],[50,53,57],[52,56,59]],melody:[[76,2,72,1,74,1],[77,1,81,2,76,1],[79,2,74,2],[71,1,76,2,0,1],[81,2,79,1,76,1],[77,2,72,2],[74,1,77,2,74,1],[76,2,71,1,0,1]]},
@@ -16,11 +19,11 @@ const giftaleAudio=(()=>{
  ending:{bpm:88,chords:[[60,64,67],[55,59,62],[57,60,64],[53,57,60],[60,64,67],[55,59,62],[53,57,60],[55,59,62]],melody:[[72,1,76,1,79,2],[74,1,79,1,83,2],[81,2,76,1,72,1],[77,3,0,1],[84,2,79,1,76,1],[83,2,79,2],[81,1,77,1,76,1,72,1],[74,2,79,1,0,1]]}
  };
  const labels={lab:'魔法陣研究所',title:'旅のはじまり',home:'帰る場所',explore:'未知なる道',battle:'魔法の戦い',boss:'立ちはだかる者',story:'出会い',ending:'新たな旅立ち'};
- let ctx=null,master=null,bgm=null,se=null,musicBus=null,timer=null,desired='title',override=null,playing=null,next=0,bar=0,duckUntil=0,fxRef=null,fxCells=0,fxImpact='',lastBattle=null,lastStep='',lastSE={},visible=document.visibilityState!=='hidden',activated=false;
+ let ctx=null,master=null,bgm=null,se=null,musicBus=null,timer=null,desired=audition?null:'title',override=null,playing=null,next=0,bar=0,duckUntil=0,fxRef=null,fxCells=0,fxImpact='',lastBattle=null,lastStep='',lastSE={},visible=document.visibilityState!=='hidden',activated=false;
  const freq=m=>440*Math.pow(2,(m-69)/12);
  const now=()=>ctx.currentTime;
  function apply(){if(!ctx)return;let t=now();master.gain.setTargetAtTime(settings.mute?0:.7,t,.025);bgm.gain.setTargetAtTime(settings.bgm/100,t,.04);se.gain.setTargetAtTime(settings.se/100,t,.025)}
- function init(){if(ctx&&ctx.state!=='closed')return true;let C=window.AudioContext||window.webkitAudioContext;if(!C)return false;try{ctx=new C();master=ctx.createGain();bgm=ctx.createGain();se=ctx.createGain();let limiter=ctx.createDynamicsCompressor();limiter.threshold.value=-12;limiter.ratio.value=4;bgm.connect(master);se.connect(master);master.connect(limiter);limiter.connect(ctx.destination);ctx.onstatechange=()=>{sync();updateButton()};apply();return true}catch(e){ctx=null;return false}}
+ function init(){if(ctx&&ctx.state!=='closed')return true;let C=window.AudioContext||window.webkitAudioContext;if(!C)return false;try{ctx=new C();master=ctx.createGain();bgm=ctx.createGain();se=ctx.createGain();let limiter=ctx.createDynamicsCompressor();limiter.threshold.value=-12;limiter.ratio.value=4;bgm.connect(master);se.connect(master);master.connect(limiter);if(audition){meter=ctx.createAnalyser();meter.fftSize=1024;meter.smoothingTimeConstant=.67;limiter.connect(meter);meter.connect(ctx.destination)}else limiter.connect(ctx.destination);ctx.onstatechange=()=>{sync();updateButton()};apply();return true}catch(e){ctx=null;return false}}
  function voice(bus,m,t,len,amp,type='triangle',end=m){if(!m||!ctx||!bus)return;let o=ctx.createOscillator(),g=ctx.createGain();o.type=type;o.frequency.setValueAtTime(freq(m),t);if(end!==m)o.frequency.exponentialRampToValueAtTime(freq(end),t+len);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(Math.max(.0001,amp),t+Math.min(.025,len*.25));g.gain.exponentialRampToValueAtTime(.0001,t+len);o.connect(g);g.connect(bus);o.start(t);o.stop(t+len+.025);o.onended=()=>{o.disconnect();g.disconnect()}}
  function noise(bus,t,len,amp,hz=1000,filter='lowpass'){if(!ctx||!bus)return;let n=Math.ceil(ctx.sampleRate*len),buf=ctx.createBuffer(1,n,ctx.sampleRate),data=buf.getChannelData(0);for(let i=0;i<n;i++)data[i]=Math.random()*2-1;let src=ctx.createBufferSource(),f=ctx.createBiquadFilter(),g=ctx.createGain();src.buffer=buf;f.type=filter;f.frequency.value=hz;g.gain.setValueAtTime(amp,t);g.gain.exponentialRampToValueAtTime(.0001,t+len);src.connect(f);f.connect(g);g.connect(bus);src.start(t);src.stop(t+len);src.onended=()=>{src.disconnect();f.disconnect();g.disconnect()}}
  function stopMusic(){if(timer!==null){clearInterval(timer);timer=null}if(musicBus&&ctx){let old=musicBus;old.gain.setTargetAtTime(0,now(),.035);setTimeout(()=>{try{old.disconnect()}catch(e){}},180)}musicBus=null;playing=null}
@@ -265,10 +268,10 @@ const giftaleAudio=(()=>{
   pad([55,60,64],hit+.02,1.62,.046,.19);
   run([67,72,76],4.79,.184,.085);
  }
- function sync(){if(awakening){stopMusic();playAwakeningSound();return}if(inGallery||!ctx||ctx.state!=='running'||!visible||settings.mute||!settings.bgm){stopMusic();return}let wanted=override||desired;if(playing===wanted)return;stopMusic();playing=wanted;musicBus=ctx.createGain();musicBus.gain.value=1;musicBus.connect(bgm);next=now()+.035;bar=0;tick();timer=setInterval(tick,90)}
+ function sync(){if(awakening){stopMusic();playAwakeningSound();return}if(inGallery||!ctx||ctx.state!=='running'||!visible||settings.mute||!settings.bgm){stopMusic();return}let wanted=override||desired;if(playing===wanted)return;stopMusic();if(!wanted)return;playing=wanted;musicBus=ctx.createGain();musicBus.gain.value=1;musicBus.connect(bgm);next=now()+.035;bar=0;tick();timer=setInterval(tick,90)}
  function unlock(gesture=false){if(gesture)activated=true;if(!activated||!visible||settings.mute||!settings.bgm&&!settings.se)return Promise.resolve(false);if(!init())return Promise.resolve(false);if(ctx.state==='running'){sync();updateButton();return Promise.resolve(true)}try{let promise=ctx.resume();Promise.resolve(promise).then(()=>{sync();updateButton()},()=>updateButton());return Promise.race([Promise.resolve(promise).then(()=>ctx.state==='running',()=>false),new Promise(resolve=>setTimeout(()=>resolve(false),700))])}catch(e){updateButton();return Promise.resolve(false)}}
  function updateButton(){let el=document.getElementById('giftale-audio-button');if(el){el.textContent=settings.mute||!settings.bgm&&!settings.se?'♪ OFF':ctx?.state==='running'?'♪ 音量':'♪ 再生';el.setAttribute('aria-label','音量設定');el.title='音量設定'}}
- function set(k,v){if(k==='mute')settings.mute=!!v;else if(k==='bgm'||k==='se')settings[k]=clamp(v);try{localStorage.setItem(key,JSON.stringify(settings))}catch(e){}apply();sync();updateButton();if(!settings.mute)unlock()}
+ function set(k,v){if(k==='mute')settings.mute=!!v;else if(k==='bgm'||k==='se')settings[k]=clamp(v);if(!audition)try{localStorage.setItem(key,JSON.stringify(settings))}catch(e){}apply();sync();updateButton();if(!settings.mute)unlock()}
  function scene(name){override=name&&tracks[name]?name:null;sync()}
  function screen(name,battle){desired=name==='intro'?'title':name==='battle'?(battle?.enemies?.some(e=>e.boss)?'boss':'battle'):name==='dungeon'||name==='friendParty'?'explore':name==='story'?'story':'home';sync();if(activated&&ctx?.state!=='running')unlock();updateButton()}
  function toneSeq(notes,t,amp=.17,type='triangle'){let dt=0;for(let [m,len,end] of notes){voice(se,m,t+dt,len,amp,type,end??m);dt+=len*.8}}
@@ -334,8 +337,24 @@ const giftaleAudio=(()=>{
  function guide(title){if(/レベルアップ/.test(title))effect('level');else if(/ダンジョンクリア/.test(title))effect('win');else if(/探索終了/.test(title))effect('lose');else if(/攻略報酬|新しい二つ名|新しいオーラ|受け取り/.test(title))effect('reward')}
  function open(){unlock(true);let d=document.createElement('dialog');d.className='guide-dialog giftale-audio-dialog';d.innerHTML='<h2>音量設定</h2><p class="muted">BGMと効果音を別々に設定できます。設定はこの端末に保存されます。</p><label class="giftale-audio-row"><span>BGM <output data-bgm></output></span><input type="range" min="0" max="100" step="5" data-volume="bgm"></label><label class="giftale-audio-row"><span>効果音 <output data-se></output></span><input type="range" min="0" max="100" step="5" data-volume="se"></label><label><input type="checkbox" data-mute> すべて消音</label><p class="muted" data-track></p><div class="giftale-audio-actions"><button data-play>BGMを再開</button><button data-test>効果音を試聴</button><button data-reset>初期設定に戻す</button></div><button class="primary" data-close>閉じる</button>';function draw(){for(let k of ['bgm','se']){d.querySelector('[data-volume="'+k+'"]').value=settings[k];d.querySelector('[data-'+k+']').textContent=settings[k]+'%'}d.querySelector('[data-mute]').checked=settings.mute;d.querySelector('[data-track]').textContent='現在のBGM：'+labels[override||desired]+(ctx?.state==='running'?'':'（画面をタップすると再生）')}for(let el of d.querySelectorAll('[data-volume]'))el.oninput=()=>{set(el.dataset.volume,el.value);draw()};d.querySelector('[data-mute]').onchange=e=>{set('mute',e.target.checked);draw()};d.querySelector('[data-reset]').onclick=()=>{for(let k of Object.keys(defaults))set(k,defaults[k]);draw()};d.querySelector('[data-play]').onclick=async()=>{await unlock(true);draw()};d.querySelector('[data-test]').onclick=async()=>{await unlock(true);effect('heal');draw()};d.querySelector('[data-close]').onclick=()=>d.close();d.addEventListener('close',()=>d.remove());document.body.append(d);draw();d.showModal()}
  function visibility(){visible=document.visibilityState!=='hidden';if(!visible){releaseAwakeningSound();stopMusic();if(ctx?.state==='running')ctx.suspend().catch(()=>{})}else unlock()}
+ // Auditions start only from the player's controls, without the game's tap SE.
+ if(!audition){
  document.addEventListener('pointerdown',()=>{unlock(true)},{passive:true});document.addEventListener('pointerup',()=>{unlock(true)},{passive:true});document.addEventListener('touchend',()=>{unlock(true)},{passive:true});document.addEventListener('keydown',()=>{unlock(true)});document.addEventListener('click',e=>{unlock(true);let el=e.target?.closest?.('button');if(el&&!el.disabled&&!el.closest('.battle-board,.giftale-audio-dialog'))effect('tap')},true);
+ }
  document.addEventListener('visibilitychange',visibility);window.addEventListener('pagehide',()=>{visible=false;releaseAwakeningSound();stopMusic();if(ctx)ctx.suspend().catch(()=>{})});window.addEventListener('pageshow',()=>{visible=document.visibilityState!=='hidden';unlock()});
- return {screen,scene,observe,guide,effect,open,updateButton,awaken,endAwakening,setMuted:value=>set('mute',value),settings:()=>({...settings}),tracks};
+ function stopAudition(){
+  activated=false;desired=override=null;
+  endAwakening();stopMusic();observe(null);lastSE={};
+  // Previously scheduled notes belong to the old bus, including delayed impacts.
+  if(ctx&&se){
+   const old=se;
+   old.gain.setTargetAtTime(0,now(),.004);
+   setTimeout(()=>old.disconnect(),35);
+   se=ctx.createGain();se.gain.value=settings.se/100;se.connect(master);
+  }
+ }
+ const api={screen,scene,observe,guide,effect,open,updateButton,awaken,endAwakening,setMuted:value=>set('mute',value),settings:()=>({...settings}),tracks};
+ if(audition)api.preview={start:()=>unlock(true),stop:stopAudition,set,labels,meter:()=>meter,playing:()=>playing};
+ return api;
 })();
 
