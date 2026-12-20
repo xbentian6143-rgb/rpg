@@ -157,7 +157,12 @@ const deadline=setTimeout(()=>{throw Error('Unfinished cloud integration test')}
 (async () => {
   const before=await boot({consent:false});
   assert.equal(before.run('giftaleBetaAccepted()'),false);
+  // The intro hides every <nav>, including the beta links if they use that element.
+  const betaLinks=before.app.innerHTML.match(/<div class="v2-beta" role="navigation" aria-label="β版のご案内">([\s\S]*?)<\/div>/);
+  assert(betaLinks,'The title must keep beta links outside the hidden nav element');
+  assert.match(betaLinks[1],/href="\.\/beta-rescue\/"/);
   if (origin==='https://giftale.games'){
+    assert.match(betaLinks[1],/href="https:\/\/beta\.giftale\.games\/"/);
     assert(before.run('v2GoogleEnabled'));
     assert.match(before.app.innerHTML,/Googleで始める・つづきから/);
     assert.match(before.app.innerHTML,/β版と同じGoogleアカウント/);

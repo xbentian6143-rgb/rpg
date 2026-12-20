@@ -19,7 +19,7 @@ function giftaleBetaGate(next){
   d.addEventListener('close',()=>d.remove()); document.body.append(d);d.showModal();return false;
 }
 function v2BetaLinks(){
-  return '<nav class="v2-beta" aria-label="β版のご案内"><a href="./beta-rescue/">β版セーブの救済を試す</a></nav>';
+  return '<div class="v2-beta" role="navigation" aria-label="β版のご案内"><a href="./beta-rescue/">β版セーブの救済を試す</a></div>';
 }
 function giftaleBetaInfoLink(){return v2BetaLinks()}
 function v2TitleActions(){
