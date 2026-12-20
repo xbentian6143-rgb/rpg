@@ -224,10 +224,10 @@ function renewalPendingRecruit(progress,count){
  return 0;
 }
 function renewalStoryCompanions(ch){return renewalStoryPartySize((ch-1)*3)-1}
-function renewalStoryEncounters(id,floor,enemies){
+// Preserve the previously balanced elite/boss line-up. Additional ordinary
+// monsters are deliberately weaker, so a wide spell can remove several at once.
+function renewalBaseEncounters(id,enemies){
  if(id<2||id>=15)return enemies;
- // Later chapters were balanced around four actions per round. Keep the
- // lead monster (including bosses), trimming only the last reinforcement.
  if(id>=9&&enemies.length>=4)enemies=enemies.slice(0,-1);
  const [hp,atk]=id===2 ? [.85,.90]
                 :id<5  ? [.67,.80]
@@ -237,4 +237,40 @@ function renewalStoryEncounters(id,floor,enemies){
                 :id===12 ? [.63,.78]
                 :[.54,.78];
  return enemies.map(([name,health,power,pattern])=>[name,Math.max(1,Math.round(health*hp)),Math.max(1,Math.round(power*atk)),pattern]);
+}
+const renewalCommonEnemies=[
+ ['スライム',.28,.16],['ゴブリン',.34,.25],['狼',.30,.23],['大蜘蛛',.36,.20]
+];
+function renewalStoryEncounters(id,floor,enemies){
+ const base=renewalBaseEncounters(id,enemies);
+ // The scripted cave (including the second-attribute awakening) is unchanged.
+ if(id===0||!base.length)return base;
+ const stage=endgameStage(id),floors=D[id][2];
+ const stageBoss=!stage||stage.boss;
+ const boss=floor===floors.length-1&&stageBoss;
+ const solo=id===1||stage?.mode==='solo';
+ const count=solo?5:boss||floor>0||id>=6?6:5;
+ if(base.length>=count)return base;
+ // Reference ordinary enemies, not the boss's much larger HP. Tower bosses
+ // are standalone floors: undo their boss/party multipliers for the reference.
+ const reference=[...(boss?base.slice(1):base),...floors.slice(0,stageBoss?-1:floors.length).flatMap(f=>renewalBaseEncounters(id,f))];
+ let hp,atk;
+ if(reference.length){
+  hp=Math.min(...reference.map(e=>e[1]));
+  atk=Math.min(...reference.map(e=>e[2]));
+ }else{
+  hp=base[0][1]/(stage?.last===100?7.5:3.8)/(stage?.mode==='party'?2.65:1);
+  atk=base[0][2]/1.42;
+ }
+ const result=base.slice(),existing=new Set(base.map(e=>e[0]));
+ // Always offer neutral slimes where possible, then vary the remaining
+ // familiar species by dungeon/floor without depending on save data or RNG.
+ const others=renewalCommonEnemies.slice(1),offset=(id+floor)%others.length;
+ const pool=[renewalCommonEnemies[0],...others.slice(offset),...others.slice(0,offset)];
+ const choices=[...pool.filter(e=>!existing.has(e[0])),...pool.filter(e=>existing.has(e[0]))];
+ for(let i=0;result.length<count;i++){
+  const [name,h,a]=choices[i%choices.length];
+  result.push([name,Math.max(1,Math.round(hp*h)),Math.max(1,Math.round(atk*a)),0]);
+ }
+ return result;
 }
