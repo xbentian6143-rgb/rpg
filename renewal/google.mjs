@@ -64,7 +64,7 @@ function v2ResumeLogin(){
  const flow=giftaleAuthFlow();
  const reload=['再読み込み',()=>location.reload()];
  if(flow?.tab&&sessionStorage.getItem('giftale-v2-oauth-restore')!==flow.tab){
-  giftaleRestoreGate('別のタブでGoogle連携を確認中です。連携を始めたタブに戻ってください。',[reload,['確認を中断',()=>{
+  giftaleRestoreGate('別のタブでGoogle連携を確認中です。連携を始めたタブに戻ってください。認証が時間切れになった場合は「確認を中断」してからやり直せます。',[reload,['確認を中断',()=>{
    if(confirm('別のタブで進行中の認証を中断しますか？')&&JSON.stringify(giftaleAuthFlow())===JSON.stringify(flow)){
     giftaleClearRestore();location.replace(location.pathname);
    }
@@ -77,6 +77,13 @@ function v2ResumeLogin(){
  }
  if(!window.supabase?.createClient||navigator.onLine===false){
   giftaleRestoreGate('認証サービスに接続できません。通信を確認してから再読み込みしてください。',[reload]);
+  return;
+ }
+ // Back can restore the previous failed callback with its write lock intact.
+ // Cloud init refuses that lock. Restore the choices without unlocking saves.
+ if(giftaleCloudConflict){
+  if(giftalePlayPaused||!v2DeviceCurrent())return;
+  giftaleAuthFailure('Googleでの確認が中断されました。もう一度お試しください。');
   return;
  }
  giftaleRestoreGate();

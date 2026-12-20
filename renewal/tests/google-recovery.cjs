@@ -35,6 +35,35 @@ const timeout=setTimeout(()=>{throw Error('Google recovery timed out')},15000);
   assert.equal(x.writes.length,count);
  }
 
+ // Back from Google's account chooser can restore the failed callback page
+ // from BFCache. No temporary session was granted on either attempt.
+ {
+  const x=browser();x.put(MAIN,session(USER));
+  const page=await x.boot();await x.draw(page);await x.begin(page);
+  const keys=[SAVE,MAIN,MARKER,pending],snapshot=()=>keys.map(k=>x.local.getItem(k));
+  const before=snapshot(),count=x.writes.length,callback=await x.boot();
+  assert(callback.run('giftaleCloudConflict'));
+  for(let attempt=1;attempt<=2;attempt++){
+   await callback.click('別のGoogleアカウントを選ぶ');
+   assert.equal(x.redirects.length,attempt+1);assert.equal(x.get(TEMP),null);
+   // The VM has no navigation events. Run the persisted pageshow path on
+   // this same page so the previous failure's conflict flag is preserved.
+   assert(callback.run('!giftaleReading&&!giftaleResetting&&giftaleRestorePending()'));
+   await callback.run('v2ResumeLogin()');
+   await callback.run('giftaleCloudInitTask');
+   await new Promise(resolve=>setImmediate(resolve));
+   assert(callback.run('giftaleCloudConflict&&!giftaleCloudReady&&!giftaleAuthActionBusy'));
+   assert.deepEqual(snapshot(),before);assert.equal(x.writes.length,count);
+   for(const label of ['元の冒険に戻る','別のGoogleアカウントを選ぶ']){
+    assert(callback.controls().some(c=>c.tag==='button'&&c.textContent===label&&!c.disabled&&typeof c.onclick==='function'),
+     'BFCache return after retry '+attempt+' must offer '+label);
+   }
+  }
+  await callback.click('元の冒険に戻る');
+  assert(callback.reloaded());assert.equal(x.get(pending),null);
+  assert.deepEqual(snapshot().slice(0,3),before.slice(0,3));assert.equal(x.writes.length,count);
+ }
+
  // A pagehide event on the old tab must not replace a newly installed account.
  for(const fault of ['other user','other tab','paused']){
   const {x,page}=await source(),count=x.writes.length;
