@@ -123,7 +123,8 @@ page(12);assert(p.companion.starSpell);assert.match(document.getElementById('app
 r.advance();page(13);assert(p.companion.starSpell);r.advance();page(14);r.advance();page('summit');
 p.returnMap.answers={0:1,1:2};p.returnMap.mailRead={0:true,1:true};close('summit');page('end');reload();page('end');
 assert.equal(p.returnMap.honors.length,3);assert.equal(p.level,33);assert.equal(p.returnMap.answers[0],1);
-assert.match(document.getElementById('app').innerHTML,/称号と目撃談の一例/);
+assert.match(document.getElementById('app').innerHTML,/称号と目撃談の一例.*終幕を読み返す/s);
+assert.doesNotMatch(document.getElementById('app').innerHTML,/三通の手紙|data-mail/);
 for(const honor of p.returnMap.honors){
  const prefix=titlePairName(...honor.cores);
  assert(prefix&&honor.title.startsWith(prefix+'の'));

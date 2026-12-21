@@ -152,7 +152,7 @@ const giftaleReader=(()=>{
   return '<article class="rd-finish"><small>第一部　完</small><h2>門の向こうへ</h2>'+giftaleRoadBook.partyPic(6)+
    '<div class="rd-names">'+p.returnMap.honors.map(c=>'<div><b>'+esc(c.name)+'</b><span>'+esc(c.title)+'</span></div>').join('')+
    '</div><p>戦闘のない物語では、三人の属性に合わせた称号と目撃談の一例を紹介しています。</p>'+
-   '<button class="rd-go" data-mail>三通の手紙を読む</button><button data-toc>目次から読み返す</button><a href="./?save=journey">戦闘ありの試遊版へ</a></article>';
+   '<button class="rd-go" data-epilogue>終幕を読み返す</button><button data-toc>目次から読み返す</button><a href="./?save=journey">戦闘ありの試遊版へ</a></article>';
  }
  function openScene(pg){
   waiting=true;
@@ -226,7 +226,7 @@ const giftaleReader=(()=>{
     if(b.isConnected)pick(pg==='recruit1'?1:3,+b.dataset.pick);
    },400);
   });
-  app.querySelector('[data-mail]')?.addEventListener('click',()=>openScene('inbox'));
+  app.querySelector('[data-epilogue]')?.addEventListener('click',()=>openScene('inbox'));
   app.querySelector('[data-toc]')?.addEventListener('click',menu);
   app.scrollTop=0;
   app.focus({preventScroll:true});
@@ -243,7 +243,7 @@ const giftaleReader=(()=>{
    [7,'3-2','迷宮の絵葉書'],[8,'3-3','正式な仲間とリーダー'],
    [9,'4-1','白銀の都と冒険者の輝き'],[10,'4-2','月影の回廊'],['awake','4-2','仲間の覚醒と答え合わせ'],
    [11,'4-3','都にもう一度、灯りを'],[12,'5-1','星降る荒野と派生魔法'],[13,'5-2','三人の合図'],[14,'5-3','世界樹の守護者'],
-   ['summit','終幕','帰還と三人の二つ名'],['end','後日談','三通の手紙']
+   ['summit','終幕','帰還と三人の二つ名'],['end','後日談','新たな旅の始まり']
   ];
   contents.innerHTML='<div class="rd-menu-head"><h2>目次</h2><button data-close>物語に戻る</button></div>'+
    '<p>物語とチュートリアルを戦闘なしで読めます。成長の例は各ダンジョンの途中で開けます。しおりと選択は、通常の冒険と別に保存します。</p>'+
