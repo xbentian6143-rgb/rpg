@@ -106,15 +106,26 @@ function giftaleDungeonResultDialog(d,title,r){
  const extra=r.variation;
  const v=extra?'<p class="map-found">'+giftaleIcons.icon(extra.core)+esc(extra.name)+'が「'+esc(extra.spell)+'」を習得</p>':'';
  const story=r.story?'<section class="map-result"><small>第'+chapterNumbers[r.chapter-1]+'章</small>'+giftaleRoadBook.prose(r.story)+'</section>':'';
- const notice=r.story?giftaleStoryMilestoneMarkup(D.slice(0,15).findIndex(d=>d[0]===r.name),p.learning):'';
- const primary=r.forward||(r.recruit?'ギルドに立ち寄る':'');
+ const stage=r.story?D.slice(0,15).findIndex(d=>d[0]===r.name):-1;
+ const member=giftaleEquipmentMember(stage);
+ const showEquip=member&&r.equipPrompt;
+ const notice=member&&!showEquip?'':giftaleStoryMilestoneMarkup(stage,p.learning);
+ const primary=member&&!showEquip?'次へ':r.forward||(r.recruit?'ギルドに立ち寄る':'');
  const next=primary?'<button class="primary" data-result-forward>'+esc(primary)+'</button>':'';
- const book=!r.workshop&&!primary&&(r.learned.length||extra||r.story&&r.name===D[3][0])?'<button data-result-book>魔法書へ</button>':'';
+ const book=!r.workshop&&!primary&&(r.learned.length||extra||showEquip)?'<button data-result-book>魔法書へ</button>':'';
  const back=primary?'':r.workshop?'<button class="primary" data-result-close>探索を終了する</button>':'<button class="primary" data-result-close>探索を続ける</button>';
  // Keep the start of long victory stories visible on smaller screens.
  d.autofocus=true;
- d.className='guide-dialog dungeon-result-dialog';
- d.innerHTML='<h2>'+esc(title)+'</h2><p class="dungeon-result-name">'+esc(r.name)+'</p><div class="dungeon-result-grid">'+metric('クリアターン',r.turn+' ターン')+metric('戦闘不能者',r.knockedOut+' 人')+metric('獲得経験値',xpText,true)+metric('レベル',lvText,r.end>r.start)+'</div>'+learned+v+story+notice+'<div class="spell-workshop-dialog-actions">'+next+back+book+'</div>';
+ const actions='<div class="spell-workshop-dialog-actions">'+next+back+book+'</div>';
+ if(showEquip){
+  const heading=giftaleEquipNoticeTitle(member.name);
+  d.className='guide-dialog journey-info-dialog';
+  d.setAttribute('aria-label',heading);
+  d.innerHTML=giftaleGuideContent(heading,notice)+actions;
+ }else{
+  d.className='guide-dialog dungeon-result-dialog';
+  d.innerHTML='<h2>'+esc(title)+'</h2><p class="dungeon-result-name">'+esc(r.name)+'</p><div class="dungeon-result-grid">'+metric('クリアターン',r.turn+' ターン')+metric('戦闘不能者',r.knockedOut+' 人')+metric('獲得経験値',xpText,true)+metric('レベル',lvText,r.end>r.start)+'</div>'+learned+v+story+notice+actions;
+ }
  function proceed(action){
   if(!d.open)return;
   if(p.returnMap?.result===r)delete p.returnMap.result;
@@ -122,8 +133,20 @@ function giftaleDungeonResultDialog(d,title,r){
   if(action)action();
   save();
  }
- d.querySelector('[data-result-forward]')?.addEventListener('click',()=>proceed(r.recruit||r.guide?giftaleRoadBook.guild:null));
- d.querySelector('[data-result-book]')?.addEventListener('click',()=>proceed(()=>go('book')));
+ d.querySelector('[data-result-forward]')?.addEventListener('click',()=>{
+  if(!d.open)return;
+  if(!member||showEquip)return proceed(r.recruit||r.guide?giftaleRoadBook.guild:null);
+  // Keep the first-clear checkpoint. At 3-1 the paper scene is already queued.
+  r.equipPrompt=true;
+  save();
+  guideQueue.unshift(['仲間の魔法装備',r]);
+  d.close();
+ });
+ d.querySelector('[data-result-book]')?.addEventListener('click',()=>proceed(()=>{
+  if(!showEquip)return go('book');
+  learnBookCore='all';learnBookQuery='';learnBookMode='deck';
+  companionManageMagic(roster().indexOf(member));
+ }));
  d.querySelector('[data-result-close]')?.addEventListener('click',()=>{
   if(!r.workshop)return proceed();
   if(!d.open||r.workshopPrompt)return;

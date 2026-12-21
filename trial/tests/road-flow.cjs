@@ -91,7 +91,43 @@ function conclude(id,win=true){
   assert.equal(JSON.stringify([p.records,p.level,p.returnMap.honors]),prior);
   const d=new Dialog();giftaleDungeonResultDialog(d,title,page);
   let blocked=false;d.handlers.cancel({preventDefault(){blocked=true}});assert(blocked);
-  if(id===1||id===5){
+  if(id===3||id===6){
+   const index=id===3?0:1,name=roster()[index].name;
+   assert.match(d.html,/クリアターン.*次へ/s);
+   assert.equal(d.html.match(/<button/g).length,1);
+   assert.doesNotMatch(d.html,/変更可能|おまかせ|該当魔法|夜の見張りへ|魔法書へ/);
+   assert(d.html.includes(id===3?'どの魔法を持っていくか':'私が持っていく魔法も'));
+   const next=d.querySelector('[data-result-forward]').onclick;
+   next();next();
+   assert.equal(guideQueue.filter(([,item])=>item.equipPrompt).length,1);
+   assert.equal(guideQueue[0][1],p.returnMap.result);
+   const queued=guideQueue[0];
+   if(p.seed!==102)reload();
+   const prompt=guideQueue.shift();
+   assert.deepEqual(prompt,queued);
+   assert(!prompt[0].includes('クリア'));
+   assert.equal(JSON.stringify([p.records,p.level,p.returnMap.honors]),prior);
+   const guide=new Dialog();
+   giftaleDungeonResultDialog(guide,...prompt);
+   assert.doesNotMatch(guide.html,/クリアターン|ダンジョンクリア|map-result|最終階の成長/);
+   assert.equal(guide.html.replace(/<[^>]+>/g,'').split(name+'の装備している魔法を変更可能に！').length,2);
+   assert(guide.html.includes(name+'が得意な魔法'));
+   assert.match(guide.html,/おまかせ.*手動.*該当魔法/s);
+   if(page.forward){
+    assert.equal(guide.html.match(/<button/g).length,1);
+    assert.match(guide.html,/夜の見張りへ/);
+    guide.click('result-forward','');
+    assert.equal(guideQueue.length,1);
+    assert.equal(guideQueue[0][1].roadPage,'guess');
+   }else{
+    assert.match(guide.html,/探索を続ける.*魔法書へ/);
+    if(p.seed===101){
+     guide.click('result-book','');
+     assert.equal(screen,'companionMagic');assert.equal(joinedCompanionIndex,index);
+     screen='dungeon';
+    }else guide.click('result-close','');
+   }
+  }else if(id===1||id===5){
    assert(!d.querySelector('[data-result-close]'));d.click('result-forward','');
    reload();const guild=readDialog(id===1?'guild':'guild3');
    assert(guild.html.includes(id===1?'調査員２名募集':'三人以上'));
@@ -246,9 +282,14 @@ function journey(seed,light,old=false){
    ui.open('inbox');readDialog('inbox').click('action');
   }
   assert.equal(p.returnMap.pending,undefined);
-  if([6,8,10,11,12,14].includes(i)){
+  if([3,6,8,10,11,12,14].includes(i)){
    const snapshot=JSON.stringify([p.returnMap,p.companion.palaceSpell,p.companion.starSpell]);
    const again=conclude(i);assert.equal(again.story,undefined);assert.equal(again.variation,undefined);
+   if(i===3||i===6){
+    const repeat=new Dialog();giftaleDungeonResultDialog(repeat,'ダンジョンクリア！',again);
+    assert.doesNotMatch(repeat.html,/変更可能|次へ|該当魔法/);
+    repeat.click('result-close','');
+   }
    reload();assert.equal(guideQueue.length,0);
    assert.equal(JSON.stringify([p.returnMap,p.companion.palaceSpell,p.companion.starSpell]),snapshot);
   }

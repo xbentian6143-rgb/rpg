@@ -303,7 +303,7 @@ function giftaleReaderTutorial(page){
 }
 function giftaleReaderGuideDialog(d,title,body){
  d.className='guide-dialog journey-info-dialog';d.setAttribute('aria-label',title);
- d.innerHTML='<h2>'+esc(title)+'</h2>'+body.html.replace(/<h3>[^<]*<\/h3>/,'')+'<button class="primary" data-reader-continue>冒険を続ける</button>';
+ d.innerHTML=giftaleGuideContent(title,body.html)+'<button class="primary" data-reader-continue>冒険を続ける</button>';
  d.querySelector('[data-reader-continue]').onclick=()=>d.close();
  document.body.append(d);guideOpen=true;
  d.addEventListener('cancel',e=>e.preventDefault());

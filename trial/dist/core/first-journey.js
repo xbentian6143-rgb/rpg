@@ -149,7 +149,7 @@ function giftaleJourneyResume(){
  }
  if(m?.result?.dungeonResult&&m.result.story){
   giftaleRoadStory.refreshResult(m.result);
-  queueGuide(m.result.workshopPrompt?giftaleWorkshopPromptTitle:'ダンジョンクリア！',m.result);
+  queueGuide(m.result.workshopPrompt?giftaleWorkshopPromptTitle:m.result.equipPrompt?'仲間の魔法装備':'ダンジョンクリア！',m.result);
  }
  if(m?.invitation&&screen==='dex'&&recruitChapter===pendingRecruit()&&recruitChapter===m.invitation.ch){
   const {index,seed}=m.invitation;

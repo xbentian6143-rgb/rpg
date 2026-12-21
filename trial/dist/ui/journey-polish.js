@@ -86,11 +86,18 @@ function giftaleJourneyInfoDialog(d,title,body){
   showNextGuide();
  },{once:true});d.showModal();d.scrollTop=0;
 }
+function giftaleEquipmentMember(id){
+ return id===3?p.companion:id===6?p.extraCompanions?.[0]:null;
+}
+// A standalone guide promotes the card heading to the dialog title.
+function giftaleGuideContent(title,html){
+ const heading=esc(title).replace(/魔法を変更可能に！$/,'<span class="equip-heading-end">$&</span>');
+ return '<h2>'+heading+'</h2>'+html.replace(/<h3>[^<]*<\/h3>/,'');
+}
 function giftaleStoryMilestoneMarkup(id,learning){
  if(id===2)return '<section class="spell-workshop-callout"><h3>無限の塔・ソロ 解放！</h3><p>探索の「塔・ソロ」から、自分の魔法でどこまで登れるか腕試しに挑もう。</p></section>';
  if(id===7)return '<section class="spell-workshop-callout"><h3>無限の塔・共闘 解放！</h3><p>探索の「塔・共闘」から、三人の魔法を組み合わせて上層を目指そう。</p></section>';
- if(id!==3&&id!==6)return '';
- const member=roster()[id===3?0:1];
+ const member=giftaleEquipmentMember(id);
  if(!member)return '';
  return giftaleAllyEquipCard(companionBuild(member.seed,p.level),member.name);
 }

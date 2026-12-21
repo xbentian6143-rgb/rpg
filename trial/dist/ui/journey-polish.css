@@ -57,6 +57,9 @@
 .result-growth .level-growth-stats>div{padding:5px 2px;gap:1px}
 .result-growth .level-growth-stats strong{font-size:16px}
 .result-equipment{text-align:left}
+.journey-info-dialog:has(.result-equipment)>h2{color:var(--accent,#e9cc8e);text-wrap:balance}
+.journey-info-dialog .equip-heading-end{display:block}
+.journey-info-dialog .result-equipment>p{font-size:15px;margin:0;line-height:1.6;text-wrap:pretty}
 .result-equipment .result-talent{margin:12px 0 0;font-size:14px}
 .result-equipment .result-talent .talent-summary{margin:4px 0 0;padding:0}
 
