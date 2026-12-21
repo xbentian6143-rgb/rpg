@@ -1003,7 +1003,7 @@ function companionDeckModes(c,n){
  const mode=(label,auto)=>'<button type="button" aria-pressed="'+(manual!==auto)+'" onclick="companionDeckAuto('+i+','+auto+')">'+label+'</button>';
  const note=manual?'選んだ魔法を使い続けます。':'出発時に魔法を自動で選びます。装備を変えると手動に切り替わります。';
  return '<div class="companion-modes" role="group" aria-label="魔法の装備方法">'+mode('おまかせ',true)+mode('手動',false)+'</div>'+
-  '<p class="companion-mode-note">'+note+(!renewalMagicManagement()?'<br>仲間の魔法の改良は、リーダーになると解放されます。':'')+'</p>';
+  '<p class="companion-mode-note">'+note+(!renewalMagicManagement()?'<br>物語が進むと、仲間の魔法も改良できます。':'')+'</p>';
 }
 function companionManageMagic(i){if(!giftaleCanEquip(roster()[i]))return;joinedCompanionIndex=i;p.managementMemberId=roster()[i].memberId;screen='companionMagic';save();render()}
 function companionMagicPage(){let c=roster()[joinedCompanionIndex];if(!giftaleCanEquip(c))return panel(btn('戻る',"go('dex')"));return '<h2>'+esc(c.name)+'の魔法書</h2>'+learnBook()}
