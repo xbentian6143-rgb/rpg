@@ -17,14 +17,14 @@ const runtime=[
  line(read('core/battle.js'),'function finishBattle('),read('core/first-journey.js'),read('core/party-journey.js'),read('core/road-story.js'),
  line(game,'function roster('),line(game,'function end('),line(game,'function giftalePlayerName('),
  line(art,'const giftaleAuraElements='),line(art,'function giftaleAuraMeta('),line(art,'function giftaleAuraCatalog('),
- line(game,'function companionWardrobeUnlocked('),line(game,'function autoCompanionDecorations('),game.slice(a,z),read('core/release.js')
+ line(game,'function companionWardrobeUnlocked('),line(game,'function autoCompanionDecorations('),game.slice(a,z),read('core/release.js'),read('ui/journey-polish.js')
 ].join('\n');
 vm.runInContext(runtime,env);
 vm.runInContext(`
 const noop=()=>{},none=()=>[],pioneerID=2026,pioneerOwned=()=>false,endgameStoryCount=15;
 const endgameAuraData=[{id:70,name:'試験用個人オーラ',mode:'solo',floor:20}],endgameAuraUnlocked=none;
 const endgameStage=noop,endgameReward=none,partyManagementUnlocked=()=>false;
-const titleLookup=()=>new Map(),titleDiscover=none,storyWardrobeMigrate=noop,storyWardrobeGrant=none,storyWardrobeReward=noop;
+const titleBest=noop,titleDiscover=none,storyWardrobeMigrate=noop,storyWardrobeGrant=none,storyWardrobeReward=noop;
 const giftaleFirstAdventure=()=>false,giftaleSpellWorkshopCreate=noop,renewalRecordFirstClear=noop,giftaleAnalyticsEvent=noop;
 const battleOwners=none,styleFinish=noop,friendRecordOutcome=noop,friendDrain=noop,giftaleBondRecord=noop;
 const document={getElementById:()=>({})},pendingRecruit=()=>0,giftaleLinkMilestone=noop,giftaleDungeonResult=()=>({});
@@ -35,7 +35,7 @@ const fresh=()=>({records:{},avatarAppearance:{aura:0,hat:2},companion:member('�
 // The apprentice's spell rolls are tested separately in party-journey.cjs.
 const companionBuild=()=>({learning:{renewalSecondary:'crystal',spells:[{core:'crystal',id:'learn-2-4'}]}});
 let p=fresh();p.companion=null;p.level=2;
-const playerAvatar=()=>p.avatarAppearance,avatarSVG=a=>'preview:'+a.aura;
+const playerAvatar=()=>p.avatarAppearance,avatarSVG=a=>'preview:'+a.aura+' hat:'+a.hat;
 const save=()=>{saves++},render=()=>{giftaleMigrateAuraOwnership();autoCompanionDecorations()};
 const queueGuide=(title,content)=>popups.push([title,content]),giftaleCelebration=queueGuide;
 const btn=label=>label;
@@ -75,7 +75,12 @@ const first=popups.find(([label])=>label==='冒険の記念')[1];
 assert.equal(first.length,1);assert.equal(first[0].name,'冒険者の輝き');
 assert.match(first[0].sub,/オーラ/);
 assert.equal(popups.filter(([,content])=>JSON.stringify(content).includes('冒険者の輝き')).length,1);
-assert.match(giftaleMilestoneArt(first[0]),/preview:24/);
+const art=giftaleMilestoneArt(first[0]);
+assert.match(art,/preview:0 hat:2.*オーラなし.*preview:24 hat:2.*オーラあり/);
+assert(giftaleAuraPreview().includes(art));
+assert(giftaleAuraPreview().includes(first[0].description));
+assert.match(first[0].description,/着せ替え.*オーラ.*仲間.*衣装.*称号/);
+assert.equal(giftaleSharePayload('冒険の記念',first[0],art).art,'preview:24 hat:2');
 assert.equal(p.avatarAppearance.aura,1);
 assert.equal(p.avatarAppearance.hat,2);
 assert.equal(p.companion.appearance.aura,24);

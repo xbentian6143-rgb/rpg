@@ -1,4 +1,5 @@
-// The guild's epithets belong to this journey. They do not modify equipped titles.
+// Freeze equipped titles or the highest unlocked battle title for this ending.
+// Reading mode has no battles or awards, so it uses labelled examples.
 // Each entry describes a spell's appearance, never its damage or an unobserved kill.
 const giftaleRoadNames = {
  fire:    ['紅蓮の矢','野火の舞い手','火の粉がまるで、夕焼けのかけらだった。'],
@@ -73,9 +74,16 @@ function giftaleRoadHonors(){
  return [p,...roster().slice(0,2)].map((member,i)=>{
   const c=i?companionBuild(member.seed,p.level):p;
   const cores=[...c.learning.active].filter(k=>Object.hasOwn(giftaleRoadNames,k));
-  let [title,line]=giftaleRoadDeed(c,cores,i);
+  const equipped=member.titleUnlocked?.includes(member.titleEquipped)&&titleEntry(member.titleEquipped);
+  const sample=typeof giftaleReading!=='undefined'&&giftaleReading;
+  const award=sample?titleEntry(titleId(1,titlePrefix(cores),['ranged','heal','guard'][i])):member.titleAuto?titleBest(member):equipped||titleBest(member);
+  let [title,line]=award?[award.name,titleRumors[award.style]||({
+   'tutorial-original-traveler':'あの門から旅立った日のこと、今でも覚えているよ。',
+   'beta-dawn-pioneer':'みんなが知らない頃から、あの道を歩いていたんだ。',
+   'bond-story':'三人で世界樹の頂まで行ったんだって。あの灯り、ここからでも見えたよ。'
+  }[award.id]||giftaleRoadDeed(c,cores,i)[1])]:giftaleRoadDeed(c,cores,i);
   // A legacy party may have the very same spells and affinities.
-  if(used.has(title))title=['門の','街道の','峠の'][i]+title;
+  if(!award&&used.has(title))title=['門の','街道の','峠の'][i]+title;
   used.add(title);
   const name=i?member.name:giftalePlayerName(p.avatarName);
   const appearance=i?member.appearance||avatarData(member.seed):playerAvatar();

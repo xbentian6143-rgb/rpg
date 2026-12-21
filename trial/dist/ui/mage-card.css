@@ -46,9 +46,10 @@ body dialog.mage-discovery[open]{
  border-color:#c5a96f!important;box-shadow:0 16px 55px #040b18a8;
 }
 body dialog.mage-discovery h2{font-size:16px;letter-spacing:.09em}
+body dialog.mage-discovery .mage-actions h3{font-size:15px;margin-bottom:7px;line-height:1.45}
 .mage-discovery .mage-portrait{
  position:relative;isolation:isolate;overflow:hidden;display:flex;align-items:center;justify-content:center;
- min-width:0;height:clamp(110px,21dvh,180px);border:1px solid #98825e;border-radius:9px;
+ min-width:0;height:clamp(96px,17dvh,155px);border:1px solid #98825e;border-radius:9px;
  background:#13243c;
 }
 .mage-portrait canvas,.mage-portrait::after{
@@ -63,17 +64,13 @@ body dialog.mage-discovery h2{font-size:16px;letter-spacing:.09em}
 }
 .mage-portrait .mage-element :is(svg,img){width:65%!important;height:auto!important;max-width:52px;margin:0!important}
 .mage-title{font:700 clamp(19px,5.7vw,23px)/1.4 "Yu Mincho","Hiragino Mincho ProN",serif;color:#ffe2a5;letter-spacing:.02em}
-body dialog.mage-discovery .mage-main p{color:#f3ebd7!important;text-wrap:balance}
-.mage-main p strong{font-size:1.2em;color:#ffda8a}
+body dialog.mage-discovery .mage-main p{color:#f3ebd7!important}
+
 .mage-discovery .mage-actions .talent-summary{margin:0;padding:0}
-body dialog.mage-dialog button[data-diversity]{
- color:#f3d391!important;-webkit-text-fill-color:#f3d391!important;font-weight:500;font-size:14px;
- border:0!important;background:transparent!important;text-decoration:underline;text-underline-offset:4px;
-}
 body dialog.mage-discovery button.mage-primary{font-size:16px;min-height:48px}
 @media(max-height:705px) and (max-width:799px){
  .mage-discovery .mage-main{gap:6px}
- .mage-discovery .mage-portrait{height:clamp(96px,18dvh,124px)}
+ .mage-discovery .mage-portrait{height:clamp(78px,14dvh,102px)}
 }
 @media(min-width:800px){
  .mage-discovery .mage-portrait{height:clamp(160px,29dvh,242px)}

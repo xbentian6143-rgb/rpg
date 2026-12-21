@@ -76,7 +76,7 @@ function giftaleAchievementNested(markup,x,y,w,h){
  let m=markup.match(/<svg\b[^>]*viewBox="([^"]+)"[^>]*>([\s\S]*)<\/svg>/);return m?'<svg x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" viewBox="'+m[1]+'" shape-rendering="crispEdges">'+m[2]+'</svg>':'';
 }
 function giftaleMilestoneArt(card){
- if(card.aura===24)return '<div class="celebrate-avatar">'+avatarSVG({...playerAvatar(),aura:24})+'</div>';
+ if(card.aura===24)return giftaleAuraPreview(true);
  let id=card.dungeonId,stage=Number.isInteger(id)?endgameStage(id):null;
  let tower=stage?.type==='tower'||/^(ソロ塔|共闘塔)/.test(card.name);
  let gold='#e8d09a',frame='<circle cx="160" cy="150" r="122" fill="#b99a60" fill-opacity=".12" stroke="'+gold+'" stroke-width="3"/>';
@@ -95,7 +95,13 @@ function giftaleMilestoneArt(card){
 function giftaleTitleArt(card){
  let id=card.titleId||'',style=id.match(/(?:^|-)(single|area|balanced|heavy|control|heal|guard|support|efficient|finish|position)(?:-|$)/)?.[1]||'';
  let paths={single:'M160 65V255M65 160H255M160 105A55 55 0 1 0 160 215A55 55 0 1 0 160 105',area:'M160 75V245M75 160H245M100 100L220 220M220 100L100 220',balanced:'M160 70V240M85 115H235M85 115L55 190H115ZM235 115L205 190H265ZM120 240H200',heavy:'M95 220L210 105M175 70L245 140L215 170L145 100Z',control:'M80 100H240M80 160H240M80 220H240M120 80V120M200 140V180M140 200V240',heal:'M135 80H185V135H240V185H185V240H135V185H80V135H135Z',guard:'M160 65L230 95V165Q220 220 160 250Q100 220 90 165V95Z',support:'M160 65L180 140L255 160L180 180L160 255L140 180L65 160L140 140Z',efficient:'M175 65L100 175H155L145 255L225 135H170Z',finish:'M85 240L220 105M185 70L250 135M65 220L100 255',position:'M65 160H255M65 160L100 125M65 160L100 195M255 160L220 125M255 160L220 195'};
- let d=paths[style]||'M160 75L230 105V170Q220 225 160 250Q100 225 90 170V105ZM160 110L175 145L215 150L185 175L195 215L160 195L125 215L135 175L105 150L145 145Z';
+ const mark=typeof titleEntry==='function'&&titleEntry(id)?.style;
+ paths.melee='M90 75L210 195M215 150L160 205M190 180L237 227M90 75L98 121L177 199M90 75L136 83L210 160';
+ paths.ranged=paths.single;
+ paths.emission='M72 160H248L197 112M248 160L197 208M135 129L75 91M135 191L75 229';
+ paths.aura='M160 88A72 72 0 1 0 161 88ZM160 124L172 148L196 160L172 172L160 196L148 172L124 160L148 148Z';
+ paths.arts=paths.support;paths.sweep=paths.area;
+ let d=paths[mark||style]||'M160 75L230 105V170Q220 225 160 250Q100 225 90 170V105ZM160 110L175 145L215 150L185 175L195 215L160 195L125 215L135 175L105 150L145 145Z';
  return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 320" fill="none" stroke="#e8d09a" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><circle cx="160" cy="160" r="135" fill="#b99a60" fill-opacity=".12" stroke-width="3"/><path d="'+d+'"/></svg>';
 }
 function giftaleAchievementArt(card){
@@ -111,6 +117,8 @@ function giftaleAchievementArt(card){
  return '';
 }
 function giftaleSharePayload(title,card,art){
+ // Sharing exports one portrait. Keep the newly earned glow on it.
+ if(card.kind==='milestone'&&card.aura===24)art=avatarSVG({...playerAvatar(),aura:24});
  let achievementTheme=giftaleAchievementTheme(card); art=achievementTheme?giftaleAchievementArt(card):art;
  return {title:String(title),name:String(card.name||''),sub:String(card.sub||''),description:String(card.description||''),owner:String(card.owner||''),achievementTheme,art:art||'',text:[title,card.name,card.sub,'#Giftale #ギフテイル','検証版',giftaleShareUrl()].filter(Boolean).join('\n')};
 }
@@ -184,7 +192,7 @@ function giftaleMilestoneCard(id,first){
  if(stage?.type==='tower'&&stage.last%10===0)return {kind:'milestone',dungeonId:id,name:(stage.mode==='solo'?'ソロ塔':'共闘塔')+' '+stage.last+'F踏破',sub:'初回クリア',description:'新たな階層への挑戦を乗り越えた。',rare:true};
  if(stage?.type==='raid')return {kind:'milestone',dungeonId:id,name:'高難度探索 初回クリア',sub:'強敵への挑戦',description:'仲間とともに試練を乗り越えた。',rare:true};
  // This shared chapter reward is announced once here, never in one popup per character.
- if(!stage&&dungeonIds[id]==='silver-city')return {kind:'milestone',dungeonId:id,name:'冒険者の輝き',sub:'オーラ・仲間の着せ替え解放',description:'あなたと仲間全員に、新しい輝きが宿りました。仲間の衣装や称号も選べるようになりました。オーラは着せ替えから選べます。',aura:24,rare:true};
+ if(!stage&&dungeonIds[id]==='silver-city')return {kind:'milestone',dungeonId:id,name:'冒険者の輝き',sub:giftaleAuraIntro,description:giftaleAuraHint,aura:24,rare:true};
  if(!stage&&id<endgameStoryCount&&(id+1)%3===0)return {kind:'milestone',dungeonId:id,name:id===endgameStoryCount-1?'物語クリア':'第'+((id+1)/3)+'章クリア',sub:'初回踏破',description:'自分の才能を見つける旅は続く。',rare:true};
  return null;
 }

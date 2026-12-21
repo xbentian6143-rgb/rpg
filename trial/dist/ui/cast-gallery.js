@@ -3,7 +3,7 @@
  'use strict';
  const byId=id=>document.getElementById(id);
  const {icon,color,name}=giftaleIcons;
- const forms={basic:'単体',area:'範囲',emission:'放出',aura:'周囲',placement:'設置'};
+ const forms={basic:'単体',area:'範囲',emission:'放出',aura:'周囲'};
  const ids=learningAttributes.map(a=>a.id).filter(id=>Object.hasOwn(castExamples,id));
  const list=byId('ag-list'),picker=byId('cast-forms'),boards=byId('cast-boards');
  const compare=byId('ag-compare'),mute=byId('ag-mute'),loop=byId('cast-loop');
@@ -261,11 +261,11 @@
   });
   end=Math.max(...lanes.map(l=>l.duration));
   seek.max=String(end);
-  const constraint=form==='placement'?'設置は溶岩・重力・生命の3属性です。':form==='emission'?'重力・生命には放出型がありません。':'';
+  const constraint=form==='emission'?'重力・生命には放出型がありません。':'';
   byId('cast-info').textContent=(pair?'盤面の上で A・B を選び、下の属性をタップ。':'')+constraint+
    '同じ型は敵の配置と効果範囲をそろえています。威力や射程は習得例によって異なります。';
   if(shapes){
-   byId('cast-info').textContent='金の印が戦闘で使う形です。'+(study==='dark'?'闇の棘はC案です。':'')+(form==='placement'?'ここでは溶岩・重力のみ比較できます。':form==='emission'?'重力には放出型がありません。':'');
+   byId('cast-info').textContent='金の印が戦闘で使う形です。'+(study==='dark'?'闇の棘はC案です。':'')+(form==='emission'?'重力には放出型がありません。':'');
   }
   if(arts)byId('cast-info').textContent=(pair?'盤面上の A または B を選んでから、補助魔法をタップ。':'')+'効果と残りターンは盤面の下で確認できます。';
   reflect();

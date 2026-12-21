@@ -32,16 +32,17 @@ for(let i=0;i<250&&sampled.size<basic.length;i++){
   const intro=giftaleMageFirstMarkup(card,state,false),story=giftaleMageFirstMarkup(card,state,true);
   assert.equal(JSON.stringify(p),before,'composing the introduction cannot alter the character');
   assert(intro.includes(card.name));assert(intro.includes('70通り'));
-  assert(intro.includes('才能の組み合わせをもっと見る'));
-  assert.doesNotMatch(intro,/1,775|数百万|これから楽しみ|private-name|undefined/);
+  assert(intro.includes('数百万通り'));
+  assert.doesNotMatch(intro,/1,775|もっと見る|data-diversity|これから楽しみ|private-name|undefined/);
   assert.match(intro,/data-share-card/);assert.doesNotMatch(story,/data-share-card/);
   const words=markup=>markup.replace(/<[^>]+>/g,'');
   assert.equal(words(story),words(intro).replace('魔法使いカードを保存・共有',''));
   const rows=giftaleTalentHighlights(state,{hero:true}).slice(0,2);
   assert.equal((intro.match(/class="talent-highlight-icon"/g)||[]).length,rows.length);
+  if(rows.length)assert(intro.includes('あなたの得意な魔法'));
   for(const row of rows){
    const s=state.spells.find(spell=>row.spellIds.includes(spell.id));
-   assert(s&&intro.includes(learnName(s,state)));
+   assert(s&&intro.includes('該当魔法：'+learnName(s,state)));
   }
   assert.deepEqual(card.mage.elements.map(e=>e.id),[a,b.id]);
   assert.equal(card.mage.portrait,'raven');
@@ -74,16 +75,14 @@ for(giftaleReading of [false,true]){
  const dialog=document.createElement('dialog');
  giftaleMageDialog(dialog,giftaleMageCard(p),true);
  assert.equal(guideOpen,true);assert(dialog.open);
- dialog.querySelector('[data-diversity]').onclick();
- const optional=dialogs.at(-1);assert(optional.open);assert.match(optional.innerHTML,/1,775/);
- optional.querySelector('.gt-diversity-continue').onclick();
- assert(!optional.open);assert(dialog.open);assert.equal(advanced,starting);
+ assert.doesNotMatch(dialog.innerHTML,/もっと見る|data-diversity/);
+ assert.match(dialog.innerHTML,/数百万通り/);
  if(!giftaleReading){
   dialog.querySelector('[data-share-card]').onclick();const sheet=dialogs.at(-1);
-  assert(sheet.open);sheet.close();assert(dialog.open);assert.equal(advanced,starting);
+  assert(sheet.open);assert.doesNotMatch(sheet.innerHTML,/もっと見る|data-diversity/);sheet.close();assert(dialog.open);assert.equal(advanced,starting);
  }
  dialog.querySelector('[data-continue]').onclick();
  assert.equal(advanced,starting+1);assert(!guideOpen);
 }
 `,ctx);
-console.log('PASS: 70 two-attribute identities, matched learned spells, optional combination guide, same reader flow without sharing.');
+console.log('PASS: 70 two-attribute identities, matched learned spells, inline combination guide, same reader flow without sharing.');

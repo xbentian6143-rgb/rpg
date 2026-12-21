@@ -7,7 +7,8 @@ const giftaleRoadBook=(()=>{
  const label=(i)=>Math.floor(i/3)+1+'-'+(1+i%3)+'　'+D[i][0];
  const partyPic=(ch,count=3,focus=-1)=>{
   const people=stageOrder(R.party().slice(0,count));
-  return '<div class="map-land" aria-hidden="true"><canvas width="320" height="116" data-land="'+ch+'"></canvas><div class="map-party">'+
+  const watchman=ch===8?'<span class="map-watchman">'+monsterArt('白銀の巨人')+'</span>':'';
+  return '<div class="map-land" aria-hidden="true"><canvas width="320" height="116" data-land="'+ch+'"></canvas>'+watchman+'<div class="map-party">'+
    people.map((c,j)=>'<span class="'+(focus>=0&&focus!==(people.length===3?[1,0,2][j]:j)?'map-far':'')+'">'+avatarSVG(c.appearance,true)+'</span>').join('')+'</div></div>';
  };
  function hall(people){
@@ -88,7 +89,7 @@ const giftaleRoadBook=(()=>{
  function dialog(d,body){
   const m=R.state(),hero=R.who(0),a=R.who(1),g=R.who(2),live=!body.replay;
   const reading=typeof giftaleReading!=='undefined'&&giftaleReading;
-  let active=body.active||body.roadPage,step=m.letterIndex??0,swapping=false,swapped=false;
+  let active=body.active||body.roadPage,step=m.letterIndex??0,swapping=false,swapped=false,openBook=false;
   if(active==='letter'&&![0,1,2].includes(step)){step=0;active='inbox'}
   const ending=['summit','relight','caravan','gate','honors','address','inbox','letter'].includes(active);
   guideOpen=true;giftaleAudio.scene(ending?'ending':'story');
@@ -136,7 +137,7 @@ const giftaleRoadBook=(()=>{
      });break;
     case 'guess':{
      top='第三章　砦の見張り台';title='二つ折りの紙';focus=1;
-     html=prose(a+'「もし私が2属性めに目覚めるとしたら、なんだと思う？　ふたりとも、紙に書いて。答え合わせはその日にしよう！」')+
+     html=prose('その夜、三人は砦の見張り台で魔法書を広げていた。\n'+a+'「ふたりとも、二つの属性を使えるんだよね。私もいつか、もう一つ……」\nそう言って、'+a+'は紙を二枚ちぎり、ふたりに差し出した。\n「もし私が2属性めに目覚めるとしたら、なんだと思う？　ふたりとも、紙に書いて。答え合わせはその日にしよう！」')+
        '<div class="map-guess">'+R.guesses().map(k=>'<button data-guess="'+k+'">'+giftaleIcons.icon(k)+esc(giftaleIcons.name(k))+'</button>').join('')+'</div><small>予想で属性は変わりません。</small>';
      break;
     }
@@ -154,8 +155,26 @@ const giftaleRoadBook=(()=>{
      next('これからの戦い方を話す','leader');break;
     case 'leader':
      top='第三章　峠の分かれ道';title='三人のリーダー';place=3;
-     html=prose(g+'「パーティのリーダーも決めておこうか」\n'+a+'「それならもう決まってるんじゃない？」\n二人は自然とあなたの方を向いた。\n'+g+'「道案内なら私に任せて。でも、三人の力をどう合わせるかは、あなたに任せたいな」\n'+a+'「うん。私たちの得意なことも、よく分かってくれてるしね！」\n「これからは魔法の改良も、あなたと一緒に考えたいな！」')+'<hr><p class="map-gold">仲間の魔法の改良が解放されました</p>';
+     html=prose(g+'「パーティのリーダーも決めておこうか」\n'+a+'「それなら、もう決まってるよね？」\n二人は自然とあなたの方を向いた。\n'+g+'「道案内なら私に任せて。でも、三人の力をどう合わせるかは、あなたに任せたいな」\n'+a+'「うん。私たちの得意なことも、よく分かってくれてるしね！　魔法の改良も、一緒に考えてくれる？」')+'<p class="map-gold map-leader">仲間の魔法を改良できるように！</p>';
+     if(p.companion)button('魔法書へ',()=>{
+      if(!d.open)return;
+      if(reading){move('leaderBook');return}
+      // Finish the checkpoint before the book checks permission to tune.
+      openBook=true;finish();
+     });
+     button('白銀の都を目指す',()=>finish(),!p.companion);break;
+    case 'leaderBook':{
+     // The story-only reader uses its temporary party. Never enter live management.
+     if(!reading||!p.companion)return finish();
+     top='第三章　装備中の魔法';title=a+'の魔法書';
+     const build=companionBuild(p.companion.seed,p.level);
+     html=prose('冒険では、魔法書の「改良」から仲間の魔法の威力や射程、消費MPなどを調整できます。')+
+      '<div class="map-book-preview">'+build.learningDeck.map(id=>{
+       const s=learningEffectiveSpell(build.learning,id);
+       return '<div>'+giftaleIcons.icon(s.core)+esc(learnName(s,build.learning))+'</div>';
+      }).join('')+'</div><small>物語と案内では、装備中の魔法を確認できます。</small>';
      next('白銀の都を目指す');break;
+    }
     case 'lamp':case 'promise':case 'crystalQuest':
      top='第四章　忘れられた王宮';title='都にもう一度、灯りを';place=4;
      html=prose(a+'「……港の灯台、覚えてる？」\n「あのとき、灯りを見つけて、たくさんの船が帰ってきたよね」\n「この街にも、帰ってきたい人がいるかもしれない」\n'+hero+'「だったら、もう一度灯そう。三人で」');
@@ -198,7 +217,7 @@ const giftaleRoadBook=(()=>{
      next('都をあとにする','caravan');break;
     case 'caravan':
      top='第五章　白銀の都';title='帰り道';artwork=partyPic(8,0);
-     html=prose('数日後。\n白銀の都へ続く坂道を、一台の荷車が上っていた。その後ろから、もう一台。\n'+a+'「……ねえ、見て」\n「帰ってきたよ」');
+     html=prose('数日後。\n白銀の都へ続く坂道を、一台の荷車が上っていた。その後ろから、もう一台。\n胸に灯りを取り戻した白銀の巨人が、ゆっくりと立ち上がり、門を開けた。\n'+a+'「……ねえ、見て」\n「人が、白銀の都に帰ってきたよ」');
      next('はじまりの街へ帰る','gate');break;
     case 'gate':
      top='終幕　夕暮れの門';title='あの日の石';place=6;
@@ -206,7 +225,8 @@ const giftaleRoadBook=(()=>{
      next('ただいま','honors');break;
     case 'honors':
      top='冒険者ギルド';title='三人の二つ名';
-     html=prose('「今日から三人とも、一人前の冒険者です。皆さんの噂、届いていますよ」')+honorList();
+     html=prose('「今日から三人とも、一人前の冒険者です。皆さんの噂、届いていますよ」')+
+      (reading?'<small>三人の属性に合わせた称号と目撃談の一例です。</small>':'')+honorList();
      if(live||body.roadPage==='summit')next('三人の名前で','address');else next('探索に戻る');break;
     case 'address':
      top='はじまりの街';title='三人の名前で';place=6;
@@ -242,7 +262,10 @@ const giftaleRoadBook=(()=>{
   d.addEventListener('close',()=>{
    d.remove();guideOpen=false;giftaleAudio.scene(null);
    if(live&&m.pending==='awake')giftaleNotifyAllyAwakening(giftaleAllyAwakePending(),true);
-   if(screen==='dungeon')render();
+   if(openBook&&renewalMagicManagement()){
+    learnBookCore='all';learnBookQuery='';learnBookMode='deck';
+    companionManageMagic(0);
+   }else if(screen==='dungeon')render();
    showNextGuide();
   },{once:true});
   d.autofocus=true;draw();document.body.append(d);d.showModal();d.scrollTop=0;

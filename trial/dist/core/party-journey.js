@@ -3,7 +3,10 @@
 function giftaleCompanionBook(seed,member){
  const rules=member?(member.talentRules??1):(p.learning?.talentRules>=3?p.learning.talentRules:1);
  const opening=member&&member.renewalCandidateVersion!==3?2:3;
- return learningCreate(seed,!!member?.renewalLegacyOpening,opening,rules,member?!!member.fixedArtForms:!!p.learning?.fixedArtForms);
+ const state=learningCreate(seed,!!member?.renewalLegacyOpening,opening,rules,
+  member?!!member.fixedArtForms:!!p.learning?.fixedArtForms,member?member.attackFormsVersion===2:rules>=3);
+ if(member?.legacyPlacementThrough!=null)state.legacyPlacementThrough=member.legacyPlacementThrough;
+ return state;
 }
 
 // Only new companions opt in. An older save keeps its original spell and deck IDs.
@@ -118,12 +121,35 @@ function giftaleAllyAwakePending(){
  build.appearance=member.appearance;
  return {member,build,spell};
 }
+// This event is outside the cave tutorial. Let the apprentice show their
+// strongest form, including close-range, self-centered and directed attacks.
+// The element itself is fixed at recruitment and cannot be changed by a guess.
+function giftaleAllyAwakeningSpell(state,core,level,random){
+ const talents=state.formTalents?.[core.id];
+ if(!talents)return renewalAwakeningSpell(state,core,level,random);
+ const affinity=key=>Math.max(talents[key].power,talents[key].effect??0);
+ const key=Object.keys(talents).filter(k=>k!=='placement')
+  .sort((a,b)=>affinity(b)-affinity(a)||talents[b].power-talents[a].power)[0];
+ for(let i=0;i<128;i++){
+  const s=learningCandidate(state,core,level,random);
+  if(!s||learningFormKey(s)!==key)continue;
+  const v=learningAcquisitionPerformance(state,s);
+  if(v.damage>=25&&v.mp<=60)return s;
+ }
+ // If no affordable roll fits, use the same form with a compact footprint.
+ // Cost is checked against the base 100 MP a recruit always starts with.
+ const point=key==='melee'||key==='ranged',form=point?'basic':key;
+ const stats={strength:2,efficiency:6,range:key==='ranged'||key==='area'?2:0,area:0,duration:0};
+ const budget=(core.tier==='rare'?7:5)+learningFormCost(core,form)+stats.strength+stats.efficiency+stats.range;
+ return {core:core.id,level,form,shape:point?'point':form==='emission'?'line':'cross',target:'enemy',
+  ...(point?{reach:key}:{}),budget,stats};
+}
 function giftaleAllyAwaken(){
  const member=p.companion;
  if(member?.journeyRole!=='apprentice'||member.secondAwakened||p.level<2||!(p.records?.['moon-corridor']||p.records?.['forgotten-palace']))return null;
  const state=giftaleCompanionBook(member.seed,member);
  const core=learningAttributes.find(a=>a.id===state.renewalSecondary);
- const spell=renewalAwakeningSpell(state,core,p.level,learningRandom(member.seed^renewalHash('forgotten-palace')));
+ const spell=giftaleAllyAwakeningSpell(state,core,p.level,learningRandom(member.seed^renewalHash('forgotten-palace')));
  if(!spell)return null;
  member.palaceSpell=spell;
  member.secondAwakened=true;
@@ -162,7 +188,7 @@ function giftaleAllyVariation(){
  let best=null,score=-1;
  for(let i=0;i<96;i++){
   const s=learningCandidate(state,core,p.level,r);
-  if(!s||s.form===known[0].form||known.some(old=>learningDominated(s,old)))continue;
+  if(!s||s.form==='placement'||s.form===known[0].form||known.some(old=>learningDominated(s,old)))continue;
   const v=learningPerformance(state,s,before);
   if(v.damage<15||v.mp>Math.min(before.mp,70)||(!v.range&&v.tiles<2))continue;
   const rank=known.some(o=>s.form===o.form)?(known.some(o=>s.form===o.form&&s.shape===o.shape)?0:1):2;

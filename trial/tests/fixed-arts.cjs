@@ -6,13 +6,18 @@ const api=Function(files.map(f=>fs.readFileSync('dist/'+f+'.js','utf8')).join('\
  const learningAutoDeck=()=>{throw Error('fallback not needed')};
  return {giftaleCompanionAuto,learningCreate,learningAdvance,learningPerformance,learningTunePreview,learningTuneSave,learningEffectiveSpell,renewalOptions,learningInitCharacter};
 `)();
-let firstWasBest=0,firstWasNotBest=0,checked=0;
+let firstWasBest=0,firstWasNotBest=0,checked=0,placedWalls=0;
 for(let seed=0;seed<32;seed++){
  const hero={level:1},s=api.learningInitCharacter(hero,seed,4,true);
  const old=api.learningCreate(seed,false,3,4),replayed=api.learningCreate(seed,false,3,4,true);
  for(let level=2;level<=36;level++)api.learningAdvance(s,level);
  api.learningAdvance(replayed,36);api.learningAdvance(old,36);
  assert.deepEqual(s.spells,replayed.spells);
+ assert.equal(s.attackFormsVersion,2);
+ assert(!Object.values(s.formTalents).some(forms=>forms.placement));
+ for(const spell of s.spells)if(spell.form==='placement'){
+  assert.equal(spell.core,'@wall');placedWalls++;
+ }
  assert.equal(new Set(s.spells.map(x=>x.id)).size,s.spells.length);
  assert(s.spells.filter(x=>x.artForm).every(x=>x.fixedArtForm&&!x.artVariants));
  assert(old.spells.some(x=>x.artVariants));
@@ -49,5 +54,6 @@ for(let seed=0;seed<32;seed++){
   checked++;
  }
 }
+assert(placedWalls>0);
 assert(firstWasBest>0&&firstWasNotBest>0&&checked>20);
 console.log('PASS: fixed art forms, weighted first draw, guaranteed specialty within three, deterministic replay, distinct tuning and IDs, legacy variant compatibility');

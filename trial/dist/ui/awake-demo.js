@@ -62,7 +62,7 @@ function giftaleAwakeDemo(host, character, spell) {
   magnet:same(shifted,center)?'敵を自分の方へ引き寄せる。隣にいる敵は動かない。':'攻撃した敵を自分の方へ引き寄せる。',
   ice:'凍結が決まれば、'+time+'のあいだ敵の動きを止められる。',
   lava:'火傷で'+time+'にわたり追加のダメージを与える。',
-  plant:time+'のあいだ敵の移動を封じる。離れた位置から狙おう。',
+  plant:time+'のあいだ敵の移動を封じる。'+(c.range>1?'離れた位置から狙おう。':'足止めしている間に距離をとろう。'),
   light:'敵を攻撃しながら自分のHPを'+heal+'回復。'+(cells.length>1?'範囲内の仲間も癒せる。':''),
   dark:'敵の視界を奪い、'+time+'のあいだ攻撃を外しやすくする。',
   poison:'毒が'+time+'続く。敵の体力を削りながら距離をとろう。',

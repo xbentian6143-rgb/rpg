@@ -34,10 +34,24 @@ Math.random=learningRandom(12);
 p=rebuildBaseStats({avatarName:'同名',level:11,xp:0,giftaleIntro:'done',roadBegun:true,records:{'deep-sea-temple':{},'demon-castle':{count:1,level:11,turn:55}}});
 learningInitCharacter(p,32,4,true);
 p.companion={name:'同名',seed:487,journeyRole:'apprentice',renewalCandidateVersion:3,talentRules:4,fixedArtForms:true};
+p.avatarName='主人公';
 const review=giftaleStoryMilestoneMarkup(3,p.learning);
 assert.match(review,/おまかせ.*手動/);
-assert.equal((review.match(/class="result-talent"/g)||[]).length,2);
-assert(!review.includes('これから楽しみ'));
+assert.equal(review,giftaleAllyEquipCard(companionBuild(p.companion.seed,p.level),p.companion.name));
+assert(!review.includes('主人公'));
+assert(review.includes('同名')&&review.includes('変更可能'));
+assert.equal(giftaleStoryMilestoneMarkup(6,p.learning),'');
+const guide={...p.companion,seed:435,name:'リタ',journeyRole:'veteran'};
+p.extraCompanions=[guide];
+const third=giftaleStoryMilestoneMarkup(6,p.learning);
+assert.equal(third,giftaleAllyEquipCard(companionBuild(guide.seed,p.level),guide.name));
+assert(third.includes('リタ')&&!third.includes('主人公')&&!third.includes('同名'));
+delete p.extraCompanions;p.avatarName='同名';
+for(const [notice,name] of [[review,'同名'],[third,'リタ']]){
+ assert(notice.includes(name+'が得意な魔法'));
+ assert.equal((notice.match(/該当魔法/g)||[]).length,2);
+ assert(!notice.includes('これから楽しみ'));
+}
 b={id:5,startLevel:11,floor:0,turn:7,hp:100,phase:'move',log:[],fields:[],walls:[],enemies:[],deck:[...p.learningDeck],resultEarnedXp:0};
 const api={save,end,showGrowth:giftaleQueueFloorGrowth};
 xp(need());

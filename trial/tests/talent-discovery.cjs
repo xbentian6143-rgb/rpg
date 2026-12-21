@@ -2,11 +2,11 @@
 const {readFileSync}=require('fs'),assert=require('node:assert/strict');
 const files=['data/learning-catalog','core/learning','core/learning-performance','core/learning-tuning','core/renewal','core/learning-battle','ui/talent-discovery'];
 const p={level:20},ally={seed:12};
-const {giftaleCharacterTalents,giftaleTalentTier:tier,giftaleTalentOverview:overview,giftaleTalentHighlights:highlights,
+const {giftaleCharacterTalents,giftaleAllyEquipCard,giftaleTalentDialogPage,giftaleTalentTier:tier,giftaleTalentOverview:overview,giftaleTalentHighlights:highlights,
  giftaleTalentMatch:match,giftaleTalentPanel:panel,learningInitCharacter,learningAdvance,learningTuneSave}=
- Function('giftaleIcons','learnName','esc','p','roster','companionBuild',files.map(f=>readFileSync('dist/'+f+'.js','utf8')).join('\n')+
- '\nreturn {giftaleCharacterTalents,giftaleTalentTier,giftaleTalentOverview,giftaleTalentHighlights,giftaleTalentMatch,giftaleTalentPanel,learningInitCharacter,learningAdvance,learningTuneSave}')(
-  {icon:id=>'('+id+')'},s=>s.name||s.id,String,p,()=>[ally],()=>ally);
+ Function('giftaleIcons','learnName','esc','p','roster','companionBuild','avatarSVG',files.map(f=>readFileSync('dist/'+f+'.js','utf8')).join('\n')+
+ '\nreturn {giftaleCharacterTalents,giftaleAllyEquipCard,giftaleTalentDialogPage,giftaleTalentTier,giftaleTalentOverview,giftaleTalentHighlights,giftaleTalentMatch,giftaleTalentPanel,learningInitCharacter,learningAdvance,learningTuneSave}')(
+  {icon:id=>'('+id+')'},s=>s.name||s.id,String,p,()=>[ally],()=>ally,()=>'<svg></svg>');
 assert.equal(tier(69),null);assert.equal(tier(70),'高い');assert.equal(tier(90),'極めて高い');
 
 const ranged={id:'r',core:'water',form:'basic',reach:'ranged',name:'ハイドロブラスト'};
@@ -26,7 +26,8 @@ assert.deepEqual(highlights(state).map(x=>x.spellIds),[['g'],['r']]);
 assert.equal(match(state,ranged),'水属性の射程延長');assert.equal(match(state,near),'');
 assert.equal(match(state,area),'');
 assert.equal(match(state,guard),'防御強化の消費効率');
-assert.equal(overview(state).future[0].title,'水属性の範囲攻撃が得意');
+assert.equal(overview(state).future[0].title,'広い範囲を攻撃する水魔法');
+assert.match(panel(state,{compact:true}),/遠距離の水魔法/);
 assert.doesNotMatch(panel(state,{compact:true}),/範囲攻撃|これから/);
 assert.equal(JSON.stringify(state),original);
 // Earning the actual spell, not unlocking an element, moves its talent to the playable list.
@@ -61,13 +62,45 @@ assert.equal((panel(state,{compact:true}).match(/class="talent-spell"/g)||[]).le
 // cannot help a self-only heal, or reach beyond a fixed melee or aura spell.
 const self={id:'heal',core:'@heal',target:'self',form:'basic'};
 const anchor={id:'aura',core:'water',form:'aura'};
-const basic={...state,spells:[self,near,anchor],talents:{'@heal':[50,100,100,50],water:[80,2,100,15]}};
+const basic={...state,spells:[self,near,anchor],formTalents:{water:{...state.formTalents.water,aura:{power:45}}},talents:{'@heal':[50,100,100,50],water:[80,2,100,15]}};
 assert.deepEqual(highlights(basic),[]);
-assert.match(panel(basic,{compact:true}),/魔法は未習得/);
+assert.equal(panel(basic,{compact:true}),'');
 assert.doesNotMatch(panel(basic,{compact:true}),/class="talent-spell"|装備中|onclick/);
 basic.talents['@heal'][3]=95;assert.equal(match(basic,self),'ヒールの消費効率');
 assert.doesNotMatch(panel(basic),/結晶/);
 basic.active=[];assert.doesNotMatch(panel(basic),/水属性/);
+// A character whose highest talent is still locked can see their strongest available above-midpoint magic.
+const relative={...basic,talents:{...basic.talents,'@heal':[65,100,100,30]}};
+assert.equal(highlights(relative)[0].id,'@heal');
+assert.match(panel(relative,{compact:true}),/該当魔法：heal/);
+assert.doesNotMatch(panel(relative,{compact:true}),/これから楽しみ/);
+// Introduction, equipment and 4-2 dialogues identify the correct companion and real learned spell.
+assert.match(panel(basic,{compact:true}),/自分自身のHPを回復する魔法/);
+const names=['エリセラ','リタ'];
+for(const name of names){
+ const equipment=giftaleAllyEquipCard(ally,name);
+ assert(equipment.includes(name+'の装備している魔法を変更可能に！'));
+ assert(equipment.includes(name+'が得意な魔法'));
+ assert.match(equipment,/おまかせ.*手動/);
+ assert.doesNotMatch(equipment,/あなた|主人公|これから楽しみ/);
+ assert.equal((equipment.match(/該当魔法：/g)||[]).length,2);
+}
+const light={id:'new',core:'light',form:'basic',reach:'ranged',name:'ホーリーアロー'};
+const low={...state,active:[...state.active,'light'],renewalSecondary:'light',spells:[...state.spells,light],
+ formTalents:{...state.formTalents,light:{ranged:{power:78,effect:30}}}};
+const before=JSON.stringify(low);
+assert(!highlights(low).some(row=>row.id==='light'));
+const button={focus(){}},d={setAttribute(){},querySelector(){return button}};
+let finished=0;
+giftaleTalentDialogPage(d,low,names[0],null,()=>finished++,'そばへ駆け寄る',light);
+assert.match(d.innerHTML,/エリセラの得意な魔法/);
+assert.match(d.innerHTML,/talent-highlight-first[^]*?遠距離の光魔法/);
+assert.equal(d.innerHTML.match(/該当魔法：([^<]+)/)[1],light.name);
+assert.equal((d.innerHTML.match(/該当魔法：/g)||[]).length,2);
+assert.equal(JSON.stringify(low),before);
+button.onclick();assert.equal(finished,1);
+low.formTalents.light.ranged.power=10;
+assert.equal(panel(low,{compact:true,focusSpell:light}).match(/該当魔法：([^<]+)/)[1],light.name);
 // Real generated characters, including both legacy switchable and fixed arts.
 let count=0;
 for(let seed=0;seed<60;seed++){

@@ -111,9 +111,9 @@ function analysisMember(owner,hero,index){
  // Preserve the bounded histories, aggregated for easy copying. Old missing samples are not inferred.
  const sampleGroups=new Map();
  for(const e of style.casts||[]){
-  const key=JSON.stringify([e.core,e.form,e.shape,e.effect]);
+  const key=JSON.stringify([e.core,e.form,e.reach,e.shape,e.effect]);
   let g=sampleGroups.get(key);
-  if(!g){g={core:e.core,form:e.form,shape:e.shape,effect:e.effect,count:0,metrics:{}};sampleGroups.set(key,g)}
+  if(!g){g={core:e.core,form:e.form,reach:e.reach??null,shape:e.shape,effect:e.effect,count:0,metrics:{}};sampleGroups.set(key,g)}
   g.count++;for(const [k,v] of Object.entries(analysisMap(e)))g.metrics[k]=(g.metrics[k]||0)+v;
  }
  const runs=(style.runs||[]).map(r=>({id:r.id,outcome:r.outcome,...analysisMap(r)}));
@@ -132,6 +132,6 @@ function analysisReport(hero,slot){
  if(rules.includes(4))notes.push(
   '方式別の補助魔法の forms は旧方式では解放順、新方式では候補一覧。self=自分単点、basic=指定単点、aura=周囲、emission=放出、area=範囲、placement=設置。方式ごとの strength は metric が strength なら効果強度、duration なら持続適性（持続延長時の追加MPを抑える）、null なら対象外。utilityMean は対象外（null）を除いた共通項目の平均。',
   'unlocked=解放済み、selected=選択中、unlockLevel=解放Lv（未習得は null）、levelsAfterLearning=習得から解放までのLv差。旧方式の artForm は選択中、新方式の fixedForm=true は習得時に固定された方式。新方式の解放Lvは実際の習得Lv、未習得のLv差はnull。補助魔法の使用回数は全方式の合計、個別魔法のusesは各方式別。');
- return {format:'Giftale-analysis-v1',slot,level:hero.level,notes:['uses = 保存済み使用回数。recordedTotals / recorded = チュートリアルを除く記録済み戦闘統計。','recentCastGroups = 最大300発の保存履歴を属性・形式・形状・効果別に集約。recentRuns = 最大50戦の履歴。','ダメージは実際に減ったHP（過剰ダメージを除く）。詳細記録は魔法ID別ではない。','仲間の魔法書は保存された設定から再構成。過去・不明IDも残す。未記録の戦闘は推測しない。','talents = 属性・補助魔法ごとの生まれ持つ才能（0〜100）。strength=効果強度、area=空間展開、range=射程、efficiency=消費効率。meanは4項目の平均。nullは不明。','補助魔法status: learned=習得済み、eligible=未習得・習得候補、ineligible=習得対象外。候補は習得を保証しない。廃止補助魔法は除外。属性inactive=現在の習得対象外（未覚醒の属性も含む）。',...notes],
+ return {format:'Giftale-analysis-v1',slot,level:hero.level,notes:['uses = 保存済み使用回数。recordedTotals / recorded = チュートリアルを除く記録済み戦闘統計。','recentCastGroups = 最大300発の保存履歴を属性・形式・単点の遠近・形状・効果別に集約。recentRuns = 最大50戦の履歴。','ダメージは実際に減ったHP（過剰ダメージを除く）。詳細記録は魔法ID別ではない。','仲間の魔法書は保存された設定から再構成。過去・不明IDも残す。未記録の戦闘は推測しない。','talents = 属性・補助魔法ごとの生まれ持つ才能（0〜100）。strength=効果強度、area=空間展開、range=射程、efficiency=消費効率。meanは4項目の平均。nullは不明。','補助魔法status: learned=習得済み、eligible=未習得・習得候補、ineligible=習得対象外。候補は習得を保証しない。廃止補助魔法は除外。属性inactive=現在の習得対象外（未覚醒の属性も含む）。',...notes],
   dungeonRecords:Object.entries(hero.records||{}).map(([id,r])=>({id,...analysisMap(r)})),members:members.map((m,i)=>analysisMember(m,hero,i))};
 }

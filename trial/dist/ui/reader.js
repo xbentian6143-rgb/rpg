@@ -70,7 +70,7 @@ const giftaleReader=(()=>{
    p[candidates]=book[candidates];
    if(!past(pg))break;
    const c=clone(p[candidates][book[pg]??0]);
-   Object.assign(c,{joined:levelAfter(ch===1?2:6),joinedChapter:ch,journeyRole:ch===1?'apprentice':'veteran'});
+   Object.assign(c,{joined:levelAfter(ch===1?2:6),joinedChapter:ch,journeyRole:ch===1?'apprentice':'veteran',attackFormsVersion:2});
    if(ch===1)p.companion=c;else p.extraCompanions=[c];
   }
   if(past('guess')||book.pending==='folded'){
@@ -151,7 +151,7 @@ const giftaleReader=(()=>{
  function finish(){
   return '<article class="rd-finish"><small>第一部　完</small><h2>門の向こうへ</h2>'+giftaleRoadBook.partyPic(6)+
    '<div class="rd-names">'+p.returnMap.honors.map(c=>'<div><b>'+esc(c.name)+'</b><span>'+esc(c.title)+'</span></div>').join('')+
-   '</div><p>戦闘の記録がないため、旅での役割に応じた二つ名です。</p>'+
+   '</div><p>戦闘のない物語では、三人の属性に合わせた称号と目撃談の一例を紹介しています。</p>'+
    '<button class="rd-go" data-mail>三通の手紙を読む</button><button data-toc>目次から読み返す</button><a href="./?save=journey">戦闘ありの試遊版へ</a></article>';
  }
  function openScene(pg){
@@ -236,11 +236,11 @@ const giftaleReader=(()=>{
   const list=[
    ['light','序章','はじまりの夜'],['battleGuide','序章','戦闘の基本操作'],['departure','第一章',chapterTitles[0]],
    ['resistanceGuide','1-1','属性倍率の案内'],['cave','1-1','主人公の覚醒'],['workshopGuide','1-1後','初めての魔法の改良'],
-   ['tutorialDone','1-1後','魔法使いカードと才能の組み合わせ'],['homeGuide','1-1後','ホーム画面のご案内'],
+   ['tutorialDone','1-1後','魔法使いカードと得意な魔法'],['homeGuide','1-1後','ホーム画面のご案内'],
    [1,'1-2','最初の仲間'],[2,'1-3','初めての共闘とソロの塔'],
-   [3,'2-1','深海神殿と仲間の魔法装備'],[4,'2-2','港の灯台'],[5,'2-3','黒鉄の古城'],
-   ['guild3','第三章',chapterTitles[2]],[6,'3-1','案内人の魔法装備'],['guess','3-1','二つ折りの紙'],
-   [7,'3-2','迷宮と共闘の塔'],[8,'3-3','正式な仲間とリーダー'],
+   [3,'2-1','深海神殿と仲間の魔法選び'],[4,'2-2','港の灯台'],[5,'2-3','黒鉄の古城'],
+   ['guild3','第三章',chapterTitles[2]],[6,'3-1','案内人の魔法選び'],['guess','3-1','二つ折りの紙'],
+   [7,'3-2','迷宮の絵葉書と共闘の塔'],[8,'3-3','正式な仲間とリーダー'],
    [9,'4-1','白銀の都と冒険者の輝き'],[10,'4-2','月影の回廊'],['awake','4-2','仲間の覚醒と答え合わせ'],
    [11,'4-3','都にもう一度、灯りを'],[12,'5-1','星降る荒野と派生魔法'],[13,'5-2','三人の合図'],[14,'5-3','世界樹の守護者'],
    ['summit','終幕','帰還と三人の二つ名'],['end','後日談','三通の手紙']
@@ -284,15 +284,20 @@ const giftaleReader=(()=>{
 function giftaleReaderTutorial(page){
  if(page==='tutorialDone'){queueGuide('チュートリアル完了！',{tutorialAdventure:true});return}
  if(page==='homeGuide'){queueGuide(giftaleHomeGuideTitle,{homeGuide:true});return}
+ if(page==='auraGuide'){queueGuide('冒険者の輝き',{readerGuide:true,html:giftaleAuraPreview()});return}
  const text=(lines)=>'<div class="guide-help-list">'+lines.map(line=>'<p>'+esc(line)+'</p>').join('')+'</div>';
- const milestone={soloGuide:[2,'無限の塔・ソロ 解放！'],talentGuide:[3,(p.companion?.name||'仲間')+'の魔法装備が解放！'],guideGear:[6,(p.extraCompanions?.[0]?.name||'案内人')+'の魔法装備が解放！'],partyGuide:[7,'無限の塔・共闘 解放！']}[page];
+ const milestone={
+  soloGuide:[2,'無限の塔・ソロ 解放！'],
+  talentGuide:[3,giftaleEquipNoticeTitle(p.companion?.name||'仲間')],
+  guideGear:[6,giftaleEquipNoticeTitle(p.extraCompanions?.[0]?.name||'案内人')],
+  partyGuide:[7,'無限の塔・共闘 解放！']
+ }[page];
  if(milestone){queueGuide(milestone[1],{readerGuide:true,html:giftaleStoryMilestoneMarkup(milestone[0],p.learning)});return}
  const practice=page==='workshopGuide'?giftaleSecondSpell(p):null;
  const data={
   battleGuide:['戦闘の基本操作',text(['緑色のマスを選んで敵に近づこう。最大2マス移動できるよ。','装備魔法を選び、青い射程内のマスを指定します。オレンジ色は効果範囲です。','魔法発動を押すか、指定した同じマスを素早く2回タップすると発動します。'])],
   resistanceGuide:['敵の属性倍率',text(giftaleCaveResistanceLines.slice(0,3).concat(['魔物図鑑で判明した属性倍率を確認できます。','戦闘ログで与えたダメージや魔法の効果を振り返れます。']))],
-  workshopGuide:['初めての魔法の改良',text(['魔法書で'+(practice?'「'+learnName(practice)+'」':'覚えた魔法')+'を装備し、「改良」を押してみよう。','威力を下げて射程を伸ばすなど、性能の配分を変えられます。','好みの改良を選んで保存しよう。いつでも変更・解除できます。'])],
-  auraGuide:['冒険者の輝き',text(['あなたと仲間全員に、新しい輝きが宿りました。仲間の衣装や称号も選べるようになりました。','オーラは着せ替えから選べます。'])]
+  workshopGuide:['初めての魔法の改良',text(['魔法書で'+(practice?'「'+learnName(practice)+'」':'覚えた魔法')+'を装備し、「改良」を押してみよう。','威力を下げて射程を伸ばすなど、性能の配分を変えられます。','好みの改良を選んで保存しよう。いつでも変更・解除できます。'])]
  }[page];
  if(data)queueGuide(data[0],{readerGuide:true,html:data[1]});
 }

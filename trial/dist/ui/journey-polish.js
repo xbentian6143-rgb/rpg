@@ -92,12 +92,18 @@ function giftaleStoryMilestoneMarkup(id,learning){
  if(id!==3&&id!==6)return '';
  const member=roster()[id===3?0:1];
  if(!member)return '';
- const focus=(name,book)=>{
-  const panel=giftaleTalentPanel(book,{limit:1,heading:false,compact:true});
-  return panel?'<div class="result-talent"><b>'+esc(name)+'</b>'+panel+'</div>':'';
- };
- const talents=id===3?focus(giftalePlayerName(p.avatarName),learning)+focus(member.name,companionBuild(member.seed,p.level).learning):'';
- return '<section class="spell-workshop-callout result-equipment"><h3>'+esc(member.name)+'の魔法装備が解放！</h3><p>魔法書で「おまかせ」と「手動」を切り替えられます。</p>'+talents+'</section>';
+ return giftaleAllyEquipCard(companionBuild(member.seed,p.level),member.name);
+}
+const giftaleAuraIntro='あなたと仲間全員に、星のようにきらめくオーラが宿りました。';
+const giftaleAuraHint='「着せ替え」の「オーラ」で輝きを選べます。仲間の衣装や称号も選べるようになりました。';
+function giftaleAuraPreview(artOnly=false){
+ // The same outfit in both portraits, even when another aura is already equipped.
+ const avatar=playerAvatar();
+ const comparison='<div class="journey-aura-pair">'+[0,24].map(aura=>
+  '<figure><div aria-hidden="true">'+avatarSVG({...avatar,aura})+'</div>'+
+  '<figcaption>オーラ'+(aura?'あり':'なし')+'</figcaption></figure>'
+ ).join('')+'</div>';
+ return artOnly?comparison:comparison+'<div class="guide-help-list"><p>'+giftaleAuraIntro+'</p><p>'+giftaleAuraHint+'</p></div>';
 }
 const giftaleCaveResistanceLines=[
  '敵の耐性は属性ごとに違います。',

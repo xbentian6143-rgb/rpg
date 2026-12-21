@@ -33,9 +33,9 @@ function learningUtilityFloor(values,random){
  const start=Math.floor(random()*3);
  return values.map((v,i)=>v+Math.floor(deficit/3)+Number((i-start+3)%3<deficit%3));
 }
-function learningDrawFormTalents(a,random){
+function learningDrawFormTalents(a,random,legacyPlacement=false){
  const roll=()=>Math.floor(random()*101),forms={},pool=[];
- const keys=learningAllowedForms(a,1).flatMap(f=>f==='basic'?['melee','ranged']:[f]);
+ const keys=learningAllowedForms(a,1,legacyPlacement).flatMap(f=>f==='basic'?['melee','ranged']:[f]);
  for(const key of keys){
   const row=forms[key]={power:roll(),effect:learningScalableEffect(a,key)?roll():null};
   pool.push([row,'power']);
@@ -55,7 +55,7 @@ function learningAssignFormTalents(state){
  state.formTalents={};
  for(const id of state.active){
   const def=learningAttributes.find(a=>a.id===id);
-  const {forms,shared}=learningDrawFormTalents(def,learningRandom(state.seed^renewalHash('v3:element:'+id)));
+  const {forms,shared}=learningDrawFormTalents(def,learningRandom(state.seed^renewalHash('v3:element:'+id)),state.attackFormsVersion!==2);
   state.formTalents[id]=forms;
   state.talents[id]=shared;
  }
@@ -229,11 +229,14 @@ function learningUnlockArtForms(state){
  }
 }
 // The legacy roll remains the source of the fixed attribute identities.
-function learningCreate(seed,legacyOpening=false,openingVersion=3,talentRules=1,fixedArtForms=false){
+function learningCreate(seed,legacyOpening=false,openingVersion=3,talentRules=1,fixedArtForms=false,modernAttacks=talentRules>=3){
  const state=learningCreateLegacy(seed,legacyOpening,openingVersion);
  if(![2,3,4].includes(talentRules))return state;
  const r=learningRandom(state.seed^0x841ac136),draw=()=>Math.floor(r()*101);
  state.talentRules=talentRules;state.balanceVersion=2;if(talentRules===4&&fixedArtForms)state.fixedArtForms=true;
+ // Older books reproduce their seeded spell lists, including retired placements.
+ // Keep this independent of support-form rules and all saved spell IDs.
+ if(modernAttacks)state.attackFormsVersion=2;
  if(talentRules>=3)learningAssignFormTalents(state);
  else{
   for(const id of state.active){
@@ -274,9 +277,17 @@ function learningArtAptitude(state,a){
  ['wall','push','pull'].includes(a.effect)?[1,1,1,1]:[2,1,1,2];
  return t.reduce((sum,v,i)=>sum+v*weights[i],0)/weights.reduce((sum,v)=>sum+v,0);
 }
-function learningAllowedForms(a,level){if(a.effect==='dash')return ['area','aura'];if(a.target==='self'||a.tier==='basic'&&a.target==='enemy')return ['basic'];let f=['basic'];{if(!['gravity','life','cure','supply','regen','manaregen'].includes(a.effect))f.push('emission');f.push('area')}f.push('aura');if(['field','burn','gravity','life','regen','wall'].includes(a.effect))f.push('placement');return f}
+function learningAllowedForms(a,level,legacyPlacement=false){
+ if(a.effect==='dash')return ['area','aura'];
+ if(a.target==='self'||a.tier==='basic'&&a.target==='enemy')return ['basic'];
+ const f=['basic'];
+ if(!['gravity','life','cure','supply','regen','manaregen'].includes(a.effect))f.push('emission');
+ f.push('area','aura');
+ if(a.effect==='wall'||legacyPlacement&&['field','burn','gravity','life','regen'].includes(a.effect))f.push('placement');
+ return f;
+}
 const learningShape={basic:['point'],emission:['line','fan'],area:['cross','square','diamond','ring'],aura:['cross','square','diamond'],placement:['point','cross','square']};
-function learningCandidate(state,a,level,r,initial=false){let t=state.talents[a.id],form=learningPick(learningAllowedForms(a,level).filter(f=>!initial||!learningAttributes.includes(a)||f!=='basic'||learningAllowedForms(a,level).length===1),f=>learningSupport(a)?(f==='basic'?15:45+t[1]+(f==='emission'?t[2]:0)):(f==='basic'?70:30+t[1]+(f==='emission'?t[2]:0)),r),shape=learningPick(learningShape[form],()=>1,r),budget=learningBudget(level,r),cost=(a.tier==='basic'?3:a.tier==='advanced'?5:7)+learningFormCost(a,form);if(cost>budget)return null;const reach=state.talentRules>=2&&learningAttributes.includes(a)&&form==='basic'?(r()<.5?'melee':'ranged'):undefined;let stats={strength:0,efficiency:0,range:0,area:0,duration:0},remaining=budget-cost;let fields=['seal','root','block','clean','dash'].includes(a.effect)&&a.id.startsWith('@')?['efficiency']:['strength','efficiency'];if(a.target!=='self'&&form!=='aura'&&form!=='emission'&&reach!=='melee')fields.push('range');if(form!=='basic')fields.push('area');if(['field','burn','gravity','freeze','pierce','regen','manaregen','root','blind','poison','guard','boost','weak','shield','wall','slow','break','mpbuff','teamguard','teamboost','evade','movebuff','rangebuff','effectbuff','block','seal','erode','reflect','nullify'].includes(a.effect))fields.push('duration');let caps={strength:8,efficiency:8,range:5,area:4,duration:a.id.startsWith('@')&&['reflect','seal'].includes(a.effect)?1:a.id.startsWith('@')&&['blind','boost','guard','weak','break','evade','nullify'].includes(a.effect)?2:5},weights={strength:t[0],efficiency:t[3],range:t[2],area:t[1]+(learningSupport(a)?45:0),duration:50};while(remaining>0){let options=fields.filter(k=>stats[k]<caps[k]);if(!options.length)break;let k=learningPick(options,k=>25+weights[k],r);stats[k]++;remaining--}return {core:a.id,level,form,shape,budget,stats,target:a.target||'enemy',...(reach?{reach}:{}),...(!fields.includes('strength')?{fixedStrength:true}:{})}}
+function learningCandidate(state,a,level,r,initial=false){let t=state.talents[a.id],forms=learningAllowedForms(a,level,state.attackFormsVersion!==2&&level<=(state.legacyPlacementThrough??Infinity)),form=learningPick(forms.filter(f=>!initial||!learningAttributes.includes(a)||f!=='basic'||forms.length===1),f=>learningSupport(a)?(f==='basic'?15:45+t[1]+(f==='emission'?t[2]:0)):(f==='basic'?70:30+t[1]+(f==='emission'?t[2]:0)),r),shape=learningPick(learningShape[form],()=>1,r),budget=learningBudget(level,r),cost=(a.tier==='basic'?3:a.tier==='advanced'?5:7)+learningFormCost(a,form);if(cost>budget)return null;const reach=state.talentRules>=2&&learningAttributes.includes(a)&&form==='basic'?(r()<.5?'melee':'ranged'):undefined;let stats={strength:0,efficiency:0,range:0,area:0,duration:0},remaining=budget-cost;let fields=['seal','root','block','clean','dash'].includes(a.effect)&&a.id.startsWith('@')?['efficiency']:['strength','efficiency'];if(a.target!=='self'&&form!=='aura'&&form!=='emission'&&reach!=='melee')fields.push('range');if(form!=='basic')fields.push('area');if(['field','burn','gravity','freeze','pierce','regen','manaregen','root','blind','poison','guard','boost','weak','shield','wall','slow','break','mpbuff','teamguard','teamboost','evade','movebuff','rangebuff','effectbuff','block','seal','erode','reflect','nullify'].includes(a.effect))fields.push('duration');let caps={strength:8,efficiency:8,range:5,area:4,duration:a.id.startsWith('@')&&['reflect','seal'].includes(a.effect)?1:a.id.startsWith('@')&&['blind','boost','guard','weak','break','evade','nullify'].includes(a.effect)?2:5},weights={strength:t[0],efficiency:t[3],range:t[2],area:t[1]+(learningSupport(a)?45:0),duration:50};while(remaining>0){let options=fields.filter(k=>stats[k]<caps[k]);if(!options.length)break;let k=learningPick(options,k=>25+weights[k],r);stats[k]++;remaining--}return {core:a.id,level,form,shape,budget,stats,target:a.target||'enemy',...(reach?{reach}:{}),...(!fields.includes('strength')?{fixedStrength:true}:{})}}
 function learningDominated(s,old){return old.core===s.core&&old.form===s.form&&old.shape===s.shape&&(!s.reach||old.reach===s.reach)&&Object.keys(s.stats).every(k=>old.stats[k]>=s.stats[k])}
 function learningAdvance(state,toLevel){
  if(!Number.isInteger(toLevel)||toLevel<state.processedLevel)throw Error('invalid level');
@@ -369,4 +380,6 @@ const giftalePromotedArts=['@guard','@boost','@weak'];
 function migratePromotedArts(c){let state=c.learning;if(!state||state.promotedArtsVersion===1)return;let r=learningRandom(state.seed^0x75ac192),keep=giftalePromotedArts[Math.floor(r()*3)],removed=new Set(giftalePromotedArts.filter(k=>k!==keep));state.arts=state.arts.filter(k=>!removed.has(k));if(!state.arts.includes(keep))state.arts.push(keep);for(let i=0;i<state.spells.length;i++){let old=state.spells[i];if(!removed.has(old.core))continue;let level=old.level,pool=[...learningAttributes.filter(a=>state.active.includes(a.id)&&(a.tier==='basic'||level>=(a.tier==='rare'?8:3))),...learningArts.filter(a=>!a.retired&&state.arts.includes(a.id)&&a.level<=level)];let replacement;for(let j=0;j<300;j++){let a=learningPick(pool,a=>10+learningMean(state.talents[a.id]),r),v=learningCandidate(state,a,level,r);if(v&&!state.spells.some((s,k)=>k!==i&&learningDominated(v,s))){replacement=v;break}}if(!replacement){let a=pool.find(a=>learningAttributes.includes(a));replacement=learningCandidate(state,a,level,r)||{core:a.id,level,form:'basic',shape:'point',budget:10,stats:{strength:0,efficiency:0,range:0,area:0,duration:0},target:'enemy'}}state.spells[i]={...replacement,id:old.id};if(state.tuning)delete state.tuning[old.id];if(c.spellUses)delete c.spellUses[old.id]}state.promotedArtsVersion=1}
 
 // Rebuild only learned magic. Keep the original talent seed and aptitude distribution.
-function learningRebuildMagic(old,level){const state=learningCreate(old.seed,false,old.renewalOpeningVersion??2,old.talentRules??1,!!old.fixedArtForms);learningAdvance(state,level);return state}
+function learningRebuildMagic(old,level){const state=learningCreate(old.seed,false,old.renewalOpeningVersion??2,old.talentRules??1,!!old.fixedArtForms,old.attackFormsVersion===2);
+ if(old.legacyPlacementThrough!=null)state.legacyPlacementThrough=old.legacyPlacementThrough;
+ learningAdvance(state,level);return state}

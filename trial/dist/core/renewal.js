@@ -136,7 +136,17 @@ function renewalNextSpell(state,level,r){
 // Rules from Lv3 onward change, so rebuild later spells and only preserve tuning/proficiency of exact spell matches.
 function renewalUpgradeCharacter(ch){
  const old=ch.learning;if(!old)return false;
- if(old.renewalVersion===2)return learningMigrateArts(old);
+ if(old.renewalVersion===2){
+  // Companions rebuild their whole spellbook on demand. Store the boundary
+  // once so an old spell keeps its roll and all subsequent levels use the
+  // new attack pool. No existing spell, talent or tuning is recalculated.
+  if(old.talentRules>=3&&old.attackFormsVersion!==2){
+   old.legacyPlacementThrough??=old.processedLevel;
+   for(const member of [ch.companion,...(ch.extraCompanions||[])])
+    if(member&&member.attackFormsVersion!==2)member.legacyPlacementThrough??=ch.level;
+  }
+  return learningMigrateArts(old);
+ }
  const opening=old.spells.filter(s=>s.level<=2&&s.core!=='@effectbuff');
  if(!opening.length)return false;
  const state={...old,spells:opening.map(s=>JSON.parse(JSON.stringify(s))),tuning:{},processedLevel:Math.min(ch.level,2),nextSpellSerial:opening.length,renewalVersion:1};

@@ -13,6 +13,7 @@ vm.runInContext([
  ...game.split('\n').filter(l=>line.test(l)),
  part('function renewalCandidateCompatible(','function renewalCandidateCard('),
  part('function giftaleDungeonResult(','function end(win)'),
+ part('function companionManageMagic(', 'function companionMagicPage('),
  part('function dungeonDisplayStars(', 'function companionCandidates('),
  part('function end(win)','const battleColors='),
  part('const chapterStories=','let storyChapter=')
@@ -44,7 +45,7 @@ class Dialog{
 ctx.Dialog=Dialog;
 vm.runInContext(`
 const storyRead=()=>true,panel=x=>x,btn=()=>'',giftaleStoryReplayButtons=()=>'',storyWardrobePreview=()=>'';
-const noop=()=>{},none=()=>[],giftaleAudio={scene:noop},playerAvatar=()=>({}),avatarSVG=()=>'<svg/>';
+const noop=()=>{},none=()=>[],giftaleAudio={scene:noop},playerAvatar=()=>({}),avatarSVG=()=>'<svg/>',monsterArt=name=>'<svg data-test="'+name+'"/>';
 const styleFinish=noop,giftaleRunCount=noop,friendRecordOutcome=noop,giftaleBondRecord=noop,friendDrain=noop,
  storyWardrobeMigrate=noop,storyWardrobeGrant=none,storyWardrobeReward=noop,giftaleDiscoverAuras=none,
  giftaleDawnCheck=noop,giftaleAnalyticsEvent=noop,giftaleFirstAdventure=()=>false,
@@ -53,6 +54,7 @@ const styleFinish=noop,giftaleRunCount=noop,friendRecordOutcome=noop,giftaleBond
  render=noop,showNextGuide=noop,guideQueue=[],queueGuide=(title,body)=>guideQueue.push([title,body]);
 titleDiscover=none;endgameReward=none;
 let b,p,guideOpen=false,screen,raw,recruitChapter=0,storyChapter=1;
+let giftaleReading=false,joinedCompanionIndex=-1,learnBookCore='water',learnBookQuery='test',learnBookMode='unread';
 const companionCandidates=()=>[{appearance:{}},{appearance:{}},{appearance:{}}];
 function save(){raw=JSON.stringify(p)}
 function reload(){
@@ -122,6 +124,10 @@ function journey(seed,light,old=false){
   const result=conclude(i);
   assert(result.story&&result.story===R.after(i));
   assert.equal(result.chapter,1+Math.floor(i/3));
+  if(i===0){
+   assert.match(R.before(0),/洞窟.*牧場.*ゴーレム/);
+   assert.match(result.story,/荷車.*洞窟.*牧場/);
+  }
   for(const [id,m] of endgameStages){if(m.type==='tower'&&!m.prev)assert.equal(endgameAvailable(id),i>=(m.mode==='solo'?2:7))}
   const copy=R.before(i)+result.story+ui.chapter(result.chapter)+R.letters().map(l=>l.letter+l.note).join('');
   assert.doesNotMatch(copy,/地図|大鏡|印をつけた|峠を描いた|道を描い/);
@@ -143,27 +149,49 @@ function journey(seed,light,old=false){
   }
   if(i===6){
    assert.match(result.story,/私が持っていく魔法も/);
+   assert.doesNotMatch(result.story,/絵葉書|白銀の都|二つの属性/);
    assert(!renewalMagicManagement());
    assert.equal(giftaleTeamCores().size,6);
    if(old){assert(!p.returnMap.pending);continue}
    reload();const choices=R.guesses(),actual=learningCreate(p.companion.seed).renewalSecondary;
    assert(choices.includes(actual));const choice=light===0?actual:choices.find(c=>c!==actual);
-   readDialog('guess').click('guess',choice);
+   const paper=readDialog('guess');
+   assert.match(paper.html,/その夜.*二つの属性.*2属性め/);
+   assert.doesNotMatch(paper.html,/絵葉書|白銀の都/);
+   paper.click('guess',choice);
    const pair=p.returnMap.guess;assert.equal(pair[0],choice);assert.notEqual(pair[0],pair[1]);
    reload();assert.deepEqual(p.returnMap.guess,pair);
    readDialog('folded').click('action');
   }
-  if(i===7)assert.match(result.story,/主役「じゃあ、右の壁だ/);
+  if(i===7){
+   assert.match(result.story,/主役「じゃあ、右の壁だ/);
+   assert.match(result.story,/絵葉書.*白銀の都.*おばあちゃん.*自分の目/s);
+  }
   if(i===8){
    const invitation=readDialog('invite');assert.match(invitation.html,/主役「……行きたいところ/);
    invitation.click('action');reload();
    readDialog('joined').click('action');assert(!renewalMagicManagement());reload();
+   giftaleReading=light===1;
    const leader=readDialog('leader');assert.match(leader.html,/道案内なら私に任せて/);
    assert.match(leader.html,/魔法の改良/);
-   leader.click('action');assert.equal(roster().length,2);assert(renewalMagicManagement());
+   assert.match(leader.html,/魔法書へ.*白銀の都を目指す/);
+   leader.click('action',light===2?1:0);
+   if(giftaleReading){
+    assert.match(leader.html,/リゼの魔法書.*map-book-preview/);
+    assert.equal(screen,'dungeon');reload();
+    const book=readDialog('leaderBook');assert.match(book.html,/リゼの魔法書/);
+    book.click('action');assert.equal(screen,'dungeon');giftaleReading=false;
+   }else if(light===0){
+    assert.equal(screen,'companionMagic');assert.equal(joinedCompanionIndex,0);
+    assert.equal(learnBookCore,'all');assert.equal(learnBookQuery,'');assert.equal(learnBookMode,'deck');
+    reload();assert.equal(guideQueue.length,0);
+   }else assert.equal(screen,'dungeon');
+   assert.equal(roster().length,2);assert(renewalMagicManagement());
   }
   if(i===9){
    assert.match(R.before(i),/長く閉ざされた門.*花瓶/);
+   assert.match(R.before(i),/白銀の巨人.*壊さず/s);
+   assert.match(result.story,/白銀の巨人.*眠り/);
    assert.match(result.story,/おばあちゃんが見ていた景色/);
   }
   if(i===10){
@@ -202,6 +230,7 @@ function journey(seed,light,old=false){
    readDialog('summit').click('action');reload();const lights=readDialog('relight');assert.match(lights.html,/窓に灯りがともり/);assert.match(lights.html,/ノアは絵葉書/);
    lights.click('action');reload();
    const cart=readDialog('caravan');assert.match(cart.html,/一台の荷車.*もう一台/);assert.match(cart.html,/リゼ「……ねえ、見て/);
+   assert.match(cart.html,/map-watchman.*白銀の巨人.*門を開けた.*人が、白銀の都に帰ってきたよ/);
    cart.click('action');reload();readDialog('gate').click('action');reload();
    const d=readDialog('honors');assert(honors.every(h=>d.html.includes(h.title)));
    d.click('action');d.click('action');reload();

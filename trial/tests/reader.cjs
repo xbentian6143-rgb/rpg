@@ -21,7 +21,7 @@ const ctx=vm.createContext({assert,localStorage,URLSearchParams,location:{search
 for(const file of ['storage/account','core/talent','core/spell-icons','data/definitions','data/companion-names',
  'data/learning-catalog','core/learning','core/learning-tuning','core/learning-performance','core/renewal',
  'core/growth','core/learning-battle','core/presentation','core/spell-ui','core/first-journey',
- 'core/party-journey','core/road-honors','core/road-story','ui/awake-stage','ui/awake-journey','ui/road-book','ui/journey-polish','ui/talent-discovery']){
+ 'core/party-journey','core/titles','core/road-honors','core/road-story','ui/awake-stage','ui/awake-journey','ui/road-book','ui/journey-polish','ui/talent-discovery']){
  vm.runInContext(read(file),ctx,{filename:file+'.js'});
 }
 // Only expose navigation to this VM, without exporting test hooks to the deployed reader.
@@ -51,7 +51,17 @@ function close(pg){
  delete p.returnMap.pending;r.settled();
 }
 function reload(){guideQueue.length=0;guideOpen=false;r.restart()}
-function tutorial(pg){page(pg);const d=guideQueue.shift();assert(pg==='tutorialDone'?d.tutorialAdventure:d.readerGuide||d.homeGuide);r.settled()}
+function tutorial(pg){
+ page(pg);const d=guideQueue.shift();assert(pg==='tutorialDone'?d.tutorialAdventure:d.readerGuide||d.homeGuide);
+ if(pg==='auraGuide')assert.match(d.html,/オーラなし.*オーラあり.*着せ替え/);
+ if(pg==='talentGuide'||pg==='guideGear'){
+  const member=pg==='talentGuide'?p.companion:p.extraCompanions[0];
+  assert(d.html.includes(member.name+'の装備している魔法を変更可能に！'));
+  assert(!d.html.includes('あなたが得意な魔法'));
+  assert.equal(member.attackFormsVersion,2);
+ }
+ r.settled();
+}
 function choose(ch,index){
  const app=document.getElementById('app');
  cards[index].onclick();cards[index].onclick();cards[(index+1)%3].onclick();
@@ -62,7 +72,9 @@ function choose(ch,index){
 }
 learningInitCharacter(p,137);
 r.start();page('light');assert.equal(p.giftaleIntro,'done');
-r.advance();page('outside');r.advance();tutorial('battleGuide');page('departure');r.advance();tutorial('resistanceGuide');page('cave');
+r.advance();page('outside');r.advance();tutorial('battleGuide');page('departure');
+assert.match(document.getElementById('app').innerHTML,/牧場.*洞窟.*ゴーレム.*荷車/);
+r.advance();tutorial('resistanceGuide');page('cave');
 assert(guideQueue.shift().boss);const spell=giftaleSecondSpell(p);assert(spell);r.settled();
 page(0);reload();page(0);assert(document.getElementById('app').innerHTML.includes(learnName(spell)));r.advance();tutorial('workshopGuide');tutorial('tutorialDone');page('homeGuide');reload();tutorial('homeGuide');page(1);
 assert(document.getElementById('app').innerHTML.includes('仲間の肩を借りて笑い合っていた。'));
@@ -95,6 +107,12 @@ page(12);assert(p.companion.starSpell);assert.match(document.getElementById('app
 r.advance();page(13);assert(p.companion.starSpell);r.advance();page(14);r.advance();page('summit');
 p.returnMap.answers={0:1,1:2};p.returnMap.mailRead={0:true,1:true};close('summit');page('end');reload();page('end');
 assert.equal(p.returnMap.honors.length,3);assert.equal(p.level,33);assert.equal(p.returnMap.answers[0],1);
+assert.match(document.getElementById('app').innerHTML,/称号と目撃談の一例/);
+for(const honor of p.returnMap.honors){
+ const prefix=titlePairName(...honor.cores);
+ assert(prefix&&honor.title.startsWith(prefix+'の'));
+ assert(titleCatalog().some(t=>t.rank===1&&t.name===honor.title&&titleRumors[t.style]===honor.line));
+}
 Object.assign(p.returnMap,{pending:'letter',letterIndex:2});save();reload();page('end');
 assert.equal(p.returnMap.letterIndex,2);close('letter');
 assert.deepEqual(roster().map(c=>c.seed),[first,third]);

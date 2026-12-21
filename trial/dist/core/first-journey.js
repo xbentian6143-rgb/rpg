@@ -35,7 +35,7 @@ function giftaleFirstChapter(){
  return '<section class="gt-road chapter-story"><small>第一章</small><h2>'+chapterTitles[0]+'</h2>'+giftaleRoadArt(false)+
  '<p>この手で、本当に魔物を倒した。<br>子どもの頃、門の脇の石に座って、何度も冒険者を見送った。今度は、自分の番だ。</p><p>まだ知らない世界がある。まだ知らない自分がいる。どんな冒険になるかは、これからの自分次第だ。</p>'+
  '<p>朝一番の鐘が鳴る。ギルドの掲示板のいちばん下に、依頼書が一枚。</p>'+
- '<p class="map-order">草原の洞窟の魔物を退け、牧場へ続く道を取り戻してほしい。</p>'+
+ '<p class="map-order">牧場へ続く道は、草原の洞窟を通っています。奥にゴーレムが居座って、荷車が通れません。<br>魔物を追い払い、道を開けてください。</p>'+
  '<button class="road-gold" onclick="start(0)">草原の洞窟へ</button></section>';
 }
 function giftaleCaveDeck(){

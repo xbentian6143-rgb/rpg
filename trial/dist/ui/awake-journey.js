@@ -32,7 +32,7 @@ function giftaleAwakeDialog(d,body){
  // Only the live event owns this bookmark. Recalling a memory cannot move it.
  const map=body.replay||body.recallAlly?null:(p.returnMap??={});
  // During the golem encounter, return to the newly selected spell right away.
- // The hero sees their strengths and the optional combinations after the workshop.
+ // The hero sees their strengths and the combinations after the workshop.
  const showTalent=!!ally&&!body.replay&&!body.recallAlly&&typeof giftaleTalentDialogPage==='function';
  function checkpoint(step){
   if(!map||map.awakeStep===step)return;
@@ -114,7 +114,7 @@ function giftaleAwakeDialog(d,body){
  }
  function allyTalents(){
   clean?.();clean=null;clock.close();checkpoint('talents');
-  giftaleTalentDialogPage(d,owner.learning,allyName,actor,close,'そばへ駆け寄る');
+  giftaleTalentDialogPage(d,owner.learning,allyName,actor,close,'そばへ駆け寄る',spell);
  }
  function release(){
   if(!reduced){play();return}

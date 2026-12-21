@@ -59,3 +59,21 @@
 .result-equipment{text-align:left}
 .result-equipment .result-talent{margin:12px 0 0;font-size:14px}
 .result-equipment .result-talent .talent-summary{margin:4px 0 0;padding:0}
+
+/* Compare the same adventurer on the same background so only the aura changes. */
+.journey-aura-pair{
+ display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;
+ width:min(100%,21rem);margin:14px auto;
+}
+.journey-aura-pair figure{
+ display:grid;align-content:center;gap:5px;margin:0;padding:10px 3px 8px;
+ border:1px solid #68788b;border-radius:10px;background:radial-gradient(ellipse at 50% 42%,#304562,#101e32 84%);
+}
+.journey-aura-pair figure:last-child{border-color:#d6b778}
+.journey-aura-pair figure>div{display:grid;place-items:center}
+.journey-aura-pair figure svg{width:min(100%,7.5rem,17dvh)!important;height:auto!important;margin:0!important}
+.journey-aura-pair figcaption{text-align:center;color:#e6ebf1;font-size:14px;font-weight:700;line-height:1.5}
+.journey-aura-pair figure:last-child figcaption{color:#ffdc95}
+.celebrate-art:has(>.journey-aura-pair){height:auto;grid-template-columns:minmax(0,1fr)}
+.celebrate-art>.journey-aura-pair{margin:4px auto}
+.celebrate-frame:has(.journey-aura-pair) .celebrate-sub{font-size:14px}

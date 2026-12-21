@@ -1,18 +1,5 @@
-dialog.gt-diversity-dialog{box-sizing:border-box;width:min(390px,calc(100% - 24px));max-width:390px;max-height:calc(100dvh - 24px);overflow:auto;color:#f3e9d2;background:radial-gradient(ellipse at 50% 0%,#354253 0%,#252f40 46%,#202b3c 100%);text-align:center;padding:23px 16px 18px;border:1px solid #ab9367;border-radius:18px;box-shadow:0 5px 18px #0b122277;--gt-gold:#efcc82;--gt-muted:#b8bfc9}
-.gt-diversity-dialog .gt-diversity-heading h2{font-size:22px;color:var(--gt-gold);font-weight:700;line-height:1.4;margin:0;letter-spacing:.07em}
-.gt-diversity-rule{display:flex;align-items:center;justify-content:center;gap:8px;margin:11px auto 15px;color:#ba9c66}
-.gt-diversity-rule span{height:1px;width:64px;background:linear-gradient(90deg,transparent,#ab8b55)}
-.gt-diversity-rule span:last-child{transform:rotate(180deg)}
-.gt-diversity-rule b{font-size:10px;font-weight:400}
-.gt-diversity-stage{background:rgba(12,20,32,.2);border:1px solid #465365;border-radius:11px;padding:10px 6px 11px}
-.gt-diversity-value{color:var(--gt-gold);font-variant-numeric:tabular-nums;font-weight:750;letter-spacing:.01em;line-height:1.16;white-space:nowrap;margin-bottom:5px}
-.gt-diversity-value span{font-size:.48em;margin-left:3px;font-weight:700;letter-spacing:0}
-.gt-diversity-first{font-size:34px}.gt-diversity-second{font-size:39px}.gt-diversity-third{font-size:36px;letter-spacing:-.04em}
-.gt-diversity-dialog .gt-diversity-stage p{font-size:14px;line-height:1.65;font-weight:650;margin:0;overflow-wrap:anywhere}
-.gt-diversity-stage small{display:block;font-size:12px;color:var(--gt-muted);line-height:1.5;margin-top:2px}
-.gt-diversity-arrow{font-size:25px;font-weight:500;color:#ccb17b;line-height:19px;height:23px}
-.gt-diversity-last{background:radial-gradient(ellipse at center top,#5b4b3038 0%,#16223666 90%);border-color:#ad925e}
-.gt-diversity-dialog .gt-diversity-detail{font-size:14px;line-height:1.68;margin:19px 0 13px;color:#f3e9d2}
-.gt-diversity-dialog .gt-diversity-message{font-size:15px;line-height:1.6;font-weight:700;color:var(--gt-gold);margin:0 0 17px}
-.gt-diversity-dialog .gt-diversity-continue{background:#e9c985;border:1px solid #f5dfae;border-radius:9px;color:#33281a;min-height:44px;font-weight:750;font-size:16px;width:100%;margin:0}
-@media(max-width:355px){dialog.gt-diversity-dialog{padding-inline:12px}.gt-diversity-third{font-size:32px}.gt-diversity-dialog .gt-diversity-stage p{font-size:13px}}
+body dialog.mage-discovery .mage-diversity p{
+ text-align:left;line-height:1.65;text-wrap:pretty;overflow-wrap:anywhere;
+}
+body dialog.mage-discovery .mage-diversity p+p{margin-top:.4em}
+.mage-diversity p strong{font-size:1.1em;white-space:nowrap;color:#ffda8a}
