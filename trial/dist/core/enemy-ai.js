@@ -6,18 +6,60 @@ function* preventedEnemyEffect(b,target,label,detail){
  b.fx={kind:'notice',cells:[],impacts:[],message,labels:[enemyTriggerLabel(target,label)]};
  yield 650;
 }
-// Both boss moves use exactly the same footprint. The fast attack is shown
-// and resolved within one enemy action; the charged attack locks its cells.
+// The center moves with the marked member. The fast attack only uses the current tile.
 const enemyAttackPatterns=[[1],[0,1],[0,0,1],[.4,1],[.4,0,1]];
-function bossAttackArea(b,e){
- const pos=b.pos,radius=endgameWarning(e)?.radius??(b.id>=12?2:1);
+function bossAttackArea(b,e,pos=b.pos){
+ const radius=endgameWarning(e)?.radius??(b.id>=12?2:1);
  return Array.from({length:49},(_,i)=>({x:i%7,y:Math.floor(i/7)})).filter(v=>radius>=2?Math.abs(v.x-pos.x)<=radius&&Math.abs(v.y-pos.y)<=radius:dist(v,pos)<=radius);
 }
 function bossInstantArea(b,e){
  const seq=enemyAttackPatterns[e.pattern]||enemyAttackPatterns[0];
  return e.boss&&!b.tutorial&&!e.effects?.seal&&!e.warning&&e.chargeTarget==null&&seq[e.turn%seq.length]>0?bossAttackArea(b,e):null;
 }
-function resolveEnemyAction(p,b,e,awardKill,random=Math.random){if(!e.hp){return false}if(e.effects?.freeze||e.effects?.paralyze&&random()<.3){b.log.unshift(e.name+' は行動不能');return false}let pending=e.effects?.seal?null:e.warning,charged=!e.effects?.seal&&e.chargeTarget!=null;delete e.chargeTarget;if(pending){delete e.warning;delete e.warningDelay;}if(!pending&&!charged&&(dist(e,b.pos)>(e.range||1)||!clearRay(b,e,b.pos))){if(!e.effects?.root&&(!e.effects?.slow||b.turn%2===0)){let opts=[[1,0],[-1,0],[0,1],[0,-1]].map(([dx,dy])=>({x:e.x+dx,y:e.y+dy})).filter(v=>!battleBlocked(b,v.x,v.y)&&!battleOccupied(b,v.x,v.y)).sort((a,c)=>dist(a,b.pos)-dist(c,b.pos));let wall=b.fields.find(f=>f.kind==='wall'&&dist(e,f)===1&&dist(f,b.pos)<dist(e,b.pos));if(wall&&(!opts.length||dist(opts[0],b.pos)>=dist(e,b.pos))){wall.hp-=e.atk;b.log.unshift(e.name+' が壁を攻撃');if(wall.hp<=0)b.fields=b.fields.filter(f=>f!==wall)}else if(opts.length){e.x=opts[0].x;e.y=opts[0].y}}return false}let seq=enemyAttackPatterns[e.pattern]||enemyAttackPatterns[0],mult=e.effects?.seal?1:pending?(e.warningPower||1.8):charged?1.5:seq[e.turn++%seq.length];if(e.boss&&!pending&&mult===0){let special=endgameWarning(e);e.warning=bossAttackArea(b,e);e.warningDelay=1;e.warningPower=special?.power??(b.id>=12?2.5:1.8);b.log.unshift(e.name+' が大技を溜めた！ 赤いマスから離れよう');return true}if(!pending&&!charged&&mult===0){e.chargeTarget=b.actor??0;b.log.unshift(combatEnemy(b,e)+'は'+combatActor(b)+'を狙って力を溜めた');return true}const instant=e.boss&&!b.tutorial&&!e.effects?.seal&&!pending&&!charged;const area=!!pending||instant;if(instant)mult=Math.min(mult,.8);let cells=pending||(instant?bossAttackArea(b,e):[{...b.pos}]),hits=[],total=0,kind=pending?'ため範囲攻撃':instant?'範囲攻撃':charged?'溜め攻撃':'通常攻撃',actor=b.actor??0;
+// Resolve the same center and footprint for the board, wind-up preview and hit.
+function bossWarningState(b,e){
+ if(!e.hp||!e.warning||e.effects?.seal)return null;
+ const index=e.chargeTarget;
+ // Warnings saved before tracking was introduced finish on their original tiles.
+ if(index==null)return {cells:e.warning};
+ const member=b.party?.[index];
+ // Before partyStore (including a move preview or undo), b is authoritative.
+ const target=index===(b.actor??0)?b:member;
+ const name=member?.name||combatActor(b);
+ const reason=!target?.hp?'標的が戦闘不能':dist(e,target.pos)>e.range?'射程外':
+  !clearRay(b,e,target.pos)?'障害物で遮断':'';
+ return {index,name,reason,cells:reason?[]:bossAttackArea(b,e,target.pos)};
+}
+function resolveEnemyAction(p,b,e,awardKill,random=Math.random){
+ if(!e.hp)return false;
+ if(e.effects?.freeze||e.effects?.paralyze&&random()<.3){b.log.unshift(e.name+' は行動不能');return false}
+ const warning=bossWarningState(b,e),pending=warning?.cells,power=e.warningPower;
+ const charged=!warning&&!e.effects?.seal&&e.chargeTarget!=null;
+ if(e.warning||e.chargeTarget!=null)clearEnemyCharge(e);
+ if(warning?.reason){
+  const message=combatEnemy(b,e)+'の大技は不発（'+warning.reason+'）';
+  b.log.unshift(message);
+  b.fx={kind:'enemy',source:{x:e.x,y:e.y},cells:[],impacts:[],damage:0,special:'bigMiss',message};
+  return true;
+ }
+ if(!pending&&!charged&&(dist(e,b.pos)>(e.range||1)||!clearRay(b,e,b.pos))){if(!e.effects?.root&&(!e.effects?.slow||b.turn%2===0)){let opts=[[1,0],[-1,0],[0,1],[0,-1]].map(([dx,dy])=>({x:e.x+dx,y:e.y+dy})).filter(v=>!battleBlocked(b,v.x,v.y)&&!battleOccupied(b,v.x,v.y)).sort((a,c)=>dist(a,b.pos)-dist(c,b.pos));let wall=b.fields.find(f=>f.kind==='wall'&&dist(e,f)===1&&dist(f,b.pos)<dist(e,b.pos));if(wall&&(!opts.length||dist(opts[0],b.pos)>=dist(e,b.pos))){wall.hp-=e.atk;b.log.unshift(e.name+' が壁を攻撃');if(wall.hp<=0)b.fields=b.fields.filter(f=>f!==wall)}else if(opts.length){e.x=opts[0].x;e.y=opts[0].y}}return false}
+ const seq=enemyAttackPatterns[e.pattern]||enemyAttackPatterns[0];
+ let mult=e.effects?.seal?1:pending?(power||1.8):charged?1.5:seq[e.turn++%seq.length];
+ if(!pending&&!charged&&mult===0){
+  e.chargeTarget=b.actor??0;
+  if(e.boss){
+   const special=endgameWarning(e);
+   e.warning=bossAttackArea(b,e);
+   e.warningDelay=1;
+   e.warningPower=special?.power??(b.id>=12?2.5:1.8);
+   b.log.unshift(combatEnemy(b,e)+'が'+combatActor(b)+'を狙って大技を溜めた（追尾・射程'+e.range+'マス）');
+  }else b.log.unshift(combatEnemy(b,e)+'は'+combatActor(b)+'を狙って力を溜めた');
+  return true;
+ }
+ const instant=e.boss&&!b.tutorial&&!e.effects?.seal&&!pending&&!charged;
+ const area=!!pending||instant;
+ if(instant)mult=Math.min(mult,.8);
+ let cells=pending||(instant?bossAttackArea(b,e):[{...b.pos}]),hits=[],total=0,kind=pending?'ため範囲攻撃':instant?'範囲攻撃':charged?'溜め攻撃':'通常攻撃',actor=b.actor??0;
 let victims=b.party?b.party.map((m,i)=>({m,i})).filter(({m,i})=>(i===actor?b.hp:m.hp)>0&&(area?cells.some(v=>v.x===(i===actor?b.pos:m.pos).x&&v.y===(i===actor?b.pos:m.pos).y):i===actor)):[{m:null,i:actor}].filter(()=>!area||cells.some(v=>v.x===b.pos.x&&v.y===b.pos.y));
 let missed=e.effects?.blind&&random()<Math.min(.8,.3*e.effects.blind.q);
 const labels=[];
@@ -112,11 +154,25 @@ function* enemyActionFlow(p,b,e,awardKill,random=Math.random){
  else{let wall=b.fields.find(f=>f.kind==='wall'&&dist(e,f)===1);if(wall){wall.hp-=e.atk;if(wall.hp<=0)b.fields=b.fields.filter(f=>f!==wall);show(combatEnemy(b,e)+'が壁を攻撃',[wall]);b.fx.labels=[enemyTriggerLabel(wall,wall.hp>0?'壁で防御':'壁破壊')];yield 600;return}}
  if(dist(e,b.pos)>(e.range||1)||!clearRay(b,e,b.pos))return;
  }
- if(e.warning&&e.warningDelay>1){e.warningDelay--;show(combatEnemy(b,e)+'は大技を準備中',e.warning);b.fx.special='warning';b.fx.count=e.warningDelay;yield 500;return}
- const instant=bossInstantArea(b,e),fixed=!sealed?e.warning||instant:null;
- let reach=(e.range||1)+(e.chargeTarget!=null?2:0),rangeCells=fixed||Array.from({length:49},(_,i)=>({x:i%7,y:Math.floor(i/7)})).filter(v=>dist(e,v)>0&&dist(e,v)<=reach&&!battleBlocked(b,v.x,v.y)&&clearRay(b,e,v));
- show(combatEnemy(b,e)+(instant?'の範囲攻撃！':'の攻撃準備'),fixed||[{...b.pos}]);b.fx.rangeCells=rangeCells;b.fx.rangeLabel=combatEnemy(b,e)+'：'+(instant?'範囲攻撃':fixed?'ため範囲攻撃（固定範囲）':(e.chargeTarget!=null?'溜め攻撃':'攻撃')+' 射程 '+reach+'マス');if(instant)b.fx.special='areaHit';yield 650;
- b.fx={kind:'enemy',source:{x:e.x,y:e.y},cells:fixed||[{...b.pos}],impacts:[],rangeCells,rangeLabel:b.fx?.rangeLabel,...(instant?{special:'areaHit'}:{})};yield 300;
+ const warning=bossWarningState(b,e);
+ if(warning&&e.warningDelay>1){
+  e.warningDelay--;show(combatEnemy(b,e)+'は大技を準備中',warning.cells);
+  b.fx.special='warning';b.fx.count=e.warningDelay;yield 500;return;
+ }
+ // A lost target consumes the action without flashing a different member's tile.
+ if(!warning?.reason){
+  const instant=bossInstantArea(b,e),area=warning?.cells||instant;
+  const reach=(e.range||1)+(!warning&&e.chargeTarget!=null?2:0);
+  const rangeCells=area||Array.from({length:49},(_,i)=>({x:i%7,y:Math.floor(i/7)})).filter(v=>dist(e,v)>0&&dist(e,v)<=reach&&!battleBlocked(b,v.x,v.y)&&clearRay(b,e,v));
+  const label=instant?'範囲攻撃':warning?(warning.name?'追尾大技 → '+warning.name:'ため範囲攻撃'):(e.chargeTarget!=null?'溜め攻撃':'攻撃')+' 射程 '+reach+'マス';
+  const cells=area||[{...b.pos}];
+  show(combatEnemy(b,e)+(instant?'の範囲攻撃！':'の攻撃準備'),cells);
+  b.fx.rangeCells=rangeCells;b.fx.rangeLabel=combatEnemy(b,e)+'：'+label;
+  if(instant)b.fx.special='areaHit';
+  yield 650;
+  b.fx={kind:'enemy',source:{x:e.x,y:e.y},cells,impacts:[],rangeCells,rangeLabel:b.fx.rangeLabel,...(instant?{special:'areaHit'}:{})};
+  yield 300;
+ }
  b.fx=null;
  if(!resolveEnemyAction(p,b,e,awardKill,random))return;
  if(!b.fx){

@@ -224,11 +224,17 @@ function renewalBaseEncounters(id,enemies){
  const [hp,atk]=id===2 ? [.85,.90]
                 :id<5  ? [.67,.80]
                 :id===5? [.60,.80]
+                :id===6? [.75,1.12]
                 :id<9  ? [.75,.88]
                 :id<12 ? [.75,.86]
                 :id===12 ? [.63,.78]
                 :[.54,.78];
- return enemies.map(([name,health,power,pattern])=>[name,Math.max(1,Math.round(health*hp)),Math.max(1,Math.round(power*atk)),pattern]);
+ // Twin Fort is the first three-person expedition. Scale the guardian separately
+ // so the four common enemies still draw their attack from the weakest regular.
+ return enemies.map(([name,health,power,pattern])=>{
+  const factor=id===6&&name==='双星の守護竜'?1.4:atk;
+  return [name,Math.max(1,Math.round(health*hp)),Math.max(1,Math.round(power*factor)),pattern];
+ });
 }
 const renewalCommonEnemies=[
  ['スライム',.28,.16],['ゴブリン',.34,.25],['狼',.30,.23],['大蜘蛛',.36,.20]

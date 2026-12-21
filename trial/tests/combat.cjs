@@ -66,7 +66,12 @@ const test=(state,s)=>{
   if(k==='guard'){assert.equal(damage,Math.round(100*(1-api.learningArtCurve(c.strength,.8))));assert(damage<100&&damage>0)}
   if(k==='shield'){assert.equal(damage,Math.max(0,100-Math.round(500*.15*c.strength)));assert(!receiver.effects.shield)}
   if(k==='reflect'){assert.equal(damage,0);assert(e.hp<500&&!receiver.effects.reflect)}
-  if(k==='nullify'||k==='evade'){assert.equal(damage,0);e.warning=[{...receiver.pos}];api.resolveEnemyAction(p,b,e,()=>{},()=>.99999);assert.equal(receiver.hp,400)}
+  if(k==='nullify'||k==='evade'){
+   assert.equal(damage,0);assert.equal(e.warningPower,undefined);
+   // Start a second, identical hit. Resolved attacks clear their own multiplier.
+   e.warning=[{...receiver.pos}];e.warningPower=1;
+   api.resolveEnemyAction(p,b,e,()=>{},()=>.99999);assert.equal(receiver.hp,400);
+  }
  }
 };
 const failures=[],check=(name,fn)=>{try{fn()}catch(e){failures.push(name+' '+e.message);if(process.env.DEBUG)console.log(e.stack.slice(0,450))}};
