@@ -2,7 +2,7 @@
 const titleElements=[['fire','紅蓮'],['water','蒼海'],['wind','疾風'],['earth','大地'],['thunder','迅雷'],['ice','氷晶'],['light','曙光'],['dark','常闇'],['blast','爆裂'],['lava','熔岩'],['plant','翠葉'],['poison','紫毒'],['crystal','晶輝'],['magnet','磁界'],['sound','響鳴'],['gravity','重界'],['time','刻限'],['space','星界'],['life','生命'],['void','虚無']];
 const titleElementNames=Object.fromEntries(titleElements);
 const titlePairKey=(a,b)=>[a,b].sort().join('-');
-const giftaleBondTitles=[['story','はじまりの三人',0],['tower50','変わらぬ絆',50],['tower100','伝説の一行',100],['raids','運命を共にする者',100],['friends','遍歴の冒険者',100],['ally','百戦の盟友',100]];
+const giftaleBondTitles=[['story','はじまりの三人',0],['tower50','変わらぬ絆',50],['tower100','伝説の一行',100],['raids','戦友',100],['friends','遍歴の冒険者',100],['ally','百戦の盟友',100]];
 const titlePrimary=['fire','water','wind','earth','thunder'];
 // The columns are 火 / 水 / 風 / 土 / 雷. Each of the 70 pairs has its own name.
 const titlePairRows=[
@@ -28,22 +28,22 @@ const titleRankIds=[0,1,2,600,3];
 const titleStyles={
  melee:['闘士','魔闘士','拳聖','拳王','闘神'],
  ranged:['狩人','射手','狙撃手','天弓','神射手'],
- emission:['先鋒','突破者','破陣者','破陣将','万軍を裂く者'],
+ emission:['先鋒','突破者','破陣者','破陣将','破軍'],
  aura:['踊り手','舞闘士','舞踏家','舞聖','舞神'],
  area:['術師','魔導士','殲滅者','征服者','覇者'],
  balanced:['策士','戦術家','軍師','智将','大軍師'],
- heal:['癒し手','治癒師','聖者','大聖者','命を繋ぐ者'],
+ heal:['癒し手','治癒師','聖者','大聖者','救世主'],
  guard:['守り手','守護者','鉄壁','不落城','守護神'],
  support:['助け手','導き手','導師','大導師','大賢者'],
  control:['呪い手','呪術師','封術師','傀儡師','支配者'],
- position:['操り手','操術師','調律者','戦場を操る者','空間を操る者'],
- arts:['助力者','支援術師','賢者','賢王','万術を修めし者'],
+ position:['操り手','操術師','調律者','指揮官','総帥'],
+ arts:['助力者','支援術師','賢者','賢王','賢神'],
  heavy:[null,'一閃','破壊者','破壊王','破壊神'],
- sweep:[null,'掃討者','殲滅将','千軍を薙ぐ者','万軍を屠る者'],
- efficient:[null,'魔巧師','名匠','神匠','魔力を統べる者'],
- sacrifice:[null,'命知らず','命を削る者','命を賭す者','命を燃やす者'],
+ sweep:[null,'掃討者','殲滅将','戦鬼','軍神'],
+ efficient:[null,'魔巧師','名匠','巨匠','神匠'],
+ sacrifice:[null,'命知らず','狂戦士','修羅','鬼神'],
  survivor:[null,'生還者','勇者','英雄','不死鳥'],
- general:['魔法使い','魔術師','大魔道士','魔道王','魔法を極めし者']
+ general:['魔法使い','魔術師','大魔道士','魔道王','魔神']
 };
 const titleStyleLabels={
  melee:'近距離単点',ranged:'遠距離単点',emission:'放出',aura:'周囲',area:'範囲',balanced:'攻撃方式の使い分け',
@@ -109,7 +109,7 @@ function titleEntry(id){
  const current=titleLookup().get(id);
  if(current||!id?.startsWith('v4-'))return current;
  const intro={heal:'癒し手',guard:'守護者',support:'導き手',position:'操術師',single:'狩人',control:'軍師',area:'術師',efficient:'魔巧師',finish:'討伐者',general:'魔道士'};
- const special={sacrifice:'命を燃やす者',survivor:'不屈の魔道士',mana:'魔力の循環者','ally-healer':'命の導き手','art-master':'万術の賢者'};
+ const special={sacrifice:'鬼神',survivor:'不屈の魔道士',mana:'魔力の循環者','ally-healer':'命の導き手','art-master':'万術の賢者'};
  if(id.startsWith('v4-intro-'))return {id,name:intro[id.slice(9)]||'魔道士',rank:0,min:30,legacy:true};
  if(id.startsWith('v4-special-')){
   const key=id.slice(11),rank=key==='art-master'?titleRanks.indexOf(1000):2;

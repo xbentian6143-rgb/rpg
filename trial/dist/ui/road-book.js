@@ -83,7 +83,7 @@ const giftaleRoadBook=(()=>{
  }
  function honorList(){
   const h=p.returnMap?.honors||giftaleRoadHonors();
-  return '<div class="map-honors">'+h.map(c=>'<div class="map-honor"><span>'+avatarSVG(c.appearance,true)+'</span><div><small>'+esc(c.name)+'　'+c.cores.map(k=>'<span style="color:'+giftaleIcons.color(k)+'">'+esc(giftaleIcons.name(k))+'</span>').join(' × ')+'</small><h3>'+esc(c.title)+'</h3><p>「'+esc(c.line==='行きと帰り、両方の道を描いてくれるんだ。'?giftaleHarborLine:c.line)+'」</p></div></div>').join('')+'</div>';
+  return '<div class="map-honors">'+h.map(c=>'<div class="map-honor"><span>'+avatarSVG(c.appearance,true)+'</span><div><small>'+esc(c.name)+'　'+c.cores.map(k=>'<span style="color:'+giftaleIcons.color(k)+'">'+esc(giftaleIcons.name(k))+'</span>').join(' × ')+'</small><h3>'+esc(giftaleRoadTitle(c))+'</h3><p>「'+esc(c.line==='行きと帰り、両方の道を描いてくれるんだ。'?giftaleHarborLine:c.line)+'」</p></div></div>').join('')+'</div>';
  }
  function dialog(d,body){
   const m=R.state(),hero=R.who(0),a=R.who(1),g=R.who(2),live=!body.replay;

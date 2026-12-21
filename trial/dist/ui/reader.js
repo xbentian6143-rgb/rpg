@@ -150,7 +150,7 @@ const giftaleReader=(()=>{
  }
  function finish(){
   return '<article class="rd-finish"><small>第一部　完</small><h2>門の向こうへ</h2>'+giftaleRoadBook.partyPic(6)+
-   '<div class="rd-names">'+p.returnMap.honors.map(c=>'<div><b>'+esc(c.name)+'</b><span>'+esc(c.title)+'</span></div>').join('')+
+   '<div class="rd-names">'+p.returnMap.honors.map(c=>'<div><b>'+esc(c.name)+'</b><span>'+esc(giftaleRoadTitle(c))+'</span></div>').join('')+
    '</div><p>戦闘のない物語では、三人の属性に合わせた称号と目撃談の一例を紹介しています。</p>'+
    '<button class="rd-go" data-epilogue>終幕を読み返す</button><button data-toc>目次から読み返す</button><a href="./?save=journey">戦闘ありの試遊版へ</a></article>';
  }

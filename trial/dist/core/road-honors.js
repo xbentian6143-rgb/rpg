@@ -3,23 +3,23 @@
 // Each entry describes a spell's appearance, never its damage or an unobserved kill.
 const giftaleRoadNames = {
  fire:    ['紅蓮の矢','野火の舞い手','火の粉がまるで、夕焼けのかけらだった。'],
- water:   ['清流の射手','潮を呼ぶ人','頬にしぶきが当たって、海を思い出したよ。'],
+ water:   ['清流の射手','潮騒の奏者','頬にしぶきが当たって、海を思い出したよ。'],
  wind:    ['風切り','嵐の笛吹き','あの風の音、今でも耳に残ってる。'],
- earth:   ['岩を穿つ者','大地の太鼓','足の裏まで、どんと響いたんだ。'],
+ earth:   ['大地の槍','大地の太鼓','足の裏まで、どんと響いたんだ。'],
  thunder: ['雷光の射手','雷雲の奏者','目を閉じても、稲妻の跡が焼きついてた。'],
  blast:   ['爆ぜ星','轟きの主','空気がびりっと震えて、胸の奥まで鳴った。'],
  ice:     ['氷の穂先','霜の織り手','息をのむほど、氷の青がきれいだった。'],
  lava:    ['溶岩の牙','火山の鼓動','あの赤い光、炉の火よりも熱そうだったよ。'],
- plant:   ['若枝の使い手','森を呼ぶ人','一瞬で、木々の間に迷い込んだ気がした。'],
+ plant:   ['若枝の使い手','深緑の織り手','一瞬で、木々の間に迷い込んだ気がした。'],
  light:   ['明けの星','暁の灯','夜明けをひと足先に連れてきたみたいだ。'],
  dark:    ['夜の棘','宵闇の織り手','地面から、夜が伸びてくるようだった。'],
  poison:  ['紫の牙','毒霧の主','あんなにきれいな紫なのに、毒なんだね。'],
  crystal: ['水晶の矢','結晶の嵐','一枚一枚、違う色の光を返してたんだ。'],
  magnet:  ['磁針の導き手','磁場の織り手','赤と青の糸が、空に模様を描いていたよ。'],
  sound:   ['一音の射手','響きの指揮者','音が消えたあとも、まだ胸が震えてた。'],
- gravity: ['星を落とす者','重力の主','空まで地面に引き寄せられるかと思った。'],
+ gravity: ['星砕き','重力の主','空まで地面に引き寄せられるかと思った。'],
  time:    ['時の針','時の織り手','ひと呼吸が、妙に長く感じられたよ。'],
- space:   ['星の渡し守','空を渡る者','空の向こうに、もうひとつ空が見えた。'],
+ space:   ['星の渡し守','天空の旅人','空の向こうに、もうひとつ空が見えた。'],
  life:    ['魂の灯','命の灯守','あの光、ひとつずつ息をしてたみたいだ。'],
  void:    ['虚空の矢','深淵の窓','覗き込んだら、こっちまで吸われそうだ。']
 };
@@ -69,6 +69,31 @@ function giftaleRoadDeed(c,cores,index){
  return [area?wide:point,known?spell+'だね。'+line:line];
 }
 
+// Older endings froze the text alone. Resolve known names for display only,
+// preserving the original element, the eyewitness line and the saved party.
+const oldRoadNames=new Map([
+ ['潮を呼ぶ人',giftaleRoadNames.water[1]],['岩を穿つ者',giftaleRoadNames.earth[0]],
+ ['森を呼ぶ人',giftaleRoadNames.plant[1]],['星を落とす者',giftaleRoadNames.gravity[0]],
+ ['空を渡る者',giftaleRoadNames.space[1]],['運命を共にする者','戦友']
+]);
+const oldRoadSuffixes=new Map([
+ ['万軍を裂く者',titleStyles.emission[4]],['命を繋ぐ者',titleStyles.heal[4]],
+ ['戦場を操る者',titleStyles.position[3]],['空間を操る者',titleStyles.position[4]],
+ ['万術を修めし者',titleStyles.arts[4]],['千軍を薙ぐ者',titleStyles.sweep[3]],
+ ['万軍を屠る者',titleStyles.sweep[4]],['神匠',titleStyles.efficient[3]],
+ ['魔力を統べる者',titleStyles.efficient[4]],['命を削る者',titleStyles.sacrifice[2]],
+ ['命を賭す者',titleStyles.sacrifice[3]],['命を燃やす者',titleStyles.sacrifice[4]],
+ ['魔法を極めし者',titleStyles.general[4]],['一撃の使い手',titleStyles.heavy[1]],
+ ['捨身の術師',titleStyles.sacrifice[1]],['不屈の勇者',titleStyles.survivor[2]],
+ ['万術の賢者',titleStyles.arts[4]],['魔力の支配者',titleStyles.efficient[4]]
+]);
+function giftaleRoadTitle({titleId,title}){
+ if(titleId)return titleEntry(titleId)?.name||title;
+ if(oldRoadNames.has(title))return oldRoadNames.get(title);
+ const start=title.indexOf('の')+1;
+ const suffix=oldRoadSuffixes.get(title.slice(start));
+ return suffix?title.slice(0,start)+suffix:title;
+}
 function giftaleRoadHonors(){
  const used=new Set();
  return [p,...roster().slice(0,2)].map((member,i)=>{
@@ -87,6 +112,6 @@ function giftaleRoadHonors(){
   used.add(title);
   const name=i?member.name:giftalePlayerName(p.avatarName);
   const appearance=i?member.appearance||avatarData(member.seed):playerAvatar();
-  return {name,title,line,cores,appearance:{...appearance}};
+  return {name,title,...(award?{titleId:award.id}:{}),line,cores,appearance:{...appearance}};
  });
 }
