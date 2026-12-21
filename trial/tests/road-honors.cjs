@@ -68,6 +68,7 @@ hero(58);
 p.companion=owner(58,'ルク');p.extraCompanions=[owner(58,'フィン')];
 for(const c of [p,...roster()])c.spellUses[p.learning.spells[0].id]=5;
 assert.equal(new Set(giftaleRoadHonors().map(c=>c.title)).size,3);
+assert(giftaleRoadHonors().every(c=>!/の.*の/.test(c.title)));
 const cores=learningAttributes.map(a=>a.id);
 assert.deepEqual(Object.keys(giftaleRoadNames).sort(),cores.sort());
 function mock(core,shape='point',byCore={},pair=[core]) {

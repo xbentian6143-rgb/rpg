@@ -35,18 +35,18 @@ const titleStyles={
  support:['助け手','導き手','導師','大賢者'],
  control:['呪い手','呪術師','封術師','支配者'],
  position:['操り手','操術師','調律者','空間を操る者'],
- arts:['助力者','支援術師','賢者','万術の賢者'],
- heavy:[null,'一撃の使い手','破壊者','破壊神'],
+ arts:['助力者','支援術師','賢者','万術を修めし者'],
+ heavy:[null,'一閃','破壊者','破壊神'],
  sweep:[null,'掃討者','殲滅将','万軍を屠る者'],
- efficient:[null,'魔巧師','精巧師','魔力の支配者'],
- sacrifice:[null,'捨身の術師','命を削る者','命を燃やす者'],
- survivor:[null,'生還者','不屈の勇者','不死鳥'],
- general:['魔法使い','魔道士','大魔道士','魔法を極めし者']
+ efficient:[null,'魔巧師','名匠','魔力を統べる者'],
+ sacrifice:[null,'命知らず','命を削る者','命を燃やす者'],
+ survivor:[null,'生還者','勇者','不死鳥'],
+ general:['魔法使い','魔術師','大魔道士','魔法を極めし者']
 };
 const titleStyleLabels={
  melee:'近距離単点',ranged:'遠距離単点',emission:'放出',aura:'周囲',area:'範囲',balanced:'攻撃方式の使い分け',
  heal:'回復・浄化',guard:'防御・壁生成',support:'味方の強化・MP回復',control:'妨害',position:'位置操作',arts:'補助魔法',
- heavy:'一撃で撃破',sweep:'同時に複数撃破',efficient:'消費MP15以下で命中',sacrifice:'HPを使ってMP回復',survivor:'瀕死からの勝利',general:'魔法の使用'
+ heavy:'全快の敵を一撃で撃破',sweep:'同時に複数撃破',efficient:'消費MP15以下で命中',sacrifice:'HPを使ってMP回復',survivor:'瀕死からの勝利',general:'魔法の使用'
 };
 const titleRumors={
  melee:'一歩踏み込んだと思ったら、もう目の前の魔物に魔法が届いていたよ。',
@@ -159,6 +159,8 @@ function titleTally(w,e){
   w.effective++;
  }
 }
+// Percentage thresholds, in priority order for ties.
+const titleSpecialLimits={heavy:30,sweep:15,efficient:75,sacrifice:25,survivor:40};
 function titleDecide(w,rank,active){
  const ordered=m=>Object.entries(m).sort((a,b)=>b[1]-a[1]);
  const elements=ordered(w.elements),primary=elements[0];
@@ -167,9 +169,9 @@ function titleDecide(w,rank,active){
  const pick=(style,count,total)=>({style,count,total});
  let winner;
  if(rank>0){
-  const rare=[['heavy',w.attack,30],['sweep',w.attack,15],['efficient',w.attack,75],['sacrifice',w.n,25],['survivor',w.wins,40]];
   let best=0;
-  for(const [style,base,limit] of rare){
+  for(const [style,limit] of Object.entries(titleSpecialLimits)){
+   const base=style==='survivor'?w.wins:style==='sacrifice'?w.n:w.attack;
    if(!base||style==='survivor'&&base<10)continue;
    // Below the elemental cutoff a single incidental attack must not define a healer.
    if(['heavy','sweep','efficient'].includes(style)&&5*w.attack<w.n)continue;
@@ -218,15 +220,25 @@ function titleRecordVictory(s,minHp){
  w.wins++;
  if(minHp<=.2)w.low++;
 }
+function titlePercent(n,total){
+ const value=n*100/total;
+ // Rounding to 75% must never imply a single-element award just below the cutoff.
+ return Number(value.toFixed(value<75&&value>=74.95?2:1))+'%';
+}
 function titleEvidence(r){
  const {style,count,total}=r;
  const lines=['魔法使用 '+r.from+'〜'+r.to+'回目'];
  const label=titleStyleLabels[style];
  if(style==='balanced')lines.push('攻撃方式を'+count+'種類使用');
  else if(style!=='general')lines.push(label+'　'+count+'/'+total+(style==='survivor'?'勝':'回'));
+ const limit=titleSpecialLimits[style];
+ if(limit&&total){
+  const base=style==='survivor'?'勝利数':style==='sacrifice'?'魔法使用数':'攻撃魔法';
+  lines.push(base+'の'+titlePercent(count,total)+'（基準'+limit+'%以上）');
+ }
  if(r.attack){
   const names=Object.fromEntries(learningAttributes.map(a=>[a.id,a.name]));
-  lines.push(Object.entries(r.elements).map(([k,n])=>(names[k]||k)+' '+Math.round(n*100/r.attack)+'%').join('　'));
+  lines.push(Object.entries(r.elements).map(([k,n])=>(names[k]||k)+' '+titlePercent(n,r.attack)).join('　'));
  }
  if(r.observed<r.to-r.from+1)lines.push('保存されている'+r.observed+'回分で判定');
  return lines;
@@ -254,9 +266,10 @@ function titleDiscoverFor(c){
   const records=titleJournal(s,active).records;
   for(const r of Object.values(records)){
    if(titleOwned(c).some(t=>t.rank===r.rank))continue;
-   if(!titleLookup().has(r.id))continue;
+   const entry=titleLookup().get(r.id);
+   if(!entry)continue;
    owned.push(r.id);
-   messages.push(r.name);
+   messages.push(entry.name);
   }
  }
  const traveler=giftaleGrantBetaTraveler(c);if(traveler)messages.push(traveler.name);

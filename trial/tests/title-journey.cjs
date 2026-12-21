@@ -12,6 +12,9 @@ const single={core:'water',attack:1,reach:'ranged',form:'basic',shape:'point',mp
 const fire=(count,patch={},owner=p)=>{for(let i=0;i<count;i++)styleCast(owner,b,{...single,...patch})};
 const style=ch=>ch.achievementStats.styleV1;
 const basic=learningAttributes.filter(a=>a.tier==='basic'),second=learningAttributes.filter(a=>a.tier!=='basic'&&a.id!=='space');
+const dynamic=titleCatalog().filter(t=>t.style);
+assert.equal(new Set(dynamic.map(t=>t.name)).size,dynamic.length);
+assert(dynamic.every(t=>!t.name.includes('undefined')&&!/の.*の/.test(t.name)), 'one connector per title');
 assert.equal(Object.keys(titlePairNames).length,70);
 assert.equal(new Set(Object.values(titlePairNames)).size,70);
 for(const a of basic)for(const b of second){
@@ -98,5 +101,24 @@ p=make();p.titleSchemaVersion=4;p.titleUnlocked=['v4-intro-single','beta-dawn-pi
 p.titleEquipped=p.titleUnlocked[2];p.achievementStats.styleV1={casts:Array(64).fill(single),totals:{casts:64},byCore:{},runs:[]};
 fire(36);assert.equal(titleDiscover().length,0);assert.equal(titleOwned(p).length,4);
 assert.equal(titleName(p),'蒼海の狩人');fire(200,{reach:'melee'});assert.equal(titleDiscover()[0].name,'蒼海の拳聖');
+// 50/67 used to display as 75% although it earns a dual-element prefix.
+p=make();p.learning.active=['water','plant'];b={};fire(30);titleDiscover();
+fire(29,{oneShots:1,kills:1});fire(21);fire(17,{core:'plant'});
+fire(3,{attack:0,core:'@heal',effect:'heal',heal:1});
+const oldRecord=style(p).honorsV5.records[1];
+assert.equal(oldRecord.name,'翠泉の一閃');
+oldRecord.name='翠泉の一撃の使い手'; // a pre-rename save
+p=JSON.parse(JSON.stringify(p));
+assert.deepEqual(titleDiscoverFor(p),['翠泉の一閃']);
+const earned=titleBest(p),proof=titleEvidence(titleRecord(p,earned)).join();
+for(const label of ['31〜100回目','全快の敵を一撃で撃破','29/67回','43.3%','30%以上','水 74.6%','植物 25.4%'])assert(proof.includes(label),proof);
+assert(titleWear(p,oldRecord.id));
+p=JSON.parse(JSON.stringify(p));
+assert.equal(titleName(p),'翠泉の一閃');assert.equal(giftaleRoadHonors()[0].title,'翠泉の一閃');
+assert.equal(titleDiscover().length,0);
+assert.equal(titlePercent(522,697),'74.9%');
+assert.equal(titlePercent(521,695),'74.96%');
+assert.equal(titlePercent(3,4),'75%');
+assert.equal(roll({...single,oneShots:1},29).style,'ranged');
 console.log('PASS 70 pairs, four permanent interval awards, 5 forms, effective support, special cases, 300 history, 1000+ casts, old titles, companions and guild.');
 `,ctx);

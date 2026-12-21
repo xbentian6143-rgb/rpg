@@ -22,7 +22,7 @@ const enemyFeedback=(()=>{
   const text=[];
   if(e.warning?.length&&!e.effects?.seal){
    const w=bossWarningState(b,e);
-   const target=w?.name?'追尾 → '+esc(w.name)+'<br>'+(w.reason||'射程'+e.range)+'・':'大技まで ';
+   const target=w?.name?'追尾 → '+esc(w.name)+'<br>'+(w.reason||(w.path?.length?'移動して発動':'射程'+e.range))+'・':'大技まで ';
    text.push('<small class="ef-danger">'+target+'あと'+(e.warningDelay||1)+'行動</small>');
   }else if(e.chargeTarget!=null&&!e.effects?.seal){
    const target=b.party?.[e.chargeTarget];
@@ -96,7 +96,7 @@ const enemyFeedback=(()=>{
   }else if(k==='warning'){
    const w=caster?.warning&&bossWarningState(b,caster);
    label='大技予告';
-   detail=w?.name?w.name+'を追尾。'+when(f.count)+'までにボスから'+(caster.range+1)+'マス以上離れよう':name+'　'+when(f.count)+'で発動。赤いマスから退避';
+   detail=w?.name?w.name+'を追尾。'+when(f.count)+'で発動（移動後の射程で判定）':name+'　'+when(f.count)+'で発動。赤いマスから退避';
   }else if(k==='bigMiss'){
    label='回避';detail=f.message;
   }else if(k==='charge'){

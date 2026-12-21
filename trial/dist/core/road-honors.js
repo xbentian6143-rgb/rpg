@@ -83,7 +83,7 @@ function giftaleRoadHonors(){
    'bond-story':'三人で世界樹の頂まで行ったんだって。あの灯り、ここからでも見えたよ。'
   }[award.id]||giftaleRoadDeed(c,cores,i)[1])]:giftaleRoadDeed(c,cores,i);
   // A legacy party may have the very same spells and affinities.
-  if(!award&&used.has(title))title=['門の','街道の','峠の'][i]+title;
+  if(!award&&used.has(title))title=['門の','街道の','峠の'][i]+title.split('の').at(-1);
   used.add(title);
   const name=i?member.name:giftalePlayerName(p.avatarName);
   const appearance=i?member.appearance||avatarData(member.seed):playerAvatar();

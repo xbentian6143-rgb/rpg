@@ -13,8 +13,16 @@ function bossAttackArea(b,e,pos=b.pos){
  return Array.from({length:49},(_,i)=>({x:i%7,y:Math.floor(i/7)})).filter(v=>radius>=2?Math.abs(v.x-pos.x)<=radius&&Math.abs(v.y-pos.y)<=radius:dist(v,pos)<=radius);
 }
 function bossInstantArea(b,e){
- const seq=enemyAttackPatterns[e.pattern]||enemyAttackPatterns[0];
- return e.boss&&!b.tutorial&&!e.effects?.seal&&!e.warning&&e.chargeTarget==null&&seq[e.turn%seq.length]>0?bossAttackArea(b,e):null;
+ if(!e.boss||b.tutorial||e.effects?.seal||e.warning||e.chargeTarget!=null)return null;
+ const seq=enemyAttackPatterns[e.pattern]||enemyAttackPatterns[0],hit=seq[e.turn%seq.length];
+ // With a separate quick sweep, the full-power slot stays a single strike.
+ return hit>0&&!(hit===1&&seq.includes(.4))?bossAttackArea(b,e):null;
+}
+function enemyBaseMove(e){
+ return endgameMonster(e.name)?.move??(/スライム|ゴーレム|石像兵|魔導兵|星界兵/.test(e.name)?1:/狼|蜘蛛|鳥/.test(e.name)?3:2);
+}
+function enemyStopped(e,random){
+ return e.effects?.freeze||e.effects?.paralyze&&random()<.3;
 }
 // Resolve the same center and footprint for the board, wind-up preview and hit.
 function bossWarningState(b,e){
@@ -26,14 +34,30 @@ function bossWarningState(b,e){
  // Before partyStore (including a move preview or undo), b is authoritative.
  const target=index===(b.actor??0)?b:member;
  const name=member?.name||combatActor(b);
- const reason=!target?.hp?'標的が戦闘不能':dist(e,target.pos)>e.range?'射程外':
-  !clearRay(b,e,target.pos)?'障害物で遮断':'';
- return {index,name,reason,cells:reason?[]:bossAttackArea(b,e,target.pos)};
+ if(!target?.hp)return {index,name,reason:'標的が戦闘不能',cells:[]};
+ // moveReach is breadth-first. Stop at the first clear firing tile, never
+ // walking through walls or occupied tiles or pursuing a nearer party member.
+ const aim=target.pos,range=e.range||1;
+ const canFire=cell=>dist(cell,aim)<=range&&clearRay(b,cell,aim);
+ let path=[];
+ if(!canFire(e)){
+  const steps=moveLimit(enemyBaseMove(e),e.effects);
+  const spot=steps&&moveReach(b,e,steps).find(canFire);
+  if(!spot)return {index,name,reason:dist(e,aim)>range?'射程外':'障害物で遮断',cells:[]};
+  path=spot.path;
+ }
+ return {index,name,path,cells:bossAttackArea(b,e,aim)};
 }
-function resolveEnemyAction(p,b,e,awardKill,random=Math.random){
+function resolveEnemyAction(p,b,e,awardKill,random=Math.random,warning){
  if(!e.hp)return false;
- if(e.effects?.freeze||e.effects?.paralyze&&random()<.3){b.log.unshift(e.name+' は行動不能');return false}
- const warning=bossWarningState(b,e),pending=warning?.cells,power=e.warningPower;
+ // The animated path has already checked incapacitation and walked the route.
+ // Standalone resolutions perform the same checks once, without animation.
+ if(warning===undefined){
+  if(enemyStopped(e,random)){b.log.unshift(e.name+' は行動不能');return false}
+  warning=bossWarningState(b,e);
+  if(warning?.path?.length)Object.assign(e,warning.path.at(-1));
+ }
+ const pending=warning?.cells,power=e.warningPower,instant=bossInstantArea(b,e);
  const charged=!warning&&!e.effects?.seal&&e.chargeTarget!=null;
  if(e.warning||e.chargeTarget!=null)clearEnemyCharge(e);
  if(warning?.reason){
@@ -52,14 +76,13 @@ function resolveEnemyAction(p,b,e,awardKill,random=Math.random){
    e.warning=bossAttackArea(b,e);
    e.warningDelay=1;
    e.warningPower=special?.power??(b.id>=12?2.5:1.8);
-   b.log.unshift(combatEnemy(b,e)+'が'+combatActor(b)+'を狙って大技を溜めた（追尾・射程'+e.range+'マス）');
+   b.log.unshift(combatEnemy(b,e)+'が'+combatActor(b)+'を狙って大技を溜めた（移動後に射程'+e.range+'マス）');
   }else b.log.unshift(combatEnemy(b,e)+'は'+combatActor(b)+'を狙って力を溜めた');
   return true;
  }
- const instant=e.boss&&!b.tutorial&&!e.effects?.seal&&!pending&&!charged;
- const area=!!pending||instant;
+ const area=!!(pending||instant);
  if(instant)mult=Math.min(mult,.8);
- let cells=pending||(instant?bossAttackArea(b,e):[{...b.pos}]),hits=[],total=0,kind=pending?'ため範囲攻撃':instant?'範囲攻撃':charged?'溜め攻撃':'通常攻撃',actor=b.actor??0;
+ let cells=pending||instant||[{...b.pos}],hits=[],total=0,kind=pending?'ため範囲攻撃':instant?'範囲攻撃':charged?'溜め攻撃':'通常攻撃',actor=b.actor??0;
 let victims=b.party?b.party.map((m,i)=>({m,i})).filter(({m,i})=>(i===actor?b.hp:m.hp)>0&&(area?cells.some(v=>v.x===(i===actor?b.pos:m.pos).x&&v.y===(i===actor?b.pos:m.pos).y):i===actor)):[{m:null,i:actor}].filter(()=>!area||cells.some(v=>v.x===b.pos.x&&v.y===b.pos.y));
 let missed=e.effects?.blind&&random()<Math.min(.8,.3*e.effects.blind.q);
 const labels=[];
@@ -123,7 +146,7 @@ function* enemyActionFlow(p,b,e,awardKill,random=Math.random){
   else if(e.hp<e.max&&Math.round(e.max*rate)>0)
    yield* preventedEnemyEffect(b,e,sealed?'再生封印':'回復阻害',sealed?'封印で再生を阻止':'回復阻害で再生を阻止');
  }
- if(e.effects?.freeze||e.effects?.paralyze&&random()<.3){
+ if(enemyStopped(e,random)){
   const label=e.effects.freeze?'凍結':'麻痺';
   show(e.name+' は'+label+'で行動不能',[{x:e.x,y:e.y}]);
   b.fx.labels=[enemyTriggerLabel(e,label+'で停止')];
@@ -142,7 +165,7 @@ function* enemyActionFlow(p,b,e,awardKill,random=Math.random){
  let hadWarning=!!e.warning;
  show(combatEnemy(b,e)+'の行動',[]);yield 200;
  if(!hadWarning&&e.chargeTarget==null&&(dist(e,b.pos)>(e.range||1)||!clearRay(b,e,b.pos))){
- let base=endgameMonster(e.name)?.move??(/スライム|ゴーレム|石像兵|魔導兵|星界兵/.test(e.name)?1:/狼|蜘蛛|鳥/.test(e.name)?3:2);
+ const base=enemyBaseMove(e);
  let opts=moveReach(b,e,moveLimit(base,e.effects)).sort((a,c)=>dist(a,b.pos)-dist(c,b.pos)||a.steps-c.steps);
  // Find a complete path to a legal attack position, even if a detour initially increases distance.
  let queue=[{x:e.x,y:e.y,path:[]}],seen=new Set([e.x+','+e.y]),route=null;
@@ -159,6 +182,13 @@ function* enemyActionFlow(p,b,e,awardKill,random=Math.random){
   e.warningDelay--;show(combatEnemy(b,e)+'は大技を準備中',warning.cells);
   b.fx.special='warning';b.fx.count=e.warningDelay;yield 500;return;
  }
+ // Use exactly the route projected by the red tiles. Movement and the
+ // strike share one enemy action, including on the last movement step.
+ for(const cell of warning?.path||[]){
+  e.x=cell.x;e.y=cell.y;
+  show(combatEnemy(b,e)+'が'+warning.name+'を追って移動',[cell]);
+  yield 350;
+ }
  // A lost target consumes the action without flashing a different member's tile.
  if(!warning?.reason){
   const instant=bossInstantArea(b,e),area=warning?.cells||instant;
@@ -174,7 +204,7 @@ function* enemyActionFlow(p,b,e,awardKill,random=Math.random){
   yield 300;
  }
  b.fx=null;
- if(!resolveEnemyAction(p,b,e,awardKill,random))return;
+ if(!resolveEnemyAction(p,b,e,awardKill,random,warning))return;
  if(!b.fx){
   // resolveEnemyAction has already logged this charge. Do not duplicate the line.
   const area=!!e.warning;
