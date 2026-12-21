@@ -2,11 +2,13 @@
 // Rebuild the cast from the bookmark on each spread so jumping back also undoes awakenings.
 const giftaleReader=(()=>{
  const key='giftale-story-bookmark-1';
- const sequence=['light','outside','departure','cave',0,1,'guild','recruit1','meet1',2,3,4,5,'guild3','recruit3','meet3',6,'guess',7,8,'invite',9,10,'awake',11,'crystalQuest',12,13,14,'summit','end'];
+ const original=['light','outside','departure','cave',0,1,'guild','recruit1','meet1',2,3,4,5,'guild3','recruit3','meet3',6,'guess',7,8,'invite',9,10,'awake',11,'crystalQuest',12,13,14,'summit','end'];
+ const sequence=['light','outside','battleGuide','departure','resistanceGuide','cave',0,'workshopGuide','tutorialDone','homeGuide',1,'guild','recruit1','meet1',2,'soloGuide',3,'talentGuide',4,5,'guild3','recruit3','meet3',6,'guess',7,'partyGuide',8,'invite',9,'auraGuide',10,'awake',11,'crystalQuest',12,13,14,'summit','end'];
  const position=page=>sequence.indexOf(page);
  const chapters=['light','departure',3,'guild3',9,12,'summit'];
  const atChapter=idx=>chapters.reduce((n,pg,k)=>idx>=position(pg)?k:n,0);
- const scenes=['cave','guild','guild3','meet1','meet3','guess','invite','awake','crystalQuest','summit','inbox'];
+ const tutorialPages=['battleGuide','resistanceGuide','workshopGuide','tutorialDone','homeGuide','soloGuide','talentGuide','partyGuide','auraGuide'];
+ const scenes=[...tutorialPages,'cave','guild','guild3','meet1','meet3','guess','invite','awake','crystalQuest','summit','inbox'];
  const clone=o=>JSON.parse(JSON.stringify(o));
  let book,app,rail,contents,ready=false,waiting=false;
  function load(){
@@ -14,11 +16,11 @@ const giftaleReader=(()=>{
    const b=JSON.parse(localStorage.getItem(key));
    if(b&&Number.isInteger(b.seed)){
     // Index-only bookmarks predate both guild scenes. Named ones survive insertions.
-    const idx=b.page!==undefined?position(b.page==='lamp'?'crystalQuest':b.page):Number.isInteger(b.idx)?b.idx+(b.idx>=6?1:0)+(b.idx>=12?1:0)+(b.idx>=22?1:0):-1;
+    const idx=b.page!==undefined?position(b.page==='lamp'?'crystalQuest':b.page):Number.isInteger(b.idx)?position(original[b.idx+(b.idx>=6?1:0)+(b.idx>=12?1:0)+(b.idx>=22?1:0)]):-1;
     if(sequence[idx]!==undefined)return {...b,idx};
    }
   }catch{}
-  return {seed:p.learning.seed,idx:0};
+  return {seed:p.learning.seed,idx:0,talentRules:4};
  }
  function save(){
   if(!ready)return;
@@ -39,7 +41,7 @@ const giftaleReader=(()=>{
   const done=sequence.slice(0,idx).filter(pg=>typeof pg==='number');
   p.giftaleIntro='done';p.level=1+done.length;
   p.records=Object.fromEntries(done.map(id=>[dungeonIds[id],{read:true}]));
-  p.learning=learningCreate(book.seed);learningAdvance(p.learning,p.level);
+  p.learning=learningCreate(book.seed,false,3,book.talentRules??1,(book.talentRules??1)===4);learningAdvance(p.learning,p.level);
   p.learningDeck=p.learning.spells.slice(0,6).map(s=>s.id);
   if(idx===position(0))giftaleUnlockSecond(p);
   p.avatarAppearance=avatarData(book.seed^0x7d9a);
@@ -115,7 +117,9 @@ const giftaleReader=(()=>{
  }
  function openScene(pg){
   waiting=true;
-  if(pg==='cave'){
+  if(tutorialPages.includes(pg)){
+   giftaleReaderTutorial(pg);
+  }else if(pg==='cave'){
    giftaleUnlockSecond(p);
    queueGuide('第二属性の覚醒',{awakening:true,boss:true,reading:true});
   }else if(pg==='meet1'||pg==='meet3'){
@@ -190,7 +194,7 @@ const giftaleReader=(()=>{
   if(pg==='end'&&['letter','inbox'].includes(book.pending))openScene('inbox');
  }
  function menu(){
-  const list=[['light','序章','はじまりの夜'],['departure','第一章',chapterTitles[0]],['cave','1-1','主人公の覚醒'],[1,'1-2','最初の仲間'],[3,'第二章',chapterTitles[1]],[5,'2-3','黒鉄の古城'],['guild3','第三章',chapterTitles[2]],['guess','3-1','属性の予想'],[9,'第四章',chapterTitles[3]],['awake','4-2','仲間の覚醒'],['crystalQuest','4-3','都にもう一度、灯りを'],[12,'第五章',chapterTitles[4]],['summit','終幕','帰還と三人の二つ名'],['end','後日談','三通の手紙']];
+  const list=[['light','序章','はじまりの夜'],['departure','第一章',chapterTitles[0]],['battleGuide','序章','戦闘の基本操作'],['resistanceGuide','1-1','属性倍率の案内'],['cave','1-1','主人公の覚醒・あなただけの才能'],['workshopGuide','1-1後','魔法の改良・ホーム案内'],[1,'1-2','最初の仲間'],[3,'第二章',chapterTitles[1]],[5,'2-3','黒鉄の古城'],['guild3','第三章',chapterTitles[2]],['guess','3-1','属性の予想'],[9,'第四章',chapterTitles[3]],['awake','4-2','仲間の覚醒'],['crystalQuest','4-3','都にもう一度、灯りを'],[12,'第五章',chapterTitles[4]],['summit','終幕','帰還と三人の二つ名'],['end','後日談','三通の手紙']];
   contents.innerHTML='<div class="rd-menu-head"><h2>目次</h2><button data-close>物語に戻る</button></div>'+
    '<p>戦闘なしで読み進められます。読んだ位置と選択は、通常の冒険と別にこの端末に保存します。</p>'+
    '<div class="rd-index">'+list.map(([page,mark,name],i)=>{
@@ -216,3 +220,28 @@ const giftaleReader=(()=>{
  }
  return {start,save,settled};
 })();
+
+// Only narration is previewed: no battle, actual equipment changes, grants or account prompts.
+function giftaleReaderTutorial(page){
+ if(page==='homeGuide'){queueGuide(giftaleHomeGuideTitle,{homeGuide:true});return}
+ const text=(lines)=>'<div class="guide-help-list">'+lines.map(line=>'<p>'+esc(line)+'</p>').join('')+'</div>';
+ const milestone={soloGuide:[2,'無限の塔・ソロ 解放！'],talentGuide:[3,'自分の才能を活かそう'],partyGuide:[7,'無限の塔・共闘 解放！']}[page];
+ if(milestone){queueGuide(milestone[1],{readerGuide:true,html:giftaleStoryMilestoneMarkup(milestone[0],p.learning)});return}
+ const data={
+  battleGuide:['戦闘の基本操作',text(['緑色のマスを選んで敵に近づこう。最大2マス移動できるよ。','装備魔法を選び、青い射程内のマスを指定します。オレンジ色は効果範囲です。','魔法発動を押すか、指定した同じマスを素早く2回タップすると発動します。'])],
+  resistanceGuide:['敵の属性倍率',text(giftaleCaveResistanceLines.slice(0,3).concat(['魔物図鑑で判明した属性倍率を確認できます。','戦闘ログで与えたダメージや魔法の効果を振り返れます。']))],
+  workshopGuide:['初めての魔法の改良',text(['魔法書で覚えた魔法を装備し、「改良」を押してみよう。','威力を下げて射程を伸ばすなど、性能の配分を変えられます。','好みの改良を選んで保存しよう。いつでも変更・解除できます。'])],
+  tutorialDone:['チュートリアル完了！',text(['改良した魔法を、次の冒険で試してみましょう。','通常の冒険では、ここで自分の魔法使いカードを確認・共有できます。'])],
+  auraGuide:['冒険者の輝き',text(['あなたと仲間全員に、新しい輝きが宿りました。仲間の衣装や称号も選べるようになりました。','オーラは着せ替えから選べます。'])]
+ }[page];
+ if(data)queueGuide(data[0],{readerGuide:true,html:data[1]});
+}
+function giftaleReaderGuideDialog(d,title,body){
+ d.className='guide-dialog journey-info-dialog';d.setAttribute('aria-label',title);
+ d.innerHTML='<h2>'+esc(title)+'</h2>'+body.html.replace(/<h3>[^<]*<\/h3>/,'')+'<button class="primary" data-reader-continue>冒険を続ける</button>';
+ d.querySelector('[data-reader-continue]').onclick=()=>d.close();
+ document.body.append(d);guideOpen=true;
+ d.addEventListener('cancel',e=>e.preventDefault());
+ d.addEventListener('close',()=>{d.remove();guideOpen=false;showNextGuide()},{once:true});
+ d.showModal();d.scrollTop=0;
+}

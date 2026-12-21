@@ -18,7 +18,7 @@ vm.runInContext([...lines,
  part('function companionTuneCommit(','function companionTunePage('),
  "function debugTable(l){let h='';const esc=String,panel=String;",
  game.split('\n').find(line=>line.startsWith('const table=(headers,rows)=>')),
- part('const talent=v=>',"h+=panel('<h3>属性・術式熟練度"),'return h;}'].join('\n'),ctx);
+ part('const talent=v=>',"h+=panel('<h3>属性・補助魔法熟練度"),'return h;}'].join('\n'),ctx);
 vm.runInContext(`
 let p,companionTuneDraft;
 const screen='companionTune',render=()=>{},queueGuide=title=>assert.equal(title,'改良を保存しました。');

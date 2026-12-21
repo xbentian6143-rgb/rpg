@@ -6,7 +6,7 @@ const game=read('game');
 const part=(a,z)=>{const start=game.indexOf(a),stop=game.indexOf(z,start);assert(start>=0&&stop>start);return game.slice(start,stop)};
 const line=/^(const (learnShapeNames|learnForms|learnSpecialPrefixes|singleNames|areaNames|esc|chapterTitles|chapterNumbers|chapterStarts)=|function (learnDef|learnName|learnBaseName|roster|giftalePlayerName|companionBuild|renewalMagicManagement|learningAutoDeck|partyManagementUnlocked|chapterSize|partyUnlocked|chapterAvailable|pendingRecruit|renewalFirstRecruit|battleOwners)\()/;
 const ctx=vm.createContext({assert,window:{},document:{body:{append(){}},getElementById(){return {}}}});
-for(const f of ['core/spell-icons','data/definitions','data/learning-catalog','core/learning','core/learning-tuning','core/learning-performance','core/renewal','core/growth','core/learning-battle','core/presentation','core/spell-ui','core/endgame','core/battle','core/titles','core/first-journey','core/party-journey','core/road-honors','core/road-story','ui/awake-stage','ui/awake-journey','ui/road-book','ui/talent-discovery']){
+for(const f of ['core/spell-icons','data/definitions','data/learning-catalog','core/learning','core/learning-tuning','core/learning-performance','core/renewal','core/growth','core/learning-battle','core/presentation','core/spell-ui','core/endgame','core/battle','core/titles','core/first-journey','core/party-journey','core/road-honors','core/road-story','ui/awake-stage','ui/awake-journey','ui/road-book','ui/talent-discovery','ui/journey-polish']){
  vm.runInContext(read(f),ctx,{filename:f+'.js'});
 }
 vm.runInContext([

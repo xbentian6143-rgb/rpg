@@ -66,7 +66,7 @@ const giftaleSoundCues=(()=>{
  fx(result,'level','レベルアップ','レベルアップの案内が出たとき','@boost');
  fx(result,'reward','報酬・称号の獲得','報酬や新しい二つ名などの案内','crystal');
  for(const [id,name] of [['fire','火・爆発・溶岩'],['water','水・氷'],['wind','風・音'],['earth','土・結晶・重力'],
-  ['thunder','雷・磁力'],['light','光・生命・植物・術式'],['dark','闇・毒・時間・空間・虚無']]){
+  ['thunder','雷・磁力'],['light','光・生命・植物・補助魔法'],['dark','闇・毒・時間・空間・虚無']]){
   fx('魔法発動音・同じ音を使う属性','cast-'+id,name,'戦闘中の発射音',id,'cast',id);
  }
  for(const a of learningAttributes){

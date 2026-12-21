@@ -1,5 +1,5 @@
 // Independent, read-only report. Never load game.js or account.js.
-const analysisSlots={map:{key:'giftale-map-save-v1',label:'門の向こうへ',url:'./?save=map'},talents:{key:'giftale-talents-save-v1',label:'方式別の才能',url:'./?save=talents'},arts:{key:'giftale-arts-save-v1',label:'術式の方式選択',url:'./?save=arts'},normal:{key:'giftale-journey-save-v7',label:'新序章',url:'./'},previous:{key:'giftale-renewal-save-v1',label:'以前の冒険',url:'./?save=previous'}};
+const analysisSlots={map:{key:'giftale-map-save-v1',label:'門の向こうへ',url:'./?save=map'},talents:{key:'giftale-talents-save-v1',label:'方式別の才能',url:'./?save=talents'},arts:{key:'giftale-arts-save-v1',label:'補助魔法の方式選択',url:'./?save=arts'},normal:{key:'giftale-journey-save-v7',label:'新序章',url:'./'},previous:{key:'giftale-renewal-save-v1',label:'以前の冒険',url:'./?save=previous'}};
 const analysisDefs=new Map([...learningAttributes,...learningArts].map(a=>[a.id,a]));
 const analysisName=id=>analysisDefs.get(id)?.name||id;
 const analysisNum=n=>Number.isFinite(n)?n:0;
@@ -130,8 +130,8 @@ function analysisReport(hero,slot){
   ['方式別の属性は forms に威力（power）と補助効果（effect）を記録。melee=近距離単点、ranged=遠距離単点、aura=周囲、emission=放出、area=範囲、placement=設置。effect のない方式は null。未習得方式も含む。',
    'forms がある属性は strength と mean を使わず、utilityMean に射程・範囲展開・消費効率の平均を表示。現在対象外の属性は数値を非表示。']:[];
  if(rules.includes(4))notes.push(
-  '方式別の術式の forms は旧方式では解放順、新方式では候補一覧。self=自分単点、basic=指定単点、aura=周囲、emission=放出、area=範囲、placement=設置。方式ごとの strength は metric が strength なら効果強度、duration なら持続適性（持続延長時の追加MPを抑える）、null なら対象外。utilityMean は対象外（null）を除いた共通項目の平均。',
-  'unlocked=解放済み、selected=選択中、unlockLevel=解放Lv（未習得は null）、levelsAfterLearning=習得から解放までのLv差。旧方式の artForm は選択中、新方式の fixedForm=true は習得時に固定された方式。新方式の解放Lvは実際の習得Lv、未習得のLv差はnull。術式の使用回数は全方式の合計、個別魔法のusesは各方式別。');
- return {format:'Giftale-analysis-v1',slot,level:hero.level,notes:['uses = 保存済み使用回数。recordedTotals / recorded = チュートリアルを除く記録済み戦闘統計。','recentCastGroups = 最大300発の保存履歴を属性・形式・形状・効果別に集約。recentRuns = 最大50戦の履歴。','ダメージは実際に減ったHP（過剰ダメージを除く）。詳細記録は魔法ID別ではない。','仲間の魔法書は保存された設定から再構成。過去・不明IDも残す。未記録の戦闘は推測しない。','talents = 属性・術式ごとの生まれ持つ才能（0〜100）。strength=効果強度、area=空間展開、range=射程、efficiency=消費効率。meanは4項目の平均。nullは不明。','術式status: learned=習得済み、eligible=未習得・習得候補、ineligible=習得対象外。候補は習得を保証しない。廃止術式は除外。属性inactive=現在の習得対象外（未覚醒の属性も含む）。',...notes],
+  '方式別の補助魔法の forms は旧方式では解放順、新方式では候補一覧。self=自分単点、basic=指定単点、aura=周囲、emission=放出、area=範囲、placement=設置。方式ごとの strength は metric が strength なら効果強度、duration なら持続適性（持続延長時の追加MPを抑える）、null なら対象外。utilityMean は対象外（null）を除いた共通項目の平均。',
+  'unlocked=解放済み、selected=選択中、unlockLevel=解放Lv（未習得は null）、levelsAfterLearning=習得から解放までのLv差。旧方式の artForm は選択中、新方式の fixedForm=true は習得時に固定された方式。新方式の解放Lvは実際の習得Lv、未習得のLv差はnull。補助魔法の使用回数は全方式の合計、個別魔法のusesは各方式別。');
+ return {format:'Giftale-analysis-v1',slot,level:hero.level,notes:['uses = 保存済み使用回数。recordedTotals / recorded = チュートリアルを除く記録済み戦闘統計。','recentCastGroups = 最大300発の保存履歴を属性・形式・形状・効果別に集約。recentRuns = 最大50戦の履歴。','ダメージは実際に減ったHP（過剰ダメージを除く）。詳細記録は魔法ID別ではない。','仲間の魔法書は保存された設定から再構成。過去・不明IDも残す。未記録の戦闘は推測しない。','talents = 属性・補助魔法ごとの生まれ持つ才能（0〜100）。strength=効果強度、area=空間展開、range=射程、efficiency=消費効率。meanは4項目の平均。nullは不明。','補助魔法status: learned=習得済み、eligible=未習得・習得候補、ineligible=習得対象外。候補は習得を保証しない。廃止補助魔法は除外。属性inactive=現在の習得対象外（未覚醒の属性も含む）。',...notes],
   dungeonRecords:Object.entries(hero.records||{}).map(([id,r])=>({id,...analysisMap(r)})),members:members.map((m,i)=>analysisMember(m,hero,i))};
 }

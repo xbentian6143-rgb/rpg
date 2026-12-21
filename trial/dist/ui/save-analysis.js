@@ -44,7 +44,7 @@ function drawArts(parent,arts){
   const learned=r.status==='learned';
   add(panel,'h5',r.name+'　'+(learned?'Lv.'+fmt(r.learnedLevel)+' 習得':talentStatus[r.status]));
   if(r.metric==='duration')add(panel,'p','持続適性が高いほど、持続を延ばすときの追加MPが少なくなります。','muted');
-  if(r.metric===null)add(panel,'p','この術式には強度・持続適性がありません。','muted');
+  if(r.metric===null)add(panel,'p','この補助魔法には強度・持続適性がありません。','muted');
   drawUtility(panel,r);
   const headers=['方式',...(r.metric?[r.metric==='duration'?'持続適性':'強度']:[]),learned?'解放Lv':'解放時期','状態'];
   const rows=r.order.map(key=>{
@@ -77,18 +77,18 @@ function drawTalents(m,parent){
   add(attr,'p','未覚醒の属性も現在対象外に含まれます。','muted');
   table(attr,talentHeaders,talentRows(other));
  }
- add(parent,'h4','習得済みの術式（'+known.length+'種）');
- if(arts.some(r=>r.forms))add(parent,'p','方式を選べる術式は習得時に2方式まで、以後3Lvごとに1方式ずつ解放されます。','muted');
+ add(parent,'h4','習得済みの補助魔法（'+known.length+'種）');
+ if(arts.some(r=>r.forms))add(parent,'p','方式を選べる補助魔法は習得時に2方式まで、以後3Lvごとに1方式ずつ解放されます。','muted');
  drawArts(parent,known);
- add(parent,'h4','今後習得可能な術式（'+future.length+'種）');
+ add(parent,'h4','今後習得可能な補助魔法（'+future.length+'種）');
  add(parent,'p','現在の適性に基づく未習得の候補です。習得時期・習得そのものは保証されません。','muted');
  drawArts(parent,future);
  const rest=add(parent,'details');
  if(arts.some(r=>r.forms)){
-  add(rest,'summary','習得対象外の術式（'+remaining.length+'種）');
+  add(rest,'summary','習得対象外の補助魔法（'+remaining.length+'種）');
   add(rest,'p',remaining.map(r=>r.name).join('、'),'muted');
  }else{
-  add(rest,'summary','その他の術式の才能（'+remaining.length+'種）');
+  add(rest,'summary','その他の補助魔法の才能（'+remaining.length+'種）');
   if(remaining.length)table(rest,talentHeaders,talentRows(remaining));
  }
 }
@@ -98,9 +98,9 @@ function drawMember(m,parent){
  drawTalents(m,a);
  const total=m.recordedTotals,uses=m.cores.reduce((s,c)=>s+c.uses,0),grid=add(a,'div',null,'metrics');
  for(const [label,v] of [['使用回数',uses],['実ダメージ',total.damage],['HP回復',total.heal]]){const b=add(grid,'div',null,'metric');add(b,'strong',fmt(v));add(b,'small',label)}
- add(a,'h3','属性・術式別');table(a,['名称','使用','ダメージ','消費MP'],m.cores.slice().sort((a,b)=>b.uses-a.uses).map(c=>[c.name,fmt(c.uses),fmt(c.recorded.damage),fmt(c.recorded.mp)]));
+ add(a,'h3','属性・補助魔法別');table(a,['名称','使用','ダメージ','消費MP'],m.cores.slice().sort((a,b)=>b.uses-a.uses).map(c=>[c.name,fmt(c.uses),fmt(c.recorded.damage),fmt(c.recorded.mp)]));
  const details=add(a,'details');details.open=true;add(details,'summary','魔法別使用回数（'+m.spells.length+'件）');
- if(m.spells.some(s=>s.artForm))add(details,'p','術式の系統は現在選択中の方式です。使用回数は全方式の合計です。','muted');
+ if(m.spells.some(s=>s.artForm))add(details,'p','補助魔法の系統は現在選択中の方式です。使用回数は全方式の合計です。','muted');
  table(details,['魔法','系統','習得Lv','使用','装備'],m.spells.slice().sort((a,b)=>b.uses-a.uses).map(s=>[s.name,analysisArtFormNames[s.artForm]||analysisFormNames[s.reach||s.form]||(s.form==='basic'?'基礎':'—'),fmt(s.learnedLevel),fmt(s.uses),s.unknown?'—':s.equipped?'○':'—']));
  add(a,'p','詳細統計：記録済み '+fmt(total.casts)+'回／直近履歴 '+fmt(m.recentCastCount)+'回（最大300）','muted');
 }

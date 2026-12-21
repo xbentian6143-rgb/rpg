@@ -31,6 +31,7 @@ function giftaleAwakeDialog(d,body){
  if(!spell){resume();return}
  // Only the live event owns this bookmark. Recalling a memory cannot move it.
  const map=body.replay||body.recallAlly?null:(p.returnMap??={});
+ const diversity=!ally&&!body.replay&&!body.recallAlly;
  function checkpoint(step){
   if(!map||map.awakeStep===step)return;
   map.awakeStep=step;
@@ -101,14 +102,19 @@ function giftaleAwakeDialog(d,body){
   const growth=legacy?['HP','MP','魔力','防御'].map((n,i)=>n+' +'+body.delta[i]).join('　'):'';
   gained.innerHTML='<p class="aw-kicker"></p><div class="aw-spell"></div>'+
    (ally?'<p class="aw-coda">「そっかあ。私の中に、こんな力があったんだ」</p>':'')+
-   (mana?'<div class="aw-mana">'+giftaleIcons.icon('@mana')+'<div><b>術式　マナチャージ</b><p class="aw-note">最大HPを'+mp.hpCost+'消費し、MPを'+Math.round(owner.mp*.15*mp.strength)+'回復</p></div></div>':'')+
+   (mana?'<div class="aw-mana">'+giftaleIcons.icon('@mana')+'<div><b>補助魔法　マナチャージ</b><p class="aw-note">最大HPを'+mp.hpCost+'消費し、MPを'+Math.round(owner.mp*.15*mp.strength)+'回復</p></div></div>':'')+
    (growth?'<p class="aw-growth">'+growth+'</p>':'');
   gained.querySelector('.aw-kicker').textContent=body.replay?'習得時の魔法・現在の能力で試す':ally?allyName+'が覚えた魔法':'新しい魔法を覚えた';
   const finishLabel=body.replay?'ホームへ戻る':body.boss?(body.reading?'新しい魔法で道を開く':'戦闘に戻る'):ally?(body.recallAlly?'第四章の記録へ':'そばへ駆け寄る'):'冒険へ';
-  const showTalent=typeof giftaleTalentDialogPage==='function'&&!body.replay&&!body.recallAlly&&!body.reading&&!(typeof giftaleReading!=='undefined'&&giftaleReading);
-  actions(showTalent?'才能を確認する':finishLabel,showTalent?()=>{clean?.();clean=null;giftaleTalentDialogPage(d,owner.learning,ally?allyName:giftalePlayerName(p.avatarName),actor,close,finishLabel)}:close,'もう一度',play);
+  const showTalent=typeof giftaleTalentDialogPage==='function'&&!body.replay&&!body.recallAlly;
+  const afterTalent=diversity?showDiversity:close;
+  actions(showTalent?'才能を確認する':diversity?'次へ':finishLabel,showTalent?()=>{clean?.();clean=null;checkpoint('talents');giftaleTalentDialogPage(d,owner.learning,ally?allyName:giftalePlayerName(p.avatarName),actor,afterTalent,diversity?'次へ':finishLabel)}:afterTalent,'もう一度',play);
   clean=giftaleAwakeSpellPanel(at('.aw-spell'),{...owner,avatarAppearance:actor},spell,learnName(spell,owner.learning));
   d.scrollTop=0;
+ }
+ function showDiversity(){
+  clean?.();clean=null;clock.close();checkpoint('diversity');
+  giftaleDiversityPage(d,close);
  }
  function release(){
   if(!reduced){play();return}
@@ -128,6 +134,8 @@ function giftaleAwakeDialog(d,body){
   // Resume at a page boundary. Restart a playing movie, never the spell grant.
   if(map?.awakeStep==='play')return release();
   if(map?.awakeStep==='revealed'){clock.seek(5.99);reveal();return}
+  if(map?.awakeStep==='diversity'&&diversity)return showDiversity();
+  if(map?.awakeStep==='talents'&&typeof giftaleTalentDialogPage==='function')return giftaleTalentDialogPage(d,owner.learning,ally?allyName:giftalePlayerName(p.avatarName),actor,diversity?showDiversity:close,diversity?'次へ':ally?'そばへ駆け寄る':body.boss?'戦闘に戻る':'冒険へ');
   if(map?.awakeStep==='result')return summary();
   if(body.replay){
    if(!reduced)play();

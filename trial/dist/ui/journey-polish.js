@@ -22,3 +22,13 @@ function giftaleJourneyInfoDialog(d,title,body){
  d.querySelector('[data-journey-close]').onclick=()=>d.close();
  d.addEventListener('close',()=>{d.remove();guideOpen=false;showNextGuide()},{once:true});d.showModal();d.scrollTop=0;
 }
+
+function giftaleStoryMilestoneMarkup(id,learning){
+ return id===2?'<section class="spell-workshop-callout"><h3>無限の塔・ソロ 解放！</h3><p>探索の「塔・ソロ」から、自分の魔法でどこまで登れるか腕試しに挑もう。</p></section>':id===7?'<section class="spell-workshop-callout"><h3>無限の塔・共闘 解放！</h3><p>探索の「塔・共闘」から、三人の魔法を組み合わせて上層を目指そう。</p></section>':id===3?'<section class="spell-workshop-callout"><h3>自分の才能を活かそう</h3><p>覚えた魔法を見比べて、得意な戦い方を見つけよう。後から習得した魔法が必ずしも強いとは限らないよ。</p>'+giftaleTalentPanel(learning,{hero:true})+'</section>':'';
+}
+const giftaleCaveResistanceLines=[
+ '敵の耐性は属性ごとに違います。',
+ '一度攻撃すると、頭上の「???」がその属性のダメージ倍率に変わります。',
+ '0%は無効、100%が通常、弱点なら最大300%。',
+ '今回だけ「魔法発動」を押しましょう。'
+];
