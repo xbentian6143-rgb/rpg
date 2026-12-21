@@ -29,8 +29,8 @@ function giftaleFxSvg(core){const glyph=giftaleIcons.icon(core);if(glyph)return 
 function giftaleImpactClass(f,x,y,e,member){let hit=f?.impacts?.some(v=>v.x===x&&v.y===y&&v.damage>0);return hit?(e&&!e.hp&&!member?' giftale-defeat':' giftale-hit'):''}
 function giftaleMagicDescription(a){let d={fire:'炎の力で敵を焼く。',water:'水の力で敵を打つ。',wind:'風の刃で敵を切り裂く。',earth:'大地の力を操り敵を打つ。',thunder:'雷撃を放ち敵を貫く。',blast:'爆発の力で敵を押し出す。',ice:'氷の力で敵を凍結させる。',lava:'熔岩の熱で敵に火傷を与える。',plant:'植物の力で敵の移動を封じる。',light:'光で敵を攻撃し、味方を癒す。',dark:'闇で敵の命中を妨げる。',poison:'毒で敵の体力を徐々に奪う。',crystal:'範囲内の敵を攻撃し、味方には次の一撃を軽減する障壁を張る。自分も範囲に入れば守れる。',magnet:'磁力で敵を引き寄せる。',sound:'共鳴で次の攻撃を強める。',gravity:'重力で敵の体力を割合で削る。',time:'時間の力で再行動の機会を生む。',space:'空間を操る未知の力。',life:'生命の力で回復と状態異常解除を行う。',void:'虚無の力で敵の属性耐性を崩す。'};if(!a.id.startsWith('@'))return d[a.id]||'新たな属性の力が目覚めた。';return giftaleArtDescriptions[a.effect]||'新たな補助魔法を習得した。'}
 const giftaleArtDescriptions={
- heal:'自分のHPを回復',cure:'味方のHPを回復',regen:'毎ターンHPを回復',
- mana:'最大HPを消費し、自分のMPを回復',supply:'最大HPを消費し、味方のMPを回復',manaregen:'最大HPを消費し、毎ターンMPを回復',
+ heal:'自分のHPを回復',cure:'自分や仲間のHPを回復',regen:'毎ターンHPを回復',
+ mana:'最大HPを消費し、自分のMPを回復',supply:'最大HPを消費し、自分や仲間のMPを回復',manaregen:'最大HPを消費し、毎ターンMPを回復',
  guard:'受けるダメージを減らす',shield:'次の一撃を軽減',wall:'マスに壁を作る',
  reflect:'次の一撃を防ぎ反射',nullify:'一定の確率で攻撃・毒・火傷のダメージを無効化',evade:'回避率を上げる',
  push:'敵を押し出す',pull:'敵を引き寄せる',dash:'敵や味方を移す',

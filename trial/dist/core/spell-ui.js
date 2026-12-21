@@ -3,9 +3,9 @@ function giftaleArtSummary(c,ch){
  const q=c.strength,sp=c.special||{},pct=Number(((sp.rate||0)*100).toFixed(1))+'%';
  switch(c.effect){
   case 'heal': return '自分のHP＋'+Math.round(30*ch.power/100*q);
-  case 'cure': return '味方のHP＋'+Math.round(40*ch.power/100*q);
+  case 'cure': return 'HP＋'+Math.round(40*ch.power/100*q);
   case 'mana': return '自分のMP＋'+Math.round(ch.mp*.15*q);
-  case 'supply': return '味方のMP＋'+Math.round(ch.mp*.15*q);
+  case 'supply': return 'MP＋'+Math.round(ch.mp*.15*q);
   case 'regen': return '毎ターン HP＋'+Math.round(12*ch.power/100*q);
   case 'manaregen': return '毎ターン MP＋'+Math.round(ch.mp*.05*q);
   case 'guard': return '被ダメージ−'+pct;
@@ -33,6 +33,9 @@ function giftaleArtTimed(c){
 }
 function giftaleArtDetail(c,ch,compact){
  const lines=[giftaleArtSummary(c,ch)];
+ if(!compact&&(c.effect==='cure'||c.effect==='supply')){
+  lines[0]=giftaleLinkTarget(c.form,c.includeCaster)+'の'+lines[0];
+ }
  if(c.effect==='dash')lines[0]='範囲内の敵や味方を、1体ずつ範囲内の空きマスへ移す';
  if(c.effect==='nullify')lines[0]=lines[0].replace('無効','攻撃・毒・火傷のダメージを無効化');
  if(c.effect==='seal')lines[0]+='（通常攻撃と移動は可能）';

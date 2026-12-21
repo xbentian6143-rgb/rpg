@@ -13,6 +13,16 @@ const arts=learningArts.filter(learningAvailableArt);
 const all=[...learningAttributes,...arts];
 assert.equal(learningAttributes.length,20);
 assert.equal(arts.length,23);
+for(const [id,label] of Object.entries({'@heal':'ヒール','@mana':'マナチャージ','@cure':'ヒールリンク','@supply':'マナリンク'})){
+ assert.equal(giftaleIcons.name(id),label);
+ if(id==='@cure'||id==='@supply'){
+  const s={core:id,stats:{strength:1,range:1,area:1},fixedArtForm:true,artForm:'emission'};
+  assert.equal(learnBaseName(s),label+'（放出）');
+  const c={effect:id.slice(1),form:'emission',strength:1},ch={power:100,mp:100};
+  assert.match(giftaleArtDetail({...c,includeCaster:true},ch),/自分と前方の仲間/);
+  assert.doesNotMatch(giftaleArtDetail(c,ch),/自分/);
+ }
+}
 assert.equal(new Set(all.map(a=>giftaleIcons.icon(a.id))).size,39);
 for(const a of all) {
  assert.equal(giftaleIcons.name(a.id),a.name);

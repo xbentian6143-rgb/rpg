@@ -9,6 +9,11 @@ const {giftaleCharacterTalents,giftaleAllyEquipCard,giftaleTalentDialogPage,gift
   {icon:id=>'('+id+')'},s=>s.name||s.id,String,p,()=>[ally],()=>ally,()=>'<svg></svg>');
 assert.equal(tier(69),null);assert.equal(tier(70),'高い');assert.equal(tier(90),'極めて高い');
 
+for(const [core,resource] of [['@cure','HP'],['@supply','MP']]){
+ const caster={talentRules:4,spells:[{id:'link',core,artForm:'emission',form:'emission',shape:'fan'}],
+  artTalents:{[core]:{metric:'strength',order:['emission'],forms:{emission:{strength:97}}}}};
+ assert.equal(overview(caster).learned[0].title,'自分と前方の仲間の'+resource+'を回復する魔法');
+}
 const ranged={id:'r',core:'water',form:'basic',reach:'ranged',name:'ハイドロブラスト'};
 const near={id:'n',core:'water',form:'basic',reach:'melee',name:'アクアランス'};
 const area={id:'a',core:'water',form:'area',shape:'cross',name:'タイダルウェーブ'};
@@ -21,7 +26,7 @@ const state={active:['water','crystal'],spells:[ranged,near,guard],
  artTalents:{'@guard':{metric:'strength',order:['basic','aura','emission'],forms:{basic:{strength:22},aura:{strength:97},emission:{strength:94}}}}};
 const original=JSON.stringify(state);
 assert.equal(panel(state,{hero:true}),'');
-assert.doesNotMatch(panel(state),/結晶|味方HP回復|極めて高い|効果強度/);
+assert.doesNotMatch(panel(state),/結晶|ヒールリンク|味方HP回復|極めて高い|効果強度/);
 assert.deepEqual(highlights(state).map(x=>x.spellIds),[['g'],['r']]);
 assert.equal(match(state,ranged),'水属性の射程延長');assert.equal(match(state,near),'');
 assert.equal(match(state,area),'');
