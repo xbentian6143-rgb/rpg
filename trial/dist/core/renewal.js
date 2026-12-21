@@ -216,23 +216,32 @@ function renewalPendingRecruit(progress,count){
  return 0;
 }
 function renewalStoryCompanions(ch){return renewalStoryPartySize((ch-1)*3)-1}
-// Preserve the previously balanced elite/boss line-up. Additional ordinary
-// monsters are deliberately weaker, so a wide spell can remove several at once.
-function renewalBaseEncounters(id,enemies){
+// [HP, regular ATK, optional boss ATK]. These scale the base encounters,
+// before species range adjustments and before the common adds are generated.
+// The scripted opening and endgame have their own encounter definitions.
+const renewalStoryScale={
+ 'flame-ruins':     [.85,.90],
+ 'deep-sea-temple': [.67,.80],
+ 'sky-tower':       [.67,.80],
+ 'demon-castle':    [.60,.65,.62], // Still a two-person party
+ 'twin-fort':       [.75,1.12,1.40],
+ 'phantom-maze':    [.75,.88],     // More HP and paralysis than the fort
+ 'union-sanctuary': [.75,.76],     // A regenerating boss and a charging dragon
+ 'silver-city':     [.75,1.18,1.22],
+ 'moon-corridor':   [.75,.86],
+ 'forgotten-palace':[.75,.86],
+ 'star-waste':      [.63,.78],
+ 'void-gate':       [.54,.65,.72],
+ 'world-tree':      [.54,.53,.68]  // Leave room to deal with the three elites
+};
+function renewalBaseEncounters(id,enemies,floor){
  if(id<2||id>=15)return enemies;
+ const [hp,atk,bossAtk=atk]=renewalStoryScale[dungeonIds[id]];
+ const floors=D[id][2];
+ const last=floor===undefined?enemies===floors.at(-1):floor===floors.length-1;
  if(id>=9&&enemies.length>=4)enemies=enemies.slice(0,-1);
- const [hp,atk]=id===2 ? [.85,.90]
-                :id<5  ? [.67,.80]
-                :id===5? [.60,.80]
-                :id===6? [.75,1.12]
-                :id<9  ? [.75,.88]
-                :id<12 ? [.75,.86]
-                :id===12 ? [.63,.78]
-                :[.54,.78];
- // Twin Fort is the first three-person expedition. Scale the guardian separately
- // so the four common enemies still draw their attack from the weakest regular.
- return enemies.map(([name,health,power,pattern])=>{
-  const factor=id===6&&name==='双星の守護竜'?1.4:atk;
+ return enemies.map(([name,health,power,pattern],i)=>{
+  const factor=last&&i===0?bossAtk:atk;
   return [name,Math.max(1,Math.round(health*hp)),Math.max(1,Math.round(power*factor)),pattern];
  });
 }
@@ -240,7 +249,7 @@ const renewalCommonEnemies=[
  ['スライム',.28,.16],['ゴブリン',.34,.25],['狼',.30,.23],['大蜘蛛',.36,.20]
 ];
 function renewalStoryEncounters(id,floor,enemies){
- const base=renewalBaseEncounters(id,enemies);
+ const base=renewalBaseEncounters(id,enemies,floor);
  // The scripted cave (including the second-attribute awakening) is unchanged.
  if(id===0||!base.length)return base;
  const stage=endgameStage(id),floors=D[id][2];
@@ -251,7 +260,7 @@ function renewalStoryEncounters(id,floor,enemies){
  if(base.length>=count)return base;
  // Reference ordinary enemies, not the boss's much larger HP. Tower bosses
  // are standalone floors: undo their boss/party multipliers for the reference.
- const reference=[...(boss?base.slice(1):base),...floors.slice(0,stageBoss?-1:floors.length).flatMap(f=>renewalBaseEncounters(id,f))];
+ const reference=[...(boss?base.slice(1):base),...floors.slice(0,stageBoss?-1:floors.length).flatMap((f,i)=>renewalBaseEncounters(id,f,i))];
  let hp,atk;
  if(reference.length){
   hp=Math.min(...reference.map(e=>e[1]));

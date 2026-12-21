@@ -1,7 +1,15 @@
 const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
 const ctx=vm.createContext({assert,console,learningResetAcceleration:()=>{}});
 for(const file of ['data/definitions','core/endgame','core/renewal','core/battle'])vm.runInContext(fs.readFileSync('dist/'+file+'.js','utf8'),ctx,{filename:file});
+// game.js replaces the first two encounters at startup.
+vm.runInContext(fs.readFileSync('dist/game.js','utf8').split('\n').filter(line=>/^D\[[01]\]=/.test(line)).join('\n'),ctx);
 vm.runInContext(`
+const storyAtk={
+ 0:[5,9,10,10],5:[75,107,165,112],6:[126,152,228,147],7:[112,178,206,123],
+ 8:[162,179,240,125],9:[222,239,322,153],10:[208,192,295,133],
+ 13:[281,342,448,169],14:[274,333,473,184]
+};
+const soloAtk={39:190,40:168,41:189,49:209,50:181,51:248,59:381,60:212,61:333};
 const names=new Set(['スライム','ゴブリン','狼','大蜘蛛']);
 const rng=seed=>()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296};
 let bosses=0,counts={},layoutCount=0,near=0,wideCount=0;
@@ -13,7 +21,7 @@ function verifyLayout(layout,foes,count){
  for(const f of layout.foes)for(const a of layout.allies)assert(Math.abs(a.x-f.x)+Math.abs(a.y-f.y)>=3);
 }
 for(const [id,d] of D.entries())for(const [f,raw] of d[2].entries()){
- const frozen=JSON.stringify(raw),base=renewalBaseEncounters(id,raw),pack=renewalStoryEncounters(id,f,raw);
+ const frozen=JSON.stringify(raw),base=renewalBaseEncounters(id,raw,f),pack=renewalStoryEncounters(id,f,raw);
  assert.deepEqual(pack.slice(0,base.length),base,'retain all effective original enemies');
  assert.equal(JSON.stringify(raw),frozen,'do not mutate source definitions');
  assert.deepEqual(pack,renewalStoryEncounters(id,f,raw),'same floor same encounter');
@@ -26,6 +34,12 @@ for(const [id,d] of D.entries())for(const [f,raw] of d[2].entries()){
   assert.equal(e.atk,enemyAttack(e.name,pack[i][2]),'keep species attack scaling');
   if(e.boss)bosses++;
  }
+ const totalAtk=foes.reduce((sum,e)=>sum+e.atk,0);
+ if(storyAtk[id]){
+  assert.equal(totalAtk,storyAtk[id][f],d[0]+' floor '+f);
+  if(boss)assert.equal(foes[0].atk,storyAtk[id][3],d[0]+' boss');
+ }
+ if(stage?.mode==='solo'&&soloAtk[stage.first+f])assert.equal(totalAtk,soloAtk[stage.first+f],d[0]);
  if(id===0){assert.deepEqual(pack,raw);continue}
  const expected=(id===1||stage?.mode==='solo')?5:boss||f>0||id>=6?6:5;
  assert.equal(pack.length,expected,d[0]+' '+f);
@@ -34,10 +48,6 @@ for(const [id,d] of D.entries())for(const [f,raw] of d[2].entries()){
  for(const [name,hp,atk,pattern] of pack.slice(base.length)){
   assert(names.has(name));assert(hp>=1&&hp<=Math.max(1,Math.round(minHP*.36)));
   assert(atk>=1&&atk<=Math.max(1,Math.round(minATK*.25)));assert.equal(pattern,0);
- }
- if(id===6){
-  assert.equal(foes.reduce((sum,e)=>sum+e.atk,0),[126,152,228][f]);
-  if(boss)assert.equal(foes[0].atk,147);
  }
  const n=stage?.mode==='solo'||id===1?1:id<6?2:3;
  for(let seed=1;seed<=12;seed++){

@@ -113,6 +113,9 @@ function endgameInstall(){
       floors.push([[name,Math.round(baseHp*(floor===100?7.5:3.8)*modeFactor),Math.round(baseAtk*(floor===100?1.42:1.13)*(mode.id==='party'?1.1:1)),def.pattern]]);
 
      }else{
+      // The solo tower adds its second elite at 41F. Phase in the
+      // combined ATK over two blocks, leaving standalone boss floors intact.
+      if(mode.id==='solo'&&floor>=41&&floor<61)baseAtk*=.64+.018*(floor-41);
       let pool=['ゴーレム','狼','影蜘蛛','炎兵','雷鳥','海蛇','黒騎士','魔導兵','星狼','虚空竜'];
       let n=mode.id==='solo'?(floor<40?1:2):floor<25?2:floor<65?3:4;
       floors.push(Array.from({length:n},(_,i)=>[pool[(block*2+floor+i*3)%pool.length],Math.round(baseHp*(1+i*.16)*(mode.id==='party'?1.12:1)),Math.round(baseAtk*(1+i*.035)),i%2?3:0]));
