@@ -1,6 +1,7 @@
 // The first adventure. The save holds the reward and the checkpoint together.
 // Preserve the spell IDs of the regular Lv.2 draw across the two rewards.
 function giftaleJourneySwitch(){
+ if(typeof giftaleJourneySlot!=='undefined'&&giftaleJourneySlot)return '<a class="aw-entry road-slot" href="./analysis.html?save=journey">この冒険の記録を見る</a>';
  if(typeof giftaleArtSlot!=='undefined'&&giftaleArtSlot)return '<a class="aw-entry road-slot" href="./arts.html">補助魔法の抽選例を見る</a><a class="aw-entry road-slot" href="./?save=map">元の冒険に戻る</a>';
  if(typeof giftaleTalentSlot!=='undefined'&&giftaleTalentSlot)return '<a class="aw-entry road-slot" href="./talents.html">新しい才能の抽選例を見る</a><a class="aw-entry road-slot" href="./?save=map">元の冒険に戻る</a>';
  if(typeof giftaleMapSlot!=='undefined'&&giftaleMapSlot)return '<a class="aw-entry road-slot" href="./">通常のセーブに戻る</a>';
@@ -105,6 +106,14 @@ function giftaleCaveAwaken(){
  b.log.unshift('第二属性が目覚めた。MPが全回復し、「'+learnName(spell)+'」を習得！');
  giftaleResumeCaveMoment();
  return true;
+}
+// An area spell can reach the golem from a neighbouring aim tile. Recheck
+// after the player moves, without changing their position or casting for them.
+function giftaleCaveAimAfterMove(){
+ if(!b.awakeStrike||b.id!==0||b.floor!==2||b.done||b.phase!=='magic')return;
+ const spell=giftaleSecondSpell(p),enemy=b.enemies.find(e=>e.id==='golem'&&e.hp>0);
+ if(!enemy||!spell||b.selected!==spell.id)return;
+ b.aim=giftaleFindAim(p,b,spell,enemy)||{x:enemy.x,y:enemy.y};
 }
 function giftaleResumeCaveMoment(){
  if(screen!=='battle'||!b?.awakeMoment||!giftaleSecondSpell(p))return;

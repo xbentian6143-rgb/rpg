@@ -22,3 +22,40 @@
 .theme-mini .theme-sample-nav .nav-pixel{width:16px;height:16px}
 @media(min-width:900px) and (min-height:520px){body #nav .nav-item .nav-pixel{width:24px;height:24px;margin:0}}
 @media(max-width:360px){.journey-info-dialog{padding:12px}.nav-pixel{width:29px;height:29px}}
+
+/* Keep the board live during level-ups. The temporary notice never catches input. */
+.battle-board>.battle-level-toast{
+ position:absolute;top:5px;left:50%;z-index:9;pointer-events:none;box-sizing:border-box;
+ padding:4px 13px;border:1px solid #f3d492;border-radius:7px;color:#ffe1a4;
+ background:#17263cf0;text-shadow:0 1px 2px #172334;box-shadow:0 2px 9px #131d2da8;
+ font-size:16px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.35;
+ white-space:nowrap;transform:translateX(-50%);animation:giftaleLevelRise 1.35s ease-out both
+}
+.battle-board>.battle-level-toast.bottom{top:auto;bottom:5px}
+.battle-board:has(>.battle-level-toast) .grid-avatar:not(.fallen,.guest-avatar)::after{
+ content:'';position:absolute;inset:0;pointer-events:none;border-radius:40%;animation:giftaleLevelHalo .85s ease-out both
+}
+@keyframes giftaleLevelRise{
+ from{opacity:0;transform:translate(-50%,4px)}12%,78%{opacity:1;transform:translate(-50%,0)}to{opacity:0;transform:translate(-50%,-5px)}
+}
+@keyframes giftaleLevelHalo{
+ 0%,100%{opacity:0}30%{opacity:1;box-shadow:inset 0 0 9px #ffe9ab,0 0 8px #ffe9ab;background:#fdd57742}
+}
+@media(prefers-reduced-motion:reduce){
+ .battle-board>.battle-level-toast{animation-timing-function:steps(1,end);animation-name:giftaleLevelFade}
+ .battle-board:has(>.battle-level-toast) .grid-avatar::after{content:none}
+}
+@keyframes giftaleLevelFade{from{opacity:1}to{opacity:0}}
+.level-growth-icon{display:inline-grid;place-items:center;box-sizing:border-box;width:22px;height:22px;margin-right:6px;vertical-align:middle}
+.level-growth-icon :is(svg,img){display:block!important;height:22px!important;width:22px!important;margin:0!important}
+.level-growth-learned li+li{margin-top:6px}
+.level-growth-learned li small{display:block;color:var(--muted,#c4c9cf);font-size:13px;line-height:1.5;font-weight:400;margin:2px 0 0}
+.level-growth-learned li .level-growth-gift{color:var(--ink,#f3ead3);padding-left:8px;border-left:2px solid var(--accent,#e9cc8e)}
+.result-growth{margin:16px 0;text-align:left}
+.result-growth>h3,.result-equipment>h3{color:var(--accent,#e9cc8e);margin:0 0 10px;font-size:16px}
+.result-growth .level-growth-member h3{font-size:15px;margin:0 0 5px}
+.result-growth .level-growth-stats>div{padding:5px 2px;gap:1px}
+.result-growth .level-growth-stats strong{font-size:16px}
+.result-equipment{text-align:left}
+.result-equipment .result-talent{margin:12px 0 0;font-size:14px}
+.result-equipment .result-talent .talent-summary{margin:4px 0 0;padding:0}

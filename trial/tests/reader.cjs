@@ -51,7 +51,7 @@ function close(pg){
  delete p.returnMap.pending;r.settled();
 }
 function reload(){guideQueue.length=0;guideOpen=false;r.restart()}
-function tutorial(pg){page(pg);const d=guideQueue.shift();assert(d.readerGuide||d.homeGuide);r.settled()}
+function tutorial(pg){page(pg);const d=guideQueue.shift();assert(pg==='tutorialDone'?d.tutorialAdventure:d.readerGuide||d.homeGuide);r.settled()}
 function choose(ch,index){
  const app=document.getElementById('app');
  cards[index].onclick();cards[index].onclick();cards[(index+1)%3].onclick();
@@ -73,9 +73,9 @@ const first=companionCandidates()[2].seed;
 choose(1,2);reload();page('meet1');assert.equal(p.companion.seed,first);assert(guideQueue.shift().scene);r.settled();
 assert(R.after(1).includes('「……今の、見た？」'));
 assert(R.after(2).startsWith(giftalePlayerName(p.avatarName)+'「今の、見た？」'));
-assert(R.after(2).includes(p.companion.name+'「見てたよ！　ほんとに、二つの属性を使える人っているんだね！」'));
+assert(R.after(2).includes(p.companion.name+'「見てたよ！　すごい！　二つの属性を使うところ、初めて見た！」'));
 for(let i=2;i<=5;i++){page(i);r.advance();if(i===2)tutorial('soloGuide');if(i===3)tutorial('talentGuide')}
-page('guild3');reload();page('guild3');close('guild3');
+page('guild3');assert.equal(p.level,17);reload();page('guild3');close('guild3');
 page('recruit3');const third=companionCandidates()[1].seed;
 reload();page('recruit3');assert.equal(companionCandidates()[1].seed,third);
 choose(3,1);reload();page('meet3');assert.equal(p.extraCompanions[0].seed,third);
@@ -84,17 +84,17 @@ assert.equal(meeting.rows[0][0],-1);assert.match(meeting.rows[0][1],/案内を�
 assert(meeting.rows[1][1].includes(p.extraCompanions[0].name));
 r.settled();page(6);
 assert.equal(giftaleTeamCores().size,6);
-r.advance();page('guess');const guess=R.guesses()[2];R.fold(guess);
+r.advance();assert.equal(p.level,18);tutorial('guideGear');page('guess');const guess=R.guesses()[2];R.fold(guess);
 p.returnMap.pending='folded';save();reload();page('guess');assert.equal(p.returnMap.guess[0],guess);
 close('folded');page(7);r.advance();tutorial('partyGuide');page(8);r.advance();close('invite');
 for(let i=9;i<=10;i++){page(i);assert(!p.companion.secondAwakened);r.advance();if(i===9)tutorial('auraGuide')}
-page('awake');assert(p.companion.secondAwakened);
+page('awake');assert.equal(p.level,26);assert(p.companion.secondAwakened);
 reload();page('awake');const film=guideQueue.shift();assert(film.awakening&&film.ally);film.onFinish();assert.equal(guideQueue.shift()[1].roadPage,'answer');delete p.returnMap.pending;r.settled();
 page(11);assert(p.companion.secondAwakened);r.advance();page('crystalQuest');close('crystalQuest');
-page(12);assert.match(R.before(12),/都の灯りを取り戻す/);
+page(12);assert(p.companion.starSpell);assert.match(document.getElementById('app').innerHTML,/が「.+」を習得/);assert.match(R.before(12),/都の灯りを取り戻す/);
 r.advance();page(13);assert(p.companion.starSpell);r.advance();page(14);r.advance();page('summit');
 p.returnMap.answers={0:1,1:2};p.returnMap.mailRead={0:true,1:true};close('summit');page('end');reload();page('end');
-assert.equal(p.returnMap.honors.length,3);assert.equal(p.returnMap.answers[0],1);
+assert.equal(p.returnMap.honors.length,3);assert.equal(p.level,33);assert.equal(p.returnMap.answers[0],1);
 Object.assign(p.returnMap,{pending:'letter',letterIndex:2});save();reload();page('end');
 assert.equal(p.returnMap.letterIndex,2);close('letter');
 assert.deepEqual(roster().map(c=>c.seed),[first,third]);

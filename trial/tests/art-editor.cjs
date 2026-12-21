@@ -3,7 +3,7 @@ const vm=require('node:vm'),assert=require('node:assert/strict'),fs=require('nod
 const read=name=>fs.readFileSync('dist/'+name+'.js','utf8');
 const game=read('game'),ctx=vm.createContext({assert,console,document:{querySelector:()=>null}});
 for(const name of ['core/spell-icons','data/learning-catalog','core/learning','core/learning-performance',
- 'core/learning-tuning','core/renewal','core/onboarding','core/growth','core/party-journey','core/spell-ui'])
+ 'core/learning-tuning','core/renewal','core/onboarding','core/growth','core/party-journey','core/spell-ui','ui/talent-discovery','ui/spell-notes'])
  vm.runInContext(read(name),ctx,{filename:name+'.js'});
 const part=(from,to)=>{
  const i=game.indexOf(from),j=game.indexOf(to,i+from.length);

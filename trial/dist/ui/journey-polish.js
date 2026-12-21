@@ -10,21 +10,94 @@ const giftaleHomeGuideItems=[
 function giftaleHomeGuideMarkup(){
  return '<p class="home-guide-intro">ホームでは、冒険の準備やキャラクターの管理ができます。</p><dl class="home-guide-list">'+giftaleHomeGuideItems.map(([name,description])=>'<div><dt>'+esc(name)+'</dt><dd>'+esc(description)+'</dd></div>').join('')+'</dl>';
 }
+// Store display-only summaries with the current battle. Rewards themselves
+// are granted by xp() and never replayed when a checkpoint is restored.
+function giftaleGrowthSpells(book,spells){
+ return spells.map(s=>({
+  id:s.id,core:s.core,name:learnName(s,book),
+  reason:typeof giftaleTalentMatch==='function'?giftaleTalentMatch(book,s):''
+ }));
+}
+const giftaleGrowthFlashes=new WeakMap();
+function giftaleRecordGrowth(b,start,end,rows){
+ const growth=b.floorGrowth??={start,end,rows:[]};
+ growth.end=end;
+ for(const [i,row] of rows.entries()){
+  // Roster order is fixed during battle. Two characters may have the same name.
+  const total=growth.rows[i]??={name:row.name,delta:[0,0,0,0],spells:[]};
+  for(const [k,value] of row.delta.entries())total.delta[k]+=value;
+  if(!row.spells.length)continue;
+  if(typeof giftaleMarkNewSpells==='function')giftaleMarkNewSpells(row.owner,row.spells);
+  for(const spell of giftaleGrowthSpells(row.book,row.spells)){
+   const core=row.newCores.find(card=>card.core===spell.core);
+   if(core&&!total.spells.some(s=>s.core===spell.core))spell.description=core.description;
+   total.spells.push(spell);
+  }
+ }
+ // A single area attack can trigger several XP awards in the same frame.
+ const now=Date.now(),previous=giftaleGrowthFlashes.get(b);
+ const combined=previous&&now-previous.time<100;
+ giftaleGrowthFlashes.set(b,{start:combined?previous.start:start,end,time:now});
+ if(!combined)giftaleAudio.effect('level');
+ b.log.unshift('レベルアップ！ Lv.'+start+' → '+end);
+}
+function giftaleGrowthFlash(b){
+ const flash=giftaleGrowthFlashes.get(b);
+ if(!flash||b.done||b.phase==='stairs')return '';
+ const age=Math.max(0,Date.now()-flash.time);
+ if(age>=1350)return '';
+ const side=b.pos?.y<2?' bottom':'';
+ return '<span class="battle-level-toast'+side+'" style="animation-delay:-'+age+'ms" role="status" aria-label="レベルアップ！ Lv.'+flash.end+'">Lv.'+flash.start+' → '+flash.end+'</span>';
+}
+function giftaleGrowthSpellItem(spell){
+ if(typeof spell==='string')return '<li>'+esc(spell)+'</li>';
+ const icon=spell.core?'<span class="level-growth-icon" aria-hidden="true">'+giftaleIcons.icon(spell.core)+'</span>':'';
+ return '<li><div>'+icon+esc(spell.name)+'</div>'+
+  (spell.description?'<small>'+esc(spell.description)+'</small>':'')+
+  (spell.reason?'<small class="level-growth-gift">得意な「'+esc(spell.reason)+'」を活かせます</small>':'')+'</li>';
+}
 function giftaleLevelUpMarkup(rows){
  const labels=['HP','MP','魔力','防御'];
- return '<div class="level-growth-list">'+rows.map(row=>'<section class="level-growth-member"><h3>'+esc(row.name)+'</h3><div class="level-growth-stats">'+labels.map((name,i)=>'<div><span>'+name+'</span><strong>'+esc((row.delta[i]>=0?'+':'')+row.delta[i])+'</strong></div>').join('')+'</div>'+(row.spells.length?'<div class="level-growth-learned"><span>新習得</span><ul>'+row.spells.map(name=>'<li>'+esc(name)+'</li>').join('')+'</ul></div>':'')+'</section>').join('')+'</div>';
+ return '<div class="level-growth-list">'+rows.map(row=>'<section class="level-growth-member"><h3>'+esc(row.name)+'</h3><div class="level-growth-stats">'+labels.map((name,i)=>'<div><span>'+name+'</span><strong>'+esc((row.delta[i]>=0?'+':'')+row.delta[i])+'</strong></div>').join('')+'</div>'+(row.spells.length?'<div class="level-growth-learned"><span>新習得</span><ul>'+row.spells.map(giftaleGrowthSpellItem).join('')+'</ul></div>':'')+'</section>').join('')+'</div>';
+}
+function giftaleGrowthResultMarkup(growth,label){
+ return '<section class="result-growth"><h3>'+esc(label)+'　Lv.'+esc(growth.start)+' → '+esc(growth.end)+'</h3>'+giftaleLevelUpMarkup(growth.rows)+'</section>';
+}
+function giftaleQueueFloorGrowth(b){
+ if(!b?.floorGrowth||b.done||b.phase!=='stairs')return;
+ const growth=b.floorGrowth;
+ queueGuide('レベルアップ！ Lv.'+growth.start+' → '+growth.end,{levelGrowth:true,growth,rows:growth.rows});
 }
 function giftaleJourneyInfoDialog(d,title,body){
  d.className='guide-dialog journey-info-dialog '+(body.homeGuide?'home-guide-dialog':'level-growth-dialog');
  d.setAttribute('aria-label',title);
- d.innerHTML='<h2>'+esc(title)+'</h2>'+(body.homeGuide?giftaleHomeGuideMarkup():giftaleLevelUpMarkup(body.rows))+'<button class="primary" data-journey-close>閉じる</button>';
+ const content=body.homeGuide?giftaleHomeGuideMarkup():body.ended?'<p>'+esc(body.ended)+'</p>'+giftaleGrowthResultMarkup(body.growth,'この階の成長'):giftaleLevelUpMarkup(body.rows);
+ d.innerHTML='<h2>'+esc(title)+'</h2>'+content+'<button class="primary" data-journey-close>閉じる</button>';
  document.body.append(d);guideOpen=true;
  d.querySelector('[data-journey-close]').onclick=()=>d.close();
- d.addEventListener('close',()=>{d.remove();guideOpen=false;showNextGuide()},{once:true});d.showModal();d.scrollTop=0;
+ d.addEventListener('close',()=>{
+  d.remove();guideOpen=false;
+  // A reload before dismissal should reopen exactly this floor's summary.
+  if(body.growth&&!body.ended&&b?.floorGrowth===body.growth){
+   b.growthReported=true;
+   delete b.floorGrowth;
+   save();
+  }
+  showNextGuide();
+ },{once:true});d.showModal();d.scrollTop=0;
 }
-
 function giftaleStoryMilestoneMarkup(id,learning){
- return id===2?'<section class="spell-workshop-callout"><h3>無限の塔・ソロ 解放！</h3><p>探索の「塔・ソロ」から、自分の魔法でどこまで登れるか腕試しに挑もう。</p></section>':id===7?'<section class="spell-workshop-callout"><h3>無限の塔・共闘 解放！</h3><p>探索の「塔・共闘」から、三人の魔法を組み合わせて上層を目指そう。</p></section>':id===3?'<section class="spell-workshop-callout"><h3>自分の才能を活かそう</h3><p>覚えた魔法を見比べて、得意な戦い方を見つけよう。後から習得した魔法が必ずしも強いとは限らないよ。</p>'+giftaleTalentPanel(learning,{hero:true})+'</section>':'';
+ if(id===2)return '<section class="spell-workshop-callout"><h3>無限の塔・ソロ 解放！</h3><p>探索の「塔・ソロ」から、自分の魔法でどこまで登れるか腕試しに挑もう。</p></section>';
+ if(id===7)return '<section class="spell-workshop-callout"><h3>無限の塔・共闘 解放！</h3><p>探索の「塔・共闘」から、三人の魔法を組み合わせて上層を目指そう。</p></section>';
+ if(id!==3&&id!==6)return '';
+ const member=roster()[id===3?0:1];
+ if(!member)return '';
+ const focus=(name,book)=>{
+  const panel=giftaleTalentPanel(book,{limit:1,heading:false,compact:true});
+  return panel?'<div class="result-talent"><b>'+esc(name)+'</b>'+panel+'</div>':'';
+ };
+ const talents=id===3?focus(giftalePlayerName(p.avatarName),learning)+focus(member.name,companionBuild(member.seed,p.level).learning):'';
+ return '<section class="spell-workshop-callout result-equipment"><h3>'+esc(member.name)+'の魔法装備が解放！</h3><p>魔法書で「おまかせ」と「手動」を切り替えられます。</p>'+talents+'</section>';
 }
 const giftaleCaveResistanceLines=[
  '敵の耐性は属性ごとに違います。',

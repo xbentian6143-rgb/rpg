@@ -17,7 +17,7 @@ function giftaleAwakeEntry(){
  const mine=giftaleSecondSpell(p);
  return '<div class="aw-memory">'+(mine?'<button class="aw-entry" onclick="giftaleAwakeRecall()">'+giftaleIcons.icon(mine.core)+'自分の覚醒を再生</button>':'')+
   (mine&&p.renewalFirstClear&&p.tutorialCompleteV2?'<button class="aw-entry aw-mage-entry" onclick="renewalShareFirstClear()">'+giftaleIcons.icon(p.learning.renewalPrimary)+giftaleIcons.icon(mine.core)+'魔法使いカードを共有</button>':'')+
-  '<a class="aw-entry read-link" href="./?story=1">物語を読む（戦闘なし）</a><div class="aw-compare-links"><a class="aw-entry" href="./awakening.html">'+giftaleIcons.icon('crystal')+'覚醒を見比べる</a><a class="aw-entry" href="./casting.html">'+giftaleIcons.icon('fire')+'発動を見比べる</a></div></div>';
+  '<a class="aw-entry read-link" href="./?story=1">ストーリー＋チュートリアル（戦闘なし）</a><div class="aw-compare-links"><a class="aw-entry" href="./awakening.html">'+giftaleIcons.icon('crystal')+'覚醒を見比べる</a><a class="aw-entry" href="./casting.html">'+giftaleIcons.icon('fire')+'発動を見比べる</a></div></div>';
 }
 function giftaleAwakeRecall(){
  if(!guideOpen&&giftaleSecondSpell(p))queueGuide('覚醒の記憶',{awakening:true,replay:true});
@@ -31,7 +31,9 @@ function giftaleAwakeDialog(d,body){
  if(!spell){resume();return}
  // Only the live event owns this bookmark. Recalling a memory cannot move it.
  const map=body.replay||body.recallAlly?null:(p.returnMap??={});
- const diversity=!ally&&!body.replay&&!body.recallAlly;
+ // During the golem encounter, return to the newly selected spell right away.
+ // The hero sees their strengths and the optional combinations after the workshop.
+ const showTalent=!!ally&&!body.replay&&!body.recallAlly&&typeof giftaleTalentDialogPage==='function';
  function checkpoint(step){
   if(!map||map.awakeStep===step)return;
   map.awakeStep=step;
@@ -105,16 +107,14 @@ function giftaleAwakeDialog(d,body){
    (mana?'<div class="aw-mana">'+giftaleIcons.icon('@mana')+'<div><b>補助魔法　マナチャージ</b><p class="aw-note">最大HPを'+mp.hpCost+'消費し、MPを'+Math.round(owner.mp*.15*mp.strength)+'回復</p></div></div>':'')+
    (growth?'<p class="aw-growth">'+growth+'</p>':'');
   gained.querySelector('.aw-kicker').textContent=body.replay?'習得時の魔法・現在の能力で試す':ally?allyName+'が覚えた魔法':'新しい魔法を覚えた';
-  const finishLabel=body.replay?'ホームへ戻る':body.boss?(body.reading?'新しい魔法で道を開く':'戦闘に戻る'):ally?(body.recallAlly?'第四章の記録へ':'そばへ駆け寄る'):'冒険へ';
-  const showTalent=typeof giftaleTalentDialogPage==='function'&&!body.replay&&!body.recallAlly;
-  const afterTalent=diversity?showDiversity:close;
-  actions(showTalent?'才能を確認する':diversity?'次へ':finishLabel,showTalent?()=>{clean?.();clean=null;checkpoint('talents');giftaleTalentDialogPage(d,owner.learning,ally?allyName:giftalePlayerName(p.avatarName),actor,afterTalent,diversity?'次へ':finishLabel)}:afterTalent,'もう一度',play);
+  const finishLabel=body.replay?'ホームへ戻る':body.boss?(body.reading?'新しい魔法で道を開く':'新しい魔法で戦う'):ally?(body.recallAlly?'第四章の記録へ':'そばへ駆け寄る'):'冒険へ';
+  actions(showTalent?'才能を確認する':finishLabel,showTalent?allyTalents:close,'もう一度',play);
   clean=giftaleAwakeSpellPanel(at('.aw-spell'),{...owner,avatarAppearance:actor},spell,learnName(spell,owner.learning));
   d.scrollTop=0;
  }
- function showDiversity(){
-  clean?.();clean=null;clock.close();checkpoint('diversity');
-  giftaleDiversityPage(d,close);
+ function allyTalents(){
+  clean?.();clean=null;clock.close();checkpoint('talents');
+  giftaleTalentDialogPage(d,owner.learning,allyName,actor,close,'そばへ駆け寄る');
  }
  function release(){
   if(!reduced){play();return}
@@ -134,9 +134,10 @@ function giftaleAwakeDialog(d,body){
   // Resume at a page boundary. Restart a playing movie, never the spell grant.
   if(map?.awakeStep==='play')return release();
   if(map?.awakeStep==='revealed'){clock.seek(5.99);reveal();return}
-  if(map?.awakeStep==='diversity'&&diversity)return showDiversity();
-  if(map?.awakeStep==='talents'&&typeof giftaleTalentDialogPage==='function')return giftaleTalentDialogPage(d,owner.learning,ally?allyName:giftalePlayerName(p.avatarName),actor,diversity?showDiversity:close,diversity?'次へ':ally?'そばへ駆け寄る':body.boss?'戦闘に戻る':'冒険へ');
-  if(map?.awakeStep==='result')return summary();
+  if(map?.awakeStep==='talents'&&showTalent)return allyTalents();
+  // Older checkpoints can be inside one of the former mid-battle guides.
+  // Restore the spell preview in that case, without granting another spell.
+  if(['result','talents','diversity'].includes(map?.awakeStep))return summary();
   if(body.replay){
    if(!reduced)play();
    else{clock.seek(5.99);say(2);actions('魔法を確かめる',summary)}

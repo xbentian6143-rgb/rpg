@@ -1,4 +1,4 @@
-function clearFloor(b,api){b.busy=false;b.fx=null;if(b.tutorial||b.floor===(D[b.id]?.[2]?.length||3)-1){api.end(true);return}b.phase='stairs';b.fields=[];b.log.unshift('階層クリア！次の階層へ進めます。');api.save()}
+function clearFloor(b,api){b.busy=false;b.fx=null;if(b.tutorial||b.floor===(D[b.id]?.[2]?.length||3)-1){api.end(true);return}b.phase='stairs';b.fields=[];b.log.unshift('階層クリア！次の階層へ進めます。');api.save();api.showGrowth?.(b)}
 function decayAllyEffects(b,unit){
  const expiring=unit.effects?.shield?.n===1;
  decayEnemyPhaseEffects(unit.effects);

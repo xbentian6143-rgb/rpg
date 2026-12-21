@@ -125,7 +125,8 @@ function journey(seed,light,old=false){
   for(const [id,m] of endgameStages){if(m.type==='tower'&&!m.prev)assert.equal(endgameAvailable(id),i>=(m.mode==='solo'?2:7))}
   const copy=R.before(i)+result.story+ui.chapter(result.chapter)+R.letters().map(l=>l.letter+l.note).join('');
   assert.doesNotMatch(copy,/地図|大鏡|印をつけた|峠を描いた|道を描い/);
-  if(i===3){assert.match(result.story,/子ども.*あなた/)}
+  if(i===2)assert.match(result.story,/二つの属性を使うところ、初めて見た！/);
+  if(i===3){assert.match(result.story,/子ども.*あなた/);assert.match(result.story,/どの魔法を持っていくか/)}
   if(i===4){assert.match(ui.chapter(2),/灯台.*魔物/);assert.match(R.before(i),/灯台.*魔物/);assert.match(result.story,/船が帰ってきた/)}
   if(i===5){assert.match(R.before(i),/黒鉄の古城/);assert.match(result.story,/おふたりの腕/)}
   if([3,4,5,7,14].includes(i)){
@@ -141,6 +142,7 @@ function journey(seed,light,old=false){
    if(old)Object.assign(p.companion,{secondAwakened:true,secondLevel:p.level});
   }
   if(i===6){
+   assert.match(result.story,/私が持っていく魔法も/);
    assert(!renewalMagicManagement());
    assert.equal(giftaleTeamCores().size,6);
    if(old){assert(!p.returnMap.pending);continue}
@@ -151,10 +153,18 @@ function journey(seed,light,old=false){
    reload();assert.deepEqual(p.returnMap.guess,pair);
    readDialog('folded').click('action');
   }
+  if(i===7)assert.match(result.story,/主役「じゃあ、右の壁だ/);
   if(i===8){
-   readDialog('invite').click('action');reload();
+   const invitation=readDialog('invite');assert.match(invitation.html,/主役「……行きたいところ/);
+   invitation.click('action');reload();
    readDialog('joined').click('action');assert(!renewalMagicManagement());reload();
-   readDialog('leader').click('action');assert.equal(roster().length,2);assert(renewalMagicManagement());
+   const leader=readDialog('leader');assert.match(leader.html,/道案内なら私に任せて/);
+   assert.match(leader.html,/魔法の改良/);
+   leader.click('action');assert.equal(roster().length,2);assert(renewalMagicManagement());
+  }
+  if(i===9){
+   assert.match(R.before(i),/長く閉ざされた門.*花瓶/);
+   assert.match(result.story,/おばあちゃんが見ていた景色/);
   }
   if(i===10){
    assert(p.companion.secondAwakened);
@@ -172,17 +182,27 @@ function journey(seed,light,old=false){
   }
   if(i===11){
    assert(p.companion.secondAwakened);
-   assert.match(result.story,/世界樹の結晶/);
-   reload();readDialog('crystalQuest').click('action');
+   assert.match(result.story,/世界樹の結晶/);assert.match(result.story,/人々は少しずつ都を離れていった/);
+   reload();const quest=readDialog('crystalQuest');
+   assert.match(quest.html,/港の灯台/);assert.match(quest.html,/主役「だったら、もう一度灯そう/);
+   quest.click('action');
   }
   if(i===12){
    assert(result.variation);
    assert.equal(result.variation.core,companionBuild(p.companion.seed,p.level).learning.renewalSecondary);
   }
+  if(i===13){
+   assert.match(R.before(6),/ノア「合図で魔力を込めて。いち、にの、さん！/);
+   assert.match(result.story,/主役「いくよ。いち、にの、さん！/);
+  }
   if(i===14){
+   assert.match(R.before(i),/お前たちに託してよいか/);
    reload();const honors=p.returnMap.honors;
    assert.equal(honors.length,3);assert.equal(new Set(honors.map(h=>h.title)).size,3);
-   readDialog('summit').click('action');reload();const lights=readDialog('relight');assert.match(lights.html,/窓に灯りがともり/);lights.click('action');reload();readDialog('gate').click('action');reload();
+   readDialog('summit').click('action');reload();const lights=readDialog('relight');assert.match(lights.html,/窓に灯りがともり/);assert.match(lights.html,/ノアは絵葉書/);
+   lights.click('action');reload();
+   const cart=readDialog('caravan');assert.match(cart.html,/一台の荷車.*もう一台/);assert.match(cart.html,/リゼ「……ねえ、見て/);
+   cart.click('action');reload();readDialog('gate').click('action');reload();
    const d=readDialog('honors');assert(honors.every(h=>d.html.includes(h.title)));
    d.click('action');d.click('action');reload();
    let inbox=readDialog('inbox');assert(inbox.html.includes(R.letters()[0].title));

@@ -1,7 +1,8 @@
 // Hand-composed views along the road, in the opening scene's pixel scale.
 // Keep the middle of the trail free for the actors and their shadows.
 function giftaleRoadLandscape(canvas, chapter) {
-  const restored=chapter===7, W=320,H=116, ch=restored?4:Math.min(6,Math.max(1,chapter|0)),key=restored?7:ch;
+  const caravan=chapter===8,restored=chapter===7||caravan,W=320,H=116;
+  const ch=restored?4:Math.min(6,Math.max(1,chapter|0)),key=restored?chapter:ch;
   canvas.width=W;canvas.height=H;
   const ctx=canvas.getContext('2d');
   if(!ctx)return;
@@ -396,7 +397,139 @@ function giftaleRoadLandscape(canvas, chapter) {
       dot(x,y,0x051328,middle*.70+max(0,v-.66)*.94+max(0,y-98)*.014);
     }
   }
+  if(snow){
+    // The vase is still here on their return. It stands clear of all three travelers.
+    box(259,102,16,2,ink,.78);
+    box(262,95,10,7,ink);box(263,93,8,10,ink);box(263,95,8,6,0x405786);
+    box(264,94,5,8,rim);box(264,92,6,3,stone);box(263,92,8,1,0xe3e9ee);
+    for(const [dx,y] of [[-4,87],[3,85],[0,83],[1,88]]){
+      for(let j=y;j<92;j++)dot(267+round(dx*(92-j)/(92-y)),j,0x78b487);
+      const x=267+dx;
+      orb(x,y,2,ink);box(x-1,y-1,3,3,dx?0xf09289:0xfff1d4);
+      box(x-1,y-1,2,1,0xfff7df);dot(x,y,0xffc55c);
+    }
+    if(restored){
+      glow(267,95,16,0xffb457,.38);
+      for(const x of [57,97,152,196,227]){
+        glow(x,86,22,0xffb35d,.25);
+        glow(x,106,12,0xff9d46,.28);
+      }
+    }
+  }
+  if(caravan){
+    // Two handcarts follow one another up the last incline to the city.
+    function cart(x,y,cloak,pack){
+      box(x-17,y-1,50,3,0x081122,.84);
+      // Drawbar, tied bundles and the boards at the side.
+      box(x-17,y-11,50,4,ink);box(x-15,y-10,46,2,0xc38653);
+      for(const [dx,h,w,c] of [[-14,10,9,0x9a5936],[-2,8,13,pack],[-8,15,10,0xb8946a]]){
+        const top=y-h-11;
+        box(x+dx-1,top-1,w+2,9,ink);box(x+dx,top,w,7,c);
+        box(x+dx,top,w,1,mix(c,0xffecb1,.7));box(x+dx+3,top,2,7,ink,.68);
+      }
+      box(x-18,y-16,35,7,ink);
+      for(let i=0;i<3;i++)box(x-17,y-15+i*2,33,1,i?0xa25939:0xd3995b);
+      for(const dx of [-15,-9,7,13])box(x+dx,y-17,2,9,0x744335);
+      for(const dx of [-10,10]){
+        orb(x+dx,y-5,5,ink);orb(x+dx,y-5,4,0xac7547);orb(x+dx,y-5,3,ink);
+        box(x+dx-3,y-5,7,1,0x996341);box(x+dx,y-8,1,7,0x996341);
+        dot(x+dx,y-5,0xffe2a9);
+      }
+      // A traveler leaning forward, one foot on the next stone.
+      box(x+23,y-7,3,7,ink);box(x+28,y-7,3,6,ink);box(x+29,y-2,5,2,ink);
+      box(x+22,y-16,10,11,ink);box(x+23,y-15,8,9,cloak);box(x+24,y-15,2,8,rim,.43);
+      box(x+21,y-11,4,3,0xffc58d);
+      box(x+26,y-23,8,8,ink);box(x+28,y-21,6,5,0xffcb96);dot(x+32,y-20,ink);
+      box(x+25,y-24,9,4,cloak);box(x+23,y-21,13,2,ink);box(x+26,y-24,6,1,0xffdda0);
+      lamp(x+16,y-16,3,2);
+    }
+    cart(108,110,0x556e9c,0x598688);cart(194,105,0xa34d47,0x7666a4);
+  }
   frames[key]=image;
   ctx.putImageData(image,0,0);
 }
 
+
+// Reveal only the pixels that change between the two versions of the city.
+// Keep the cached landscapes independent of this party and its element colors.
+function giftaleCityWaking(canvas,party){
+  giftaleRoadLandscape(canvas,4);
+  giftaleRoadLandscape(canvas,7);
+  const ctx=canvas.getContext('2d');
+  if(!ctx)return;
+  const dark=giftaleRoadLandscape.frames[4],lit=giftaleRoadLandscape.frames[7];
+  const W=canvas.width,H=canvas.height,frame=ctx.createImageData(W,H);
+  const pixels=frame.data,lights=[];
+  for(let i=0;i<pixels.length;i+=4){
+    if(dark.data[i]===lit.data[i]&&dark.data[i+1]===lit.data[i+1]&&dark.data[i+2]===lit.data[i+2])continue;
+    const x=i/4%W,y=Math.floor(i/4/W);
+    lights.push([i,Math.hypot(x-240,(y-56)*1.55)]);
+  }
+  function glow(x,y,color,r,a){
+    x=Math.round(x);y=Math.round(y);
+    for(let dy=-r;dy<=r;dy++)for(let dx=-r;dx<=r;dx++){
+      const d2=dx*dx+dy*dy;
+      if(d2>=r*r||x+dx<0||x+dx>=W||y+dy<0||y+dy>=H)continue;
+      const t=a*(1-d2/(r*r))**3,i=((y+dy)*W+x+dx)*4;
+      for(let k=0;k<3;k++)pixels[i+k]+=(color[k]-pixels[i+k])*t;
+    }
+  }
+  const gold=[255,193,87],white=[255,251,218],threads=[];
+  party.forEach((pair,index)=>pair.slice(0,2).forEach((hex,j)=>{
+    const color=[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16));
+    const start=160+(index-(party.length-1)/2)*55;
+    threads.push({start,color,index,sign:j?1:-1});
+  }));
+  const clamp=t=>Math.max(0,Math.min(1,t));
+  function point({start,index,sign},t,ms){
+    const arc=Math.sin(Math.PI*t);
+    return [start+(240-start)*t+sign*(1-t)*8,
+      57-t-(42-index*11)*arc+sign*(4+1.5*Math.sin(14*t-ms*.004))*arc];
+  }
+  function paint(ms,still=false){
+    const reach=clamp((ms-1240)/1770)*300,front=clamp(ms/1380),tail=clamp((ms-1400)/740);
+    pixels.set(dark.data);
+    for(const [i,d] of lights){
+      const t=still?1:clamp((reach-d)/24);
+      for(let k=i;k<i+3;k++)pixels[k]+=(lit.data[k]-pixels[k])*t;
+    }
+    // Paired ribbons lift from the characters into the circular palace window.
+    if(tail<1)for(const thread of threads){
+      const {color}=thread;
+      for(let step=Math.ceil(150*tail);step<=150*front;step++){
+        const t=step/150,[x,y]=point(thread,t,ms);
+        const alpha=(still ? .63 : 1)*clamp((t-tail)*10+.35);
+        if(step%4===0)glow(x,y,color,6,.33*alpha);
+        glow(x,y,color,2,.96*alpha);
+        if(step%24===0)glow(x,y,white,1,alpha);
+      }
+      if(!still&&front<1){
+        const [x,y]=point(thread,front,ms);
+        glow(x,y,color,9,.8);glow(x,y,white,3,1);
+      }
+    }
+    const bloom=clamp((ms-1110)/360)*clamp((2380-ms)/800);
+    if(bloom>0){
+      glow(240,56,gold,34,bloom*.8);glow(240,56,white,11,bloom);
+      for(let j=0;j<18;j++){
+        const d=(ms-1110)*.045*(j%3+2)/4;
+        glow(240+d*Math.cos(3.49*j),56+d*Math.sin(3.49*j),white,2,bloom);
+      }
+    }
+    ctx.putImageData(frame,0,0);
+  }
+  if(typeof requestAnimationFrame!=='function'||globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches){
+    paint(1380,true);return;
+  }
+  ctx.putImageData(dark,0,0);
+  let start,last=-100;
+  function next(time){
+    if(!canvas.isConnected)return;
+    start??=time;
+    const ms=time-start;
+    if(ms>=3060){ctx.putImageData(lit,0,0);return}
+    if(ms-last>=1000/30){paint(ms);last=ms}
+    requestAnimationFrame(next);
+  }
+  requestAnimationFrame(next);
+}

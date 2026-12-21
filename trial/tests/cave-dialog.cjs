@@ -75,14 +75,23 @@ for(const scene of [{boss:true},{boss:true,reading:true},{ally:{learning},allyNa
  reveal.next.onclick();
  assert.deepEqual(reveal.writes,['result']);
  const result=open(scene,reveal.step());
- assert.equal(result.next.textContent,'才能を確認する');
+ assert.equal(result.next.textContent,scene.ally?'才能を確認する':scene.reading?'新しい魔法で道を開く':'新しい魔法で戦う');
  assert.equal(result.nodes['.aw-gained'].hidden,false);
  assert.deepEqual(result.writes,[]);
  result.next.onclick();
- assert(result.extra.talents);assert.equal(result.step(),'talents');
- const talents=open(scene,'talents');assert(talents.extra.talents);talents.extra.finish();
- if(!scene.ally){assert(talents.extra.diversity);assert.equal(talents.step(),'diversity');const info=open(scene,'diversity');assert(info.extra.diversity);info.extra.finish();assert.equal(info.step(),undefined)}
- else assert.equal(talents.step(),undefined);
+ if(scene.ally){
+  assert(result.extra.talents);assert.equal(result.step(),'talents');
+  const talents=open(scene,'talents');assert(talents.extra.talents);talents.extra.finish();
+  assert.equal(talents.step(),undefined);
+ }else{
+  assert.equal(result.step(),undefined);assert(!result.extra.talents&&!result.extra.diversity);
+  for(const old of ['talents','diversity']){
+   const legacy=open(scene,old);
+   assert.equal(legacy.step(),'result');
+   assert.equal(legacy.next.textContent,result.next.textContent);
+   legacy.next.onclick();assert.equal(legacy.step(),undefined);
+  }
+ }
  const skip=open(scene,'play',true);
  assert.equal(skip.next.textContent,'魔法を確かめる');
  assert.deepEqual(skip.writes,['revealed']);
@@ -96,4 +105,4 @@ for(const body of [{replay:true},{ally:{learning},recallAlly:true}]){
  assert.equal(replay.step(),'heartbeat');
  assert.deepEqual(replay.writes,[]);
 }
-console.log('PASS: cave, reader and ally pages resume independently. No Esc skip or replay writes.');
+console.log('PASS: hero returns directly to the golem, reader and ally scenes resume independently, including former guide checkpoints.');

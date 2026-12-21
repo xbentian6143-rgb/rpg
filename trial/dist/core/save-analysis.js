@@ -1,5 +1,5 @@
 // Independent, read-only report. Never load game.js or account.js.
-const analysisSlots={map:{key:'giftale-map-save-v1',label:'門の向こうへ',url:'./?save=map'},talents:{key:'giftale-talents-save-v1',label:'方式別の才能',url:'./?save=talents'},arts:{key:'giftale-arts-save-v1',label:'補助魔法の方式選択',url:'./?save=arts'},normal:{key:'giftale-journey-save-v7',label:'新序章',url:'./'},previous:{key:'giftale-renewal-save-v1',label:'以前の冒険',url:'./?save=previous'}};
+const analysisSlots={journey:{key:'giftale-story-trial-v1',label:'新しい旅',url:'./?save=journey'},map:{key:'giftale-map-save-v1',label:'門の向こうへ',url:'./?save=map'},talents:{key:'giftale-talents-save-v1',label:'方式別の才能',url:'./?save=talents'},arts:{key:'giftale-arts-save-v1',label:'補助魔法の方式選択',url:'./?save=arts'},normal:{key:'giftale-journey-save-v7',label:'新序章',url:'./'},previous:{key:'giftale-renewal-save-v1',label:'以前の冒険',url:'./?save=previous'}};
 const analysisDefs=new Map([...learningAttributes,...learningArts].map(a=>[a.id,a]));
 const analysisName=id=>analysisDefs.get(id)?.name||id;
 const analysisNum=n=>Number.isFinite(n)?n:0;
@@ -25,7 +25,7 @@ function analysisCompanion(owner,hero){
   }
  }
  learningEnableBalance(n.learning);
- const manual=(hero.records?.['union-sanctuary']||hero.records?.['world-tree'])&&!['invite','joined','leader'].includes(hero.returnMap?.pending)&&Array.isArray(owner.manualDeck)?[...new Set(owner.manualDeck)].filter(id=>n.learning.spells.some(s=>s.id===id)).slice(0,6):[];
+ const manual=giftaleManualDeck(owner,n.learning,hero);
  n.learningDeck=manual.length?manual:giftaleCompanionAuto(owner,n);
  return n;
 }

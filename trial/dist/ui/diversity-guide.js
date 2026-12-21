@@ -15,9 +15,9 @@ function giftaleDiversityMarkup(){
  '<section class="gt-diversity-stage gt-diversity-last"><div class="gt-diversity-value gt-diversity-third">数百万<span>通り以上</span></div><p>使用可能な補助魔法や才能まで<br>含めた組み合わせ</p><small>（理論上）</small></section>'+
  '<p class="gt-diversity-detail">さらに、同じ名前の魔法でも、<br>威力・射程・範囲・消費MPは<br>一人ひとり異なります。</p><p class="gt-diversity-message">あなただけの戦い方を見つけよう。</p>';
 }
-function giftaleDiversityPage(d,finish){
+function giftaleDiversityPage(d,finish,label='冒険を続ける'){
  d.className='guide-dialog gt-diversity-dialog';d.setAttribute('aria-label','あなただけの才能');
- d.innerHTML=giftaleDiversityMarkup()+'<button class="primary gt-diversity-continue">冒険を続ける</button>';
+ d.innerHTML=giftaleDiversityMarkup()+'<button class="primary gt-diversity-continue"></button>';
  const button=d.querySelector('.gt-diversity-continue');
- button.onclick=finish;d.scrollTop=0;button.focus({preventScroll:true});
+ button.textContent=label;button.onclick=finish;d.scrollTop=0;button.focus({preventScroll:true});
 }

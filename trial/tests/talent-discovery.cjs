@@ -1,20 +1,96 @@
-const {readFileSync}=require('fs'),vm=require('vm'),assert=require('node:assert/strict');
-const ctx=vm.createContext({learningAttributes:[{id:'water',name:'水'},{id:'crystal',name:'結晶',effect:'shield'}],learningArts:[{id:'@heal',name:'ヒール'},{id:'@guard',name:'防御強化'},{id:'@cure',name:'回復'}],giftaleIcons:{icon:()=>''},esc:String});
-vm.runInContext(readFileSync('dist/ui/talent-discovery.js','utf8'),ctx);
-ctx.state={active:['water','crystal'],spells:[{core:'water'},{core:'@heal'},{core:'@guard',artVariants:{basic:{},aura:{}}}],talents:{water:[100,72,82,2],crystal:[100,22,35,59],'@heal':[49,99,99,86],'@guard':[null,93,66,98],'@cure':[100,100,100,100]},formTalents:{water:{melee:{power:12,effect:null},ranged:{power:16,effect:null},aura:{power:62,effect:null},emission:{power:32,effect:null},area:{power:100,effect:null}},crystal:{melee:{power:44,effect:92},area:{power:42,effect:100}}},artTalents:{'@guard':{metric:'strength',order:['basic','aura','emission'],forms:{basic:{strength:22},aura:{strength:77},emission:{strength:94}}}}};
-const get=(expression)=>JSON.parse(vm.runInContext('JSON.stringify('+expression+')',ctx));
-const original=JSON.stringify(ctx.state);const panel=vm.runInContext('giftaleTalentPanel(state)',ctx);
-assert.match(panel,/水属性の範囲攻撃が得意/);assert.match(panel,/防御強化を効率よく使うのが得意/);assert.doesNotMatch(panel,/極めて高い|効果強度|結晶|回復<\/h4>|放出型の防御強化/);
-assert.equal(vm.runInContext('giftaleTalentPanel(state,{hero:true})',ctx),'');
-assert.equal(JSON.stringify(ctx.state),original);
-ctx.state.spells.push({core:'crystal'});
-ctx.state.spells.find(s=>s.core==='@guard').artVariants.emission={};
-ctx.state.spells.push({core:'@cure'});
-ctx.state.talents['@cure']=[74,98,82,90];
-const hero=vm.runInContext('giftaleTalentPanel(state,{hero:true})',ctx);
-const cards=get('giftaleTalentHighlights(state,{hero:true})');
-assert.deepEqual(cards.map(c=>c.id),['water','crystal','@guard']);
-assert.equal(cards.length,3);assert.match(hero,/結晶属性の障壁で守るのが得意/);assert.match(hero,/放出型の防御強化/);assert.doesNotMatch(hero,/ヒール|味方を回復する|極めて高い/);
-assert.deepEqual(get('giftaleTalentHighlights(state,{only:"@cure"})').map(c=>c.id),['@cure']);
-assert.equal(vm.runInContext('giftaleTalentTier(69)',ctx),null);assert.equal(vm.runInContext('giftaleTalentTier(70)',ctx),'高い');assert.equal(vm.runInContext('giftaleTalentTier(90)',ctx),'極めて高い');
-console.log('Talent discovery: three concise highlights, strongest first, read-only, hidden attributes/arts and locked forms OK');
+// node tests/talent-discovery.cjs — real acquisition rules plus targeted fixtures.
+const {readFileSync}=require('fs'),assert=require('node:assert/strict');
+const files=['data/learning-catalog','core/learning','core/learning-performance','core/learning-tuning','core/renewal','core/learning-battle','ui/talent-discovery'];
+const p={level:20},ally={seed:12};
+const {giftaleCharacterTalents,giftaleTalentTier:tier,giftaleTalentOverview:overview,giftaleTalentHighlights:highlights,
+ giftaleTalentMatch:match,giftaleTalentPanel:panel,learningInitCharacter,learningAdvance,learningTuneSave}=
+ Function('giftaleIcons','learnName','esc','p','roster','companionBuild',files.map(f=>readFileSync('dist/'+f+'.js','utf8')).join('\n')+
+ '\nreturn {giftaleCharacterTalents,giftaleTalentTier,giftaleTalentOverview,giftaleTalentHighlights,giftaleTalentMatch,giftaleTalentPanel,learningInitCharacter,learningAdvance,learningTuneSave}')(
+  {icon:id=>'('+id+')'},s=>s.name||s.id,String,p,()=>[ally],()=>ally);
+assert.equal(tier(69),null);assert.equal(tier(70),'高い');assert.equal(tier(90),'極めて高い');
+
+const ranged={id:'r',core:'water',form:'basic',reach:'ranged',name:'ハイドロブラスト'};
+const near={id:'n',core:'water',form:'basic',reach:'melee',name:'アクアランス'};
+const area={id:'a',core:'water',form:'area',shape:'cross',name:'タイダルウェーブ'};
+const crystal={id:'c',core:'crystal',form:'area',shape:'cross',name:'クリスタルストーム'};
+const guard={id:'g',core:'@guard',form:'basic',artForm:'basic',artVariants:{basic:{form:'basic'},aura:{form:'aura'}}};
+const state={active:['water','crystal'],spells:[ranged,near,guard],
+ talents:{water:[100,72,82,2],crystal:[100,22,35,59],'@guard':[null,93,66,98],'@cure':[100,100,100,100]},
+ formTalents:{water:{melee:{power:12},ranged:{power:16},aura:{power:62},emission:{power:32},area:{power:100}},
+  crystal:{melee:{power:44,effect:92},area:{power:42,effect:100}}},
+ artTalents:{'@guard':{metric:'strength',order:['basic','aura','emission'],forms:{basic:{strength:22},aura:{strength:97},emission:{strength:94}}}}};
+const original=JSON.stringify(state);
+assert.equal(panel(state,{hero:true}),'');
+assert.doesNotMatch(panel(state),/結晶|味方HP回復|極めて高い|効果強度/);
+assert.deepEqual(highlights(state).map(x=>x.spellIds),[['g'],['r']]);
+assert.equal(match(state,ranged),'水属性の射程延長');assert.equal(match(state,near),'');
+assert.equal(match(state,area),'');
+assert.equal(match(state,guard),'防御強化の消費効率');
+assert.equal(overview(state).future[0].title,'水属性の範囲攻撃が得意');
+assert.doesNotMatch(panel(state,{compact:true}),/範囲攻撃|これから/);
+assert.equal(JSON.stringify(state),original);
+// Earning the actual spell, not unlocking an element, moves its talent to the playable list.
+state.spells.push(crystal,area);
+assert.match(match(state,crystal),/範囲魔法による障壁/);
+assert.equal(match(state,area),'水属性の範囲攻撃');assert.equal(match(state,ranged),'');
+assert.equal(highlights(state).length,3);
+assert.equal(overview(state).future[0].id,'@guard');
+assert.doesNotMatch(panel(state,{compact:true}),/防御強化|これから|onclick/);
+state.tuning={g:{artForm:'aura'}};
+assert.equal(match(state,guard),'周囲型の防御強化');
+assert.equal(overview(state).future.length,0);
+// Old selected variant and each independently learned fixed ID must be distinct.
+delete state.tuning;delete guard.artVariants;guard.fixedArtForm=true;state.fixedArtForms=true;
+const wave={id:'e',core:'@guard',artForm:'emission',form:'emission',fixedArtForm:true};
+state.spells.push(wave);
+assert.equal(match(state,wave),'放出型の防御強化');assert.equal(match(state,guard),'');
+assert.equal(overview(state).future[0].reason,'周囲型の防御強化');
+state.spells.push({...area,id:'a2',name:'別の水魔法'}, {...area,id:'a3',name:'水の嵐'});
+const hero=panel(state,{hero:true,ownerIndex:-1,deck:['a3']});
+assert.match(hero,/giftaleOpenSpellDetail\(-1,this.dataset.spell\)/);
+assert.match(hero,/水の嵐<\/span><small>装備中/);assert.match(hero,/ほか1つの魔法/);
+assert(hero.indexOf('水の嵐')<hero.indexOf('タイダルウェーブ'));
+assert.match(panel(state,{ownerIndex:1}),/giftaleOpenSpellDetail\(1,this.dataset.spell\)/);
+Object.assign(p,{learning:state,learningDeck:['a3']});
+Object.assign(ally,{learning:state,learningDeck:['e']});
+assert.equal(giftaleCharacterTalents(null),hero);
+assert.match(giftaleCharacterTalents(ally),/giftaleOpenSpellDetail\(0,this.dataset.spell\)/);
+assert.equal(giftaleCharacterTalents({}), ''); // don't fall back to the hero
+assert.equal((panel(state,{compact:true}).match(/class="talent-spell"/g)||[]).length,2);
+// A strong consumption roll on a basic skill remains valid. Range and area
+// cannot help a self-only heal, or reach beyond a fixed melee or aura spell.
+const self={id:'heal',core:'@heal',target:'self',form:'basic'};
+const anchor={id:'aura',core:'water',form:'aura'};
+const basic={...state,spells:[self,near,anchor],talents:{'@heal':[50,100,100,50],water:[80,2,100,15]}};
+assert.deepEqual(highlights(basic),[]);
+assert.match(panel(basic,{compact:true}),/魔法は未習得/);
+assert.doesNotMatch(panel(basic,{compact:true}),/class="talent-spell"|装備中|onclick/);
+basic.talents['@heal'][3]=95;assert.equal(match(basic,self),'ヒールの消費効率');
+assert.doesNotMatch(panel(basic),/結晶/);
+basic.active=[];assert.doesNotMatch(panel(basic),/水属性/);
+// Real generated characters, including both legacy switchable and fixed arts.
+let count=0;
+for(let seed=0;seed<60;seed++){
+ const hero={level:1},s=learningInitCharacter(hero,seed,4,seed%2===0);
+ assert.equal(panel(s,{hero:true}),'');
+ for(const level of [2,8,20]){
+  learningAdvance(s,level);
+  const old=s.spells.find(x=>x.artVariants);
+  if(old)learningTuneSave(s,old.id,{artForm:Object.keys(old.artVariants).at(-1)});
+  const before=JSON.stringify(s);
+  const {learned,future}=overview(s,{hero:true});
+  assert(learned.length<=3&&future.length<=1);
+  for(const row of learned){
+   assert(row.spellIds.length>0);
+   for(const id of row.spellIds){
+    const spell=s.spells.find(x=>x.id===id);
+    assert.equal(spell.core,row.id);
+    assert.equal(match(s,spell),row.reason);
+    count++;
+   }
+  }
+  if(future.length)assert.deepEqual(future[0].spellIds,[]);
+  assert.equal(JSON.stringify(s),before);
+ }
+}
+console.log('Talent discovery: verified',count,'spell matches, selected variants, future strengths, compact view and read-only profiles');

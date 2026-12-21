@@ -37,10 +37,37 @@ function giftaleCompanionProgress(member,state,level){
  }else delete state.renewalSecondary;
 }
 
+// Deck access and tuning unlock separately. Use the account passed in when
+// reconstructing a read-only report; never consult the active save there.
+function giftaleCanEquip(member,hero=p){
+ if(!member)return false;
+ const first=hero.companion===member;
+ if(!first&&!hero.extraCompanions?.includes(member))return false;
+ const cleared=hero.records||{};
+ return !!(cleared['world-tree']||cleared['union-sanctuary']||cleared['twin-fort']||
+  (first&&cleared['deep-sea-temple']));
+}
+function giftaleManualDeck(member,state,hero=p){
+ if(!giftaleCanEquip(member,hero)||member.magicAuto||!Array.isArray(member.manualDeck))return [];
+ const known=new Set(state.spells.map(s=>s.id));
+ return [...new Set(member.manualDeck)].filter(id=>known.has(id)).slice(0,6);
+}
+// Prefer a talent only for near ties in the same role. Its effect on damage,
+// cost and range is already included in the performance score.
+function giftaleAutoPick(options,score,affinities){
+ options.sort((a,b)=>score(b)-score(a)||a.s.id.localeCompare(b.s.id));
+ const best=options[0];
+ if(!best||!affinities.size||affinities.has(best.s.id))return best;
+ const top=score(best),floor=top-Math.abs(top)*.05;
+ return options.find(x=>x.role===best.role&&score(x)>=floor&&affinities.has(x.s.id))||best;
+}
+
 // Automatic equipment considers current performance, never rarity or acquisition
 // level alone. Reserve complementary roles rather than choosing six similar spells.
 function giftaleCompanionAuto(member,n){
  const state=n.learning,deck=[],chosen=[];
+ const affinities=new Set(typeof giftaleTalentHighlights==='function'?
+  giftaleTalentHighlights(state).flatMap(row=>row.spellIds||[]):[]);
  const pool=state.spells.flatMap(s=>{
   const a=learnDef(s);if(!a||a.retired||a.effect==='space')return [];
   const v=learningEffectiveSpell(state,s.id),c=learningPerformance(state,v,n);
@@ -55,11 +82,12 @@ function giftaleCompanionAuto(member,n){
   const supportScore=(c.strength||1)*Math.sqrt(Math.min(5,c.tiles))*
    Math.max(1,Math.sqrt(c.duration||1))*8/(1+cost/Math.max(12,n.mp*.15))+
    c.range*.5+(c.effect==='clean'||c.effect==='root'||c.effect==='seal'?2:0);
-  return [{s:v,c,broad,score:c.attack?attackScore:supportScore}];
+  const role=c.attack?(broad?'multi':c.range>=2?'distance':'close'):v.core;
+  return [{s:v,c,broad,role,score:c.attack?attackScore:supportScore}];
  });
  const add=(test,score=x=>x.score)=>{
   if(chosen.length>=6)return;
-  const pick=pool.filter(x=>!deck.includes(x.s.id)&&test(x)).sort((a,b)=>score(b)-score(a)||a.s.id.localeCompare(b.s.id))[0];
+  const pick=giftaleAutoPick(pool.filter(x=>!deck.includes(x.s.id)&&test(x)),score,affinities);
   if(pick){chosen.push(pick);deck.push(pick.s.id)}
  };
  // At least one viable attack from each awake element, with strong basic
@@ -112,10 +140,12 @@ function giftaleAllyEquipEvent(event){
  const {member}=event;
  // An explicitly filled deck belongs to its player. Do not displace a chosen
  // spell. A free slot can safely take the newly discovered spell.
- if(Array.isArray(member.manualDeck)&&member.manualDeck.length<6&&!member.manualDeck.includes(event.spell.id)){
-  member.manualDeck.push(event.spell.id);
+ const manual=giftaleManualDeck(member,event.build.learning);
+ if(manual.length&&manual.length<6&&!manual.includes(event.spell.id)){
+  member.manualDeck=[...manual,event.spell.id];
   event.build.learningDeck=[...member.manualDeck];
  }
+ if(typeof giftaleMarkNewSpells==='function')giftaleMarkNewSpells(member,[event.spell]);
  return event;
 }
 

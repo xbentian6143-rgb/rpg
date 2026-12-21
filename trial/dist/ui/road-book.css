@@ -98,3 +98,11 @@ dialog .map-result p{font-size:1rem;text-align:left;color:#fff3d9;line-height:1.
 .map-dialog .map-talk p+p{margin-top:.18em}
 .map-dialog .map-talk>div+div{margin-top:12px;padding-top:12px}
 .map-result p:last-child:not(:first-child){margin-bottom:0}
+
+/* Keep the party just below their trails of magic. The controls stay available. */
+.map-dialog .map-land:has([data-land="7"]) .map-party{height:42%;gap:3.8%}
+.map-dialog .map-postcard{margin-top:.9em}
+@media(prefers-reduced-motion:no-preference){
+ .map-dialog .map-postcard{animation:map-postcard-arrives .7s 2.45s backwards}
+ @keyframes map-postcard-arrives{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+}

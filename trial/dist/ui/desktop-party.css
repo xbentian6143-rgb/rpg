@@ -194,8 +194,8 @@
     gap: 12px 24px;
     padding: clamp(16px,1.85vw,24px);
   }
+  body[data-screen=dex] .joined-overview { grid-area: profile; min-width: 0; }
   body[data-screen=dex] .joined-profile {
-    grid-area: profile;
     grid-template-columns: minmax(0,36%) minmax(0,1fr);
     align-self: center;
     gap: 12px;
@@ -241,4 +241,30 @@
   body[data-screen=dex] .renewal-candidate .portrait { width: 86px; }
   body[data-screen=dex] .renewal-candidate p { line-height: 1.55; font-size: 14px; }
   body[data-screen=dex] #app .recruit-section > .panel { gap: 12px; padding-block: 12px; }
+}
+
+/* Keep the companion deck controls together at phone and desktop widths. */
+#app .companion-modes {
+ display:grid;
+ grid-template-columns:repeat(2,minmax(0,1fr));
+ gap:6px;
+}
+#app .companion-modes button {
+ min-height:44px;
+ margin:0;
+ padding:7px;
+ line-height:1.4;
+ font-size:1rem;
+}
+#app .companion-modes button[aria-pressed="true"] {
+ border-color:var(--accent);
+ color:var(--accent);
+ background:color-mix(in srgb,var(--accent) 12%,var(--surface));
+ font-weight:700;
+}
+#app .companion-mode-note {
+ margin:8px 0 14px;
+ font-size:.9rem;
+ line-height:1.55;
+ color:var(--muted);
 }

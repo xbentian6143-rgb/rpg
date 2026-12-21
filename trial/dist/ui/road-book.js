@@ -1,11 +1,12 @@
 // A single scene area for the route, the guild and the trip home.
 const giftaleRoadBook=(()=>{
  const R=giftaleRoadStory;
+ // Keep each light over the owner of that magic, even when the party is incomplete.
+ const stageOrder=people=>people.length===3?[people[1],people[0],people[2]]:people;
  const prose=s=>s.split('\n').map(x=>'<p>'+esc(x)+'</p>').join('');
  const label=(i)=>Math.floor(i/3)+1+'-'+(1+i%3)+'　'+D[i][0];
  const partyPic=(ch,count=3,focus=-1)=>{
-  const people=R.party().slice(0,count);
-  if(people.length===3)[people[0],people[1]]=[people[1],people[0]];
+  const people=stageOrder(R.party().slice(0,count));
   return '<div class="map-land" aria-hidden="true"><canvas width="320" height="116" data-land="'+ch+'"></canvas><div class="map-party">'+
    people.map((c,j)=>'<span class="'+(focus>=0&&focus!==(people.length===3?[1,0,2][j]:j)?'map-far':'')+'">'+avatarSVG(c.appearance,true)+'</span>').join('')+'</div></div>';
  };
@@ -15,7 +16,13 @@ const giftaleRoadBook=(()=>{
  }
  function paint(el){
   for(const canvas of el.querySelectorAll('canvas[data-guild]'))giftaleGuildHall(canvas);
-  for(const canvas of el.querySelectorAll('canvas[data-land]'))giftaleRoadLandscape(canvas,+canvas.dataset.land);
+  for(const canvas of el.querySelectorAll('canvas[data-land]')){
+   const place=+canvas.dataset.land;
+   if(place===7){
+    const party=stageOrder(p.returnMap?.honors||giftaleRoadHonors());
+    giftaleCityWaking(canvas,party.map(c=>c.cores.map(k=>giftaleIcons.color(k))));
+   }else giftaleRoadLandscape(canvas,place);
+  }
  }
  function stage(stageId){
   return '<div class="map-station"><small>第'+chapterNumbers[Math.floor(stageId/3)]+'章　'+chapterTitles[Math.floor(stageId/3)]+'</small><h3>'+esc(label(stageId))+'</h3>'+prose(R.before(stageId))+'</div>';
@@ -53,10 +60,10 @@ const giftaleRoadBook=(()=>{
   const history=[];
   for(let id=i;id<i+3;id++){
    if(!R.passed(id))continue;
-   history.push('<section class="map-recollection"><h3>'+esc(label(id))+'</h3>'+((ch===2||ch===3)?prose(R.before(id)):'')+prose(R.after(id))+'</section>');
+   history.push('<section class="map-recollection"><h3>'+esc(label(id))+'</h3>'+(ch>1?prose(R.before(id)):'')+prose(R.after(id))+'</section>');
   }
   if(ch===3&&R.passed(8))history.push('<div class="map-recollection">'+prose('案内の契約を終えた'+R.who(2)+'が、旅の仲間になった。次の行き先は、絵葉書の街、白銀の都だ。')+'</div>');
-  if(ch===5&&R.passed(14))history.push('<div class="map-recollection">'+prose('世界樹の結晶を魔法灯に納め、白銀の都に灯りを取り戻した。')+'</div>');
+  if(ch===5&&R.passed(14))history.push('<div class="map-recollection">'+prose('三人は世界樹の結晶を魔法灯に納め、魔力を重ねた。白銀の都に、再び灯りがともった。')+'</div>');
   const act=entry?'<button class="map-main" onclick="giftaleRoadBook.guild()">'+(ch===3?'依頼を確認する':'ギルドに立ち寄る')+'</button>':'';
   return '<article class="map-chapter chapter-story"><small>第'+chapterNumbers[ch-1]+'章</small><h2>'+chapterTitles[ch-1]+'</h2>'+partyPic(ch,chapterSize(i))+
    '<div class="map-note">'+prose(chapterStories[ch-1])+history.join('')+
@@ -79,11 +86,11 @@ const giftaleRoadBook=(()=>{
   return '<div class="map-honors">'+h.map(c=>'<div class="map-honor"><span>'+avatarSVG(c.appearance,true)+'</span><div><small>'+esc(c.name)+'　'+c.cores.map(k=>'<span style="color:'+giftaleIcons.color(k)+'">'+esc(giftaleIcons.name(k))+'</span>').join(' × ')+'</small><h3>'+esc(c.title)+'</h3><p>「'+esc(c.line==='行きと帰り、両方の道を描いてくれるんだ。'?giftaleHarborLine:c.line)+'」</p></div></div>').join('')+'</div>';
  }
  function dialog(d,body){
-  const m=R.state(),a=R.who(1),g=R.who(2),live=!body.replay;
+  const m=R.state(),hero=R.who(0),a=R.who(1),g=R.who(2),live=!body.replay;
   const reading=typeof giftaleReading!=='undefined'&&giftaleReading;
-  let active=body.active||body.roadPage,step=m.letterIndex??0;
+  let active=body.active||body.roadPage,step=m.letterIndex??0,swapping=false,swapped=false;
   if(active==='letter'&&![0,1,2].includes(step)){step=0;active='inbox'}
-  const ending=['summit','relight','gate','honors','address','inbox','letter'].includes(active);
+  const ending=['summit','relight','caravan','gate','honors','address','inbox','letter'].includes(active);
   guideOpen=true;giftaleAudio.scene(ending?'ending':'story');
   d.className='map-dialog';d.setAttribute('aria-labelledby','map-title');
   function finish(advance=true){
@@ -139,27 +146,46 @@ const giftaleRoadBook=(()=>{
      next('夜が明けるまで休む');break;
     case 'invite':
      top='第三章　峠の分かれ道';title='次は、どこへ？';place=3;focus=2;
-     html=prose(g+'は荷物をまとめ、帰り支度を始めた。\n'+a+'「待って。行きたいところがあるって言ってたよね？　ほら、あの絵葉書の街」\n'+g+'「……白銀の都。祖母が見たあの景色を、自分の目でも見てみたいんだ」\n'+a+'「じゃあ、三人でそこも行こうよ！」');
-     next('じゃあ、三人で行こう','joined');break;
+     html=prose(g+'は荷物をまとめ、帰り支度を始めた。\n'+hero+'「……行きたいところがあるって言ってたよね？」\n'+g+'「あの絵葉書の街？　白銀の都のこと？」');
+     next('うん。次は、三人でそこへ行こうよ','joined');break;
     case 'joined':
-     top='第三章　峠の分かれ道';title='旅の仲間';place=4;
-     html=prose(g+'「でも、もう依頼は終わったよ？」\n'+a+'「うん。戦いでも息が合ってきたし、三人ならもっといろんなところへ行けるよ。案内人としてじゃなくて、仲間として！」\n'+g+'「……うん。これからも、よろしくね」')+'<p class="map-gold">'+esc(g)+'が、正式に旅の仲間になった。</p>';
+     top='第三章　峠の分かれ道';title='旅の仲間';place=3;
+     html=prose(a+'「賛成！　せっかく息も合ってきたんだし、これからも一緒に冒険しようよ！」\n'+g+'「……私も、ふたりともっと旅をしたかったんだ。これからも、よろしくね」')+'<p class="map-gold">'+esc(g)+'が、正式に旅の仲間になった。</p>';
      next('これからの戦い方を話す','leader');break;
     case 'leader':
-     top='第三章　峠の分かれ道';title='三人のリーダー';place=4;
-     html=prose(a+'「これからは、ずっと三人で冒険するんだね！」\n'+g+'「そうだね。パーティのリーダーも決めておこうか」\n'+a+'「それならもう決まってるんじゃない？」\n二人は自然とあなたの方を向いた。\n'+g+'「ここまで一緒に戦ってきて、あなたになら任せられると思ったんだ」\n'+a+'「私たちの得意な魔法も、うまく活かしてくれそうだしね！」\n'+g+'「魔法の装備や改良も、あなたに任せるよ」')+'<hr><p class="map-gold">仲間の魔法管理 解放！</p><p>仲間が装備する魔法を選び、才能に合わせて改良できます。</p>';
+     top='第三章　峠の分かれ道';title='三人のリーダー';place=3;
+     html=prose(g+'「パーティのリーダーも決めておこうか」\n'+a+'「それならもう決まってるんじゃない？」\n二人は自然とあなたの方を向いた。\n'+g+'「道案内なら私に任せて。でも、三人の力をどう合わせるかは、あなたに任せたいな」\n'+a+'「うん。私たちの得意なことも、よく分かってくれてるしね！」\n「これからは魔法の改良も、あなたと一緒に考えたいな！」')+'<hr><p class="map-gold">仲間の魔法の改良が解放されました</p>';
      next('白銀の都を目指す');break;
     case 'lamp':case 'promise':case 'crystalQuest':
      top='第四章　忘れられた王宮';title='都にもう一度、灯りを';place=4;
-     html=prose(g+'「祖母が見た景色を、もう一度ここに取り戻せるんだね」\n'+a+'「きっとできるよ。世界樹まで行ってみよう！」\n三人は魔法灯を見上げ、結晶を求めて旅立つことにした。');
+     html=prose(a+'「……港の灯台、覚えてる？」\n「あのとき、灯りを見つけて、たくさんの船が帰ってきたよね」\n「この街にも、帰ってきたい人がいるかもしれない」\n'+hero+'「だったら、もう一度灯そう。三人で」');
      next('世界樹を目指す');break;
     case 'answer':{
      top='第四章　星空の下';title='見てたよ';place=4;focus=1;
-     const build=companionBuild(p.companion.seed,p.level);
-     const gift=giftaleSecondSpell(build);
-     html=prose(a+'「ねえ、今の見た！？」\n「うん、いちばん近くで」')+'<hr>'+prose(R.answer(gift?.core))+
-      (gift&&!build.learningDeck.includes(gift.id)?'<p class="map-gold">装備枠がいっぱいです。仲間画面で新しい魔法を装備できます。</p>':'');
-     button('三人で朝を迎える',()=>{if(m.afterAwakeQuest){delete m.afterAwakeQuest;move('crystalQuest')}else finish()});break;
+     const member=p.companion,build=companionBuild(member.seed,p.level);
+     const gift=giftaleSecondSpell(build),deck=giftaleManualDeck(member,build.learning);
+     const canSwap=live&&!reading&&gift&&deck.length===6&&!deck.includes(gift.id);
+     if(canSwap&&swapping){
+      place=0;title='どの魔法と入れ替える？';
+      html='<p class="map-gold">'+esc(learnName(gift,build.learning))+'を装備</p><small>外した魔法は、あとから魔法書で装備し直せます。</small>';
+      deck.forEach((id,i)=>{
+       const spell=learningEffectiveSpell(build.learning,id);
+       button(esc(learnName(spell,build.learning)),()=>{
+        if(!d.open||p.companion!==member||!swapping)return;
+        // Only change the selected slot. Keep the answer pending across reloads.
+        member.manualDeck=deck.map((old,j)=>i===j?gift.id:old);
+        swapping=false;swapped=true;save();draw();
+       },false);
+      });
+      button('入れ替えずに戻る',()=>{swapping=false;draw()},false);
+      break;
+     }
+     html=prose(a+'「ねえ、今の見た！？」\n「うん、いちばん近くで」')+'<hr>'+prose(R.answer(gift?.core));
+     if(canSwap)html+='<p class="map-gold">装備枠がいっぱいです。</p><small>「'+esc(learnName(gift,build.learning))+'」は、あとから魔法書でも装備できます。</small>';
+     if(swapped&&gift)html+='<p class="map-gold">「'+esc(learnName(gift,build.learning))+'」を装備しました。</p>';
+     button('三人で朝を迎える',()=>{if(m.afterAwakeQuest){delete m.afterAwakeQuest;move('crystalQuest')}else finish()});
+     if(canSwap)button('今すぐ魔法を入れ替える',()=>{swapping=true;draw()},false);
+     break;
     }
     case 'summit':
      top='第五章　世界樹の頂';title='世界樹の結晶';place=5;
@@ -167,7 +193,12 @@ const giftaleRoadBook=(()=>{
      next('白銀の都へ帰る','relight');break;
     case 'relight':
      top='第五章　白銀の都';title='よみがえる灯り';place=7;
-     html=prose('三人で世界樹の結晶を魔法灯に納めると、光が王宮から街へ広がった。\n一軒、また一軒。窓に灯りがともり、夕暮れの坂が黄金色に輝いていく。\n'+g+'は絵葉書を取り出し、目の前の景色と見比べた。\n「……おばあちゃんが見ていた景色だ」\n「ふたりと冒険できて、本当によかった」');
+     html=prose('三人は世界樹の結晶を魔法灯に納め、そっと手をかざした。\n色とりどりの光が結晶の中で重なる。\n一軒、また一軒。窓に灯りがともり、夕暮れの坂が黄金色に輝いていく。')+
+      '<div class="map-postcard">'+prose(g+'は絵葉書を取り出し、目の前の景色と見比べた。\n「……おばあちゃんが見ていた景色だ」\n「ふたりと冒険できて、本当によかった」')+'</div>';
+     next('都をあとにする','caravan');break;
+    case 'caravan':
+     top='第五章　白銀の都';title='帰り道';artwork=partyPic(8,0);
+     html=prose('数日後。\n白銀の都へ続く坂道を、一台の荷車が上っていた。その後ろから、もう一台。\n'+a+'「……ねえ、見て」\n「帰ってきたよ」');
      next('はじまりの街へ帰る','gate');break;
     case 'gate':
      top='終幕　夕暮れの門';title='あの日の石';place=6;

@@ -1,0 +1,23 @@
+#app #learn-book-results .spell-book-card-title .spell-inspect{
+ display:flex;align-items:center;justify-content:space-between;gap:6px;text-align:left;
+ width:100%;min-width:0;min-height:44px;padding:3px 0!important;margin:0;
+ border:0;background:transparent;box-shadow:none;color:inherit;line-height:1.45
+}
+#app .spell-inspect>span{flex:none;font-size:13px;font-weight:500;color:var(--muted);text-decoration:underline;text-underline-offset:3px}
+#app .spell-inspect:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+#app .spell-inspect .note-new{display:inline-block;vertical-align:middle;margin-left:4px;background:#8b4039;color:#fff0dc;font:700 11px/1.55 system-ui;letter-spacing:.03em;padding:1px 5px;border-radius:4px}
+#app .note-star,.spell-note-dialog .note-star{display:inline-block!important;width:17px!important;height:17px!important;vertical-align:-2px;margin:0 2px!important}
+#app [data-unread-count]{font-variant-numeric:tabular-nums}
+body dialog.spell-note-dialog{width:min(92vw,425px);max-height:88dvh;overflow:auto;color:var(--ink,#fff4dd);padding:20px;text-align:center;font-size:15px}
+.spell-note-dialog>small,.spell-note-dialog p{color:var(--muted);font-size:14px;line-height:1.65;margin:7px 0}
+.spell-note-dialog h2{display:flex;justify-content:center;align-items:center;gap:8px;color:var(--accent);margin:10px 0 0;font-size:1.24rem}
+.spell-note-dialog h2 svg.gt-glyph{width:38px;height:38px;flex:none}
+.note-pattern{display:flex;align-items:center;gap:14px;margin:15px 0}
+.note-pattern svg{width:30%;max-width:112px;padding:5px;background:#172535;border-radius:7px}
+.note-pattern dl{margin:0;flex:1;display:grid;gap:5px}
+.note-pattern dl div{display:flex;justify-content:space-between;align-items:center;padding:2px 6px;border-bottom:1px solid #79879c55}
+.note-pattern dd{margin:0;font-weight:700;font-variant-numeric:tabular-nums}
+.note-strength{padding:10px;background:#eac2730d;color:var(--accent);border:1px solid #eac27360;border-radius:8px;line-height:1.7;font-size:14px}
+.note-strength strong{color:var(--ink);font-size:16px}
+.note-buttons{display:flex;gap:8px}
+.spell-note-dialog .note-buttons button,.spell-note-dialog [data-close]{margin:6px 0 0!important;min-height:44px;width:100%}

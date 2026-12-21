@@ -209,6 +209,8 @@ function renewalEarlyResistance(e,raw,core){
  // Enemy species have a consistent resistance throughout the game (including the bestiary).
  const fixed=renewalStoryResistance(e.id,core);
  if(fixed!==null)return fixed;
+ // The World Tree guardian keeps its original weak and resistant elements.
+ if(e.id==='境界の魔王')return raw<1?.75:raw===1?1:raw===2?1.25:1.5;
  if(e.id==='slime')return 1;
  if(['goblin','golem'].includes(e.id))return raw<1?.8:raw>1?1.4:1;
  if(['wolf','spider','forest_lord','fire_lizard','flame_soldier','flame_dragon'].includes(e.id))return raw<1?.55:Math.min(2,raw);
