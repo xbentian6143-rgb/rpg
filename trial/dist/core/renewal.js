@@ -223,16 +223,16 @@ const renewalStoryScale={
  'flame-ruins':     [.85,.90],
  'deep-sea-temple': [.67,.80],
  'sky-tower':       [.67,.80],
- 'demon-castle':    [.60,.65,.62], // Still a two-person party
+ 'demon-castle':    [.60,.80],     // Two-person challenge after the co-op tower opens
  'twin-fort':       [.75,1.12,1.40],
  'phantom-maze':    [.75,.88],     // More HP and paralysis than the fort
- 'union-sanctuary': [.75,.76],     // A regenerating boss and a charging dragon
+ 'union-sanctuary': [.75,.88],     // A regenerating boss and a charging dragon
  'silver-city':     [.75,1.18,1.22],
  'moon-corridor':   [.75,.86],
  'forgotten-palace':[.75,.86],
  'star-waste':      [.63,.78],
- 'void-gate':       [.54,.65,.72],
- 'world-tree':      [.54,.53,.68]  // Leave room to deal with the three elites
+ 'void-gate':       [.54,.78],
+ 'world-tree':      [.54,.78]
 };
 function renewalBaseEncounters(id,enemies,floor){
  if(id<2||id>=15)return enemies;
