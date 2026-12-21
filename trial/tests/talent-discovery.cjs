@@ -54,8 +54,17 @@ assert(hero.indexOf('水の嵐')<hero.indexOf('タイダルウェーブ'));
 assert.match(panel(state,{ownerIndex:1}),/giftaleOpenSpellDetail\(1,this.dataset.spell\)/);
 Object.assign(p,{learning:state,learningDeck:['a3']});
 Object.assign(ally,{learning:state,learningDeck:['e']});
-assert.equal(giftaleCharacterTalents(null),hero);
-assert.match(giftaleCharacterTalents(ally),/giftaleOpenSpellDetail\(0,this.dataset.spell\)/);
+const home=giftaleCharacterTalents(null),companionHome=giftaleCharacterTalents(ally);
+const icons=overview(state,{hero:true}).learned.map(row=>'('+row.id+')').join('');
+assert.match(home,/^<div class="talent-summary home-talents"><details(?![^>]* open[ >])/);
+assert(home.includes('<summary>得意な魔法<span aria-hidden="true">'+icons+'</span></summary>'));
+assert(home.includes(hero.slice(hero.indexOf('<div class="talent-highlights">'),-'</section>'.length)));
+assert.match(companionHome,/<details[^>]*><summary>得意な魔法/);
+assert.match(companionHome,/giftaleOpenSpellDetail\(0,this.dataset.spell\)/);
+assert.doesNotMatch(hero+panel(state,{hero:true,compact:true}),/home-talents/);
+const onlyFuture={...state,active:['water'],spells:[near]};
+assert.match(panel(onlyFuture,{home:true}),/<details class="talent-future"[^>]*><summary>これから楽しみな才能/);
+assert.equal(panel({...onlyFuture,active:[]},{home:true}),'');
 assert.equal(giftaleCharacterTalents({}), ''); // don't fall back to the hero
 assert.equal((panel(state,{compact:true}).match(/class="talent-spell"/g)||[]).length,2);
 // A strong consumption roll on a basic skill remains valid. Range and area

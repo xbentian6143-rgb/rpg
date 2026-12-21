@@ -46,6 +46,37 @@
 .talent-discovery-avatar{width:clamp(82px,18dvh,132px);margin:0 auto 8px}.talent-discovery-avatar svg{display:block;width:100%;height:auto}
 .talent-discovery-note{text-align:center;font-size:14px;line-height:1.5;margin:8px 14px}
 .talent-discovery-dialog{max-height:90dvh;overflow:auto}
+.home-talents{margin-top:10px;padding:0}
+.home-talents>details{margin:0}
+.home-talents>details>summary{
+ display:flex;align-items:center;gap:12px;list-style:none;min-height:44px;padding:6px 14px;
+ color:var(--accent,#edce90);font-size:15px;font-weight:700;
+ background:color-mix(in srgb,var(--page,#182230) 42%,transparent);
+ border:1px solid var(--panel-border,#627083);border-radius:9px
+}
+.home-talents>details>summary::-webkit-details-marker{display:none}
+.home-talents>details>summary:focus-visible{outline:2px solid currentColor;outline-offset:2px}
+.home-talents>details>summary:hover{border-color:currentColor}
+.home-talents>details>summary>span{display:flex;gap:5px;margin-left:auto}
+.home-talents>details>summary :is(svg,img){display:block;width:24px;height:24px;margin:0}
+.home-talents>details>summary::after{
+ content:"";flex:none;width:8px;height:8px;border:solid currentColor;border-width:0 2px 2px 0;
+ transform:translateY(-2px) rotate(45deg)
+}
+.home-talents>details.talent-future>summary::after{margin-left:auto}
+.home-talents>details[open]>summary::after{transform:translateY(2px) rotate(225deg)}
+.home-talents>details>.talent-highlights{margin-top:8px}
+@media(max-width:899px){
+ .home-talents>details{scroll-margin-bottom:calc(88px + env(safe-area-inset-bottom))}
+}
+@media(max-width:899px) and (max-height:780px){
+ .home-hero:has(.home-talents){padding-block:9px}
+ .home-hero:has(.home-talents) .home-avatar-stage>svg{max-height:clamp(108px,18dvh,180px)}
+ .home-hero:has(.home-talents) .home-avatar-stage:has(.home-companion-picker>button:nth-child(2):last-child){min-height:122px}
+}
+@media(max-width:360px){
+ .home-hero:has(.home-talents)>button{font-size:14px;padding-inline:7px}
+}
 @media(max-width:400px){
  .talent-highlight{grid-template-columns:32px minmax(0,1fr);padding:9px;gap:8px}
  .talent-highlight-icon{width:32px;height:32px}

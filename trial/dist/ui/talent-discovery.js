@@ -147,7 +147,7 @@ function giftaleTalentSpellList(row,{state,ownerIndex,deck=[],compact=false}){
 function giftaleTalentCards(rows,options={}){
  return '<div class="talent-highlights">'+rows.map((row,i)=>'<div class="talent-highlight'+(i===0?' talent-highlight-first':'')+'"><span class="talent-highlight-icon" aria-hidden="true">'+giftaleIcons.icon(row.id)+'</span><div class="talent-highlight-copy"><strong>'+esc(row.title)+'</strong>'+giftaleTalentSpellList(row,options)+'</div></div>').join('')+'</div>';
 }
-function giftaleTalentPanel(state,{hero=false,heading=true,compact=false,limit=compact?2:3,deck,ownerIndex,focusSpell}={}){
+function giftaleTalentPanel(state,{hero=false,heading=true,compact=false,limit=compact?2:3,deck,ownerIndex,focusSpell,home=false}={}){
  const {learned,future}=giftaleTalentOverview(state,{hero});
  let rows=learned;
  // At the second awakening the reveal is about this particular spell. Rank
@@ -166,10 +166,19 @@ function giftaleTalentPanel(state,{hero=false,heading=true,compact=false,limit=c
  rows=rows.slice(0,limit);
  // Introduction and equipment prompts only refer to learned spells.
  if(!rows.length&&(compact||!future.length))return '';
- const later=!compact&&future.length?'<details class="talent-future"'+(rows.length<2?' open':'')+'><summary>これから楽しみな才能</summary>'+giftaleTalentCards(future)+'<small>このタイプの魔法を覚えたら、試してみよう。</small></details>':'';
+ const futureCards=!compact&&future.length?giftaleTalentCards(future)+'<small>このタイプの魔法を覚えたら、試してみよう。</small>':'';
+ const later=futureCards?'<details class="talent-future"'+(rows.length<2?' open':'')+'><summary>これから楽しみな才能</summary>'+futureCards+'</details>':'';
+ const cards=rows.length?giftaleTalentCards(rows,{state,deck,ownerIndex,compact}):'';
+ if(home){
+  const icons=rows.map(row=>giftaleIcons.icon(row.id)).join('');
+  const summary=cards?'得意な魔法<span aria-hidden="true">'+icons+'</span>':'これから楽しみな才能';
+  return '<div class="talent-summary home-talents"><details'+(cards?'':' class="talent-future"')+
+   ' ontoggle="if(this.open)this.scrollIntoView({block:\'nearest\'})"><summary>'+summary+'</summary>'+
+   (cards?cards+later:futureCards)+'</details></div>';
+ }
  const title=typeof heading==='string'?heading:hero?'あなたの得意な魔法':'得意な魔法';
  return '<section class="talent-summary'+(compact?' talent-compact':'')+'" aria-label="得意な魔法">'+(heading&&rows.length?'<h3>'+esc(title)+'</h3>':'')+
-  (rows.length?giftaleTalentCards(rows,{state,deck,ownerIndex,compact}):'')+later+'</section>';
+  cards+later+'</section>';
 }
 function giftaleEquipNoticeTitle(name){return name+'の装備している魔法を変更可能に！'}
 function giftaleAllyEquipCard(c,name){
@@ -182,7 +191,7 @@ function giftaleCharacterTalents(member){
  const ownerIndex=member?roster().indexOf(member):-1;
  if(member&&ownerIndex<0)return '';
  const build=member?companionBuild(member.seed,p.level):p;
- return giftaleTalentPanel(build.learning,{hero:!member,ownerIndex,deck:build.learningDeck});
+ return giftaleTalentPanel(build.learning,{home:true,hero:!member,ownerIndex,deck:build.learningDeck});
 }
 function giftaleTalentDialogPage(d,state,name,actor,finish,label='冒険へ',focusSpell){
  const panel=giftaleTalentPanel(state,{heading:false,compact:true,focusSpell});
