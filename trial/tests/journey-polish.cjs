@@ -17,7 +17,6 @@ assert(html.includes('クリスタルウェーブ')&&html.includes('浄化'));
 assert(!html.includes('方式変更')&&!html.includes('経験値とレベル'));
 `,ctx);
 assert(source.includes("'+next+back+book+'"));
-assert(source.includes("r.workshop?'class=\"primary\" ':''"));
 assert(source.includes("data-result-close>探索を続ける"));
 assert(fs.readFileSync('dist/core/road-story.js','utf8').includes('二人は笑顔でハイタッチを交わした。'));
 assert(fs.readFileSync('dist/ui/road-book.js','utf8').includes('もし私が2属性めに目覚めるとしたら、なんだと思う？'));

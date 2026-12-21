@@ -77,3 +77,8 @@
 .celebrate-art:has(>.journey-aura-pair){height:auto;grid-template-columns:minmax(0,1fr)}
 .celebrate-art>.journey-aura-pair{margin:4px auto}
 .celebrate-frame:has(.journey-aura-pair) .celebrate-sub{font-size:14px}
+.workshop-guide h2{word-break:keep-all;overflow-wrap:anywhere;text-wrap:balance;line-height:1.55}
+.workshop-spell{display:flex;align-items:center;justify-content:center;gap:10px;padding:14px 8px;background:#162538;border:1px solid #53647a;border-radius:10px;font-size:17px;overflow-wrap:anywhere}
+.workshop-spell svg.gt-glyph{width:32px;height:32px;flex:none}
+.workshop-guide .workshop-next{border-top:1px solid var(--panel-border,#617080);margin:0;padding:14px 0 0;line-height:1.7;font-size:15px;text-align:left}
+.workshop-next strong{color:var(--accent,#e9cc8e)}

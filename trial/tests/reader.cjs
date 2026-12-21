@@ -52,7 +52,7 @@ function close(pg){
 }
 function reload(){guideQueue.length=0;guideOpen=false;r.restart()}
 function tutorial(pg){
- page(pg);const d=guideQueue.shift();assert(pg==='tutorialDone'?d.tutorialAdventure:d.readerGuide||d.homeGuide);
+ page(pg);const d=guideQueue.shift();assert(pg==='tutorialDone'?d.tutorialAdventure:d.readerGuide||d.homeGuide||d.workshopPrompt||d.workshopIntro);
  if(pg==='auraGuide')assert.match(d.html,/オーラなし.*オーラあり.*着せ替え/);
  if(pg==='talentGuide'||pg==='guideGear'){
   const member=pg==='talentGuide'?p.companion:p.extraCompanions[0];
@@ -76,7 +76,11 @@ r.advance();page('outside');r.advance();tutorial('battleGuide');page('departure'
 assert.match(document.getElementById('app').innerHTML,/牧場.*洞窟.*ゴーレム.*荷車/);
 r.advance();tutorial('resistanceGuide');page('cave');
 assert(guideQueue.shift().boss);const spell=giftaleSecondSpell(p);assert(spell);r.settled();
-page(0);reload();page(0);assert(document.getElementById('app').innerHTML.includes(learnName(spell)));r.advance();tutorial('workshopGuide');tutorial('tutorialDone');page('homeGuide');reload();tutorial('homeGuide');page(1);
+page(0);reload();page(0);assert(document.getElementById('app').innerHTML.includes(learnName(spell)));const clear=document.getElementById('app').innerHTML;
+assert.match(clear,/マナチャージ/);assert.doesNotMatch(clear,/最大HPの一部を使い|マナチャージを習得/);
+assert.match(clear,/探索を終了する/);
+r.advance();page('workshopPrompt');reload();assert(guideQueue[0].workshopPrompt);tutorial('workshopPrompt');
+page('workshopGuide');reload();assert(guideQueue[0].workshopIntro);tutorial('workshopGuide');tutorial('tutorialDone');page('homeGuide');reload();tutorial('homeGuide');page(1);
 assert(document.getElementById('app').innerHTML.includes('仲間の肩を借りて笑い合っていた。'));
 r.advance();page('guild');const travelers=companionCandidates().map(c=>c.seed);
 reload();page('guild');close('guild');page('recruit1');reload();page('recruit1');

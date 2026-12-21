@@ -111,3 +111,40 @@ const giftaleCaveResistanceLines=[
  '0%は無効、100%が通常、弱点なら最大300%。',
  '今回だけ「魔法発動」を押しましょう。'
 ];
+
+// The reader uses the same two dialogs but never opens or edits a real deck.
+const giftaleWorkshopPromptTitle='新しく覚えた魔法を改良してみよう！';
+const giftaleWorkshopIntroTitle='魔法書のご案内';
+function giftaleWorkshopGuideDialog(d,title,body){
+ const invite=!!body.workshopPrompt;
+ const w=giftaleReading?null:renewalEnsureWorkshop();
+ const spell=giftaleReading?giftaleSecondSpell(p):p.learning.spells.find(s=>s.id===w?.spellIds[0]);
+ const name=spell?esc(learnName(spell,p.learning)):'';
+ const content=invite
+  ? (spell?'<div class="workshop-spell">'+giftaleIcons.icon(spell.core)+'<strong>'+name+'</strong></div>':'')
+  : '<dl class="home-guide-list">'+
+    '<div><dt>魔法を確認する</dt><dd>これまでに覚えた魔法の威力や効果を確認できます。</dd></div>'+
+    '<div><dt>装備を入れ替える</dt><dd>戦いに持っていく魔法を、最大6つまで選べます。</dd></div>'+
+    '<div><dt>魔法を改良する</dt><dd>威力や射程、消費MPなどを自分の戦い方に合わせて調整できます。</dd></div></dl>'+
+    '<p class="workshop-next">まずは、さっき覚えた'+(name?'<strong>「'+name+'」</strong>':'魔法')+'を改良してみましょう。</p>';
+ d.className='guide-dialog journey-info-dialog workshop-guide';
+ d.setAttribute('aria-label',title);
+ d.innerHTML='<h2>'+esc(title)+'</h2>'+content+'<button class="primary" data-workshop-next>'+
+  (invite?'魔法書へ':giftaleReading?'冒険を続ける':'やってみる')+'</button>';
+ d.querySelector('[data-workshop-next]').onclick=()=>{
+  if(!d.open)return;
+  if(!giftaleReading){
+   if(invite){
+    if(p.returnMap?.result===body)delete p.returnMap.result;
+    if(w)giftaleWorkshopOpen();else save();
+   }else if(w){
+    w.bookIntroSeen=true;
+    save();
+   }
+  }
+  d.close();
+ };
+ d.addEventListener('cancel',e=>e.preventDefault());
+ d.addEventListener('close',()=>{d.remove();guideOpen=false;showNextGuide()},{once:true});
+ document.body.append(d);guideOpen=true;d.showModal();d.scrollTop=0;
+}

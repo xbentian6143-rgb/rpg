@@ -3,11 +3,11 @@
 const giftaleReader=(()=>{
  const key='giftale-story-bookmark-1';
  const original=['light','outside','departure','cave',0,1,'guild','recruit1','meet1',2,3,4,5,'guild3','recruit3','meet3',6,'guess',7,8,'invite',9,10,'awake',11,'crystalQuest',12,13,14,'summit','end'];
- const sequence=['light','outside','battleGuide','departure','resistanceGuide','cave',0,'workshopGuide','tutorialDone','homeGuide',1,'guild','recruit1','meet1',2,'soloGuide',3,'talentGuide',4,5,'guild3','recruit3','meet3',6,'guideGear','guess',7,'partyGuide',8,'invite',9,'auraGuide',10,'awake',11,'crystalQuest',12,13,14,'summit','end'];
+ const sequence=['light','outside','battleGuide','departure','resistanceGuide','cave',0,'workshopPrompt','workshopGuide','tutorialDone','homeGuide',1,'guild','recruit1','meet1',2,'soloGuide',3,'talentGuide',4,5,'guild3','recruit3','meet3',6,'guideGear','guess',7,'partyGuide',8,'invite',9,'auraGuide',10,'awake',11,'crystalQuest',12,13,14,'summit','end'];
  const position=page=>sequence.indexOf(page);
  const chapters=['light','departure',3,'guild3',9,12,'summit'];
  const atChapter=idx=>chapters.reduce((n,pg,k)=>idx>=position(pg)?k:n,0);
- const tutorialPages=['battleGuide','resistanceGuide','workshopGuide','tutorialDone','homeGuide','soloGuide','talentGuide','guideGear','partyGuide','auraGuide'];
+ const tutorialPages=['battleGuide','resistanceGuide','workshopPrompt','workshopGuide','tutorialDone','homeGuide','soloGuide','talentGuide','guideGear','partyGuide','auraGuide'];
  const scenes=[...tutorialPages,'cave','guild','guild3','meet1','meet3','guess','invite','awake','crystalQuest','summit','inbox'];
  const clone=o=>JSON.parse(JSON.stringify(o));
  // Preview a first-clear run. XP and levels are derived from the game tables,
@@ -112,7 +112,6 @@ const giftaleReader=(()=>{
  // Let readers inspect the results at their own pace, including a crowded
  // level-up in 2-3, without replaying every intervening combat notification.
  function progress(id){
-  if(id===0)return '<p class="rd-gain">Lv.2　マナチャージを習得<br><small>最大HPの一部を使い、MPを回復できるようになった。</small></p>';
   const start=levelAfter(id),end=levelAfter(id+1);
   const rows=[null,...roster()].map((member,i)=>{
    const hero=level=>rebuildBaseStats({level},learningRandom(book.seed));
@@ -142,6 +141,7 @@ const giftaleReader=(()=>{
    '<div class="rd-words">'+lead+ui.prose(approach)+'<div class="rd-break" aria-label="戦いのあと"></div>'+growth+gained+ui.prose(R.after(id))+'</div></article>';
  }
  function caption(pg){
+  if(pg==='workshopPrompt')return '探索を終了する';
   if(typeof pg==='number')return D[pg][0]+'へ';
   return {cave:'草原の洞窟へ',guild:'ギルドに立ち寄る',guild3:'次の依頼を聞く',guess:'夜の見張りへ',invite:'峠の分かれ道へ',awake:'仲間の目覚めへ',crystalQuest:'世界樹へ向かう',summit:'結晶を都へ届ける'}[pg]||'次へ';
  }
@@ -235,7 +235,7 @@ const giftaleReader=(()=>{
  function menu(){
   const list=[
    ['light','序章','はじまりの夜'],['battleGuide','序章','戦闘の基本操作'],['departure','第一章',chapterTitles[0]],
-   ['resistanceGuide','1-1','属性倍率の案内'],['cave','1-1','主人公の覚醒'],['workshopGuide','1-1後','初めての魔法の改良'],
+   ['resistanceGuide','1-1','属性倍率の案内'],['cave','1-1','主人公の覚醒'],['workshopPrompt','1-1後','初めての魔法の改良'],['workshopGuide','1-1後','魔法書のご案内'],
    ['tutorialDone','1-1後','魔法使いカードと得意な魔法'],['homeGuide','1-1後','ホーム画面のご案内'],
    [1,'1-2','最初の仲間'],[2,'1-3','初めての共闘とソロの塔'],
    [3,'2-1','深海神殿と仲間の魔法選び'],[4,'2-2','港の灯台'],[5,'2-3','黒鉄の古城'],
@@ -293,11 +293,11 @@ function giftaleReaderTutorial(page){
   partyGuide:[7,'無限の塔・共闘 解放！']
  }[page];
  if(milestone){queueGuide(milestone[1],{readerGuide:true,html:giftaleStoryMilestoneMarkup(milestone[0],p.learning)});return}
- const practice=page==='workshopGuide'?giftaleSecondSpell(p):null;
+ if(page==='workshopPrompt'){queueGuide(giftaleWorkshopPromptTitle,{workshopPrompt:true});return}
+ if(page==='workshopGuide'){queueGuide(giftaleWorkshopIntroTitle,{workshopIntro:true});return}
  const data={
   battleGuide:['戦闘の基本操作',text(['緑色のマスを選んで敵に近づこう。最大2マス移動できるよ。','装備魔法を選び、青い射程内のマスを指定します。オレンジ色は効果範囲です。','魔法発動を押すか、指定した同じマスを素早く2回タップすると発動します。'])],
-  resistanceGuide:['敵の属性倍率',text(giftaleCaveResistanceLines.slice(0,3).concat(['魔物図鑑で判明した属性倍率を確認できます。','戦闘ログで与えたダメージや魔法の効果を振り返れます。']))],
-  workshopGuide:['初めての魔法の改良',text(['魔法書で'+(practice?'「'+learnName(practice)+'」':'覚えた魔法')+'を装備し、「改良」を押してみよう。','威力を下げて射程を伸ばすなど、性能の配分を変えられます。','好みの改良を選んで保存しよう。いつでも変更・解除できます。'])]
+  resistanceGuide:['敵の属性倍率',text(giftaleCaveResistanceLines.slice(0,3).concat(['魔物図鑑で判明した属性倍率を確認できます。','戦闘ログで与えたダメージや魔法の効果を振り返れます。']))]
  }[page];
  if(data)queueGuide(data[0],{readerGuide:true,html:data[1]});
 }
