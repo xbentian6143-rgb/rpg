@@ -54,6 +54,12 @@ function reload(){guideQueue.length=0;guideOpen=false;r.restart()}
 function tutorial(pg){
  page(pg);const d=guideQueue.shift();assert(pg==='tutorialDone'?d.tutorialAdventure:d.readerGuide||d.homeGuide||d.workshopPrompt||d.workshopIntro);
  if(pg==='auraGuide')assert.match(d.html,/オーラなし.*オーラあり.*着せ替え/);
+ if(pg==='trialGuide'){
+  assert.equal(d.html,giftaleStoryMilestoneMarkup(4,p.learning));
+  assert.match(d.html,/港の灯台.*共闘の試練.*探索の「試練」.*三人.*経験値.*物語を進め/);
+  assert.equal(p.level,11);assert.ok(p.records['sky-tower']);assert.equal(p.records['demon-castle'],undefined);
+  assert.equal(Object.keys(p.records).length,5);
+ }
  if(pg==='talentGuide'||pg==='guideGear'){
   const member=pg==='talentGuide'?p.companion:p.extraCompanions[0];
   assert(d.html.includes(member.name+'の装備している魔法を変更可能に！'));
@@ -90,7 +96,12 @@ choose(1,2);reload();page('meet1');assert.equal(p.companion.seed,first);assert(g
 assert(R.after(1).includes('「……今の、見た？」'));
 assert(R.after(2).startsWith(giftalePlayerName(p.avatarName)+'「今の、見た？」'));
 assert(R.after(2).includes(p.companion.name+'「見てたよ！　すごい！　二つの属性を使うところ、初めて見た！」'));
-for(let i=2;i<=5;i++){page(i);r.advance();if(i===2)tutorial('soloGuide');if(i===3)tutorial('talentGuide')}
+for(let i=2;i<=5;i++){
+ page(i);r.advance();
+ if(i===2)tutorial('soloGuide');
+ if(i===3)tutorial('talentGuide');
+ if(i===4){page('trialGuide');reload();tutorial('trialGuide')}
+}
 page('guild3');assert.equal(p.level,17);reload();page('guild3');close('guild3');
 page('recruit3');const third=companionCandidates()[1].seed;
 reload();page('recruit3');assert.equal(companionCandidates()[1].seed,third);
@@ -121,6 +132,7 @@ Object.assign(p.returnMap,{pending:'letter',letterIndex:2});save();reload();page
 assert.equal(p.returnMap.letterIndex,2);close('letter');
 assert.deepEqual(roster().map(c=>c.seed),[first,third]);
 r.jump(9);assert(!p.companion.secondAwakened);assert(!p.companion.starSpell);
+r.jump('trialGuide');tutorial('trialGuide');page(5);
 r.jump('end');assert.equal(p.returnMap.guess[0],guess);
 r.jump('crystalQuest');close('crystalQuest');r.jump('end');
 assert.equal(p.returnMap.answers[0],1);assert(p.returnMap.mailRead[0]);

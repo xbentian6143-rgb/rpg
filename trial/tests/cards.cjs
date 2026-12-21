@@ -16,7 +16,7 @@ assert.equal(arts.length,23);
 assert.equal(new Set(all.map(a=>giftaleIcons.icon(a.id))).size,39);
 for(const a of all) {
  assert.equal(giftaleIcons.name(a.id),a.name);
- assert(giftaleIcons.chip(a.id).includes(a.id.startsWith('@')?'補助魔法':a.name));
+ assert(giftaleIcons.chip(a.id).includes(a.id.startsWith('@')?'補助':a.name));
  assert(giftaleMagicDescription(a).length>1);
  assert(giftaleFxSvg(a.id).includes('gt-glyph'));
 }

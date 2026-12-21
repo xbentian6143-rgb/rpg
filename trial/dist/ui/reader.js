@@ -3,11 +3,11 @@
 const giftaleReader=(()=>{
  const key='giftale-story-bookmark-1';
  const original=['light','outside','departure','cave',0,1,'guild','recruit1','meet1',2,3,4,5,'guild3','recruit3','meet3',6,'guess',7,8,'invite',9,10,'awake',11,'crystalQuest',12,13,14,'summit','end'];
- const sequence=['light','outside','battleGuide','departure','resistanceGuide','cave',0,'workshopPrompt','workshopGuide','tutorialDone','homeGuide',1,'guild','recruit1','meet1',2,'soloGuide',3,'talentGuide',4,5,'guild3','recruit3','meet3',6,'guideGear','guess',7,'partyGuide',8,'invite',9,'auraGuide',10,'awake',11,'crystalQuest',12,13,14,'summit','end'];
+ const sequence=['light','outside','battleGuide','departure','resistanceGuide','cave',0,'workshopPrompt','workshopGuide','tutorialDone','homeGuide',1,'guild','recruit1','meet1',2,'soloGuide',3,'talentGuide',4,'trialGuide',5,'guild3','recruit3','meet3',6,'guideGear','guess',7,'partyGuide',8,'invite',9,'auraGuide',10,'awake',11,'crystalQuest',12,13,14,'summit','end'];
  const position=page=>sequence.indexOf(page);
  const chapters=['light','departure',3,'guild3',9,12,'summit'];
  const atChapter=idx=>chapters.reduce((n,pg,k)=>idx>=position(pg)?k:n,0);
- const tutorialPages=['battleGuide','resistanceGuide','workshopPrompt','workshopGuide','tutorialDone','homeGuide','soloGuide','talentGuide','guideGear','partyGuide','auraGuide'];
+ const tutorialPages=['battleGuide','resistanceGuide','workshopPrompt','workshopGuide','tutorialDone','homeGuide','soloGuide','talentGuide','trialGuide','guideGear','partyGuide','auraGuide'];
  const scenes=[...tutorialPages,'cave','guild','guild3','meet1','meet3','guess','invite','awake','crystalQuest','summit','inbox'];
  const clone=o=>JSON.parse(JSON.stringify(o));
  // Preview a first-clear run. XP and levels are derived from the game tables,
@@ -238,7 +238,7 @@ const giftaleReader=(()=>{
    ['resistanceGuide','1-1','属性倍率の案内'],['cave','1-1','主人公の覚醒'],['workshopPrompt','1-1後','初めての魔法の改良'],['workshopGuide','1-1後','魔法書のご案内'],
    ['tutorialDone','1-1後','魔法使いカードと得意な魔法'],['homeGuide','1-1後','ホーム画面のご案内'],
    [1,'1-2','最初の仲間'],[2,'1-3','初めての共闘とソロの塔'],
-   [3,'2-1','深海神殿と仲間の魔法選び'],[4,'2-2','港の灯台'],[5,'2-3','黒鉄の古城'],
+   [3,'2-1','深海神殿と仲間の魔法選び'],[4,'2-2','港の灯台'],['trialGuide','2-2後','共闘の試練への招待'],[5,'2-3','黒鉄の古城'],
    ['guild3','第三章',chapterTitles[2]],[6,'3-1','案内人の魔法選び'],['guess','3-1','二つ折りの紙'],
    [7,'3-2','迷宮の絵葉書と共闘の塔'],[8,'3-3','正式な仲間とリーダー'],
    [9,'4-1','白銀の都と冒険者の輝き'],[10,'4-2','月影の回廊'],['awake','4-2','仲間の覚醒と答え合わせ'],
@@ -289,6 +289,7 @@ function giftaleReaderTutorial(page){
  const milestone={
   soloGuide:[2,'無限の塔・ソロ 解放！'],
   talentGuide:[3,giftaleEquipNoticeTitle(p.companion?.name||'仲間')],
+  trialGuide:[4,giftaleTrialInviteTitle],
   guideGear:[6,giftaleEquipNoticeTitle(p.extraCompanions?.[0]?.name||'案内人')],
   partyGuide:[7,'無限の塔・共闘 解放！']
  }[page];

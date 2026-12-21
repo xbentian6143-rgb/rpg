@@ -941,7 +941,7 @@ const giftaleIcons = (() => {
     const entry = lookup(key);
     if (!entry) return '';
     const hue = entry.art ? neutral : entry.color;
-    return '<i class="gt-chip" style="--hue:' + hue + '">' + (entry.art ? '補助魔法' : entry.name) + '</i>';
+    return '<i class="gt-chip" style="--hue:' + hue + '">' + (entry.art ? '補助' : entry.name) + '</i>';
   }
 
   return Object.freeze({
