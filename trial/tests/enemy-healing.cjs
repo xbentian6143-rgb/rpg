@@ -12,7 +12,7 @@ const ctx=vm.createContext({
 for(const name of ['data/definitions','core/endgame','data/learning-catalog','ui/enemy-feedback','core/geometry',
  'core/learning','core/learning-performance','core/learning-tuning','core/renewal','core/battle',
  'core/effects','core/learning-effects','core/learning-battle','core/enemy-ai','core/turn-flow',
- 'core/presentation','ui/art-fx','ui/battle-fx'])vm.runInContext(load(name),ctx,{filename:name});
+ 'core/presentation','ui/art-fx','ui/battle-fx','ui/journey-polish'])vm.runInContext(load(name),ctx,{filename:name});
 vm.runInContext(load('game').split('\n').filter(l=>/^(const (partyKeys|blocked)=|function\*? (battleChar|partyLoad|partyStore|partyFinishAction|battleStage|battleBar|battleMemberAt|battleCellFx|enemyNumber|enemyLabel|enemyCards|waitBattle)\()/.test(l)).join('\n'),ctx);
 const observe=load('core/audio').split('\n').find(l=>l.includes('function observe(b)'));
 vm.runInContext(`

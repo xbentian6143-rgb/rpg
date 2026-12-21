@@ -24,10 +24,6 @@ const giftaleDesktop = (() => {
    return;
   }
   if(nav.parentNode!==header)header.insertBefore(nav,header.querySelector('.header-tools'));
-  const keys=['home','book','dungeon','dex'];
-  nav.querySelectorAll('.nav-item').forEach((el,i)=>{
-   if(!el.querySelector('.pc-pixel'))el.insertAdjacentHTML('afterbegin',icon(keys[i]));
-  });
   const holder=document.querySelector('.giftale-title,.home-avatar-stage,.gt-reveal .giftale-hero');
   if(holder&&!holder.querySelector('.pc-landscape')&&typeof giftaleHorizon==='function'){
    const sky=node('canvas','pc-landscape');

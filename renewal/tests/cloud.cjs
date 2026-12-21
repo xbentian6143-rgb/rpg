@@ -24,7 +24,7 @@ const SAVE = 'giftale-v2-save-v1', AUTH = 'giftale-v2-auth-v1', MARKER = 'giftal
 const PERKS = 'giftale_v2_perks';
 const rewards = {claimed:['hat','outfit','lower','cape','held','aura'],traveler:true,dawn:true};
 const SAVES = 'giftale_v2_saves', PLAY = 'giftale_v2_play_sessions', FUNNEL = 'giftale_v2_funnel';
-const old = ['giftale-map-save-v1','giftale-arts-save-v1','giftale-talents-save-v1',
+const old = ['giftale-story-trial-v1','giftale-map-save-v1','giftale-arts-save-v1','giftale-talents-save-v1',
   'giftale-journey-save-v7','giftale-renewal-save-v1','magic-rpg-auto-learning-v1','giftale-dev-cloud-marker','giftale-dev-auth-v1'];
 const noop = () => {};
 const settle = () => new Promise(resolve => setImmediate(resolve));
@@ -232,6 +232,100 @@ const deadline=setTimeout(()=>{throw Error('Unfinished cloud integration test')}
   assert.equal(progress.dawnRewardV1.earned,true);
   assert.deepEqual(JSON.parse(linked.local.getItem(SAVE)),projected);
   linked.isolated();
+  if (html.includes('core/coop-online.js')){
+    // Exercise the actual bundled friend menu and adapter in an isolated V2
+    // session. No mock action should reach the old friend API or trial slots.
+    const coop=await boot({saved:linked.local.dump(),cloud:linked.remote.row,linked:true,slot:'journey'});
+    assert.equal(coop.run('ACCOUNT_SAVE_KEY'),SAVE);
+    assert.equal(coop.run('friendEnabled()'),false);
+    assert.equal(fresh.run('coopOnline.enabled()'),false);
+    assert.equal(coop.run('coopOnline.enabled()'),true);
+    const menu="friendPanelHTML({code:'FAKE',links:[]},'')";
+    assert.doesNotMatch(coop.run(menu),/共闘の貸出設定/);
+    coop.run("p.records['sky-tower']={count:1};p.level=11;save()");
+    assert.match(coop.run(menu),/共闘の貸出設定/);
+    const ops=[];
+    const fixture=coop.run("coopGuildBuild('wind-line',11)");
+    assert.equal(fixture.learning.active.length,1);
+    const visitor={name:'旅人',character:fixture,kind:'visitor',uid:'guest-1'};
+    coop.ctx.fixtureRPC=async(name,{op,payload})=>{
+      assert.equal(name,'giftale_v2_coop');
+      ops.push(op);
+      if(op==='list'||op==='borrow'){
+        assert.equal(payload.stage,'guild-trial-swarm');
+        return {data:{guests:[visitor],run:payload.run}};
+      }
+      return {data:{ok:true,state:'sent'}};
+    };
+    coop.run('giftaleCloudClient.rpc=fixtureRPC');
+    const result=await coop.run(`(async()=>{
+      const id=dungeonIds.indexOf('guild-trial-swarm');
+      const options=await coopOnline.list(id),loan=await coopOnline.borrow(id,options);
+      await coopOnline.finish(loan.run,'clears');
+      return coopOnline.request(loan.run,loan.guests[0].uid);
+    })()`);
+    assert.equal(result.state,'sent');
+    assert.deepEqual(ops,['list','borrow','finish','request_from_run']);
+    coop.isolated();
+
+    // Run the same operations through the party UI and the battle checkpoint.
+    ops.length=0;
+    coop.run(`(()=>{
+      p.giftaleIntro='done';screen='dungeon';
+      p.level=3;learningAdvance(p.learning,p.level);
+      p.records={'grass-cave':{},'pack-forest':{}};
+      p.companion={...companionCandidates()[0],joined:3,journeyRole:'apprentice'};
+      p.level=11;learningAdvance(p.learning,p.level);
+      p.records['sky-tower']={count:1};
+      p.learningDeck=p.learning.spells.slice(0,6).map(s=>s.id);
+      p.tutorialCompleteV2=true;
+      p.guideSeen={home:true,battle:true,dungeon:true};
+      save();
+      start(dungeonIds.indexOf('guild-trial-swarm'));
+    })()`);
+    await settle();
+    assert.equal(coop.run('screen'),'friendParty');
+    assert.equal(coop.run('friendParty.guide'),'intro');
+    assert.equal(coop.run('friendParty.loading'),false);
+    assert.match(coop.app.innerHTML,/ほかの冒険者と共闘/);
+    assert.equal(coop.run('friendParty.options.length'),6);
+    assert.equal(coop.run('friendParty.options[2].kind'),'visitor');
+    coop.run('coopIntroDone();coopDetail(2)');
+    assert.match(coop.app.innerHTML,/得意な魔法/);
+    coop.run('coopToggle(2)');
+    assert.equal(coop.run('coopPartyValid(friendParty)'),true);
+    await coop.run('coopPartyStart()');
+    assert.equal(coop.run('screen'),'battle');
+    assert.equal(coop.run('b.party[2].coopKind'),'visitor');
+    assert.equal(coop.run('!!b.coopRun'),true);
+    assert.equal(coop.run('battleOwners().length'),2);
+    assert.equal(coop.run('p.guideSeen.coopIntro && p.guideSeen.coopDetail'),true);
+    assert.equal(coop.run('p.guideSeen.coopTurn'),undefined);
+    coop.run('partySelect(2)');
+    assert.equal(coop.run('p.guideSeen.coopTurn'),true);
+    assert.equal(coop.run('b.actor'),2);
+    await coop.run('giftaleCloudFlush()');
+    const restored=await boot({saved:coop.local.dump(),cloud:coop.remote.row,linked:true,slot:'journey'});
+    assert.equal(restored.run('screen'),'battle');
+    assert.equal(restored.run('b.party[2].coopKind'),'visitor');
+    assert.equal(restored.run('b.coopRun'),coop.run('b.coopRun'));
+    assert.equal(restored.run('b.actor'),2);
+    assert.equal(restored.run('p.guideSeen.coopTurn'),true);
+    restored.ctx.fixtureRPC=coop.ctx.fixtureRPC;
+    restored.run('giftaleCloudClient.rpc=fixtureRPC');
+    // Keep the result queued in the DOM stub and invoke the normal victory handler.
+    restored.run('guideOpen=true;end(true)');
+    await settle();
+    assert.equal(restored.run('screen'),'dungeon');
+    assert.equal(restored.run('!!p.records["guild-trial-swarm"]'),true);
+    assert.equal(restored.run('accountSave.coopPending?.length'),0);
+    const reply=await restored.run('coopOnline.request(b.coopRun,b.party[2].friendUid)');
+    assert.equal(reply.state,'sent');
+    assert.deepEqual(ops,['list','borrow','finish','request_from_run']);
+    restored.isolated();
+    coop.isolated();
+    console.log('PASS V2 visitor selection, first turn, battle resume, trial clear and friend request');
+  }
   const returning=await boot({saved:linked.local.dump(),cloud:linked.remote.row,linked:true});
   assert(returning.calls.includes(PERKS));
   assert(returning.run('pioneerVerified()'));
@@ -245,7 +339,7 @@ const deadline=setTimeout(()=>{throw Error('Unfinished cloud integration test')}
   offline.isolated();
 
   const opt={saved:fresh.local.dump(),cloud:fresh.remote.row};
-  for(const slot of ['arts','talents']){
+  for(const slot of ['arts','talents','journey']){
     const reopened=await boot({...opt,slot});
     assert.equal(reopened.run('ACCOUNT_SAVE_KEY'),SAVE);
     assert.equal(reopened.run('p.avatarName'),'星の旅人');

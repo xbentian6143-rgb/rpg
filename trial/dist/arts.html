@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex,nofollow">
 <meta name="theme-color" content="#101a2a">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'">
-<title>術式の才能と解放順・100人の抽選結果｜Giftale 開発用</title>
+<title>補助魔法の才能と解放順・100人の抽選結果｜Giftale 開発用</title>
 <style>
 :root{color-scheme:dark;--ink:#fff6df;--pale:#bdcce0;--gold:#f4d092;--rule:#40526c;--deep:#101a2a;--panel:#18263b}
 *{box-sizing:border-box}
@@ -81,15 +81,15 @@ details p{margin-bottom:6px}
 </head>
 <body>
 <main>
-<header><b>Giftale</b><span id="badge">開発用・術式 C案</span></header>
-<h1>術式の才能と解放順</h1>
+<header><b>Giftale</b><span id="badge">開発用・補助魔法 C案</span></header>
+<h1>補助魔法の才能と解放順</h1>
 <p>主人公100人の抽選サンプルです。番号とレベルを切り替えて成長を比べられます。セーブの読み書きはありません。</p>
 <div id="summary">
  <div><span>90以上あり</span><strong id="peak">…</strong><small>/ 100人</small></div>
  <div><span>共通平均30以上</span><strong id="shared">…</strong><small id="total"></small></div>
  <div><span>両方達成</span><strong id="passed">…</strong><small>/ 100人</small></div>
 </div>
-<p>適性のある固有術式のうち、効果か持続の才能が90以上の方式を1つ以上保証します。射程・範囲展開・消費効率は術式ごとに、使える項目の平均を30以上にします。</p>
+<p>適性のある固有補助魔法のうち、効果か持続の才能が90以上の方式を1つ以上保証します。射程・範囲展開・消費効率は補助魔法ごとに、使える項目の平均を30以上にします。</p>
 <p id="warning" role="status">抽選中…</p>
 <div class="picker">
  <button type="button" id="prev" aria-label="前の人" disabled>‹ 前</button>
@@ -100,23 +100,23 @@ details p{margin-bottom:6px}
 <div class="guide"><b>金色は90以上</b><span>― は対象外</span><span>持続適性は延長時の追加MPを軽減</span></div>
 <details>
  <summary>方式ごとの効果と消費量</summary>
- <p>最大5方式の術式は、2方式が50%、3方式が30%、4方式が15%、5方式が5%です。最大4方式なら順に50%、45%、5%で、転移は範囲と周囲の2方式です。</p>
- <p>表の数字は補正前の才能値です。効果の強さがある術式では、自分単点に＋20%、周囲に＋10%の補正があります。自分単点の消費量は15%減ります。</p>
+ <p>最大5方式の補助魔法は、2方式が50%、3方式が30%、4方式が15%、5方式が5%です。最大4方式なら順に50%、45%、5%で、転移は範囲と周囲の2方式です。</p>
+ <p>表の数字は補正前の才能値です。効果の強さがある補助魔法では、自分単点に＋20%、周囲に＋10%の補正があります。自分単点の消費量は15%減ります。</p>
  <p>味方を対象にした放出は自分のマスも含みます。</p>
  <p>拘束・回復阻害・封印は持続適性が高いほど、持続を1ターン延ばすときの追加MPが減ります。浄化・転移は方式ごとの効果や持続の抽選がありません。</p>
 </details>
 <div id="result" aria-live="polite"></div>
 <footer>
 <p>抽選結果は毎回同じです。番号を選んでも試遊には引き継がれません。</p>
-<nav><a href="./?save=arts">新しい術式で試遊する</a><a href="./analysis.html?save=arts">試遊セーブの才能を見る</a></nav>
+<nav><a href="./?save=arts">新しい補助魔法で試遊する</a><a href="./analysis.html?save=arts">試遊セーブの才能を見る</a></nav>
 </footer>
 </main>
 <script src="data/learning-catalog.js?v=art-forms-1"></script>
-<script src="core/learning.js?v=battle-labels-1"></script>
+<script src="core/learning.js?v=57"></script>
 <script src="core/learning-tuning.js?v=art-forms-1"></script>
 <script src="core/learning-performance.js?v=art-forms-1"></script>
-<script src="core/renewal.js?v=art-forms-1"></script>
-<script src="core/spell-icons.js?v=art-forms-1"></script>
+<script src="core/renewal.js?v=57"></script>
+<script src="core/spell-icons.js?v=individuality-1"></script>
 <script>
 'use strict';
 (()=>{
@@ -177,16 +177,16 @@ details p{margin-bottom:6px}
    const spell=state.spells.find(s=>s.core===id);
    return art.metric&&Object.keys(spell.artVariants).some(k=>art.forms[k].strength>=90);
   });
-  const progress=available.length?'才能90以上の方式を使える術式　'+available.map(nameOf).join('・'):'才能90以上の方式はまだ解放されていません。';
+  const progress=available.length?'才能90以上の方式を使える補助魔法　'+available.map(nameOf).join('・'):'才能90以上の方式はまだ解放されていません。';
   const cards=ids=>'<div class="cards">'+ids.map(id=>card(state,id)).join('')+'</div>';
   const basics=['@heal','@mana'].map(id=>{
    const spell=state.spells.find(s=>s.core===id);
    return '<span>'+giftaleIcons.icon(id)+nameOf(id)+'<small>'+(spell?'Lv'+spell.level+' 習得':'Lv2 予定')+'</small></span>';
   }).join('');
-  el('result').innerHTML='<p class="available">'+progress+'</p><h2>習得済みの固有術式　'+learned.length+'種</h2>'+
+  el('result').innerHTML='<p class="available">'+progress+'</p><h2>習得済みの固有補助魔法　'+learned.length+'種</h2>'+
    '<p>習得時に2方式が解放されます。3つ目以降の方式がある場合は、3レベルごとに1つずつ増えます。</p>'+
    cards(learned)+'<h2>今後の習得候補　'+candidates.length+'種</h2>'+
-   (candidates.length?'<p>習得できた場合の解放順です。習得は確定していません。</p>'+cards(candidates):'<p>適性のある固有術式はすべて習得済みです。</p>')+
+   (candidates.length?'<p>習得できた場合の解放順です。習得は確定していません。</p>'+cards(candidates):'<p>適性のある固有補助魔法はすべて習得済みです。</p>')+
    '<div class="basics"><small>全員共通</small>'+basics+'</div>';
  }
  function draw(){
@@ -212,7 +212,7 @@ details p{margin-bottom:6px}
    for(const id of ['prev','next','pick','level'])el(id).disabled=false;
   }catch{el('warning').textContent='抽選結果を表示できません。ページを再読み込みしてください。'}
  }
- el('badge').innerHTML=giftaleIcons.icon('@shield')+'開発用・術式 C案';
+ el('badge').innerHTML=giftaleIcons.icon('@shield')+'開発用・補助魔法 C案';
  for(let lv=1;lv<=100;lv++)levels.add(new Option('Lv'+lv,String(lv)));
  levels.value=String(readChoice('level',20));
  el('prev').onclick=()=>show((Number(picker.value)+99)%100);

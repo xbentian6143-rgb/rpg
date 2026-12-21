@@ -95,3 +95,12 @@ body dialog.rd-menu button[aria-current]{border-color:var(--rd-gold)!important;b
  .rd-stage .map-land{aspect-ratio:2.2}
  .rd-stage .map-land canvas{object-fit:cover}
 }
+
+.rd-growth,.rd-gain{margin:0 0 16px;background:#1b3048;border:1px solid #556783;border-radius:9px;padding:0 12px;font-size:.94rem}
+.rd-growth summary{cursor:pointer;padding:12px 0;line-height:1.45;color:var(--rd-gold);font-weight:700}
+.rd-growth .level-growth-list{padding:4px 0 12px}
+#app .rd-page .rd-words p.rd-gain{color:var(--rd-gold);padding:9px 12px;margin:0 0 16px}
+#app .rd-page .rd-words p.rd-gain small{color:var(--rd-text);font-size:.88rem}
+body dialog.rd-menu .rd-index button{display:grid;grid-template-columns:4em minmax(0,1fr);align-items:center;font-size:.91rem}
+.rd-index span{width:auto}
+@media(max-width:390px){.rd-rail{gap:6px;padding-inline:9px}.rd-rail strong{font-size:.95rem}.rd-rail small{font-size:.73rem;letter-spacing:0}}

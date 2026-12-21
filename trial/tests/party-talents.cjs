@@ -18,7 +18,7 @@ vm.runInContext([...lines,
  part('function companionTuneCommit(','function companionTunePage('),
  "function debugTable(l){let h='';const esc=String,panel=String;",
  game.split('\n').find(line=>line.startsWith('const table=(headers,rows)=>')),
- part('const talent=v=>',"h+=panel('<h3>属性・術式熟練度"),'return h;}'].join('\n'),ctx);
+ part('const talent=v=>',"h+=panel('<h3>属性・補助魔法熟練度"),'return h;}'].join('\n'),ctx);
 vm.runInContext(`
 let p,companionTuneDraft;
 const screen='companionTune',render=()=>{},queueGuide=title=>assert.equal(title,'改良を保存しました。');
@@ -113,6 +113,7 @@ for(const [seed,version] of slot==='arts'?[[34,4],[544,4]]:[[34,3],[544,3],[25,2
  const veteran=recruit(version,1);p.extraCompanions=[veteran];
  assert.equal(giftaleTeamCores().size,6);
  assert(giftaleTeamCores().has(reserved));
+ assert(!renewalMagicManagement());p.records['union-sanctuary']={};assert(renewalMagicManagement());
  const choices=version===4?[chooseOtherForm(null),...roster().map(chooseOtherForm)]:null;
  const before=snapshot(version);
  reload();assert.equal(snapshot(version),before);

@@ -93,6 +93,11 @@ for(const id of ids){
  guideQueue.shift()[1].onFinish();
  assert.ok(!b.awakeMoment);giftaleResumeCaveMoment();assert.equal(guideQueue.length,0);
  assert.equal(b.enemies[0].hp,boss.max,'the player still needs to cast');
+ // Recalculate the aim after moving, never move or fire automatically.
+ const previous=JSON.stringify(b);
+ b.aim={x:0,y:0};
+ giftaleCaveAimAfterMove();
+ assert.equal(JSON.stringify(b),previous);
  // Cast manually. A second cast may be needed for the lower damage rolls.
  for(let i=0;!b.done&&i<2;i++){
   assert.equal(p.level,1);assert.ok(b.deck.includes(expected.id));

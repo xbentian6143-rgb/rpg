@@ -1,0 +1,102 @@
+const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
+const ctx=vm.createContext({assert,console});
+for(const f of ['data/learning-catalog','core/style-stats','core/titles','core/road-honors']){
+ vm.runInContext(fs.readFileSync('dist/'+f+'.js','utf8'),ctx,{filename:f});
+}
+vm.runInContext(`
+const make=()=>({learning:{active:['water','crystal'],spells:[]},achievementStats:{}});
+let p=make(),b={},unlocked=true,saves=0;
+const save=()=>saves++,companionWardrobeUnlocked=()=>unlocked,roster=()=>p.companion?[p.companion]:[],
+ giftalePlayerName=()=> 'あなた',playerAvatar=()=>({}),companionBuild=()=>p.companion;
+const single={core:'water',attack:1,reach:'ranged',form:'basic',shape:'point',mp:21,damage:20,kills:0};
+const fire=(count,patch={},owner=p)=>{for(let i=0;i<count;i++)styleCast(owner,b,{...single,...patch})};
+const style=ch=>ch.achievementStats.styleV1;
+const basic=learningAttributes.filter(a=>a.tier==='basic'),second=learningAttributes.filter(a=>a.tier!=='basic'&&a.id!=='space');
+assert.equal(Object.keys(titlePairNames).length,70);
+assert.equal(new Set(Object.values(titlePairNames)).size,70);
+for(const a of basic)for(const b of second){
+ const pair=titlePairName(a.id,b.id);assert(pair&&!pair.includes('undefined'));assert.equal(pair,titlePairName(b.id,a.id));
+ const w=titleWindow();
+ for(let i=0;i<70;i++)titleTally(w,{...single,core:i%2?a.id:b.id});
+ const r=titleDecide(w,1,[a.id,b.id]);assert.equal(r.name,pair+'の射手');
+ assert.equal(titleEntry(r.id).name,r.name);
+}
+assert.equal(titlePairName('crystal','water'),'水鏡');
+assert.equal(titlePairName('wind','poison'),'瘴風');
+assert.equal(titleEntry('v4-pair-blast-fire-single-0').name,'紅蓮と爆裂の狩人');
+assert.equal(titleEntry('v4-special-sacrifice').name,'命を燃やす者');
+assert.equal(titleEntry('v4-intro-single').name,'狩人');
+assert.equal(titleEntry('v4-palette-10-control-2').name,'十彩の支配者');
+assert.equal(titleEntry('v4-pair-fire-ice-balanced-0').name,'氷焔の戦術師');
+styleCast(p,{tutorial:true},single);
+assert.equal(style(p),undefined);
+fire(29);assert.equal(titleDiscover().length,0);
+fire(1);assert.equal(titleDiscover()[0].name,'狩人');
+fire(35);fire(34,{core:'crystal'});assert.equal(titleDiscover().length,0);
+fire(1,{core:'crystal'});fire(2,{form:'area'});
+let cards=titleDiscover();assert.equal(cards.length,1);
+assert.equal(cards[0].name,'水鏡の射手');assert(cards[0].evidence.join().includes('水 50%'));
+assert(titleWear(p,cards[0].titleId));assert.equal(titleName(p),'水鏡の射手');
+fire(198,{form:'area'});assert.equal(titleDiscover()[0].name,'蒼海の殲滅者');
+fire(390,{form:'aura',core:'crystal'});
+p=JSON.parse(JSON.stringify(p));b={};
+fire(310,{form:'emission'});assert.equal(style(p).casts.length,300);
+assert.equal(titleDiscover()[0].name,'水鏡の舞神');
+assert.equal(style(p).honorsV5.records[3].count,390);
+fire(1400,{reach:'melee'});assert.equal(titleDiscover().length,0);
+assert.equal(titleOwned(p).length,4);assert.equal(titleName(p),'水鏡の射手');
+assert.equal(giftaleRoadHonors()[0].title,'水鏡の射手');
+assert(titleWear(p,'__auto'));assert.equal(giftaleRoadHonors()[0].title,'水鏡の舞神');
+p.bondAchievements={story:true,tower:50};
+assert.equal(titleDiscover().length,2);assert.equal(titleOwned(p).length,6);
+assert.equal(titleDiscover().length,0);assert(!titleWear(p,'unknown'));
+p.companion={...make(),name:'リタ',appearance:{}};
+const npc={learning:p.companion.learning,achievementStats:p.companion.achievementStats};
+fire(100,{reach:'melee'},npc);
+cards=titleDiscover();assert.equal(cards.length,2);assert.equal(cards[1].name,'蒼海の魔闘士');
+assert.equal(cards[1].ownerIndex,0);assert.equal(giftaleRoadHonors()[1].title,cards[1].name);
+assert.equal(giftaleRoadHonors()[1].line,titleRumors.melee);
+unlocked=false;assert(!titleWear(p.companion,cards[0].titleId));unlocked=true;
+assert(titleWear(p.companion,cards[0].titleId));assert.equal(giftaleRoadHonors()[1].title,'闘士');
+assert.equal(titleOwned(p).length,6);
+const roll=(patch,n,other=single,rank=1)=>{
+ const w=titleWindow();
+ for(let i=0;i<100;i++)titleTally(w,i<n?patch:other);
+ return titleDecide(w,rank,['water','crystal']);
+};
+assert.equal(roll({...single,core:'crystal'},25).name,'蒼海の射手');
+assert.equal(roll({...single,core:'crystal'},26).name,'水鏡の射手');
+assert.equal(roll({...single,reach:'melee'},55).style,'melee');
+assert.equal(roll({...single,reach:'melee'},54).style,'balanced');
+assert.equal(roll({...single,form:'emission'},55).style,'emission');
+assert.equal(roll({...single,oneShots:1},30).style,'heavy');
+assert.equal(roll({...single,kills:2},15).style,'sweep');
+assert.equal(roll({...single,mp:15},75).style,'efficient');
+assert.equal(roll({...single,mp:15},74).style,'ranged');
+assert.equal(roll({...single,mp:15},100,single,0).style,'ranged');
+assert.equal(roll({core:'@mana',effect:'mana',hpCost:33},25).style,'sacrifice');
+assert.equal(roll({core:'@wall',effect:'wall',wallBuilt:true},25).style,'guard');
+assert.equal(roll({core:'@wall',effect:'wall'},25).style,'ranged');
+assert.equal(roll({core:'@dash',effect:'dash',teleported:true},25).style,'position');
+assert.equal(roll({...single,core:'crystal',effect:'shield',buffs:2},100).style,'ranged');
+assert.equal(roll({effect:'guard',buffs:4},24).style,'ranged');
+assert.equal(roll({effect:'clean',cleansed:1},25).style,'heal');
+assert.equal(roll({effect:'boost',buffs:1},25).style,'support');
+assert.equal(roll({effect:'root',debuffs:1},25).style,'control');
+assert.equal(roll({...single,mp:1},1,{effect:'heal',heal:30}).style,'heal');
+assert.equal(roll({effect:'heal'},100).style,'general');
+const mixed=titleWindow();
+for(let i=0;i<100;i++)titleTally(mixed,i<20?{effect:'heal',heal:1}:i<35?{effect:'boost',buffs:1}:single);
+assert.equal(titleDecide(mixed,1,['water','crystal']).style,'arts');
+p=make();b={};fire(30);titleDiscover();
+for(let i=0;i<10;i++){
+ b={};fire(6);if(i<4)styleRunState(b,p).minHp=.18;
+ styleFinish(p,b,'clears','stage');
+}
+fire(10);assert.equal(titleDiscover()[0].name,'蒼海の生還者');
+p=make();p.titleSchemaVersion=4;p.titleUnlocked=['v4-intro-single','beta-dawn-pioneer','v4-element-water-single-0','v4-element-water-heavy-0'];
+p.titleEquipped=p.titleUnlocked[2];p.achievementStats.styleV1={casts:Array(64).fill(single),totals:{casts:64},byCore:{},runs:[]};
+fire(36);assert.equal(titleDiscover().length,0);assert.equal(titleOwned(p).length,4);
+assert.equal(titleName(p),'蒼海の狩人');fire(200,{reach:'melee'});assert.equal(titleDiscover()[0].name,'蒼海の拳聖');
+console.log('PASS 70 pairs, four permanent interval awards, 5 forms, effective support, special cases, 300 history, 1000+ casts, old titles, companions and guild.');
+`,ctx);

@@ -4,7 +4,7 @@ const source=fs.readFileSync('dist/ui/awake-journey.js','utf8');
 const noop=()=>{};
 const learning={renewalPrimary:'fire',renewalSecondary:'ice',spells:[{level:2,core:'ice'}]};
 function open(body,step,reduced=false){
- const p={learning,returnMap:{awakeStep:step}},lines=[],frames=[],events={},writes=[];
+ const p={learning,returnMap:{awakeStep:step}},lines=[],frames=[],events={},writes=[],extra={};
  const node=()=>({append:noop,remove:noop,focus:noop,querySelector:()=>({}),classList:{add:noop,remove:noop}});
  const nodes={
   '.aw-hold':node(),'.aw-subject':node(),'.aw-stage':node(),'.aw-gained':node(),
@@ -20,7 +20,7 @@ function open(body,step,reduced=false){
   p,save:()=>writes.push(p.returnMap.awakeStep),
   document:{body:{append:noop},createElement:node},matchMedia:()=>({matches:reduced}),
   playerAvatar:noop,avatarSVG:noop,avatarData:noop,giftaleWorkshopSpotlightClear:noop,
-  showNextGuide:noop,giftaleWorkshopSpotlightSchedule:noop,giftaleAwakeSpellPanel:noop,learnName:()=> 'アイスランス',
+  showNextGuide:noop,giftaleWorkshopSpotlightSchedule:noop,giftaleDiversityPage:(d,finish)=>{extra.finish=finish;extra.diversity=true},giftaleTalentDialogPage:(d,l,n,a,finish)=>{extra.finish=finish;extra.talents=true},giftalePlayerName:()=> 'あなた',giftaleAwakeSpellPanel:noop,learnName:()=> 'アイスランス',
   giftaleIcons:{color:()=>'#abcdef',name:id=>id==='fire'?'火':'氷',icon:()=>''},
   giftaleAwakeStage:{
    lines:{ice:'氷'},create:()=>time=>frames.push(time),
@@ -37,8 +37,8 @@ function open(body,step,reduced=false){
  events.cancel({preventDefault(){blocked=true}});
  assert(blocked);
  assert.equal(next.textContent,before);
- assert.doesNotMatch(next.textContent+nodes['[data-again]'].textContent,/閉じる/);
- return {nodes,next,lines,frames,writes,finish,step:()=>p.returnMap.awakeStep};
+ if(!extra.finish)assert.doesNotMatch(next.textContent+nodes['[data-again]'].textContent,/閉じる/);
+ return {nodes,next,lines,frames,writes,finish,extra,step:()=>p.returnMap.awakeStep};
 }
 for(const reading of [false,true]){
  const boss={boss:true,reading};
@@ -75,11 +75,23 @@ for(const scene of [{boss:true},{boss:true,reading:true},{ally:{learning},allyNa
  reveal.next.onclick();
  assert.deepEqual(reveal.writes,['result']);
  const result=open(scene,reveal.step());
- assert.equal(result.next.textContent,scene.ally?'そばへ駆け寄る':scene.reading?'新しい魔法で道を開く':'戦闘に戻る');
+ assert.equal(result.next.textContent,scene.ally?'才能を確認する':scene.reading?'新しい魔法で道を開く':'新しい魔法で戦う');
  assert.equal(result.nodes['.aw-gained'].hidden,false);
  assert.deepEqual(result.writes,[]);
  result.next.onclick();
- assert.equal(result.step(),undefined);
+ if(scene.ally){
+  assert(result.extra.talents);assert.equal(result.step(),'talents');
+  const talents=open(scene,'talents');assert(talents.extra.talents);talents.extra.finish();
+  assert.equal(talents.step(),undefined);
+ }else{
+  assert.equal(result.step(),undefined);assert(!result.extra.talents&&!result.extra.diversity);
+  for(const old of ['talents','diversity']){
+   const legacy=open(scene,old);
+   assert.equal(legacy.step(),'result');
+   assert.equal(legacy.next.textContent,result.next.textContent);
+   legacy.next.onclick();assert.equal(legacy.step(),undefined);
+  }
+ }
  const skip=open(scene,'play',true);
  assert.equal(skip.next.textContent,'魔法を確かめる');
  assert.deepEqual(skip.writes,['revealed']);
@@ -93,4 +105,4 @@ for(const body of [{replay:true},{ally:{learning},recallAlly:true}]){
  assert.equal(replay.step(),'heartbeat');
  assert.deepEqual(replay.writes,[]);
 }
-console.log('PASS: cave, reader and ally pages resume independently. No Esc skip or replay writes.');
+console.log('PASS: hero returns directly to the golem, reader and ally scenes resume independently, including former guide checkpoints.');

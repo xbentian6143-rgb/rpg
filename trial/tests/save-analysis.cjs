@@ -97,7 +97,7 @@ const newRaw=JSON.stringify({schemaVersion:1,activeCharacterId:'h',characters:{h
 vm.runInContext(`
 assert.equal(analysisSlots.arts.key,'giftale-arts-save-v1');
 assert.equal(analysisSlots.arts.url,'./?save=arts');
-const artsHero=JSON.parse(JSON.stringify(hero));
+const artsHero=JSON.parse(JSON.stringify(hero));artsHero.records['union-sanctuary']={count:1};
 artsHero.learning=learningCreate(659,false,3,4);
 const first=analysisReport({learning:artsHero.learning,level:1},'arts').members[0];
 assert.deepEqual(first.attributes.map(a=>a.id),[artsHero.learning.renewalPrimary]);

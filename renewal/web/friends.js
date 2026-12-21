@@ -1,5 +1,5 @@
-// V2 social registration is independent of character lending. Keep the
-// trial's own-party rule in place, including on restored battle screens.
+// V2 registration and opt-in co-op share a dialog. The legacy lending API
+// stays disabled, including for restored own-party screens.
 var friendBusy=false, friendParty=null, friendLendDraft=null;
 const friendEnabled=()=>false;
 const friendListEnabled=()=>giftaleHosted();
@@ -74,6 +74,7 @@ function friendPanelHTML(data,notice){
   const refresh=action('list','再読み込み')+action('close','閉じる');
   if(!data)return head+action('account','アカウント設定')+refresh;
   return head+'<strong>あなたのフレンドID</strong><p><code>'+esc(data.code)+'</code></p>'+action('copy','IDをコピー')
+    +(typeof coopOnline!=='undefined'?coopOnline.settings():'')
     +'<p>相手のIDを入力して申請します。承認後にフレンドになります。相手にもあなたの名前とIDが表示されます。</p>'
     +'<div class="friend-search-input"><input aria-label="相手のフレンドID" placeholder="相手のフレンドID" maxlength="20" autocomplete="off" spellcheck="false">'+action('request','申請')+'</div>'
     +'<h3>フレンドと申請（'+data.links.length+' / 50）</h3>'

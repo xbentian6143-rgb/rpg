@@ -16,21 +16,51 @@ function giftaleMageCard(ch){
  return {name,text,mage:{elements,portrait:avatarSVG(ch.avatarAppearance||playerAvatar())}};
 }
 
+// The first card is also a reading scene. Only play offers the share sheet.
+// The roster and its unpublished stats never enter the image or post payload.
+function giftaleMageFirstMarkup(data,state,reading){
+ const [a,b]=data.mage.elements;
+ const icon=e=>'<span class="mage-element" style="--element:'+e.color+'">'+giftaleIcons.icon(e.id)+'</span>';
+ const talents=giftaleTalentPanel(state,{hero:true,heading:'あなたの得意な魔法',compact:true});
+ return '<section class="mage-main">'+
+  '<h2 tabindex="-1" autofocus>チュートリアル完了！</h2>'+
+  '<div class="mage-portrait" aria-hidden="true"><canvas></canvas>'+
+   icon(a)+'<span class="mage-actor">'+data.mage.portrait+'</span>'+icon(b)+'</div>'+
+  '<strong class="mage-title">'+esc(data.name)+'</strong>'+
+  giftaleDiversityMarkup()+
+  '</section><section class="mage-actions">'+
+  (talents||'<p>「'+esc(a.spell)+'」と「'+esc(b.spell)+'」を使い分けて、得意な戦い方を見つけよう。</p>')+
+  '<button class="mage-primary" data-continue>冒険を続ける</button>'+
+  (reading?'':'<button data-share-card aria-haspopup="dialog">魔法使いカードを保存・共有</button>')+
+  '</section>';
+}
 function giftaleMageDialog(d,data,complete){
+ guideOpen=true;
+ d.addEventListener('close',()=>{d.remove();guideOpen=false;showNextGuide()},{once:true});
+ if(!complete)return giftaleMageShareDialog(d,data);
+ d.className='guide-dialog mage-dialog mage-discovery';
+ d.setAttribute('aria-label',data.name);
+ d.innerHTML=giftaleMageFirstMarkup(data,p.learning,giftaleReading);
+ giftaleHorizon(d.querySelector('canvas'));
+ d.querySelector('[data-continue]').onclick=()=>d.close();
+ const share=d.querySelector('[data-share-card]');
+ if(share)share.onclick=()=>giftaleMageShareDialog(document.createElement('dialog'),data);
+ document.body.append(d);d.showModal();d.scrollTop=0;
+}
+// Secondary dialogs return to the same card. They never advance the story queue.
+function giftaleMageShareDialog(d,data){
  d.className='guide-dialog giftale-share-dialog mage-dialog';
  d.setAttribute('aria-label',data.name);
  d.innerHTML='<div class="mage-main">'+
-  '<h2 tabindex="-1" autofocus>'+(complete?'チュートリアル完了！':'わたしの魔法使いカード')+'</h2>'+
+  '<h2 tabindex="-1" autofocus>わたしの魔法使いカード</h2>'+
   '<div class="giftale-share-preview" aria-live="polite">カードを描いています…</div>'+
   '</div><div class="mage-actions">'+
   '<button data-native class="mage-primary" hidden disabled>画像付きでSNS共有</button>'+
   '<div class="mage-row"><button data-save disabled>画像を保存</button><button data-x>Xで投稿文を開く</button></div>'+
   '<p data-share-help role="status">画像を準備しています。</p>'+
   '<details><summary>投稿文を確認・コピー</summary><p class="mage-copy"></p><button data-copy>投稿文をコピー</button></details>'+
-  '<button data-close>'+(complete?'冒険を続ける':'閉じる')+'</button></div>';
+  '<button data-close>閉じる</button></div>';
  d.querySelector('.mage-copy').textContent=data.text;
- guideOpen=true;
- d.addEventListener('close',()=>{guideOpen=false;showNextGuide()},{once:true});
  giftaleBindShare(d,data);
 }
 

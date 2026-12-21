@@ -39,3 +39,39 @@ body dialog.mage-dialog [data-close]{background:transparent!important;border-col
 @media(max-width:360px){
  body dialog.mage-dialog button{font-size:14px}
 }
+
+/* A short introduction above the new spells, including in the story reader. */
+body dialog.mage-discovery[open]{
+ background:linear-gradient(165deg,#21364f,#122238 65%,#14253c)!important;
+ border-color:#c5a96f!important;box-shadow:0 16px 55px #040b18a8;
+}
+body dialog.mage-discovery h2{font-size:16px;letter-spacing:.09em}
+body dialog.mage-discovery .mage-actions h3{font-size:15px;margin-bottom:7px;line-height:1.45}
+.mage-discovery .mage-portrait{
+ position:relative;isolation:isolate;overflow:hidden;display:flex;align-items:center;justify-content:center;
+ min-width:0;height:clamp(96px,17dvh,155px);border:1px solid #98825e;border-radius:9px;
+ background:#13243c;
+}
+.mage-portrait canvas,.mage-portrait::after{
+ position:absolute;inset:0;z-index:-1;width:100%;height:100%;object-fit:cover;image-rendering:pixelated;
+}
+.mage-portrait::after{content:"";background:radial-gradient(ellipse 80% 95%,transparent 45%,#071327bf)}
+.mage-portrait .mage-actor{display:grid;grid-template:100% / 100%;place-items:center;width:35%;height:87%;filter:drop-shadow(0 3px 3px #060a1cd9)}
+.mage-portrait .mage-actor svg{width:100%!important;height:100%!important;max-height:100%!important}
+.mage-portrait .mage-element{
+ display:grid;place-items:center;width:20%;aspect-ratio:1;filter:drop-shadow(0 0 10px var(--element));
+ background:radial-gradient(closest-side,#09122299 32%,transparent);
+}
+.mage-portrait .mage-element :is(svg,img){width:65%!important;height:auto!important;max-width:52px;margin:0!important}
+.mage-title{font:700 clamp(19px,5.7vw,23px)/1.4 "Yu Mincho","Hiragino Mincho ProN",serif;color:#ffe2a5;letter-spacing:.02em}
+body dialog.mage-discovery .mage-main p{color:#f3ebd7!important}
+
+.mage-discovery .mage-actions .talent-summary{margin:0;padding:0}
+body dialog.mage-discovery button.mage-primary{font-size:16px;min-height:48px}
+@media(max-height:705px) and (max-width:799px){
+ .mage-discovery .mage-main{gap:6px}
+ .mage-discovery .mage-portrait{height:clamp(78px,14dvh,102px)}
+}
+@media(min-width:800px){
+ .mage-discovery .mage-portrait{height:clamp(160px,29dvh,242px)}
+}

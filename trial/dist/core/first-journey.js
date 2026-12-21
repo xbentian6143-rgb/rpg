@@ -1,7 +1,8 @@
 // The first adventure. The save holds the reward and the checkpoint together.
 // Preserve the spell IDs of the regular Lv.2 draw across the two rewards.
 function giftaleJourneySwitch(){
- if(typeof giftaleArtSlot!=='undefined'&&giftaleArtSlot)return '<a class="aw-entry road-slot" href="./arts.html">術式の抽選例を見る</a><a class="aw-entry road-slot" href="./?save=map">元の冒険に戻る</a>';
+ if(typeof giftaleJourneySlot!=='undefined'&&giftaleJourneySlot)return '<a class="aw-entry road-slot" href="./analysis.html?save=journey">この冒険の記録を見る</a>';
+ if(typeof giftaleArtSlot!=='undefined'&&giftaleArtSlot)return '<a class="aw-entry road-slot" href="./arts.html">補助魔法の抽選例を見る</a><a class="aw-entry road-slot" href="./?save=map">元の冒険に戻る</a>';
  if(typeof giftaleTalentSlot!=='undefined'&&giftaleTalentSlot)return '<a class="aw-entry road-slot" href="./talents.html">新しい才能の抽選例を見る</a><a class="aw-entry road-slot" href="./?save=map">元の冒険に戻る</a>';
  if(typeof giftaleMapSlot!=='undefined'&&giftaleMapSlot)return '<a class="aw-entry road-slot" href="./">通常のセーブに戻る</a>';
  const back=giftalePreviousSlot;
@@ -32,9 +33,9 @@ function giftaleSlimeVictory(){
 }
 function giftaleFirstChapter(){
  return '<section class="gt-road chapter-story"><small>第一章</small><h2>'+chapterTitles[0]+'</h2>'+giftaleRoadArt(false)+
- '<p>この手で、本当に魔物を倒した。<br>子どもの頃、門の脇の石に座って、何度も冒険者を見送った。今度は、自分の番だ。</p>'+
+ '<p>この手で、本当に魔物を倒した。<br>子どもの頃、門の脇の石に座って、何度も冒険者を見送った。今度は、自分の番だ。</p><p>まだ知らない世界がある。まだ知らない自分がいる。どんな冒険になるかは、これからの自分次第だ。</p>'+
  '<p>朝一番の鐘が鳴る。ギルドの掲示板のいちばん下に、依頼書が一枚。</p>'+
- '<p class="map-order">草原の洞窟の魔物を退け、牧場へ続く道を取り戻してほしい。</p>'+
+ '<p class="map-order">牧場へ続く道は、草原の洞窟を通っています。奥にゴーレムが居座って、荷車が通れません。<br>魔物を追い払い、道を開けてください。</p>'+
  '<button class="road-gold" onclick="start(0)">草原の洞窟へ</button></section>';
 }
 function giftaleCaveDeck(){
@@ -106,6 +107,14 @@ function giftaleCaveAwaken(){
  giftaleResumeCaveMoment();
  return true;
 }
+// An area spell can reach the golem from a neighbouring aim tile. Recheck
+// after the player moves, without changing their position or casting for them.
+function giftaleCaveAimAfterMove(){
+ if(!b.awakeStrike||b.id!==0||b.floor!==2||b.done||b.phase!=='magic')return;
+ const spell=giftaleSecondSpell(p),enemy=b.enemies.find(e=>e.id==='golem'&&e.hp>0);
+ if(!enemy||!spell||b.selected!==spell.id)return;
+ b.aim=giftaleFindAim(p,b,spell,enemy)||{x:enemy.x,y:enemy.y};
+}
 function giftaleResumeCaveMoment(){
  if(screen!=='battle'||!b?.awakeMoment||!giftaleSecondSpell(p))return;
  const battle=b;
@@ -134,9 +143,13 @@ function giftaleJourneyResume(){
  // rerun the battle, draw rewards or grant another party member.
  if(b?.awakeMoment){giftaleResumeCaveMoment();return}
  const m=p.returnMap;
+ // An older save may have cleared 4-2 before the event moved here.
+ if(p.companion?.journeyRole==='apprentice'&&!p.companion.secondAwakened&&giftaleAllyAwaken()){
+  const r=p.returnMap??={};r.awakenedHere=true;if(['lamp','promise','crystalQuest'].includes(r.pending))r.afterAwakeQuest=true;r.pending='awake';save();
+ }
  if(m?.result?.dungeonResult&&m.result.story){
   giftaleRoadStory.refreshResult(m.result);
-  queueGuide('ダンジョンクリア！',m.result);
+  queueGuide(m.result.workshopPrompt?giftaleWorkshopPromptTitle:m.result.equipPrompt?'仲間の魔法装備':'ダンジョンクリア！',m.result);
  }
  if(m?.invitation&&screen==='dex'&&recruitChapter===pendingRecruit()&&recruitChapter===m.invitation.ch){
   const {index,seed}=m.invitation;

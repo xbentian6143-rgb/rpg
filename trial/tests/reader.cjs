@@ -21,7 +21,7 @@ const ctx=vm.createContext({assert,localStorage,URLSearchParams,location:{search
 for(const file of ['storage/account','core/talent','core/spell-icons','data/definitions','data/companion-names',
  'data/learning-catalog','core/learning','core/learning-tuning','core/learning-performance','core/renewal',
  'core/growth','core/learning-battle','core/presentation','core/spell-ui','core/first-journey',
- 'core/party-journey','core/road-honors','core/road-story','ui/awake-stage','ui/awake-journey','ui/road-book']){
+ 'core/party-journey','core/titles','core/road-honors','core/road-story','ui/awake-stage','ui/awake-journey','ui/road-book','ui/journey-polish','ui/talent-discovery']){
  vm.runInContext(read(file),ctx,{filename:file+'.js'});
 }
 // Only expose navigation to this VM, without exporting test hooks to the deployed reader.
@@ -39,7 +39,7 @@ vm.runInContext([
  part('function giftalePersonality(', '// Beta dawn campaign')
 ].join('\n'),ctx,{filename:'reader-game.js'});
 vm.runInContext(`
-const noop=()=>{},avatarSVG=()=>'<svg/>',giftaleFirstLight=()=>'',giftaleFirstLightMount=noop,
+const noop=()=>{},render=noop,avatarSVG=()=>'<svg/>',giftaleFirstLight=()=>'',giftaleFirstLightMount=noop,
  giftaleHorizon=noop,monsterArt=()=>'',giftaleAudio={screen:noop},guideQueue=[];
 let guideOpen=false;
 function queueGuide(title,data){guideQueue.push(data)}
@@ -51,6 +51,23 @@ function close(pg){
  delete p.returnMap.pending;r.settled();
 }
 function reload(){guideQueue.length=0;guideOpen=false;r.restart()}
+function tutorial(pg){
+ page(pg);const d=guideQueue.shift();assert(pg==='tutorialDone'?d.tutorialAdventure:d.readerGuide||d.homeGuide||d.workshopPrompt||d.workshopIntro);
+ if(pg==='auraGuide')assert.match(d.html,/オーラなし.*オーラあり.*着せ替え/);
+ if(pg==='trialGuide'){
+  assert.equal(d.html,giftaleStoryMilestoneMarkup(4,p.learning));
+  assert.match(d.html,/港の灯台.*共闘の試練.*探索の「試練」.*三人.*経験値.*物語を進め/);
+  assert.equal(p.level,11);assert.ok(p.records['sky-tower']);assert.equal(p.records['demon-castle'],undefined);
+  assert.equal(Object.keys(p.records).length,5);
+ }
+ if(pg==='talentGuide'||pg==='guideGear'){
+  const member=pg==='talentGuide'?p.companion:p.extraCompanions[0];
+  assert(d.html.includes(member.name+'の装備している魔法を変更可能に！'));
+  assert(!d.html.includes('あなたが得意な魔法'));
+  assert.equal(member.attackFormsVersion,2);
+ }
+ r.settled();
+}
 function choose(ch,index){
  const app=document.getElementById('app');
  cards[index].onclick();cards[index].onclick();cards[(index+1)%3].onclick();
@@ -61,9 +78,15 @@ function choose(ch,index){
 }
 learningInitCharacter(p,137);
 r.start();page('light');assert.equal(p.giftaleIntro,'done');
-r.advance();page('outside');r.advance();page('departure');r.advance();page('cave');
+r.advance();page('outside');r.advance();tutorial('battleGuide');page('departure');
+assert.match(document.getElementById('app').innerHTML,/牧場.*洞窟.*ゴーレム.*荷車/);
+r.advance();tutorial('resistanceGuide');page('cave');
 assert(guideQueue.shift().boss);const spell=giftaleSecondSpell(p);assert(spell);r.settled();
-page(0);reload();page(0);assert(document.getElementById('app').innerHTML.includes(learnName(spell)));r.advance();page(1);
+page(0);reload();page(0);assert(document.getElementById('app').innerHTML.includes(learnName(spell)));const clear=document.getElementById('app').innerHTML;
+assert.match(clear,/マナチャージ/);assert.doesNotMatch(clear,/最大HPの一部を使い|マナチャージを習得/);
+assert.match(clear,/探索を終了する/);
+r.advance();page('workshopPrompt');reload();assert(guideQueue[0].workshopPrompt);tutorial('workshopPrompt');
+page('workshopGuide');reload();assert(guideQueue[0].workshopIntro);tutorial('workshopGuide');tutorial('tutorialDone');page('homeGuide');reload();tutorial('homeGuide');page(1);
 assert(document.getElementById('app').innerHTML.includes('仲間の肩を借りて笑い合っていた。'));
 r.advance();page('guild');const travelers=companionCandidates().map(c=>c.seed);
 reload();page('guild');close('guild');page('recruit1');reload();page('recruit1');
@@ -72,9 +95,14 @@ const first=companionCandidates()[2].seed;
 choose(1,2);reload();page('meet1');assert.equal(p.companion.seed,first);assert(guideQueue.shift().scene);r.settled();
 assert(R.after(1).includes('「……今の、見た？」'));
 assert(R.after(2).startsWith(giftalePlayerName(p.avatarName)+'「今の、見た？」'));
-assert(R.after(2).includes(p.companion.name+'「見てたよ！　ほんとに、二つの属性を使える人っているんだね！」'));
-for(let i=2;i<=5;i++){page(i);r.advance()}
-page('guild3');reload();page('guild3');close('guild3');
+assert(R.after(2).includes(p.companion.name+'「見てたよ！　すごい！　二つの属性を使うところ、初めて見た！」'));
+for(let i=2;i<=5;i++){
+ page(i);r.advance();
+ if(i===2)tutorial('soloGuide');
+ if(i===3)tutorial('talentGuide');
+ if(i===4){page('trialGuide');reload();tutorial('trialGuide')}
+}
+page('guild3');assert.equal(p.level,17);reload();page('guild3');close('guild3');
 page('recruit3');const third=companionCandidates()[1].seed;
 reload();page('recruit3');assert.equal(companionCandidates()[1].seed,third);
 choose(3,1);reload();page('meet3');assert.equal(p.extraCompanions[0].seed,third);
@@ -83,23 +111,31 @@ assert.equal(meeting.rows[0][0],-1);assert.match(meeting.rows[0][1],/案内を�
 assert(meeting.rows[1][1].includes(p.extraCompanions[0].name));
 r.settled();page(6);
 assert.equal(giftaleTeamCores().size,6);
-r.advance();page('guess');const guess=R.guesses()[2];R.fold(guess);
+r.advance();assert.equal(p.level,18);tutorial('guideGear');page('guess');const guess=R.guesses()[2];R.fold(guess);
 p.returnMap.pending='folded';save();reload();page('guess');assert.equal(p.returnMap.guess[0],guess);
-close('folded');page(7);r.advance();page(8);r.advance();close('invite');
-for(let i=9;i<=11;i++){page(i);assert(!p.companion.secondAwakened);r.advance()}
-page('lamp');assert(p.companion.secondAwakened);
-Object.assign(p.returnMap,{lamp:1,pending:'promise'});save();reload();close('promise');
-page(12);assert(R.before(12).includes(R.lights[1].dawn));
+close('folded');page(7);r.advance();tutorial('partyGuide');page(8);r.advance();close('invite');
+for(let i=9;i<=10;i++){page(i);assert(!p.companion.secondAwakened);r.advance();if(i===9)tutorial('auraGuide')}
+page('awake');assert.equal(p.level,26);assert(p.companion.secondAwakened);
+reload();page('awake');const film=guideQueue.shift();assert(film.awakening&&film.ally);film.onFinish();assert.equal(guideQueue.shift()[1].roadPage,'answer');delete p.returnMap.pending;r.settled();
+page(11);assert(p.companion.secondAwakened);r.advance();page('crystalQuest');close('crystalQuest');
+page(12);assert(p.companion.starSpell);assert.match(document.getElementById('app').innerHTML,/が「.+」を習得/);assert.match(R.before(12),/都の灯りを取り戻す/);
 r.advance();page(13);assert(p.companion.starSpell);r.advance();page(14);r.advance();page('summit');
 p.returnMap.answers={0:1,1:2};p.returnMap.mailRead={0:true,1:true};close('summit');page('end');reload();page('end');
-assert.equal(p.returnMap.honors.length,3);assert.equal(p.returnMap.answers[0],1);
+assert.equal(p.returnMap.honors.length,3);assert.equal(p.level,33);assert.equal(p.returnMap.answers[0],1);
+assert.match(document.getElementById('app').innerHTML,/称号と目撃談の一例/);
+for(const honor of p.returnMap.honors){
+ const prefix=titlePairName(...honor.cores);
+ assert(prefix&&honor.title.startsWith(prefix+'の'));
+ assert(titleCatalog().some(t=>t.rank===1&&t.name===honor.title&&titleRumors[t.style]===honor.line));
+}
 Object.assign(p.returnMap,{pending:'letter',letterIndex:2});save();reload();page('end');
 assert.equal(p.returnMap.letterIndex,2);close('letter');
 assert.deepEqual(roster().map(c=>c.seed),[first,third]);
 r.jump(9);assert(!p.companion.secondAwakened);assert(!p.companion.starSpell);
-r.jump('end');assert.equal(p.returnMap.lamp,1);assert.equal(p.returnMap.guess[0],guess);
-r.jump('lamp');p.returnMap.lamp=0;close('lamp');r.jump('end');
-assert.equal(p.returnMap.answers[0],undefined);assert(!p.returnMap.mailRead[0]);
+r.jump('trialGuide');tutorial('trialGuide');page(5);
+r.jump('end');assert.equal(p.returnMap.guess[0],guess);
+r.jump('crystalQuest');close('crystalQuest');r.jump('end');
+assert.equal(p.returnMap.answers[0],1);assert(p.returnMap.mailRead[0]);
 assert.equal(p.returnMap.answers[1],2);assert(p.returnMap.mailRead[1]);
 r.jump('recruit1');r.pick(1,0);assert.notEqual(p.companion.seed,first);assert(guideQueue.shift().scene);r.settled();
 r.jump('end');assert.equal(giftaleTeamCores().size,6);assert(p.companion.secondAwakened);

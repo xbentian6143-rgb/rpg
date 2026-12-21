@@ -3,7 +3,7 @@ const vm=require('node:vm'),assert=require('node:assert/strict'),fs=require('nod
 const read=name=>fs.readFileSync('dist/'+name+'.js','utf8');
 const game=read('game'),ctx=vm.createContext({assert,console,document:{querySelector:()=>null}});
 for(const name of ['core/spell-icons','data/learning-catalog','core/learning','core/learning-performance',
- 'core/learning-tuning','core/renewal','core/onboarding','core/growth','core/party-journey','core/spell-ui'])
+ 'core/learning-tuning','core/renewal','core/onboarding','core/growth','core/party-journey','core/spell-ui','ui/talent-discovery','ui/spell-notes'])
  vm.runInContext(read(name),ctx,{filename:name+'.js'});
 const part=(from,to)=>{
  const i=game.indexOf(from),j=game.indexOf(to,i+from.length);
@@ -90,7 +90,7 @@ assert(checkedLock&&checkedRestore);
 for(const key of ['basic','self','aura','emission','area','placement'])assert(seen.has(key),key);
 p=hero(0,30);
 const member=(seed)=>({seed,renewalCandidateVersion:3,talentRules:4,joined:3});
-p.companion={...member(1),journeyRole:'apprentice'};p.extraCompanions=[member(2)];
+p.companion={...member(1),journeyRole:'apprentice'};p.extraCompanions=[member(2)];p.records['union-sanctuary']={};
 for(const index of [0,1]){
  const owner=roster()[index],other=roster()[1-index];
  const build=companionBuild(owner.seed,p.level);

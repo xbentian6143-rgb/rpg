@@ -1,0 +1,5 @@
+body dialog.mage-discovery .mage-diversity p{
+ text-align:left;line-height:1.65;text-wrap:pretty;overflow-wrap:anywhere;
+}
+body dialog.mage-discovery .mage-diversity p+p{margin-top:.4em}
+.mage-diversity p strong{font-size:1.1em;white-space:nowrap;color:#ffda8a}

@@ -74,7 +74,7 @@ function storeThemePreview(key,compact=false){
  '<span class="theme-sample-primary">冒険へ出発 ›</span>'+
  '<span class="theme-sample-actions"><span class="theme-sample-control">魔法書</span><span class="theme-sample-control">着せ替え</span></span>'+
  '<span class="theme-sample-tabs"><span class="theme-sample-control theme-sample-selected">探索</span><span class="theme-sample-control">仲間</span></span>'+
- '<span class="theme-sample-nav">'+giftaleNavLinks.map(([key,label,mark])=>'<span class="theme-sample-nav-item'+(key==='home'?' current':'')+'"><b class="nav-seal" aria-hidden="true">'+mark+'</b><span>'+label+'</span></span>').join('')+'</span></span>'
+ '<span class="theme-sample-nav">'+giftaleNavLinks.map(([key,label,mark])=>'<span class="theme-sample-nav-item'+(key==='home'?' current':'')+'">'+mark+'<span>'+label+'</span></span>').join('')+'</span></span>'
 }
 function storeThemeCompare(x){
  let current=giftaleTheme('world');

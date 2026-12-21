@@ -3,7 +3,7 @@
  'use strict';
  const byId=id=>document.getElementById(id);
  const {icon,color,name}=giftaleIcons;
- const forms={basic:'単体',area:'範囲',emission:'放出',aura:'周囲',placement:'設置'};
+ const forms={basic:'単体',area:'範囲',emission:'放出',aura:'周囲'};
  const ids=learningAttributes.map(a=>a.id).filter(id=>Object.hasOwn(castExamples,id));
  const list=byId('ag-list'),picker=byId('cast-forms'),boards=byId('cast-boards');
  const compare=byId('ag-compare'),mute=byId('ag-mute'),loop=byId('cast-loop');
@@ -172,7 +172,7 @@
     continue;
    }
    lane.button.innerHTML=(pair?'<b>'+letters[lane.slot]+'</b>':'')+icon(lane.id)+'<strong>'+name(lane.id)+'</strong>';
-   lane.button.setAttribute('aria-label',(pair?letters[lane.slot]+' ':'')+name(lane.id)+(pair?(arts?'の術式を選ぶ':'の属性を選ぶ'):'を再生'));
+   lane.button.setAttribute('aria-label',(pair?letters[lane.slot]+' ':'')+name(lane.id)+(pair?(arts?'の補助魔法を選ぶ':'の属性を選ぶ'):'を再生'));
   }
   for(const el of picker.children)press(el,el.dataset.form===form);
   for(const el of list.children){
@@ -184,7 +184,7 @@
   }
   byId('cast-pick').textContent=shapes?'属性を選ぶ':pair?letters[focus]+' の属性を選ぶ':'属性を選ぶ';
   if(arts){
-   byId('cast-pick').textContent=pair?letters[focus]+' の術式を選ぶ':'術式を選ぶ';
+   byId('cast-pick').textContent=pair?letters[focus]+' の補助魔法を選ぶ':'補助魔法を選ぶ';
    art.reflect(pair,focus,choice);
   }
   for(const el of rows.children){
@@ -224,13 +224,13 @@
   document.body.classList.toggle('cast-single',!pair);
   document.body.classList.toggle('shape-mode',shapes);
   document.body.classList.toggle('art-mode',arts);
-  byId('cast-title').textContent=arts?'術式を見比べる':shapes?'着弾の形':'属性魔法';
-  artLink.textContent=arts?'属性魔法':'術式';
+  byId('cast-title').textContent=arts?'補助魔法を見比べる':shapes?'着弾の形':'属性魔法';
+  artLink.textContent=arts?'属性魔法':'補助魔法';
   byId('art-sets').hidden=byId('art-list').hidden=!arts;
-  byId('ag-next').textContent=arts?'次の術式':'次の属性';
+  byId('ag-next').textContent=arts?'次の補助魔法':'次の属性';
   byId('cast-forms').hidden=toggle.hidden=arts;
-  byId('cast-boards').setAttribute('aria-label',arts?'戦闘中の術式':'戦闘中の魔法');
-  byId('cast-pick').parentElement.parentElement.setAttribute('aria-label',arts?'術式の選択':'属性の選択');
+  byId('cast-boards').setAttribute('aria-label',arts?'戦闘中の補助魔法':'戦闘中の魔法');
+  byId('cast-pick').parentElement.parentElement.setAttribute('aria-label',arts?'補助魔法の選択':'属性の選択');
   foot.textContent=arts?'習得例を1種類ずつ収録。確率で発動する効果は成功例です。冒険の記録には影響しません。':ordinaryFoot;
   toggle.textContent=shapes?'全属性':'着弾の形';
   press(toggle,shapes);
@@ -261,13 +261,13 @@
   });
   end=Math.max(...lanes.map(l=>l.duration));
   seek.max=String(end);
-  const constraint=form==='placement'?'設置は溶岩・重力・生命の3属性です。':form==='emission'?'重力・生命には放出型がありません。':'';
+  const constraint=form==='emission'?'重力・生命には放出型がありません。':'';
   byId('cast-info').textContent=(pair?'盤面の上で A・B を選び、下の属性をタップ。':'')+constraint+
    '同じ型は敵の配置と効果範囲をそろえています。威力や射程は習得例によって異なります。';
   if(shapes){
-   byId('cast-info').textContent='金の印が戦闘で使う形です。'+(study==='dark'?'闇の棘はC案です。':'')+(form==='placement'?'ここでは溶岩・重力のみ比較できます。':form==='emission'?'重力には放出型がありません。':'');
+   byId('cast-info').textContent='金の印が戦闘で使う形です。'+(study==='dark'?'闇の棘はC案です。':'')+(form==='emission'?'重力には放出型がありません。':'');
   }
-  if(arts)byId('cast-info').textContent=(pair?'盤面上の A または B を選んでから、術式をタップ。':'')+'効果と残りターンは盤面の下で確認できます。';
+  if(arts)byId('cast-info').textContent=(pair?'盤面上の A または B を選んでから、補助魔法をタップ。':'')+'効果と残りターンは盤面の下で確認できます。';
   reflect();
   if(autoplay&&boards.getBoundingClientRect().top<0)boards.scrollIntoView({block:'start'});
   if(autoplay&&!reduced.matches)start();

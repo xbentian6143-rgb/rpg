@@ -1,6 +1,6 @@
 // Assemble an isolated dev or release build. trial/ stays byte-identical to the Sites checkout.
 // stdin JSON: url, key (public Supabase publishable key), optional target and googleOrigin
-import {readFileSync,writeFileSync,cpSync,mkdirSync,readdirSync} from 'node:fs';
+import {readFileSync,writeFileSync,cpSync,mkdirSync,readdirSync,lstatSync} from 'node:fs';
 import {buildGuide} from './rescue.mjs';
 import {hardenGoogle} from './google.mjs';
 import {settings,publishFiles} from './targets.mjs';
@@ -30,8 +30,16 @@ function edit(name,changes){
 // Only ship the linked scripts/styles. The upstream tree includes independent
 // promo, evaluation, analysis and developer galleries.
 const assets=new Set([...read('index.html').matchAll(/(?:src|href)="([^"?]+\.(?:js|css))(?:\?[^"]*)?"/g)].map(m=>m[1]));
+const coopAssets=['core/coop-online.js','core/coop.js','core/coop-guild.js','ui/coop-party.js','ui/coop-party.css'];
+const coop=coopAssets.some(name=>assets.has(name));
+if(config.release&&coop)throw Error('Co-op preview is development only');
+if(coop&&!coopAssets.every(name=>assets.has(name)))throw Error('Incomplete co-op scripts or styles');
 for(const folder of ['core','data','ui','storage','media','manifest.webmanifest']){
- cpSync(join(source,folder),join(out,folder),{recursive:true,filter:p=>!p.endsWith('/promo')&&(!/\.(?:js|css)$/.test(p)||assets.has(relative(source,p)))});
+ cpSync(join(source,folder),join(out,folder),{recursive:true,filter:p=>{
+  // A copied directory symlink would let the transforms edit trial/ in place.
+  if(lstatSync(p).isSymbolicLink())throw Error('Use ordinary files inside trial/dist');
+  return !p.endsWith('/promo')&&(!/\.(?:js|css)$/.test(p)||assets.has(relative(source,p)));
+ }});
 }
 put('recovery.html',web('recovery.html'));
 put('core/dev-tools.js','function devTestEnabled(){return false}\nfunction devTestFriends(){return []}\n');
@@ -42,16 +50,20 @@ edit('index.html',[
  ["connect-src 'none'","connect-src 'self' "+url],
  [/<title>.*?<\/title>/,'<title>Giftale｜新版 開発テスト</title>'],
  [/<script src="game\.js\?[^"]+">/,'<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js" crossorigin="anonymous"></script><script>window.v2GoogleEnabled=location.origin==='+JSON.stringify(googleOrigin)+'</script><script id="giftale-game-script" src="game.js?v=v2-dev-1">'],
- ['(typeof giftaleTalentSlot!=="undefined"&&giftaleTalentSlot)?"新しい才能・別セーブ":giftaleMapSlot?"門の向こうへ":"新序章 v8"','"新版テスト"'],
+ [(coop?'(typeof giftaleJourneySlot!=="undefined"&&giftaleJourneySlot)?"新しい旅・別セーブ":':'')+'(typeof giftaleTalentSlot!=="undefined"&&giftaleTalentSlot)?"新しい才能・別セーブ":giftaleMapSlot?"門の向こうへ":"新序章 v8"','"新版テスト"'],
  ['</head>','<style>.v2-beta{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:0 12px;margin:4px auto}.v2-beta a,.giftale-title .v2-beta a{display:inline-flex;align-items:center;min-height:44px;padding:3px;color:#f9d580;font-size:14px;text-underline-offset:4px;text-decoration:underline}.giftale-title .v2-notice{font-size:14px;line-height:1.55;margin-top:6px;color:#f9eed9;text-align:center}.giftale-title .v2-notice a{color:#ffdb92;display:inline-block;padding:8px}.pioneer-page p{line-height:1.7}.pioneer-page button{min-height:44px}.pioneer-page .pioneer-task{margin-block:8px}.pioneer-page .pioneer-task strong{overflow-wrap:anywhere}.giftale-title .v2-google{font-size:16px;min-height:46px;width:min(100%,320px)}.giftale-beta-consent p{line-height:1.7;text-align:left}#giftale-sync-status{font-size:12px}</style></head>']
 ]);
+if(coop){
+ const html=replace(get('index.html'),/core\/friends\.js\?[^"]+/, 'core/friends.js?v=v2-coop-1');
+ put('index.html',replace(html,'game.js?v=v2-dev-1','game.js?v=v2-coop-1'));
+}
 edit('storage/account.js',[
  [/^[\s\S]*?(?=function validCharacter)/,"const giftalePreviousSlot=false,giftaleMapSlot=false;\nconst LEGACY_SAVE_KEY='giftale-v2-unused',ACCOUNT_SAVE_KEY='giftale-v2-save-v1';\n"],
  ['function newAccount(p,id=characterId()){return {schemaVersion:1',"function newAccount(p,id=characterId()){return {edition:'giftale-v2',schemaVersion:1"],
  ['giftale-local-recovery-v1','giftale-v2-recovery-v1'],
  [/if\(a\.schemaVersion!==1/g,"if(a.edition!=='giftale-v2'||a.schemaVersion!==1"]
 ]);
-edit('ui/reader.js',[[/\.\/\?save=map/g,'./'],[/戦闘ありの試遊版へ/g,'ゲームのタイトルへ']]);
+edit('ui/reader.js',[[/\.\/\?save=(?:map|journey)/g,'./'],[/戦闘ありの試遊版へ/g,'ゲームのタイトルへ']]);
 edit('core/story-wardrobe.js',[
  ["next[k]=pioneerOwned(k,v)?v:fallback","next[k]=!pioneerVerified()||pioneerOwned(k,v)?v:fallback"]
 ]);
@@ -105,7 +117,7 @@ const game=[
  [/^function renewalPrivateFooter\(\).*$/m,"function renewalPrivateFooter(){return '<div class=\"renewal-private\"><a href=\"./recovery.html\" target=\"_blank\" rel=\"noopener\">新版のセーブの控えを保存</a></div>'}"],
  [/^function renewalResetPreview\(\).*$/m,""],
  ["friendEnabled()&&friendChapterUnlocked()","friendListEnabled()&&friendChapterUnlocked()"],
- ["(partyManagementUnlocked()?'共闘・貸出設定':'冒険者との交流')","'申請・フレンド一覧'"],
+ ["(partyManagementUnlocked()?'共闘・貸出設定':'冒険者との交流')",coop?"(coopOnline.settings()?'申請・一覧・貸出設定':'申請・フレンド一覧')":"'申請・フレンド一覧'"],
  ["if(c.auraOwnershipVersion!==2){let valid=giftaleAuraIds(c);","if([pioneerID,100].some(id=>a?.aura===id||c.auraUnlocked?.includes(id))&&!pioneerVerified())continue;if(c.auraOwnershipVersion!==2){let valid=giftaleAuraIds(c);"],
  ["c.auraUnlocked=ids;c.auraOwnershipVersion=2}return messages","for(const id of [pioneerID,100])if(old.includes(id)&&!ids.includes(id)&&!pioneerVerified())ids.push(id);c.auraUnlocked=ids;c.auraOwnershipVersion=2}return messages"],
  [/^function giftaleDawnEligible\(c\).*$/m,"function giftaleDawnEligible(){return false}"],
@@ -136,7 +148,7 @@ if(!config.release&&googleOrigin){
  put('index.html',replace(get('index.html'),'window.v2GoogleEnabled=location.origin===','window.v2GoogleEnabled='+gate+'&&location.origin==='));
 }
 if(!config.release)put('perks-check.html',web('perks-check.html'));
-for(const f of ['game.js','core/pioneer.js','core/store.js','core/friends.js','core/funnel.js','storage/account.js']){
+for(const f of ['game.js','core/pioneer.js','core/store.js','core/friends.js','core/funnel.js','storage/account.js',...(coop?coopAssets.filter(name=>name.endsWith('.js')):[])]){
  const js=readFileSync(join(out,f),'utf8');
  if(/\b(giftale_saves|giftale_master|giftale_dev_reset|giftale_store|giftale_pioneer|giftale_friend|giftale_play_sessions|giftale_funnel)\b|\.unlinkIdentity\(|giftale-map-save-v1/.test(js))throw Error('Legacy client in '+f);
  new Function(js);

@@ -1,5 +1,5 @@
 // Independent, read-only report. Never load game.js or account.js.
-const analysisSlots={map:{key:'giftale-map-save-v1',label:'門の向こうへ',url:'./?save=map'},talents:{key:'giftale-talents-save-v1',label:'方式別の才能',url:'./?save=talents'},arts:{key:'giftale-arts-save-v1',label:'術式の方式選択',url:'./?save=arts'},normal:{key:'giftale-journey-save-v7',label:'新序章',url:'./'},previous:{key:'giftale-renewal-save-v1',label:'以前の冒険',url:'./?save=previous'}};
+const analysisSlots={journey:{key:'giftale-story-trial-v1',label:'新しい旅',url:'./?save=journey'},map:{key:'giftale-map-save-v1',label:'門の向こうへ',url:'./?save=map'},talents:{key:'giftale-talents-save-v1',label:'方式別の才能',url:'./?save=talents'},arts:{key:'giftale-arts-save-v1',label:'補助魔法の方式選択',url:'./?save=arts'},normal:{key:'giftale-journey-save-v7',label:'新序章',url:'./'},previous:{key:'giftale-renewal-save-v1',label:'以前の冒険',url:'./?save=previous'}};
 const analysisDefs=new Map([...learningAttributes,...learningArts].map(a=>[a.id,a]));
 const analysisName=id=>analysisDefs.get(id)?.name||id;
 const analysisNum=n=>Number.isFinite(n)?n:0;
@@ -17,7 +17,7 @@ function analysisCompanion(owner,hero){
  rebuildBaseStats(n,learningRandom(owner.seed^0x63c52b8e));
  giftaleCompanionProgress(owner,n.learning,hero.level);
  retireEffectBuff(n);
- if(hero.records?.['grass-cave']&&owner.magicTuning){
+ if((hero.records?.['union-sanctuary']||hero.records?.['world-tree'])&&!['invite','joined','leader'].includes(hero.returnMap?.pending)&&owner.magicTuning){
   n.learning.tuning={};
   for(const [id,patch] of Object.entries(owner.magicTuning)){
    const s=n.learning.spells.find(x=>x.id===id);
@@ -25,7 +25,7 @@ function analysisCompanion(owner,hero){
   }
  }
  learningEnableBalance(n.learning);
- const manual=hero.records?.['grass-cave']&&Array.isArray(owner.manualDeck)?[...new Set(owner.manualDeck)].filter(id=>n.learning.spells.some(s=>s.id===id)).slice(0,6):[];
+ const manual=giftaleManualDeck(owner,n.learning,hero);
  n.learningDeck=manual.length?manual:giftaleCompanionAuto(owner,n);
  return n;
 }
@@ -53,14 +53,14 @@ function analysisArtTalents(state,id){
  if(spell){try{selectedForm=learningEffectiveSpell(state,spell.id).artForm??null}catch{}}
  const order=talent.order.filter(key=>Object.hasOwn(analysisArtFormNames,key));
  for(const [i,key] of order.entries()){
-  const strength=talent.forms[key]?.strength,levelsAfterLearning=learningArtUnlockLevel({level:0},i);
+  const strength=talent.forms[key]?.strength,owned=state.fixedArtForms?state.spells.find(s=>s.core===id&&s.artForm===key):null,levelsAfterLearning=state.fixedArtForms?(owned?owned.level-learnedLevel:null):learningArtUnlockLevel({level:0},i);
   // The unlock schedule is relative until the art is learned. Only report
   // actually available forms as unlocked, even for incomplete saves.
   forms[key]={strength:talent.metric&&Number.isFinite(strength)?strength:null,
-   levelsAfterLearning,unlockLevel:learnedLevel===null?null:learnedLevel+levelsAfterLearning,
-   unlocked:!!spell?.artVariants?.[key],selected:key===selectedForm};
+   levelsAfterLearning,unlockLevel:state.fixedArtForms?owned?.level??null:learnedLevel===null?null:learnedLevel+levelsAfterLearning,
+   unlocked:state.fixedArtForms?!!owned:!!spell?.artVariants?.[key],selected:state.fixedArtForms?false:key===selectedForm};
  }
- return {metric:talent.metric,learnedLevel,selectedForm,order,forms};
+ return {metric:talent.metric,learnedLevel,selectedForm:state.fixedArtForms?null:selectedForm,order,forms,...(state.fixedArtForms?{fixedForms:true}:{})};
 }
 function analysisTalents(state){
  if(!state?.talents)return null;
@@ -96,12 +96,12 @@ function analysisMember(owner,hero,index){
   let name=s.core,performance=null,selected=s;
   try{name=learnName(s,state)}catch{}
   try{const effective=learningEffectiveSpell(state,s.id);
-   if(s.artVariants)selected=effective;
+   if(s.artForm)selected=effective;
    const c=learningPerformance(state,effective,n);
    performance={mp:c.mp,damage:c.damage,range:c.range,tiles:c.tiles,effect:c.effect,duration:c.duration};
   }catch{}
   return {id:s.id,name,core:s.core,attribute:analysisName(s.core),learnedLevel:s.level,form:selected.form,shape:selected.shape,reach:selected.reach??null,
-   ...(s.artVariants?{artForm:selected.artForm,initialArtForm:s.artForm}:{}),
+   ...(s.artForm?{artForm:selected.artForm,initialArtForm:s.artForm,...(s.fixedArtForm?{fixedForm:true}:{})}:{}),
    equipped:(n?.learningDeck||[]).includes(s.id),uses:analysisNum(spellUses[s.id]),performance};
  });
  const known=new Set(learned.map(s=>s.id));
@@ -111,9 +111,9 @@ function analysisMember(owner,hero,index){
  // Preserve the bounded histories, aggregated for easy copying. Old missing samples are not inferred.
  const sampleGroups=new Map();
  for(const e of style.casts||[]){
-  const key=JSON.stringify([e.core,e.form,e.shape,e.effect]);
+  const key=JSON.stringify([e.core,e.form,e.reach,e.shape,e.effect]);
   let g=sampleGroups.get(key);
-  if(!g){g={core:e.core,form:e.form,shape:e.shape,effect:e.effect,count:0,metrics:{}};sampleGroups.set(key,g)}
+  if(!g){g={core:e.core,form:e.form,reach:e.reach??null,shape:e.shape,effect:e.effect,count:0,metrics:{}};sampleGroups.set(key,g)}
   g.count++;for(const [k,v] of Object.entries(analysisMap(e)))g.metrics[k]=(g.metrics[k]||0)+v;
  }
  const runs=(style.runs||[]).map(r=>({id:r.id,outcome:r.outcome,...analysisMap(r)}));
@@ -130,8 +130,8 @@ function analysisReport(hero,slot){
   ['方式別の属性は forms に威力（power）と補助効果（effect）を記録。melee=近距離単点、ranged=遠距離単点、aura=周囲、emission=放出、area=範囲、placement=設置。effect のない方式は null。未習得方式も含む。',
    'forms がある属性は strength と mean を使わず、utilityMean に射程・範囲展開・消費効率の平均を表示。現在対象外の属性は数値を非表示。']:[];
  if(rules.includes(4))notes.push(
-  '方式別の術式の forms は解放順。self=自分単点、basic=指定単点、aura=周囲、emission=放出、area=範囲、placement=設置。方式ごとの strength は metric が strength なら効果強度、duration なら持続適性（持続延長時の追加MPを抑える）、null なら対象外。utilityMean は対象外（null）を除いた共通項目の平均。',
-  'unlocked=解放済み、selected=選択中、unlockLevel=解放Lv（未習得は null）、levelsAfterLearning=習得から解放までのLv差。魔法の artForm は選択中の方式。使用回数は全方式の合計。');
- return {format:'Giftale-analysis-v1',slot,level:hero.level,notes:['uses = 保存済み使用回数。recordedTotals / recorded = チュートリアルを除く記録済み戦闘統計。','recentCastGroups = 最大300発の保存履歴を属性・形式・形状・効果別に集約。recentRuns = 最大50戦の履歴。','ダメージは実際に減ったHP（過剰ダメージを除く）。詳細記録は魔法ID別ではない。','仲間の魔法書は保存された設定から再構成。過去・不明IDも残す。未記録の戦闘は推測しない。','talents = 属性・術式ごとの生まれ持つ才能（0〜100）。strength=効果強度、area=空間展開、range=射程、efficiency=消費効率。meanは4項目の平均。nullは不明。','術式status: learned=習得済み、eligible=未習得・習得候補、ineligible=習得対象外。候補は習得を保証しない。廃止術式は除外。属性inactive=現在の習得対象外（未覚醒の属性も含む）。',...notes],
+  '方式別の補助魔法の forms は旧方式では解放順、新方式では候補一覧。self=自分単点、basic=指定単点、aura=周囲、emission=放出、area=範囲、placement=設置。方式ごとの strength は metric が strength なら効果強度、duration なら持続適性（持続延長時の追加MPを抑える）、null なら対象外。utilityMean は対象外（null）を除いた共通項目の平均。',
+  'unlocked=解放済み、selected=選択中、unlockLevel=解放Lv（未習得は null）、levelsAfterLearning=習得から解放までのLv差。旧方式の artForm は選択中、新方式の fixedForm=true は習得時に固定された方式。新方式の解放Lvは実際の習得Lv、未習得のLv差はnull。補助魔法の使用回数は全方式の合計、個別魔法のusesは各方式別。');
+ return {format:'Giftale-analysis-v1',slot,level:hero.level,notes:['uses = 保存済み使用回数。recordedTotals / recorded = チュートリアルを除く記録済み戦闘統計。','recentCastGroups = 最大300発の保存履歴を属性・形式・単点の遠近・形状・効果別に集約。recentRuns = 最大50戦の履歴。','ダメージは実際に減ったHP（過剰ダメージを除く）。詳細記録は魔法ID別ではない。','仲間の魔法書は保存された設定から再構成。過去・不明IDも残す。未記録の戦闘は推測しない。','talents = 属性・補助魔法ごとの生まれ持つ才能（0〜100）。strength=効果強度、area=空間展開、range=射程、efficiency=消費効率。meanは4項目の平均。nullは不明。','補助魔法status: learned=習得済み、eligible=未習得・習得候補、ineligible=習得対象外。候補は習得を保証しない。廃止補助魔法は除外。属性inactive=現在の習得対象外（未覚醒の属性も含む）。',...notes],
   dungeonRecords:Object.entries(hero.records||{}).map(([id,r])=>({id,...analysisMap(r)})),members:members.map((m,i)=>analysisMember(m,hero,i))};
 }

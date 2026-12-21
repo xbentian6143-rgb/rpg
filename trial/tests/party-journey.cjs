@@ -73,7 +73,7 @@ for(let i=0;i<24;i++){
  for(const k of elite.learning.active)assert(equipped(elite,k));
  giftaleRecruitScene(3);
  assert.equal(scene.memberCount,2);
- assert(scene.rows.at(-1)[1].includes(giftaleIcons.name(elite.learning.renewalSecondary)));
+ assert(scene.rows.some(row=>row[1].includes(giftaleIcons.name(elite.learning.renewalSecondary))));
  p.records['union-sanctuary']={};
  p.level+=7;learningAdvance(p.learning,p.level);
  assert.equal(giftaleAllyAwaken(),null);
@@ -90,7 +90,7 @@ for(let i=0;i<24;i++){
  assert.equal(pendingRecruit(),0);
  const manual=i%3===1?before.learningDeck.slice(0,3):i%3===2?before.learningDeck.slice(0,6):null;
  if(manual)a.manualDeck=manual.slice();
- p.records['forgotten-palace']={};
+ p.records['moon-corridor']={};
  const event=giftaleAllyAwaken();
  assert(event&&event.member===a);
  assert(event.spell.core===event.build.learning.renewalSecondary);
@@ -128,8 +128,8 @@ for(let i=0;i<24;i++){
  assert.deepEqual(extra.build.learning.spells.slice(0,-1),preStar.learning.spells);
  assert.deepEqual(extra.build.learning.tuning,before.learning.tuning);
  if(manual)assert.deepEqual(extra.build.learningDeck.slice(0,manual.length),manual);
- if(!manual||manual.length<5)assert(extra.build.learningDeck.includes(extra.spell.id));
- if(!manual)assert(extra.build.learningDeck.includes(event.spell.id));
+ if(manual&&manual.length<5)assert(extra.build.learningDeck.includes(extra.spell.id));
+ if(!manual)assert(equipped(extra.build,event.spell.core));
  assert(extra.build.learningDeck.length<=6);
  p=JSON.parse(JSON.stringify(p));
  assert.equal(giftaleAllyVariation(),null);
@@ -163,11 +163,59 @@ for(const seed of [1,2,3,4,5,6,8,9,10,12,14,16,27,70]){
  const next=giftaleAllyVariation();
  assert.equal(next.spell.core,wake.spell.core);
  assert.notEqual(learnBaseName(next.spell),learnBaseName(wake.spell));
- assert(next.build.learningDeck.includes(next.spell.id));
- assert(next.build.learningDeck.includes(wake.spell.id));
+ assert(equipped(next.build,next.spell.core));
+ assert(next.build.learningDeck.every(id=>next.build.learning.spells.some(s=>s.id===id)));
  assert.equal(new Set(next.build.learningDeck).size,6);
 }
 assert.deepEqual(tested,new Set(learningAttributes.filter(a=>a.tier!=='basic'&&a.id!=='space').map(a=>a.id)));
+// The current moon-corridor grant may be any innate attack style. It is
+// independent of the predicted element and of the hero's ranged cave spell.
+const unlockedForms=new Set(),specialties=new Set();
+for(let seed=1;seed<=85;seed++){
+ const state=learningCreate(seed,false,3,4,true);
+ const core=learningAttributes.find(a=>a.id===state.renewalSecondary);
+ const aptitude=state.formTalents[core.id];
+ assert(!Object.hasOwn(aptitude,'placement'));
+ const score=row=>Math.max(row.power,row.effect??0);
+ const strongest=Math.max(...Object.values(aptitude).map(score));
+ assert(strongest>=90);
+ const spell=giftaleAllyAwakeningSpell(state,core,26,learningRandom(seed^renewalHash('forgotten-palace')));
+ const key=learningFormKey(spell);
+ assert.equal(score(aptitude[key]),strongest);
+ unlockedForms.add(key);
+ const v=learningPerformance(state,spell);
+ assert(v.mp<=60&&v.damage>=25&&v.attack);
+ const pos={x:3,y:3},aim=v.range?{x:3,y:2}:pos;
+ assert(learningTargetCells(spell,v,pos,aim).some(cell=>cell.x!==pos.x||cell.y!==pos.y));
+ if(specialties.has(core.id))continue;
+ specialties.add(core.id);
+ p={level:26,records:{'grass-cave':{},'moon-corridor':{},'union-sanctuary':{}},
+  companion:{seed,talentRules:4,fixedArtForms:true,attackFormsVersion:2,renewalCandidateVersion:3,journeyRole:'apprentice'}};
+ const event=giftaleAllyAwaken();
+ assert.equal(event.spell.core,core.id);assert.equal(learningFormKey(event.spell),key);
+ assert(event.build.learningDeck.includes(event.spell.id));
+ p=JSON.parse(JSON.stringify(p));assert.deepEqual(giftaleAllyAwakePending().spell,event.spell);
+ p.records['star-waste']={};
+ const next=giftaleAllyVariation();
+ assert.notEqual(next.spell.form,event.spell.form);assert.notEqual(next.spell.form,'placement');
+}
+assert.deepEqual(unlockedForms,new Set(['melee','ranged','aura','emission','area']));
+assert.deepEqual(specialties,tested);
+// v56 lava spell, already owned by a veteran who regenerates the book from seed.
+const veteran={seed:5,talentRules:4,fixedArtForms:true,renewalCandidateVersion:3,journeyRole:'veteran'};
+p={level:12,records:{'grass-cave':{}},learning:learningCreate(5,false,3,4,true,false),companion:veteran};
+learningAdvance(p.learning,p.level);
+const prior=JSON.parse(JSON.stringify(p.learning.spells));
+assert(prior.some(s=>s.id==='learn-11-12'&&s.form==='placement'&&s.core==='lava'));
+learningInitCharacter(p);
+assert.deepEqual(companionBuild(5,12).learning.spells,prior);
+p.level=70;learningInitCharacter(p);const veteranBook=companionBuild(5,p.level).learning;
+for(const book of [p.learning,veteranBook]){
+ assert.equal(book.legacyPlacementThrough,12);
+ assert.deepEqual(book.spells.slice(0,prior.length),prior);
+ assert(!book.spells.slice(prior.length).some(s=>s.form==='placement'&&!s.artForm));
+ assert.deepEqual(learningRebuildMagic(book,p.level).spells,book.spells);
+}
 const legacy={seed:320,name:'旅人',manualDeck:['learn-1-0','learn-2-4'],renewalCandidateVersion:3,appearance:{hat:7}};
 p={giftaleIntro:'done',learning:learningCreate(1),records:{'grass-cave':{},'deep-sea-temple':{},'world-tree':{}},level:9,companion:legacy,extraCompanions:[{seed:85},{seed:95}]};
 assert.equal(giftaleAllyAwaken(),null);
@@ -208,4 +256,4 @@ assert(giftaleRecruitmentPage().includes('仲間と案内人'));
 p.records['union-sanctuary']={};
 assert(giftaleRecruitmentPage().includes('旅の仲間'));
 `,rt,{filename:'party-journey-checks.js'});
-console.log('PASS: solo/duo/trio stage limits, 24 seeded guilds, reserved affinities, 4-3 awakening, 5-1 variant, save/reload, deck preservation, replays, veteran, endgame and legacy saves');
+console.log('PASS: solo/duo/trio stage limits, 24 seeded guilds, reserved affinities, 4-2 awakening (14 elements and 5 specialties), 5-1 variant, save/reload, deck preservation, replays, veteran, endgame and legacy saves');
