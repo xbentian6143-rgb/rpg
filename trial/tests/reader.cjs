@@ -56,10 +56,11 @@ function tutorial(pg){
  if(pg==='auraGuide')assert.match(d.html,/オーラなし.*オーラあり.*着せ替え/);
  if(pg==='trialGuide'){
   assert.equal(d.html,giftaleStoryMilestoneMarkup(4,p.learning));
-  assert.match(d.html,/港の灯台.*共闘の試練.*探索の「試練」.*三人.*経験値.*物語を進め/);
+  assert.match(d.html,/港の灯台.*無限の塔・共闘.*探索の「塔・共闘」.*三人.*物語を進め/);
   assert.equal(p.level,11);assert.ok(p.records['sky-tower']);assert.equal(p.records['demon-castle'],undefined);
   assert.equal(Object.keys(p.records).length,5);
  }
+ if(pg==='coopPreview')assert.match(d.html,/初めて挑戦.*得意な魔法を確認.*共闘相手を操作.*フレンド申請/);
  if(pg==='talentGuide'||pg==='guideGear'){
   const member=pg==='talentGuide'?p.companion:p.extraCompanions[0];
   assert(d.html.includes(member.name+'の装備している魔法を変更可能に！'));
@@ -100,7 +101,7 @@ for(let i=2;i<=5;i++){
  page(i);r.advance();
  if(i===2)tutorial('soloGuide');
  if(i===3)tutorial('talentGuide');
- if(i===4){page('trialGuide');reload();tutorial('trialGuide')}
+ if(i===4){page('trialGuide');reload();tutorial('trialGuide');tutorial('coopPreview')}
 }
 page('guild3');assert.equal(p.level,17);reload();page('guild3');close('guild3');
 page('recruit3');const third=companionCandidates()[1].seed;
@@ -113,7 +114,7 @@ r.settled();page(6);
 assert.equal(giftaleTeamCores().size,6);
 r.advance();assert.equal(p.level,18);tutorial('guideGear');page('guess');const guess=R.guesses()[2];R.fold(guess);
 p.returnMap.pending='folded';save();reload();page('guess');assert.equal(p.returnMap.guess[0],guess);
-close('folded');page(7);r.advance();tutorial('partyGuide');page(8);r.advance();close('invite');
+close('folded');page(7);r.advance();page(8);r.advance();close('invite');
 for(let i=9;i<=10;i++){page(i);assert(!p.companion.secondAwakened);r.advance();if(i===9)tutorial('auraGuide')}
 page('awake');assert.equal(p.level,26);assert(p.companion.secondAwakened);
 reload();page('awake');const film=guideQueue.shift();assert(film.awakening&&film.ally);film.onFinish();assert.equal(guideQueue.shift()[1].roadPage,'answer');delete p.returnMap.pending;r.settled();
@@ -132,7 +133,7 @@ Object.assign(p.returnMap,{pending:'letter',letterIndex:2});save();reload();page
 assert.equal(p.returnMap.letterIndex,2);close('letter');
 assert.deepEqual(roster().map(c=>c.seed),[first,third]);
 r.jump(9);assert(!p.companion.secondAwakened);assert(!p.companion.starSpell);
-r.jump('trialGuide');tutorial('trialGuide');page(5);
+r.jump('trialGuide');tutorial('trialGuide');tutorial('coopPreview');page(5);
 r.jump('end');assert.equal(p.returnMap.guess[0],guess);
 r.jump('crystalQuest');close('crystalQuest');r.jump('end');
 assert.equal(p.returnMap.answers[0],1);assert(p.returnMap.mailRead[0]);

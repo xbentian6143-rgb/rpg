@@ -2,9 +2,9 @@
 // Save the draft by identity, never the list of online candidates.
 function coopStage(id){
  const e=endgameStage(id);
- return e?.type==='trial'||e?.mode==='party'||e?.type==='raid';
+ return !!e?.coop&&!e.retired;
 }
-function coopHeroRequired(id){return endgameStage(id)?.type==='trial'||!partyManagementUnlocked()}
+function coopHeroRequired(id){return coopStage(id)}
 function coopKey(o){return o.uid||'npc:'+o.npc}
 function coopRemote(o){return o.kind==='friend'||o.kind==='visitor'}
 function coopPartyValid(d){
@@ -16,13 +16,17 @@ function coopPartyValid(d){
   &&list.some(o=>o.kind==='hero'||(!coopHeroRequired(d.id)&&o.kind==='story'))
   &&list.filter(o=>o.uid).length<=2;
 }
-function coopMembersValid(id,members,run){
- if(!coopStage(id)||!Array.isArray(members)||!chapterAvailable(id))return false;
+function coopMembersValid(id,members,run,legacyResume=false){
+ const stage=endgameStage(id),retired=legacyResume&&stage?.retired;
+ if(!(retired||coopStage(id))||!Array.isArray(members)||!(retired||chapterAvailable(id)))return false;
+ // v62 allowed 2-member tower/raid parties and a companion as leader after the finale.
+ const min=legacyResume&&!retired?2:freePartyMin(id);
+ const heroRequired=legacyResume?retired||!partyManagementUnlocked():true;
  const guests=members.filter(m=>m.friendUid);
  const identities=members.map(m=>m.friendUid||(m.character===p?p:m.companion));
- return members.length>=freePartyMin(id)&&members.length<=chapterSize(id)
+ return members.length>=min&&members.length<=chapterSize(id)
   &&new Set(identities).size===members.length&&guests.length<=2
-  &&members.some(m=>!m.friendUid&&(m.character===p||!coopHeroRequired(id)))
+  &&members.some(m=>!m.friendUid&&(m.character===p||!heroRequired))
   &&members.every(m=>m.deck?.length&&(m.friendUid?
    m.character!==p&&m.character?.friendGuest&&['guild','visitor','friend'].includes(m.coopKind)
    &&(m.coopKind!=='guild'||coopGuild.some(n=>m.friendUid==='guild:'+n.id&&n.id===m.character.guildId)):
@@ -49,7 +53,7 @@ function coopOpen(id,previous=null,savedGuild=[]){
  const guild=Array.isArray(savedGuild)?[...new Set(savedGuild)].map(id=>coopGuild.find(n=>n.id===id)).filter(Boolean).slice(0,4):[];
  guild.push(...coopGuildDraw(4-guild.length,guild.map(n=>n.id),Math.random,!seen.coopDetail));
  const restore=Array.isArray(previous)?[...new Set(previous)].slice(0,3):null;
- const initial=restore||own.filter(o=>!o.disabled).slice(0,3).map(coopKey);
+ const initial=restore?['npc:-1',...restore.filter(key=>key!=='npc:-1')].slice(0,chapterSize(id)):own.filter(o=>!o.disabled).slice(0,chapterSize(id)).map(coopKey);
  const d=friendParty={coop:true,id,options:own.slice(),selected:[],detail:null,guide:seen.coopIntro?'':'intro',busy:false,loading:coopOnline.enabled(),guild: guild.map(n=>n.id)};
  function fill(rows){
   const unique=new Map();
@@ -151,7 +155,7 @@ function coopTurnGuide(){
  const m=b.party?.[b.actor];
  if(!m?.coopKind||!m.hp||m.acted||p.guideSeen?.coopTurn)return;
  (p.guideSeen??={}).coopTurn=true;save();
- queueGuide('共闘相手を操作しよう！',m.name+'の番です。一緒に冒険するほかの冒険者も、あなたが操作できます。自分には使えない魔法を試してみましょう！');
+ queueGuide('共闘相手を操作しよう！',m.name+'の番です。'+giftaleCoopTurnLine);
 }
 
 // A run is closed once, independently of the optional friend invitation.

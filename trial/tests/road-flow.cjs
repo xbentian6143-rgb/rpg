@@ -164,7 +164,7 @@ function journey(seed,light,old=false){
    assert.match(R.before(0),/洞窟.*牧場.*ゴーレム/);
    assert.match(result.story,/荷車.*洞窟.*牧場/);
   }
-  for(const [id,m] of endgameStages){if(m.type==='tower'&&!m.prev)assert.equal(endgameAvailable(id),i>=(m.mode==='solo'?2:7))}
+  for(const [id,m] of endgameStages){if(m.type==='tower'&&!m.prev)assert.equal(endgameAvailable(id),i>=(m.mode==='solo'?2:4))}
   const copy=R.before(i)+result.story+ui.chapter(result.chapter)+R.letters().map(l=>l.letter+l.note).join('');
   assert.doesNotMatch(copy,/地図|大鏡|印をつけた|峠を描いた|道を描い/);
   if(i===2)assert.match(result.story,/二つの属性を使うところ、初めて見た！/);
