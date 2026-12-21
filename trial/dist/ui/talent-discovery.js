@@ -34,7 +34,7 @@ function giftaleTalentHighlights(state,{hero=false,only=null}={}){
   }else if(isArt&&artForms){
    const spell=state.spells.find(s=>s.core===a.id);
    for(const key of artForms.order||[]){
-    if(!spell?.artVariants?.[key]||!artForms.metric)continue;
+    if(!artForms.metric||(!state.fixedArtForms&&!spell?.artVariants?.[key]))continue;
     const title=artForms.metric==='duration'?a.name+'の効果を長く保つのが得意':action+'のが得意';
     const formLabel={basic:'指定単点',self:'自分単点',aura:'周囲',emission:'放出',area:'範囲',placement:'設置'}[key];
     add(title,artForms.forms?.[key]?.strength,formBonus(key),formLabel+'型の'+a.name+'と好相性');

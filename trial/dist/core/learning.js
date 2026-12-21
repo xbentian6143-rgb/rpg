@@ -171,10 +171,38 @@ function learningArtVariantBase(state,a,level,artForm,budget){
 function learningNewArt(state,a,level){
  const art=state.artTalents[a.id],r=learningRandom(state.seed^renewalHash('arts:budget:'+a.id+':'+level));
  const budget=Math.max((a.tier==='rare'?7:5)+10,learningBudget(level,r));
+ if(state.fixedArtForms)return learningFixedArt(state,a,level,[]);
  const [first,second]=art.order;
  const variants={};
  for(const key of [first,second])variants[key]=learningArtVariantBase(state,a,level,key,budget);
  return {...variants[first],artVariants:variants};
+}
+// New campaigns: each form is an independent learned spell. At most the
+// third opportunity is needed to discover the strongest eligible form.
+function learningFixedArt(state,a,level,known){
+ const art=state.artTalents[a.id],r=learningRandom(state.seed^renewalHash('fixed-art:'+a.id+':'+level));
+ const remaining=art.order.filter(k=>!known.some(s=>s.artForm===k));
+ if(!remaining.length)return null;
+ const aptitude=k=>{
+  const shared=state.talents[a.id];
+  return art.metric?art.forms[k].strength:((k==='basic'||k==='self')?shared[2]:shared[1]);
+ };
+ const best=[...art.order].sort((x,y)=>aptitude(y)-aptitude(x))[0];
+ const guarantee=known.length>=Math.min(2,art.order.length-1)&&remaining.includes(best);
+ const key=guarantee?best:learningPick(remaining,k=>20+aptitude(k)**2/100,r);
+ const budget=Math.max((a.tier==='rare'?7:5)+10,learningBudget(level,r));
+ return {...learningArtVariantBase(state,a,level,key,budget),fixedArtForm:true};
+}
+function learningFixedArtFollowups(state,level,added){
+ if(!state.fixedArtForms)return;
+ for(const a of learningArts){
+  if(!state.artTalents[a.id])continue;
+  const known=state.spells.filter(s=>s.core===a.id&&s.fixedArtForm);
+  if(!known.length||known.length>=state.artTalents[a.id].order.length)continue;
+  if(level!==known[0].level+known.length*3)continue;
+  const next=learningFixedArt(state,a,level,known);
+  if(next)renewalAddSpell(state,next,level,added);
+ }
 }
 function learningNewArtForms(state,previousLevel){
  const news=[];
@@ -201,11 +229,11 @@ function learningUnlockArtForms(state){
  }
 }
 // The legacy roll remains the source of the fixed attribute identities.
-function learningCreate(seed,legacyOpening=false,openingVersion=3,talentRules=1){
+function learningCreate(seed,legacyOpening=false,openingVersion=3,talentRules=1,fixedArtForms=false){
  const state=learningCreateLegacy(seed,legacyOpening,openingVersion);
  if(![2,3,4].includes(talentRules))return state;
  const r=learningRandom(state.seed^0x841ac136),draw=()=>Math.floor(r()*101);
- state.talentRules=talentRules;state.balanceVersion=2;
+ state.talentRules=talentRules;state.balanceVersion=2;if(talentRules===4&&fixedArtForms)state.fixedArtForms=true;
  if(talentRules>=3)learningAssignFormTalents(state);
  else{
   for(const id of state.active){
@@ -266,6 +294,7 @@ function learningAdvance(state,toLevel){
    const spell=renewalNextSpell(state,level,r);
    if(spell)renewalAddSpell(state,spell,level,added);
   }
+  learningFixedArtFollowups(state,level,added);
   state.processedLevel=level;
  }
  learningUnlockArtForms(state);
@@ -340,4 +369,4 @@ const giftalePromotedArts=['@guard','@boost','@weak'];
 function migratePromotedArts(c){let state=c.learning;if(!state||state.promotedArtsVersion===1)return;let r=learningRandom(state.seed^0x75ac192),keep=giftalePromotedArts[Math.floor(r()*3)],removed=new Set(giftalePromotedArts.filter(k=>k!==keep));state.arts=state.arts.filter(k=>!removed.has(k));if(!state.arts.includes(keep))state.arts.push(keep);for(let i=0;i<state.spells.length;i++){let old=state.spells[i];if(!removed.has(old.core))continue;let level=old.level,pool=[...learningAttributes.filter(a=>state.active.includes(a.id)&&(a.tier==='basic'||level>=(a.tier==='rare'?8:3))),...learningArts.filter(a=>!a.retired&&state.arts.includes(a.id)&&a.level<=level)];let replacement;for(let j=0;j<300;j++){let a=learningPick(pool,a=>10+learningMean(state.talents[a.id]),r),v=learningCandidate(state,a,level,r);if(v&&!state.spells.some((s,k)=>k!==i&&learningDominated(v,s))){replacement=v;break}}if(!replacement){let a=pool.find(a=>learningAttributes.includes(a));replacement=learningCandidate(state,a,level,r)||{core:a.id,level,form:'basic',shape:'point',budget:10,stats:{strength:0,efficiency:0,range:0,area:0,duration:0},target:'enemy'}}state.spells[i]={...replacement,id:old.id};if(state.tuning)delete state.tuning[old.id];if(c.spellUses)delete c.spellUses[old.id]}state.promotedArtsVersion=1}
 
 // Rebuild only learned magic. Keep the original talent seed and aptitude distribution.
-function learningRebuildMagic(old,level){const state=learningCreate(old.seed,false,old.renewalOpeningVersion??2,old.talentRules??1);learningAdvance(state,level);return state}
+function learningRebuildMagic(old,level){const state=learningCreate(old.seed,false,old.renewalOpeningVersion??2,old.talentRules??1,!!old.fixedArtForms);learningAdvance(state,level);return state}

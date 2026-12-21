@@ -3,7 +3,7 @@
 function giftaleCompanionBook(seed,member){
  const rules=member?(member.talentRules??1):(p.learning?.talentRules>=3?p.learning.talentRules:1);
  const opening=member&&member.renewalCandidateVersion!==3?2:3;
- return learningCreate(seed,!!member?.renewalLegacyOpening,opening,rules);
+ return learningCreate(seed,!!member?.renewalLegacyOpening,opening,rules,member?!!member.fixedArtForms:!!p.learning?.fixedArtForms);
 }
 
 // Only new companions opt in. An older save keeps its original spell and deck IDs.
