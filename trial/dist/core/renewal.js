@@ -207,26 +207,6 @@ function renewalOptionName(c,state,spell,ch){
 }
 function renewalValidPatch(state,spell,patch){let k;try{k=renewalPatchKey(spell,patch)}catch{return false}return renewalOptions(state,spell,patch?.artForm).some(c=>renewalPatchKey(spell,c.patch)===k)}
 function renewalApplyTuning(state,spell,patch){if(!renewalValidPatch(state,spell,patch))throw Error('選択肢にない改良です');if(renewalPatchKey(spell,patch)===renewalPatchKey(spell,{})){learningTuneReset(state,spell.id);return spell}return learningTuneSave(state,spell.id,patch)}
-// Observed values in the bestiary use the same rules as the damage calculation.
-function renewalStoryResistance(id,core){
- const basic=['fire','water','wind','earth','thunder'].includes(core)||/^[0-4]$/.test(String(core));
- if(id==='golem')return basic?0:1;
- if(id==='spider')return basic?1.5:.7;
- if(id==='forest_lord')return basic?1:1.35;
- return null;
-}
-function renewalEarlyResistance(e,raw,core){
- // Enemy species have a consistent resistance throughout the game (including the bestiary).
- const fixed=renewalStoryResistance(e.id,core);
- if(fixed!==null)return fixed;
- // The World Tree guardian keeps its original weak and resistant elements.
- if(e.id==='境界の魔王')return raw<1?.75:raw===1?1:raw===2?1.25:1.5;
- if(e.id==='slime')return 1;
- if(['goblin','golem'].includes(e.id))return raw<1?.8:raw>1?1.4:1;
- if(['wolf','spider','forest_lord','fire_lizard','flame_soldier','flame_dragon'].includes(e.id))return raw<1?.55:Math.min(2,raw);
- return Math.max(.35,raw);
-}
-
 // The guild opens after the solo forest. The third traveller joins in chapter 3.
 function renewalStoryPartySize(id){return id<2?1:id<6?2:3}
 function renewalPendingRecruit(progress,count){

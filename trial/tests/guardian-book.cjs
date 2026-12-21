@@ -17,16 +17,12 @@ assert.notEqual(analysisSlots.map.key,ACCOUNT_SAVE_KEY);
 const id=monsterId('世界樹の守護者'),boss={id,name:monsterName(id)};
 assert.equal(id,'境界の魔王');
 let p={resistanceKnowledgeVersion:resistanceVersion,resistanceKnowledge:{[id]:{}}};
-for(const [raw,expected] of [[0,.75],[.05,.75],[.2,.75],[1,1],[2,1.25],[3,1.5]]){
- assert.equal(renewalEarlyResistance(boss,raw,'0'),expected);
- assert.equal(renewalEarlyResistance({id:'黒騎士'},raw,'0'),Math.max(.35,raw));
-}
 const got=new Set();
 for(const {id:core} of learningAttributes){
  assert.equal(giftaleKnownResistance(id,core),null);
  const i=['fire','water','wind','earth','thunder'].indexOf(core);
  const actual=resistance(boss,i<0?core:String(i));
- got.add(actual);assert([.75,1,1.25,1.5].includes(actual));
+ got.add(actual);assert([.8,1,1.2,1.5].includes(actual));
  p.resistanceKnowledge[id][core]=333;
  assert.equal(giftaleKnownResistance(id,core),actual*100);
 }

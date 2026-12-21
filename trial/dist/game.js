@@ -228,16 +228,12 @@ function waitGrid(){if(!b||b.busy||b.done||b.phase!=='move'||b.hp<=0||b.party?.[
 // Read-only bestiary: never reveal resistance values not observed in battle.
 var giftaleDexDialog=null,giftaleCollectionKind='monster';
 function giftaleKnownResistance(id,core){
- if(p.resistanceKnowledgeVersion!==resistanceVersion)return null;
- let v=p.resistanceKnowledge?.[id]?.[core];
+ // Keep the fact that the player has researched an element in v2; show the
+ // current fixed multiplier without exposing any unobserved combinations.
+ if(![2,resistanceVersion].includes(p.resistanceKnowledgeVersion))return null;
+ const v=p.resistanceKnowledge?.[id]?.[core];
  if(typeof v!=='number'||!Number.isFinite(v))return null;
- if(id==='境界の魔王'){
-  // Recompute observed values in older saves. Combat uses numeric keys for basic elements.
-  const i=['fire','water','wind','earth','thunder'].indexOf(core);
-  return Math.round(100*resistance({id,name:monsterName(id)},i<0?core:String(i)));
- }
- const fixed=renewalStoryResistance(id,core);if(fixed!==null)return Math.round(100*fixed);
- let revised=flameSoldierResistance(id,core);return revised===null?v:Math.round(renewalEarlyResistance({id},revised,core)*100);
+ return Math.round(100*resistance({id,name:monsterName(id)},core));
 }
 function giftaleDexEntries(currentOnly=false){
  let current=screen==='battle'&&b&&!b.tutorial?(b.enemies||[]):[],byId=new Map(current.map(e=>[e.id,e]));
@@ -318,7 +314,7 @@ function applyEffect(c,targets,cells=gridCells(spellById(p,b.selected))){return 
 function gainMana(amount){return gainBattleMana(p,b,amount)}
 function awardBattleKill(e){giftaleAudio.effect('kill');if(b.tutorial)return;let idx=b.enemies.indexOf(e),size=b.enemies.length,base=Math.round(rewards[D[b.id][1]-1]*(D[b.id][2].length===1?1:D[b.id][2].length===2?[.4,.6][b.floor]:[.2,.3,.5][b.floor]));p.seen[e.id].kills++;achievementAdd(p,'partyKills');achievementAdd(p,'partyKills:'+e.id);let earned=Math.floor(base*(idx+1)/size)-Math.floor(base*idx/size);if(b.id===0&&!p.records['grass-cave']&&p.level===1){p.roadBegun=true;earned=b.floor===2?need()-p.xp:Math.max(0,Math.min(earned,need()-p.xp-1))}xp(earned)}
 function tickEffects(){return tickBattleEffects(p,b,awardBattleKill,effectName)}
-function rememberEnemyResistance(e,core,res){if(b.tutorial)return;giftaleCaveBlock(e,core,res);if(b.awakeStrike&&e.id==='golem'&&res>0)delete b.awakeStrike;if(p.resistanceKnowledgeVersion!==resistanceVersion){p.resistanceKnowledge={};p.resistanceKnowledgeVersion=resistanceVersion}let book=p.resistanceKnowledge??={};(book[e.id]??={})[core]=Math.round(res*100);giftaleFirstCaveGuideHit(p,b)}
+function rememberEnemyResistance(e,core,res){if(b.tutorial)return;giftaleCaveBlock(e,core,res);if(b.awakeStrike&&e.id==='golem'&&res>0)delete b.awakeStrike;if(p.resistanceKnowledgeVersion!==resistanceVersion){if(p.resistanceKnowledgeVersion!==2)p.resistanceKnowledge={};p.resistanceKnowledgeVersion=resistanceVersion}let book=p.resistanceKnowledge??={};(book[e.id]??={})[core]=Math.round(res*100);giftaleFirstCaveGuideHit(p,b)}
 function resistanceBadge(e,s){let v=giftaleKnownResistance(e.id,s.core),known=Number.isFinite(v);if(known&&v<=100){let floor=e.effects?.voidWeak?.q||0;if(s.core==='void'){let c=learningPerformance(battleChar().learning,learningEffectiveSpell(battleChar().learning,s.id),battleChar());floor=Math.max(floor,c.special.floor||0)}v=Math.max(v,Math.round(floor*100))}let color=!known?'#ddd':v>100?'#ffb65b':v===100?'#fff':v===0?'#aaa':'#82c4ff';return '<span data-resistance-badge style="position:absolute;top:1px;left:1px;right:1px;z-index:3;box-sizing:border-box;max-width:100%;overflow:hidden;white-space:nowrap;text-align:center;font-size:clamp(9px,2.8vw,13px);line-height:1.15;font-weight:800;background:#141817ed;color:'+color+';border-radius:3px;pointer-events:none">'+(known?v+'%':'???')+'</span>'}
 function battleApi(){return {tick:tickEffects,awardKill:awardBattleKill,end,floor,save,showGrowth:giftaleQueueFloorGrowth,calc,discover,applyEffect,xp,rememberResistance:rememberEnemyResistance,awaken:giftaleCaveAwaken}}
 function runBattleFlow(iterator){if(giftaleFlowActive)return;giftaleFlowActive=true;document.documentElement.style.setProperty('--battle-speed',String(battleSpeed));function step(){let r=iterator.next();if(r.done){giftaleFlowActive=false;let titles=p.giftaleIntro==='done'?titleDiscover():[];save();friendDrain();if(typeof coopDrain==='function')coopDrain();if(titles.length)giftaleCelebration('称号獲得！',titles);if(screen==='battle'&&(b.awakeMoment||['dex','log'].includes(giftaleFirstCaveGuideStep(p,b,false,false))))render();if(typeof coopTurnGuide==='function')coopTurnGuide();showNextGuide();return}render();if(r.value)waitBattle(step,r.value);else step()}step()}

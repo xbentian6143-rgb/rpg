@@ -17,7 +17,7 @@ const endgameTowerBosses=[
  {floor:30,boss:'風羽の守塔獣',art:'tower-30',core:2,weak:0,hue:142,color:'#58a476',dark:'#2d6759',light:'#d4f6bd',range:2,pattern:1,abilities:['push'],move:3,warn:1,hint:'3マス移動と押し出し。間合いを取ろう。'},
  {floor:40,boss:'岩殻の守塔獣',art:'tower-40',core:3,weak:2,hue:35,color:'#a37d52',dark:'#594537',light:'#f6d39b',range:2,pattern:1,abilities:[],armor:.8,warn:1,hint:'HP半分超で直接攻撃を20%軽減。防御低下・封印で解除。'},
  {floor:50,boss:'雷牙の守塔獣',art:'tower-50',core:4,weak:3,hue:48,color:'#c5a63c',dark:'#665229',light:'#fff2a0',range:3,pattern:1,abilities:['paralyze'],warn:2,hint:'遠距離攻撃と麻痺。広い予告範囲に注意。'},
- {floor:60,boss:'双極の魔獣',art:'tower-60',core:0,weak:1,resistances:[.2,.2,2,1,2],hue:22,color:'#cf704e',dark:'#523a68',light:'#b5eaff',range:3,pattern:1,abilities:['burn','push'],warn:2,hint:'火・水に強く、風・雷が弱点。火傷と押し出しを使う。'},
+ {floor:60,boss:'双極の魔獣',art:'tower-60',core:0,weak:1,resistances:[.35,.35,2.4,1,1.8],hue:22,color:'#cf704e',dark:'#523a68',light:'#b5eaff',range:3,pattern:1,abilities:['burn','push'],warn:2,hint:'火・水に強く、風・雷が弱点。火傷と押し出しを使う。'},
  {floor:70,boss:'星喰いの魔竜',art:'tower-70',core:2,weak:0,hue:259,color:'#927bd0',dark:'#35345f',light:'#dce9ff',range:3,pattern:1,abilities:['drain'],warn:2,hint:'攻撃命中時、対象の最大MPの5%を吸収。魔力管理が重要。'},
  {floor:80,boss:'虚影の裁竜',art:'tower-80',core:3,weak:2,hue:285,color:'#7960a6',dark:'#30263f',light:'#e2bcff',range:3,pattern:1,abilities:['push'],armor:.75,warn:2,hint:'HP半分超で直接攻撃を25%軽減。防御低下・封印で解除。'},
  {floor:90,boss:'天輪の聖魔獣',art:'tower-90',core:4,weak:3,hue:44,color:'#d0b979',dark:'#756c86',light:'#fff8db',range:3,pattern:1,abilities:['regen','paralyze'],regen:.02,warn:2,hint:'毎行動時に最大HPの2%を再生し、麻痺も付与する。'},
@@ -27,7 +27,26 @@ function endgameStage(id){return endgameStages.get(id)}
 function endgameMonster(n){return endgameMonsters.get(n)}
 function endgameBossAbilities(e){return endgameMonster(e.name)?.abilities||[]}
 function endgameWarning(e){let m=endgameMonster(e.name);return m?{radius:m.warn??2,delay:(m.warn??2)===1?1:2,power:m.warningPower??((m.warn??2)===1?1.8:2.5)}:null}
-function endgameResistance(e,k){let m=endgameMonster(e.name);if(!m)return null;let i=['fire','water','wind','earth','thunder'].indexOf(k);if(i<0)i=/^[0-4]$/.test(k)?Number(k):-1;if(i<0)return 1;if(!m.legacy&&m.resistances)return m.resistances[i];return i===m.core ? .2 : i===m.weak ? 2 : 1}
+// High-difficulty enemies retain their core/weakness identities, with stronger
+// matchups than most story enemies. Advanced-element profiles follow the theme.
+const endgameElementAffinities=[
+ {ice:2.4,lava:.35,plant:.6,blast:.8,crystal:1.2},
+ {ice:1.8,lava:.6,plant:1.2,poison:.8,sound:1.5},
+ {ice:1.5,plant:.8,magnet:1.2,gravity:2.4,sound:1.5},
+ {blast:1.8,plant:1.5,crystal:.35,magnet:1.5,sound:1.8,gravity:1.5},
+ {ice:1.5,magnet:2.4,crystal:.8,gravity:1.5}
+];
+function endgameResistance(e,k){
+ const m=endgameMonster(e.name);if(!m)return null;
+ const core=resistanceCore(k),i=resistanceBasicCores.indexOf(core);
+ // Retain legacy identities for in-progress battles; also use the v3 scale.
+ if(m.legacy)return i===m.core ? .35 : i===m.weak?2:1;
+ if(i<0)return endgameElementAffinities[m.core]?.[core]??1;
+ if(m.resistances)return m.resistances[i];
+ if(i===m.core)return .35;
+ if(i===m.weak)return 2.4;
+ return [[1,1,1.2,1.5,.8],[.8,1,1.2,1.5,1],[1,1.2,1,1.5,.8],[.8,1.5,1,1,1.2],[1.2,1.5,.8,1,1]][m.core][i];
+}
 function endgameDamageFactor(e){let m=endgameMonster(e.name);return m?.armor&&e.hp>e.max/2&&!e.effects?.break?.q&&!e.effects?.seal?m.armor:1}
 function endgameTowerReward(mode,floor){return endgameLootSets.find(s=>s.key==='tower-'+mode)?.parts.find(a=>a.floor===floor)}
 function endgameAddStage(key,name,floors,xp,meta){let id=D.length;rewards.push(Math.round(xp));D.push([name,rewards.length,floors]);dungeonIds.push(key);endgameStages.set(id,{...meta,id,key,name});return id}
