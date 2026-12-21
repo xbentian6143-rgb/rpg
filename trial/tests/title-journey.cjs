@@ -69,8 +69,38 @@ const roll=(patch,n,other=single,rank=1)=>{
 };
 assert.equal(roll({...single,core:'crystal'},25).name,'蒼海の射手');
 assert.equal(roll({...single,core:'crystal'},26).name,'水鏡の射手');
-assert.equal(roll({...single,reach:'melee'},55).style,'melee');
-assert.equal(roll({...single,reach:'melee'},54).style,'balanced');
+const closeHit={...single,reach:'melee'};
+for(const rank of [0,1,2,3]){
+ assert.equal(roll(closeHit,39,single,rank).style,'ranged');
+ assert.equal(roll(closeHit,40,single,rank).style,'melee');
+ assert.equal(roll(closeHit,45,single,rank).style,'melee');
+ assert.equal(roll(closeHit,54,single,rank).style,'melee');
+ assert.equal(roll(closeHit,55,single,rank).style,'melee');
+}
+for(const form of ['area','emission','aura']){
+ assert.equal(roll(closeHit,45,{...single,form}).style,form);
+ assert.equal(roll({...single,form},54).style,'balanced');
+}
+// A companion at 13 ranged and 9 melee casts makes eight more attacks.
+// Use real award intervals and verify both the selected style and the proof.
+for(let more=0;more<=8;more++){
+ const j={total:0,window:titleWindow(),records:{}};
+ for(let i=0;i<30;i++)titleAccumulate(j,i<13||i>=22+more?single:closeHit,['water']);
+ const r=j.records[0];
+ assert.equal(r.name,more>=3?'闘士':'狩人');
+ assert.equal(r.count,more>=3?9+more:21-more);
+ assert.equal(r.total,30);
+}
+const multi=titleWindow();
+for(let i=0;i<30;i++)titleTally(multi,i<11?closeHit:i<26?single:{...single,form:'area'});
+assert.equal(titleDecide(multi,0,['water']).name,'策士');
+// The denominator is attack casts only. Support and special awards keep priority.
+const supportMix=titleWindow();
+for(let i=0;i<30;i++)titleTally(supportMix,i<10?closeHit:i<25?single:{effect:'heal',heal:10});
+assert.equal(titleDecide(supportMix,0,['water']).name,'闘士');
+assert.equal(roll({effect:'heal',heal:10},25,closeHit).style,'heal');
+assert.equal(roll({...closeHit,kills:2},14,closeHit).style,'melee');
+assert.equal(roll({...closeHit,kills:2},15,closeHit).style,'sweep');
 assert.equal(roll({...single,form:'emission'},55).style,'emission');
 assert.equal(roll({...single,oneShots:1},30).style,'heavy');
 assert.equal(roll({...single,kills:2},15).style,'sweep');

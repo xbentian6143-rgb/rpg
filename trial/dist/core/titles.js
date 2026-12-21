@@ -182,9 +182,14 @@ function titleDecide(w,rank,active){
  }
  const [art,amount]=ordered(w.arts)[0]||[],[form,uses]=ordered(w.forms)[0]||[];
  if(!winner){
+  const dominant=form&&uses*100>=55*w.attack;
+  // Melee needs adjacency. Prefer it over ranged when both qualify, while
+  // preserving the existing 55% awards for area, emission and aura.
+  const melee=w.forms.melee||0;
   if(art&&amount*4>=w.n)winner=pick(art,amount,w.n);
   else if(w.effective*100>=35*w.n&&w.n)winner=pick('arts',w.effective,w.n);
-  else if(form&&uses*100>=55*w.attack)winner=pick(form,uses,w.attack);
+  else if(melee&&melee*100>=40*w.attack&&(!dominant||form==='ranged'))winner=pick('melee',melee,w.attack);
+  else if(dominant)winner=pick(form,uses,w.attack);
   else if(Object.keys(w.forms).length>=2)winner=pick('balanced',Object.keys(w.forms).length,5);
   else winner=pick('general',w.n,w.n);
  }
