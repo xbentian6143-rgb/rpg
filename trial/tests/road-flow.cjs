@@ -6,7 +6,7 @@ const game=read('game');
 const part=(a,z)=>{const start=game.indexOf(a),stop=game.indexOf(z,start);assert(start>=0&&stop>start);return game.slice(start,stop)};
 const line=/^(const (learnShapeNames|learnForms|learnSpecialPrefixes|singleNames|areaNames|esc|chapterTitles|chapterNumbers|chapterStarts)=|function (learnDef|learnName|learnBaseName|roster|giftalePlayerName|companionBuild|renewalMagicManagement|learningAutoDeck|partyManagementUnlocked|chapterSize|partyUnlocked|chapterAvailable|pendingRecruit|renewalFirstRecruit|battleOwners)\()/;
 const ctx=vm.createContext({assert,window:{},document:{body:{append(){}},getElementById(){return {}}}});
-for(const f of ['core/spell-icons','data/definitions','data/learning-catalog','core/learning','core/learning-tuning','core/learning-performance','core/renewal','core/growth','core/learning-battle','core/presentation','core/spell-ui','core/endgame','core/battle','core/titles','core/first-journey','core/party-journey','core/road-honors','core/road-story','ui/awake-stage','ui/awake-journey','ui/road-book']){
+for(const f of ['core/spell-icons','data/definitions','data/learning-catalog','core/learning','core/learning-tuning','core/learning-performance','core/renewal','core/growth','core/learning-battle','core/presentation','core/spell-ui','core/endgame','core/battle','core/titles','core/first-journey','core/party-journey','core/road-honors','core/road-story','ui/awake-stage','ui/awake-journey','ui/road-book','ui/talent-discovery']){
  vm.runInContext(read(f),ctx,{filename:f+'.js'});
 }
 vm.runInContext([
@@ -122,6 +122,7 @@ function journey(seed,light,old=false){
   const result=conclude(i);
   assert(result.story&&result.story===R.after(i));
   assert.equal(result.chapter,1+Math.floor(i/3));
+  for(const [id,m] of endgameStages){if(m.type==='tower'&&!m.prev)assert.equal(endgameAvailable(id),i>=(m.mode==='solo'?2:7))}
   const copy=R.before(i)+result.story+ui.chapter(result.chapter)+R.letters().map(l=>l.letter+l.note).join('');
   assert.doesNotMatch(copy,/地図|大鏡|印をつけた|峠を描いた|道を描い/);
   if(i===3){assert.match(result.story,/子ども.*あなた/)}
@@ -140,6 +141,7 @@ function journey(seed,light,old=false){
    if(old)Object.assign(p.companion,{secondAwakened:true,secondLevel:p.level});
   }
   if(i===6){
+   assert(!renewalMagicManagement());
    assert.equal(giftaleTeamCores().size,6);
    if(old){assert(!p.returnMap.pending);continue}
    reload();const choices=R.guesses(),actual=learningCreate(p.companion.seed).renewalSecondary;
@@ -151,7 +153,8 @@ function journey(seed,light,old=false){
   }
   if(i===8){
    readDialog('invite').click('action');reload();
-   readDialog('joined').click('action');assert.equal(roster().length,2);
+   readDialog('joined').click('action');assert(!renewalMagicManagement());reload();
+   readDialog('leader').click('action');assert.equal(roster().length,2);assert(renewalMagicManagement());
   }
   if(i===11){
    assert(p.companion.secondAwakened);

@@ -47,7 +47,7 @@ function giftaleOfficialXPromptEligible(){
  return (!giftaleHosted()||giftaleBetaTrackingAllowed())&&!giftaleRestorePending()&&!giftaleResetting&&!accountSave.officialXPromptV1&&!!p.records?.[dungeonIds[2]]&&!p.records?.['world-tree']
 }
 function giftaleOfficialXPromptCheck(){
- if(!giftaleOfficialXPromptEligible()||guideQueue.some(x=>x[1]?.officialXPrompt&&x[1].owner===accountSave))return;
+ if(screen!=='home'||!giftaleOfficialXPromptEligible()||guideQueue.some(x=>x[1]?.officialXPrompt&&x[1].owner===accountSave))return;
  queueGuide('冒険を楽しんでいただけていますか？',{officialXPrompt:true,owner:accountSave})
 }
 function giftaleOfficialXPromptPreview(){
@@ -184,7 +184,7 @@ function giftaleMilestoneCard(id,first){
  if(stage?.type==='tower'&&stage.last%10===0)return {kind:'milestone',dungeonId:id,name:(stage.mode==='solo'?'ソロ塔':'共闘塔')+' '+stage.last+'F踏破',sub:'初回クリア',description:'新たな階層への挑戦を乗り越えた。',rare:true};
  if(stage?.type==='raid')return {kind:'milestone',dungeonId:id,name:'高難度探索 初回クリア',sub:'強敵への挑戦',description:'仲間とともに試練を乗り越えた。',rare:true};
  // This shared chapter reward is announced once here, never in one popup per character.
- if(!stage&&dungeonIds[id]==='demon-castle')return {kind:'milestone',dungeonId:id,name:'第2章クリア',sub:'オーラ「冒険者の輝き」解放',description:'あなたと仲間全員に、新しい輝きが宿りました。主人公のオーラはホームの「着せ替え」で選べます。',aura:24,rare:true};
+ if(!stage&&dungeonIds[id]==='silver-city')return {kind:'milestone',dungeonId:id,name:'冒険者の輝き',sub:'オーラ・仲間の着せ替え解放',description:'あなたと仲間全員に、新しい輝きが宿りました。仲間の衣装や称号も選べるようになりました。オーラは着せ替えから選べます。',aura:24,rare:true};
  if(!stage&&id<endgameStoryCount&&(id+1)%3===0)return {kind:'milestone',dungeonId:id,name:id===endgameStoryCount-1?'物語クリア':'第'+((id+1)/3)+'章クリア',sub:'初回踏破',description:'自分の才能を見つける旅は続く。',rare:true};
  return null;
 }

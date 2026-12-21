@@ -128,8 +128,8 @@ for(let i=0;i<24;i++){
  assert.deepEqual(extra.build.learning.spells.slice(0,-1),preStar.learning.spells);
  assert.deepEqual(extra.build.learning.tuning,before.learning.tuning);
  if(manual)assert.deepEqual(extra.build.learningDeck.slice(0,manual.length),manual);
- if(!manual||manual.length<5)assert(extra.build.learningDeck.includes(extra.spell.id));
- if(!manual)assert(extra.build.learningDeck.includes(event.spell.id));
+ if(manual&&manual.length<5)assert(extra.build.learningDeck.includes(extra.spell.id));
+ if(!manual)assert(equipped(extra.build,event.spell.core));
  assert(extra.build.learningDeck.length<=6);
  p=JSON.parse(JSON.stringify(p));
  assert.equal(giftaleAllyVariation(),null);
@@ -163,8 +163,8 @@ for(const seed of [1,2,3,4,5,6,8,9,10,12,14,16,27,70]){
  const next=giftaleAllyVariation();
  assert.equal(next.spell.core,wake.spell.core);
  assert.notEqual(learnBaseName(next.spell),learnBaseName(wake.spell));
- assert(next.build.learningDeck.includes(next.spell.id));
- assert(next.build.learningDeck.includes(wake.spell.id));
+ assert(equipped(next.build,next.spell.core));
+ assert(next.build.learningDeck.every(id=>next.build.learning.spells.some(s=>s.id===id)));
  assert.equal(new Set(next.build.learningDeck).size,6);
 }
 assert.deepEqual(tested,new Set(learningAttributes.filter(a=>a.tier!=='basic'&&a.id!=='space').map(a=>a.id)));

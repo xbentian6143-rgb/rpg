@@ -5,7 +5,7 @@ const rt=vm.createContext({assert});
 for(const file of ['core/spell-icons','data/definitions','data/learning-catalog','core/learning','core/learning-tuning','core/learning-performance','core/renewal','core/growth','core/learning-battle','core/presentation','core/spell-ui','core/endgame','core/party-journey','core/titles','ui/avatars','core/road-honors']){
  vm.runInContext(load(file),rt,{filename:file+'.js'});
 }
-const lines=load('game').split('\n').filter(line=>/^(const (learnShapeNames|learnForms|learnSpecialPrefixes|singleNames|areaNames)=|function (learnDef|learnName|learnBaseName|roster|giftalePlayerName|playerAvatar|companionBuild|renewalMagicManagement|learningAutoDeck|partyManagementUnlocked)\()/.test(line));
+const lines=load('game').split('\n').filter(line=>/^(const (learnShapeNames|learnForms|learnSpecialPrefixes|singleNames|areaNames)=|function (learnDef|learnName|learnBaseName|roster|giftalePlayerName|playerAvatar|companionBuild|renewalMagicManagement|learningAutoDeck|partyManagementUnlocked|companionWardrobeUnlocked)\()/.test(line));
 vm.runInContext(lines.join('\n'),rt,{filename:'game-selected.js'});
 vm.runInContext(`
 let p;

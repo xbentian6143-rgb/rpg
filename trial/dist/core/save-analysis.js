@@ -17,7 +17,7 @@ function analysisCompanion(owner,hero){
  rebuildBaseStats(n,learningRandom(owner.seed^0x63c52b8e));
  giftaleCompanionProgress(owner,n.learning,hero.level);
  retireEffectBuff(n);
- if(hero.records?.['grass-cave']&&owner.magicTuning){
+ if((hero.records?.['union-sanctuary']||hero.records?.['world-tree'])&&!['invite','joined','leader'].includes(hero.returnMap?.pending)&&owner.magicTuning){
   n.learning.tuning={};
   for(const [id,patch] of Object.entries(owner.magicTuning)){
    const s=n.learning.spells.find(x=>x.id===id);
@@ -25,7 +25,7 @@ function analysisCompanion(owner,hero){
   }
  }
  learningEnableBalance(n.learning);
- const manual=hero.records?.['grass-cave']&&Array.isArray(owner.manualDeck)?[...new Set(owner.manualDeck)].filter(id=>n.learning.spells.some(s=>s.id===id)).slice(0,6):[];
+ const manual=(hero.records?.['union-sanctuary']||hero.records?.['world-tree'])&&!['invite','joined','leader'].includes(hero.returnMap?.pending)&&Array.isArray(owner.manualDeck)?[...new Set(owner.manualDeck)].filter(id=>n.learning.spells.some(s=>s.id===id)).slice(0,6):[];
  n.learningDeck=manual.length?manual:giftaleCompanionAuto(owner,n);
  return n;
 }

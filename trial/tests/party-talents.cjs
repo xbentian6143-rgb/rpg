@@ -113,6 +113,7 @@ for(const [seed,version] of slot==='arts'?[[34,4],[544,4]]:[[34,3],[544,3],[25,2
  const veteran=recruit(version,1);p.extraCompanions=[veteran];
  assert.equal(giftaleTeamCores().size,6);
  assert(giftaleTeamCores().has(reserved));
+ assert(!renewalMagicManagement());p.records['union-sanctuary']={};assert(renewalMagicManagement());
  const choices=version===4?[chooseOtherForm(null),...roster().map(chooseOtherForm)]:null;
  const before=snapshot(version);
  reload();assert.equal(snapshot(version),before);

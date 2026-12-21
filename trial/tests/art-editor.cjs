@@ -90,7 +90,7 @@ assert(checkedLock&&checkedRestore);
 for(const key of ['basic','self','aura','emission','area','placement'])assert(seen.has(key),key);
 p=hero(0,30);
 const member=(seed)=>({seed,renewalCandidateVersion:3,talentRules:4,joined:3});
-p.companion={...member(1),journeyRole:'apprentice'};p.extraCompanions=[member(2)];
+p.companion={...member(1),journeyRole:'apprentice'};p.extraCompanions=[member(2)];p.records['union-sanctuary']={};
 for(const index of [0,1]){
  const owner=roster()[index],other=roster()[1-index];
  const build=companionBuild(owner.seed,p.level);

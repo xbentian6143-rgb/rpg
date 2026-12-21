@@ -37,22 +37,48 @@ function giftaleCompanionProgress(member,state,level){
  }else delete state.renewalSecondary;
 }
 
-// Keep both attributes in the initial automatic selection, even when someone
-// has levelled far past the expected recruitment level before meeting an ally.
+// Automatic equipment considers current performance, never rarity or acquisition
+// level alone. Reserve complementary roles rather than choosing six similar spells.
 function giftaleCompanionAuto(member,n){
- const deck=learningAutoDeck(n);
- if(!member?.journeyRole)return deck;
- const state=n.learning;
- const starting=state.spells.filter(s=>s.level===1);
- const second=state.spells.find(s=>s.core===state.renewalSecondary);
- const justLearned=n.level===member.starSpell?.level?state.spells.at(-1):null;
- const proposed=[starting[0],second,justLearned,starting[1],starting[2],state.spells.find(s=>s.core==='@mana')].filter(Boolean);
- if(n.level===member.joined||n.level===member.secondLevel||justLearned)
-  return [...new Set([...proposed.map(s=>s.id),...deck])].slice(0,6);
- const missing=state.active.filter(core=>!deck.some(id=>state.spells.some(s=>s.id===id&&s.core===core)));
- if(!missing.length)return deck;
- const required=state.active.map(core=>deck.find(id=>state.spells.some(s=>s.id===id&&s.core===core))||state.spells.find(s=>s.core===core)?.id).filter(Boolean);
- return [...new Set([...required,...deck])].slice(0,6);
+ const state=n.learning,deck=[],chosen=[];
+ const pool=state.spells.flatMap(s=>{
+  const a=learnDef(s);if(!a||a.retired||a.effect==='space')return [];
+  const v=learningEffectiveSpell(state,s.id),c=learningPerformance(state,v,n);
+  if(c.mp>n.mp||c.hpCost>=n.hp)return [];
+  const broad=c.attack&&c.tiles>1;
+  const expected=broad?1+Math.min(2,(c.tiles-1)*.24):1;
+  const reach=c.range+(broad?Math.min(2,c.tiles*.18):0);
+  const cost=Math.max(1,c.mp);
+  const attackScore=c.damage*expected/(cost+Math.max(4,n.mp*.06))*.6+
+   c.damage*expected/Math.max(20,n.power)*2+reach*.7+
+   (c.effect?1:0)-Math.max(0,c.mp/n.mp-.28)*8;
+  const supportScore=(c.strength||1)*Math.sqrt(Math.min(5,c.tiles))*
+   Math.max(1,Math.sqrt(c.duration||1))*8/(1+cost/Math.max(12,n.mp*.15))+
+   c.range*.5+(c.effect==='clean'||c.effect==='root'||c.effect==='seal'?2:0);
+  return [{s:v,c,broad,score:c.attack?attackScore:supportScore}];
+ });
+ const add=(test,score=x=>x.score)=>{
+  if(chosen.length>=6)return;
+  const pick=pool.filter(x=>!deck.includes(x.s.id)&&test(x)).sort((a,b)=>score(b)-score(a)||a.s.id.localeCompare(b.s.id))[0];
+  if(pick){chosen.push(pick);deck.push(pick.s.id)}
+ };
+ // At least one viable attack from each awake element, with strong basic
+ // ranged and multi-target coverage where the repertoire permits it.
+ for(const core of state.active)add(x=>x.c.attack&&x.s.core===core);
+ if(!chosen.some(x=>x.c.attack&&x.c.range>=2))add(x=>x.c.attack&&x.c.range>=2);
+ if(!chosen.some(x=>x.broad))add(x=>x.broad);
+ // Keep a recovery option for each resource, without making expensive
+ // support spells count as attacks.
+ add(x=>x.s.core==='@heal',x=>x.c.strength/Math.max(1,x.c.mp));
+ add(x=>x.s.core==='@mana',x=>x.c.strength/Math.max(1,x.c.hpCost));
+ if(!chosen.some(x=>!x.c.attack&&!['@heal','@mana'].includes(x.s.core)))
+  add(x=>!x.c.attack&&!['@heal','@mana'].includes(x.s.core));
+ while(deck.length<6){
+  const before=deck.length;
+  add(()=>true,x=>x.score-chosen.filter(y=>y.s.core===x.s.core&&y.s.form===x.s.form&&y.s.reach===x.s.reach&&y.s.artForm===x.s.artForm).length*5);
+  if(deck.length===before)break;
+ }
+ return deck.length?deck:learningAutoDeck(n);
 }
 
 function giftaleAllyAwakePending(){
