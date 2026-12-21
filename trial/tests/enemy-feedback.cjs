@@ -54,9 +54,27 @@ b.party[0].hp=500;play(()=>.99);assert(notice().includes('溜め攻撃'));assert
 setup('石像兵');e.chargeTarget=0;b.pos={x:0,y:0};play();
 assert(notice().includes('届かない'));assert(tile().includes('回避'));assert.equal(b.hp,500);
 setup('星喰いの魔竜');e.pattern=1;e.boss=true;play();
-assert(notice().includes('大技予告'));assert(enemyCards().includes('あと2行動'));
-play();assert(enemyCards().includes('あと1行動'));assert(notice().includes('次の行動'));
-b.pos={x:0,y:0};play();assert(!enemyCards().includes('大技まで'));assert(notice().includes('対象なし'));
+assert(notice().includes('大技予告'));assert(enemyCards().includes('あと1行動'));
+const locked=JSON.stringify(e.warning);assert.equal(e.warning.length,25);
+b.pos={x:0,y:0};play();assert(!enemyCards().includes('大技まで'));assert(notice().includes('対象なし'));assert.equal(JSON.stringify(b.fx.cells),locked);assert.equal(b.hp,500);
+// The next ordinary boss action is an immediate area attack; the same red
+// footprint exists before damage and is not stored as a future warning.
+setup('星喰いの魔竜',true);e.pattern=1;e.boss=true;e.turn=1;
+b.party[2].pos={x:6,y:0};let preview=false;
+for(const ms of enemyActionFlow(p,b,e,awardBattleKill,()=>.99)){
+ if(b.fx?.special==='areaHit'&&!b.fx.impacts.length){preview=true;assert.equal(b.hp,500);assert.equal(b.fx.cells.length,25);assert.equal(b.fx.rangeCells.length,25)}
+}
+assert(preview);assert(!e.warning);assert.equal(b.hp,476);assert.equal(b.party[1].hp,476);assert.equal(b.party[2].hp,500);
+assert.equal(b.fx.impacts.length,2);assert.equal(b.fx.rangeCells.length,25);
+// Charge locks the same footprint and fires on the very next enemy action.
+setup('星喰いの魔竜',true);e.pattern=1;e.boss=true;play(()=>.99);
+const chargeCells=JSON.stringify(e.warning);b.party[2].pos={x:6,y:0};play(()=>.99);
+assert.equal(b.hp,425);assert.equal(b.party[1].hp,425);assert.equal(b.party[2].hp,500);assert.equal(JSON.stringify(b.fx.cells),chargeCells);
+assert(!e.warning);assert.equal(e.warningDelay,undefined);
+// Seal suppresses the new boss skill, and a normal foe remains single target.
+setup('星喰いの魔竜',true);e.boss=true;e.pattern=1;e.turn=1;e.effects.seal={n:2,q:1};play(()=>.99);
+assert.equal(b.hp,470);assert.equal(b.party[1].hp,500);
+setup('魔導兵',true);play(()=>.99);assert.equal(b.hp,470);assert.equal(b.party[1].hp,500);
 setup('星喰いの魔竜',true);e.warning=b.party.map(m=>({...m.pos}));e.warningDelay=1;
 b.party[1].mp=3;b.party[1].effects.shield={n:1,q:.2};b.party[2].mp=0;
 assert(partyPanel().includes('障壁 1ターン'));

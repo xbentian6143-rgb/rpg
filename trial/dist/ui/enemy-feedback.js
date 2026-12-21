@@ -3,7 +3,7 @@
 const enemyFeedback=(()=>{
  const status={poison:'毒',burn:'火傷',paralyze:'麻痺'};
  const colors={poison:'poison',burn:'burn',paralyze:'stun',rally:'stun',skip:'stun',
-  push:'push',armor:'shell',drain:'mana',charge:'aim',chargedHit:'aim',warning:'danger',bigHit:'danger'};
+  push:'push',armor:'shell',drain:'mana',charge:'aim',chargedHit:'aim',warning:'danger',bigHit:'danger',areaHit:'danger'};
  const when=n=>n>1?'あと'+n+'行動':'次の行動';
  const numberName=(b,e)=>(1+b.enemies.indexOf(e))+' '+e.name;
  const arrow=(from,to)=>['↖','↑','↗','←','','→','↙','↓','↘'][4+3*(to.y-from.y)+to.x-from.x];
@@ -84,9 +84,9 @@ const enemyFeedback=(()=>{
    label='大技予告';detail=name+'　'+when(f.count)+'で発動。赤いマスから退避';
   }else if(k==='charge'){
    label='溜め';detail=name+' → '+actor+'を狙う';
-  }else if(k==='chargedHit'||k==='bigHit'){
-   label=k==='bigHit'?'予告攻撃':'溜め攻撃';
-   detail=name+'　'+(!hits.length?'対象なし':hits[0].outOfReach?actor+'に届かない':k==='bigHit'?hits.length+'人が対象':actor+'が対象');
+  }else if(k==='chargedHit'||k==='bigHit'||k==='areaHit'){
+   label=k==='bigHit'?'ため範囲攻撃':k==='areaHit'?'範囲攻撃':'溜め攻撃';
+   detail=name+'　'+(k==='areaHit'&&!f.message?'発動！':!hits.length?k==='areaHit'&&f.rangeCells?'発動！':'対象なし':hits[0].outOfReach?actor+'に届かない':k!=='chargedHit'?hits.length+'人が対象':actor+'が対象');
   }else if(k==='armor'){
    const parts=hits.filter(h=>h.armorPct).map(h=>{
     const enemy=b.enemies.find(e=>e.x===h.x&&e.y===h.y);

@@ -4,19 +4,19 @@ const endgameStages=new Map(),endgameMonsters=new Map(),endgameLootSets=[],endga
 // Keep saved color-valued equipment IDs stable; use separate visual colors for tower regalia.
 const endgameTowerModes=[{id:'solo',name:'孤高',label:'ソロ',color:'#b49b76',dark:'#51463d',light:'#e1cfad',legacyColor:'#8bd8f5',legacyDark:'#355779'},{id:'party',name:'共鳴',label:'共闘',color:'#aaa8a2',dark:'#41434a',light:'#e1dbcc',legacyColor:'#e0a0fa',legacyDark:'#604474'}];
 const endgameRaidDefs=[
- {key:'fire',name:'灼熱の竜窟',boss:'灼角の焔竜',legacy:'熔獄の焔竜',art:'raid-fire',hue:8,color:'#d34b32',dark:'#76302a',light:'#ffc27d',weak:1,core:0,abilities:['burn'],range:3,hp:16000,atk:285,pattern:4,adds:['炎兵','火蜥蜴'],set:'焔竜',material:['角冠','鱗鎧','翼膜の外套','牙刃','紅玉の首飾り','爪靴'],hint:'火傷と広範囲の予告攻撃。赤いマスから退避しよう。'},
+ {key:'fire',name:'灼熱の竜窟',boss:'灼角の焔竜',legacy:'熔獄の焔竜',art:'raid-fire',hue:8,color:'#d34b32',dark:'#76302a',light:'#ffc27d',weak:1,core:0,abilities:['burn'],range:3,hp:16000,atk:285,pattern:4,adds:['炎兵','火蜥蜴'],set:'焔竜',material:['角冠','鱗鎧','翼膜の外套','牙刃','紅玉の首飾り','爪靴'],hint:'火傷と広範囲攻撃。仲間を散開させ、ため攻撃の赤いマスから退避しよう。'},
  {key:'water',name:'深淵海晶の海溝',boss:'深淵の海晶竜',legacy:'深淵の海獣竜',art:'raid-water',hue:205,color:'#358ac7',dark:'#244f80',light:'#b1efff',weak:4,core:1,abilities:['regen'],range:3,hp:14000,atk:255,pattern:3,adds:['月光鳥','海蛇'],set:'海晶竜',material:['珊瑚冠','海晶鱗鎧','大鰭の外套','晶牙杖','深海真珠','鱗爪靴'],hint:'毎行動時に自己再生。治癒役の月光鳥を倒し、回復阻害で押し切ろう。'},
  {key:'wind',name:'翠嵐の空界',boss:'翠嵐の翼獣',legacy:'翠嵐の巨鳥',art:'raid-wind',move:3,hue:142,color:'#48a66d',dark:'#295c4b',light:'#c7f2ac',weak:0,core:2,abilities:['push'],range:3,hp:15000,atk:275,pattern:3,adds:['雷鳥','狼'],set:'翠嵐翼獣',material:['羽角冠','翠羽鎧','大翼の外套','風切羽槍','翠羽の耳飾り','鉤爪靴'],hint:'移動3マス・押し出し。距離と立ち位置を意識しよう。'},
  {key:'earth',name:'地晶岩殻の奈落',boss:'岩殻の地晶竜',legacy:'岩殻の巨人',art:'raid-earth',armor:.7,hue:35,color:'#a77d48',dark:'#594638',light:'#f4d092',weak:2,core:3,abilities:['push'],range:1,hp:19000,atk:320,pattern:4,adds:['石像兵','ゴーレム'],set:'地晶竜',material:['晶岩角冠','地晶殻鎧','鉱鱗の外套','地竜の骨槌','琥珀晶の首飾り','岩爪靴'],hint:'HPが半分より多い間、直接ダメージを30%軽減。防御低下・封印で岩殻を崩せる。'},
- {key:'thunder',name:'轟雷の天蓋',boss:'轟雷の天角獣',legacy:'轟雷の雷獣竜',art:'raid-thunder',hue:49,color:'#d6b63c',dark:'#6e5925',light:'#fff1a0',weak:3,core:4,abilities:['paralyze'],range:4,hp:15500,atk:290,pattern:4,adds:['雷鳥','嵐騎士'],set:'天角獣',material:['雷角冠','雷殻鎧','雷鬣の外套','雷牙槍','雷石の首飾り','雷爪靴'],hint:'遠距離攻撃・麻痺・広範囲の予告攻撃。味方を散開させよう。'}
+ {key:'thunder',name:'轟雷の天蓋',boss:'轟雷の天角獣',legacy:'轟雷の雷獣竜',art:'raid-thunder',hue:49,color:'#d6b63c',dark:'#6e5925',light:'#fff1a0',weak:3,core:4,abilities:['paralyze'],range:4,hp:15500,atk:290,pattern:4,adds:['雷鳥','嵐騎士'],set:'天角獣',material:['雷角冠','雷殻鎧','雷鬣の外套','雷牙槍','雷石の首飾り','雷爪靴'],hint:'遠距離攻撃・麻痺・広範囲攻撃。味方を散開させよう。'}
 ];
 // Both towers use the same ten boss identities. Stage IDs and all reward IDs are unchanged.
 const endgameTowerBosses=[
- {floor:10,boss:'炎角の守塔獣',art:'tower-10',core:0,weak:1,hue:12,color:'#c76838',dark:'#713434',light:'#ffcc7c',range:2,pattern:1,abilities:['burn'],warn:1,hint:'火傷を付与する近距離の守護獣。予告範囲から離れよう。'},
+ {floor:10,boss:'炎角の守塔獣',art:'tower-10',core:0,weak:1,hue:12,color:'#c76838',dark:'#713434',light:'#ffcc7c',range:2,pattern:1,abilities:['burn'],warn:1,hint:'火傷を付与する近距離の守護獣。範囲攻撃に備え、ため攻撃の赤いマスから離れよう。'},
  {floor:20,boss:'潮鱗の守塔獣',art:'tower-20',core:1,weak:4,hue:204,color:'#438fbd',dark:'#234868',light:'#b0f2fa',range:2,pattern:1,abilities:['regen'],regen:.015,warn:1,hint:'毎行動時に最大HPの1.5%を再生。回復阻害が有効。'},
  {floor:30,boss:'風羽の守塔獣',art:'tower-30',core:2,weak:0,hue:142,color:'#58a476',dark:'#2d6759',light:'#d4f6bd',range:2,pattern:1,abilities:['push'],move:3,warn:1,hint:'3マス移動と押し出し。間合いを取ろう。'},
  {floor:40,boss:'岩殻の守塔獣',art:'tower-40',core:3,weak:2,hue:35,color:'#a37d52',dark:'#594537',light:'#f6d39b',range:2,pattern:1,abilities:[],armor:.8,warn:1,hint:'HP半分超で直接攻撃を20%軽減。防御低下・封印で解除。'},
- {floor:50,boss:'雷牙の守塔獣',art:'tower-50',core:4,weak:3,hue:48,color:'#c5a63c',dark:'#665229',light:'#fff2a0',range:3,pattern:1,abilities:['paralyze'],warn:2,hint:'遠距離攻撃と麻痺。広い予告範囲に注意。'},
+ {floor:50,boss:'雷牙の守塔獣',art:'tower-50',core:4,weak:3,hue:48,color:'#c5a63c',dark:'#665229',light:'#fff2a0',range:3,pattern:1,abilities:['paralyze'],warn:2,hint:'遠距離攻撃と麻痺。広い範囲攻撃に備えよう。'},
  {floor:60,boss:'双極の魔獣',art:'tower-60',core:0,weak:1,resistances:[.35,.35,2.4,1,1.8],hue:22,color:'#cf704e',dark:'#523a68',light:'#b5eaff',range:3,pattern:1,abilities:['burn','push'],warn:2,hint:'火・水に強く、風・雷が弱点。火傷と押し出しを使う。'},
  {floor:70,boss:'星喰いの魔竜',art:'tower-70',core:2,weak:0,hue:259,color:'#927bd0',dark:'#35345f',light:'#dce9ff',range:3,pattern:1,abilities:['drain'],warn:2,hint:'攻撃命中時、対象の最大MPの5%を吸収。魔力管理が重要。'},
  {floor:80,boss:'虚影の裁竜',art:'tower-80',core:3,weak:2,hue:285,color:'#7960a6',dark:'#30263f',light:'#e2bcff',range:3,pattern:1,abilities:['push'],armor:.75,warn:2,hint:'HP半分超で直接攻撃を25%軽減。防御低下・封印で解除。'},
@@ -26,7 +26,7 @@ const endgameTowerBosses=[
 function endgameStage(id){return endgameStages.get(id)}
 function endgameMonster(n){return endgameMonsters.get(n)}
 function endgameBossAbilities(e){return endgameMonster(e.name)?.abilities||[]}
-function endgameWarning(e){let m=endgameMonster(e.name);return m?{radius:m.warn??2,delay:(m.warn??2)===1?1:2,power:m.warningPower??((m.warn??2)===1?1.8:2.5)}:null}
+function endgameWarning(e){let m=endgameMonster(e.name);return m?{radius:m.warn??2,delay:1,power:m.warningPower??((m.warn??2)===1?1.8:2.5)}:null}
 // High-difficulty enemies retain their core/weakness identities, with stronger
 // matchups than most story enemies. Advanced-element profiles follow the theme.
 const endgameElementAffinities=[

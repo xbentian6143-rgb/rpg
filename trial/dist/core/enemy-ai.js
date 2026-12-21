@@ -6,8 +6,19 @@ function* preventedEnemyEffect(b,target,label,detail){
  b.fx={kind:'notice',cells:[],impacts:[],message,labels:[enemyTriggerLabel(target,label)]};
  yield 650;
 }
-function resolveEnemyAction(p,b,e,awardKill,random=Math.random){if(!e.hp){return false}if(e.effects?.freeze||e.effects?.paralyze&&random()<.3){b.log.unshift(e.name+' は行動不能');return false}let pending=e.effects?.seal?null:e.warning,charged=!e.effects?.seal&&e.chargeTarget!=null;delete e.chargeTarget;if(pending){delete e.warning;}if(!pending&&!charged&&(dist(e,b.pos)>(e.range||1)||!clearRay(b,e,b.pos))){if(!e.effects?.root&&(!e.effects?.slow||b.turn%2===0)){let opts=[[1,0],[-1,0],[0,1],[0,-1]].map(([dx,dy])=>({x:e.x+dx,y:e.y+dy})).filter(v=>!battleBlocked(b,v.x,v.y)&&!battleOccupied(b,v.x,v.y)).sort((a,c)=>dist(a,b.pos)-dist(c,b.pos));let wall=b.fields.find(f=>f.kind==='wall'&&dist(e,f)===1&&dist(f,b.pos)<dist(e,b.pos));if(wall&&(!opts.length||dist(opts[0],b.pos)>=dist(e,b.pos))){wall.hp-=e.atk;b.log.unshift(e.name+' が壁を攻撃');if(wall.hp<=0)b.fields=b.fields.filter(f=>f!==wall)}else if(opts.length){e.x=opts[0].x;e.y=opts[0].y}}return false}let seq=[[1],[0,1],[0,0,1],[.4,1],[.4,0,1]][e.pattern],mult=e.effects?.seal?1:pending?(e.warningPower||1.8):charged?1.5:seq[e.turn++%seq.length];if(e.boss&&!pending&&mult===0){let pos={...b.pos},special=endgameWarning(e),radius=special?.radius??(b.id>=12?2:1);e.warning=Array.from({length:49},(_,i)=>({x:i%7,y:Math.floor(i/7)})).filter(v=>radius>=2?Math.abs(v.x-pos.x)<=radius&&Math.abs(v.y-pos.y)<=radius:dist(v,pos)<=radius);e.warningDelay=special?.delay??(b.id>=12?2:1);e.warningPower=special?.power??(b.id>=12?2.5:1.8);b.log.unshift(e.name+' が大技を溜めた！ 赤いマスから離れよう');return true}if(!pending&&!charged&&mult===0){e.chargeTarget=b.actor??0;b.log.unshift(combatEnemy(b,e)+'は'+combatActor(b)+'を狙って力を溜めた');return true}let cells=pending||[{...b.pos}],hits=[],total=0,kind=pending?'予告攻撃':charged?'溜め攻撃':'通常攻撃',actor=b.actor??0;
-let victims=b.party?b.party.map((m,i)=>({m,i})).filter(({m,i})=>(i===actor?b.hp:m.hp)>0&&(pending?cells.some(v=>v.x===(i===actor?b.pos:m.pos).x&&v.y===(i===actor?b.pos:m.pos).y):i===actor)):[{m:null,i:actor}].filter(()=>!pending||cells.some(v=>v.x===b.pos.x&&v.y===b.pos.y));
+// Both boss moves use exactly the same footprint. The fast attack is shown
+// and resolved within one enemy action; the charged attack locks its cells.
+const enemyAttackPatterns=[[1],[0,1],[0,0,1],[.4,1],[.4,0,1]];
+function bossAttackArea(b,e){
+ const pos=b.pos,radius=endgameWarning(e)?.radius??(b.id>=12?2:1);
+ return Array.from({length:49},(_,i)=>({x:i%7,y:Math.floor(i/7)})).filter(v=>radius>=2?Math.abs(v.x-pos.x)<=radius&&Math.abs(v.y-pos.y)<=radius:dist(v,pos)<=radius);
+}
+function bossInstantArea(b,e){
+ const seq=enemyAttackPatterns[e.pattern]||enemyAttackPatterns[0];
+ return e.boss&&!b.tutorial&&!e.effects?.seal&&!e.warning&&e.chargeTarget==null&&seq[e.turn%seq.length]>0?bossAttackArea(b,e):null;
+}
+function resolveEnemyAction(p,b,e,awardKill,random=Math.random){if(!e.hp){return false}if(e.effects?.freeze||e.effects?.paralyze&&random()<.3){b.log.unshift(e.name+' は行動不能');return false}let pending=e.effects?.seal?null:e.warning,charged=!e.effects?.seal&&e.chargeTarget!=null;delete e.chargeTarget;if(pending){delete e.warning;delete e.warningDelay;}if(!pending&&!charged&&(dist(e,b.pos)>(e.range||1)||!clearRay(b,e,b.pos))){if(!e.effects?.root&&(!e.effects?.slow||b.turn%2===0)){let opts=[[1,0],[-1,0],[0,1],[0,-1]].map(([dx,dy])=>({x:e.x+dx,y:e.y+dy})).filter(v=>!battleBlocked(b,v.x,v.y)&&!battleOccupied(b,v.x,v.y)).sort((a,c)=>dist(a,b.pos)-dist(c,b.pos));let wall=b.fields.find(f=>f.kind==='wall'&&dist(e,f)===1&&dist(f,b.pos)<dist(e,b.pos));if(wall&&(!opts.length||dist(opts[0],b.pos)>=dist(e,b.pos))){wall.hp-=e.atk;b.log.unshift(e.name+' が壁を攻撃');if(wall.hp<=0)b.fields=b.fields.filter(f=>f!==wall)}else if(opts.length){e.x=opts[0].x;e.y=opts[0].y}}return false}let seq=enemyAttackPatterns[e.pattern]||enemyAttackPatterns[0],mult=e.effects?.seal?1:pending?(e.warningPower||1.8):charged?1.5:seq[e.turn++%seq.length];if(e.boss&&!pending&&mult===0){let special=endgameWarning(e);e.warning=bossAttackArea(b,e);e.warningDelay=1;e.warningPower=special?.power??(b.id>=12?2.5:1.8);b.log.unshift(e.name+' が大技を溜めた！ 赤いマスから離れよう');return true}if(!pending&&!charged&&mult===0){e.chargeTarget=b.actor??0;b.log.unshift(combatEnemy(b,e)+'は'+combatActor(b)+'を狙って力を溜めた');return true}const instant=e.boss&&!b.tutorial&&!e.effects?.seal&&!pending&&!charged;const area=!!pending||instant;if(instant)mult=Math.min(mult,.8);let cells=pending||(instant?bossAttackArea(b,e):[{...b.pos}]),hits=[],total=0,kind=pending?'ため範囲攻撃':instant?'範囲攻撃':charged?'溜め攻撃':'通常攻撃',actor=b.actor??0;
+let victims=b.party?b.party.map((m,i)=>({m,i})).filter(({m,i})=>(i===actor?b.hp:m.hp)>0&&(area?cells.some(v=>v.x===(i===actor?b.pos:m.pos).x&&v.y===(i===actor?b.pos:m.pos).y):i===actor)):[{m:null,i:actor}].filter(()=>!area||cells.some(v=>v.x===b.pos.x&&v.y===b.pos.y));
 let missed=e.effects?.blind&&random()<Math.min(.8,.3*e.effects.blind.q);
 const labels=[];
 let weakened=false;
@@ -33,14 +44,14 @@ if(d&&t.effects?.reflect&&e.hp){let reflected=Math.round(d*learningArtCurve(t.ef
 styleDamage(ch,b,t,d,evaded?0:Math.max(0,reduced),evaded?0:Math.max(0,beforeMagic-d));achievementAdd(ch,'attackDamageTaken',Math.min(t.hp,d));achievementMax(ch,'maxDamageTaken',Math.min(t.hp,d));if(d===0)achievementAdd(ch,'zeroDamageHits');if(d>=t.hp)achievementAdd(ch,'knockouts');t.hp=Math.max(0,t.hp-d);const hit={...t.pos,damage:d,...(defense?{defense}:{})};if(defense?.art==='@shield')hit.victim=name;if(outOfReach)hit.outOfReach=true;hits.push(hit);total+=d;b.log.unshift(combatEnemy(b,e)+'の'+kind+'：'+name+'に'+d+'ダメージ'+(defense?.art==='@shield'?'（障壁で'+defense.saved+'軽減・障壁消費）':'')+(typeof MVP_DEBUG!=='undefined'&&MVP_DEBUG&&d?'（防御力で'+reduced+'軽減）':'') );if(d>0&&t.hp>0&&e.hp&&!e.effects?.seal&&endgameBossAbilities(e).includes('drain')){let lost=Math.min(t.mp,Math.max(1,Math.round(ch.mp*.05)));t.mp-=lost;if(lost>0){hit.mpLost=lost;hit.victim=name;b.log.unshift(combatEnemy(b,e)+'の魔力吸収：'+name+'のMP −'+lost)}}if(!t.hp)b.log.unshift(name+'は戦闘不能になった');
 }
 if(!victims.length)b.log.unshift(combatEnemy(b,e)+'の'+kind+'は誰にも命中しなかった');
-b.fx={kind:'enemy',source:{x:e.x,y:e.y},cells,impacts:hits,damage:hits.find(v=>v.x===b.pos.x&&v.y===b.pos.y)?.damage||0,message:kind};
+b.fx={kind:'enemy',source:{x:e.x,y:e.y},cells,impacts:hits,damage:hits.find(v=>v.x===b.pos.x&&v.y===b.pos.y)?.damage||0,message:kind,...(area?{rangeCells:cells,rangeLabel:combatEnemy(b,e)+'：'+kind}: {})};
 // Source-wide effects are shown once, even when a warning hits three allies.
 if(missed&&hits.length)labels.push(enemyTriggerLabel(e,'暗闇'));
 if(weakened)labels.push(enemyTriggerLabel(e,'攻撃低下'));
 if(e.effects?.seal&&seq[e.turn%seq.length]===0)labels.push(enemyTriggerLabel(e,'溜め封印'));
 if(labels.length)b.fx.labels=labels;
-if(pending||charged||hits.some(h=>h.mpLost)){
- b.fx.special=hits.some(h=>h.mpLost)?'drain':pending?'bigHit':'chargedHit';
+if(area||charged||hits.some(h=>h.mpLost)){
+ b.fx.special=hits.some(h=>h.mpLost)?'drain':pending?'bigHit':instant?'areaHit':'chargedHit';
 }
 return true}
 
@@ -102,9 +113,10 @@ function* enemyActionFlow(p,b,e,awardKill,random=Math.random){
  if(dist(e,b.pos)>(e.range||1)||!clearRay(b,e,b.pos))return;
  }
  if(e.warning&&e.warningDelay>1){e.warningDelay--;show(combatEnemy(b,e)+'は大技を準備中',e.warning);b.fx.special='warning';b.fx.count=e.warningDelay;yield 500;return}
- let reach=(e.range||1)+(e.chargeTarget!=null?2:0),rangeCells=e.warning||Array.from({length:49},(_,i)=>({x:i%7,y:Math.floor(i/7)})).filter(v=>dist(e,v)>0&&dist(e,v)<=reach&&!battleBlocked(b,v.x,v.y)&&clearRay(b,e,v));
- show(combatEnemy(b,e)+'の攻撃準備',e.warning||[{...b.pos}]);b.fx.rangeCells=rangeCells;b.fx.rangeLabel=combatEnemy(b,e)+'：'+(e.warning?'予告攻撃（固定範囲）':(e.chargeTarget!=null?'溜め攻撃':'攻撃')+' 射程 '+reach+'マス');yield 650;
- b.fx={kind:'enemy',source:{x:e.x,y:e.y},cells:e.warning||[{...b.pos}],impacts:[],rangeCells,rangeLabel:b.fx?.rangeLabel};yield 300;
+ const instant=bossInstantArea(b,e),fixed=!sealed?e.warning||instant:null;
+ let reach=(e.range||1)+(e.chargeTarget!=null?2:0),rangeCells=fixed||Array.from({length:49},(_,i)=>({x:i%7,y:Math.floor(i/7)})).filter(v=>dist(e,v)>0&&dist(e,v)<=reach&&!battleBlocked(b,v.x,v.y)&&clearRay(b,e,v));
+ show(combatEnemy(b,e)+(instant?'の範囲攻撃！':'の攻撃準備'),fixed||[{...b.pos}]);b.fx.rangeCells=rangeCells;b.fx.rangeLabel=combatEnemy(b,e)+'：'+(instant?'範囲攻撃':fixed?'ため範囲攻撃（固定範囲）':(e.chargeTarget!=null?'溜め攻撃':'攻撃')+' 射程 '+reach+'マス');if(instant)b.fx.special='areaHit';yield 650;
+ b.fx={kind:'enemy',source:{x:e.x,y:e.y},cells:fixed||[{...b.pos}],impacts:[],rangeCells,rangeLabel:b.fx?.rangeLabel,...(instant?{special:'areaHit'}:{})};yield 300;
  b.fx=null;
  if(!resolveEnemyAction(p,b,e,awardKill,random))return;
  if(!b.fx){
