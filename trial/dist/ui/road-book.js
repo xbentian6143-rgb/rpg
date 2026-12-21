@@ -129,7 +129,7 @@ const giftaleRoadBook=(()=>{
      });break;
     case 'guess':{
      top='第三章　砦の見張り台';title='二つ折りの紙';focus=1;
-     html=prose(a+'「もし次の魔法が目覚めたら、何だと思う？　ふたりとも、紙に書いて。答え合わせはその日にしよう！」')+
+     html=prose(a+'「もし私が2属性めに目覚めるとしたら、なんだと思う？　ふたりとも、紙に書いて。答え合わせはその日にしよう！」')+
        '<div class="map-guess">'+R.guesses().map(k=>'<button data-guess="'+k+'">'+giftaleIcons.icon(k)+esc(giftaleIcons.name(k))+'</button>').join('')+'</div><small>予想で属性は変わりません。</small>';
      break;
     }

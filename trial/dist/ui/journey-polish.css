@@ -1,0 +1,24 @@
+.journey-info-dialog{box-sizing:border-box;width:min(92vw,500px);max-height:88dvh;overflow:auto;padding:18px}
+.journey-info-dialog h2{font-size:clamp(18px,5vw,23px);margin:0 0 14px;line-height:1.35;text-align:center}
+.journey-info-dialog>button{width:100%;margin:14px 0 0}
+.home-guide-intro{font-size:15px;line-height:1.65;margin:0 0 10px;text-align:left}
+.home-guide-list{margin:0;text-align:left}
+.home-guide-list>div{padding:9px 0;border-top:1px solid var(--panel-border,#617080)}
+.home-guide-list dt{font-weight:700;font-size:15px;color:var(--accent,#e9cc8e);margin:0 0 4px}
+.home-guide-list dd{font-size:14px;line-height:1.55;margin:0}
+.level-growth-list{display:grid;gap:12px;text-align:left}
+.level-growth-member+.level-growth-member{padding-top:12px;border-top:1px solid var(--panel-border,#617080)}
+.level-growth-member h3{font-size:16px;line-height:1.4;margin:0 0 8px}
+.level-growth-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
+.level-growth-stats>div{display:grid;gap:3px;text-align:center;padding:8px 2px;border-radius:7px;background:color-mix(in srgb,var(--surface,#344253) 85%,var(--page,#182230));border:1px solid var(--panel-border,#617080)}
+.level-growth-stats span{font-size:12px;color:var(--muted,#c4c9cf)}
+.level-growth-stats strong{font-size:19px;font-variant-numeric:tabular-nums;color:var(--ink,#f3ead3)}
+.level-growth-learned{display:flex;align-items:baseline;gap:8px;margin-top:9px;color:var(--accent,#e9cc8e);font-size:15px;font-weight:700}
+.level-growth-learned>span{font-size:12px;white-space:nowrap;flex-shrink:0}
+.level-growth-learned ul{list-style:none;margin:0;padding:0;min-width:0}
+.level-growth-learned li{overflow-wrap:anywhere;line-height:1.45}
+.nav-pixel{display:block;width:32px;height:32px;object-fit:contain;image-rendering:pixelated;flex:none;margin:0 auto}
+.theme-sample-nav .nav-pixel{width:20px;height:20px}
+.theme-mini .theme-sample-nav .nav-pixel{width:16px;height:16px}
+@media(min-width:900px) and (min-height:520px){body #nav .nav-item .nav-pixel{width:24px;height:24px;margin:0}}
+@media(max-width:360px){.journey-info-dialog{padding:12px}.nav-pixel{width:29px;height:29px}}
