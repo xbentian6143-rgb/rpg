@@ -39,7 +39,7 @@ vm.runInContext([
  part('function giftalePersonality(', '// Beta dawn campaign')
 ].join('\n'),ctx,{filename:'reader-game.js'});
 vm.runInContext(`
-const noop=()=>{},avatarSVG=()=>'<svg/>',giftaleFirstLight=()=>'',giftaleFirstLightMount=noop,
+const noop=()=>{},render=noop,avatarSVG=()=>'<svg/>',giftaleFirstLight=()=>'',giftaleFirstLightMount=noop,
  giftaleHorizon=noop,monsterArt=()=>'',giftaleAudio={screen:noop},guideQueue=[];
 let guideOpen=false;
 function queueGuide(title,data){guideQueue.push(data)}
@@ -86,10 +86,11 @@ assert.equal(giftaleTeamCores().size,6);
 r.advance();page('guess');const guess=R.guesses()[2];R.fold(guess);
 p.returnMap.pending='folded';save();reload();page('guess');assert.equal(p.returnMap.guess[0],guess);
 close('folded');page(7);r.advance();page(8);r.advance();close('invite');
-for(let i=9;i<=11;i++){page(i);assert(!p.companion.secondAwakened);r.advance()}
-page('lamp');assert(p.companion.secondAwakened);
-Object.assign(p.returnMap,{lamp:1,pending:'promise'});save();reload();close('promise');
-page(12);assert(R.before(12).includes(R.lights[1].dawn));
+for(let i=9;i<=10;i++){page(i);assert(!p.companion.secondAwakened);r.advance()}
+page('awake');assert(p.companion.secondAwakened);
+reload();page('awake');const film=guideQueue.shift();assert(film.awakening&&film.ally);film.onFinish();assert.equal(guideQueue.shift()[1].roadPage,'answer');delete p.returnMap.pending;r.settled();
+page(11);assert(p.companion.secondAwakened);r.advance();page('crystalQuest');close('crystalQuest');
+page(12);assert.match(R.before(12),/都の灯りを取り戻す/);
 r.advance();page(13);assert(p.companion.starSpell);r.advance();page(14);r.advance();page('summit');
 p.returnMap.answers={0:1,1:2};p.returnMap.mailRead={0:true,1:true};close('summit');page('end');reload();page('end');
 assert.equal(p.returnMap.honors.length,3);assert.equal(p.returnMap.answers[0],1);
@@ -97,9 +98,9 @@ Object.assign(p.returnMap,{pending:'letter',letterIndex:2});save();reload();page
 assert.equal(p.returnMap.letterIndex,2);close('letter');
 assert.deepEqual(roster().map(c=>c.seed),[first,third]);
 r.jump(9);assert(!p.companion.secondAwakened);assert(!p.companion.starSpell);
-r.jump('end');assert.equal(p.returnMap.lamp,1);assert.equal(p.returnMap.guess[0],guess);
-r.jump('lamp');p.returnMap.lamp=0;close('lamp');r.jump('end');
-assert.equal(p.returnMap.answers[0],undefined);assert(!p.returnMap.mailRead[0]);
+r.jump('end');assert.equal(p.returnMap.guess[0],guess);
+r.jump('crystalQuest');close('crystalQuest');r.jump('end');
+assert.equal(p.returnMap.answers[0],1);assert(p.returnMap.mailRead[0]);
 assert.equal(p.returnMap.answers[1],2);assert(p.returnMap.mailRead[1]);
 r.jump('recruit1');r.pick(1,0);assert.notEqual(p.companion.seed,first);assert(guideQueue.shift().scene);r.settled();
 r.jump('end');assert.equal(giftaleTeamCores().size,6);assert(p.companion.secondAwakened);

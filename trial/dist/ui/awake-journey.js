@@ -135,7 +135,7 @@ function giftaleAwakeDialog(d,body){
   }else if(ally){
    page([
     {text:'「……あれ。これ、もしかして」',emphasis:true},
-    {text:'出発前夜。たき火を囲んでいた'+allyName+'が、ふいに胸に手を当てた。'},
+    {text:'月の回廊を抜けた夜。たき火を囲んでいた'+allyName+'が、ふいに胸に手を当てた。'},
     {text:p.returnMap?.guess?'「あの日の予想、答え合わせできそう」':'「胸の奥が、どくん、って。あの話と同じだ」'},
     {text:'「待って。ふたりとも、ちゃんと見えるところにいて」'}
    ],'ふたりで見守る',release);

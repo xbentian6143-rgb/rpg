@@ -1000,8 +1000,8 @@ const chapterStories=[
 '幼い頃、街の門で冒険者たちを見送った。魔法が使えるようになった今度は、自分が門をくぐる番だ。',
 'ふたりで初めての遠征に出た。港町に着くなり、ひとりの漁師が駆け寄ってきた。',
 '次の依頼は、共闘の聖域までの巡礼路の魔物退治。双星の砦を抜けるには三人の力がいる。',
-'新しい仲間がずっと行きたかった白銀の廃都。古い絵葉書には、夕暮れの坂にともる無数の灯り。',
-'雪で街道が閉ざされ、北の町に食料が届かない。世界樹の頂から、別の道を探そう。'];
+'新しい仲間が祖母から聞いた、白銀の都。古い絵葉書には、夕暮れの坂にともる無数の灯り。',
+'白銀の都に再び灯りをともすため、三人は世界樹の結晶を求めて旅立つ。'];
 let storyChapter=1,recruitChapter=0;
 function storyRead(ch){return !!p.storyRead?.[ch]||!!p.records?.[dungeonIds[chapterStarts[ch-1]]]}
 function openStory(ch){if(!chapterAvailable(chapterStarts[ch-1]))return;storyChapter=ch;recruitChapter=0;(p.storyRead??={})[ch]=true;save();go('story')}
@@ -1577,10 +1577,12 @@ function giftaleRecruitScene(ch,replay=false){
   rows.push([-1,'あの、炎の遺跡の調査、一緒に行きませんか？']);
   rows.push([i,['うん、行こう！','もちろん！','ええ、ぜひ！','……うん。一緒に行こう。'][voice]]);
   rows.push([i,giftaleAllyGreeting(c,n.learning)]);
+  rows.push([i,'いつか、魔法で困っている人を助けられる冒険者になりたいんだ。']);
  }else if(c.journeyRole==='veteran'){
   rows.push([-1,'双星の砦を抜けて、共闘の聖域まで行きたいんです。案内をお願いできますか？']);
   rows.push([i,['もちろん！　私は','いいよ。私は','お任せください。私は','……うん。私は'][voice]+c.name+'。']);
   rows.push([i,giftaleAwakeMemory(c,n.learning)]);
+  rows.push([i,'じゃあ、聖域までの案内を引き受けるね。そこまでの約束だよ。']);
  }else{
   if(i>0)rows.push([0,'これから力を合わせていこう。']);
   rows.push([i,'これからよろしく。一緒に旅をしよう。']);

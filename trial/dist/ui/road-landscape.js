@@ -1,12 +1,12 @@
 // Hand-composed views along the road, in the opening scene's pixel scale.
 // Keep the middle of the trail free for the actors and their shadows.
 function giftaleRoadLandscape(canvas, chapter) {
-  const W=320,H=116, ch=Math.min(6,Math.max(1,chapter|0));
+  const restored=chapter===7, W=320,H=116, ch=restored?4:Math.min(6,Math.max(1,chapter|0)),key=restored?7:ch;
   canvas.width=W;canvas.height=H;
   const ctx=canvas.getContext('2d');
   if(!ctx)return;
   const frames=giftaleRoadLandscape.frames??=[];
-  if(frames[ch]){ctx.putImageData(frames[ch],0,0);return}
+  if(frames[key]){ctx.putImageData(frames[key],0,0);return}
   const image=ctx.createImageData(W,H),data=image.data;
   const {min,max,round,floor,abs,sqrt,sin}=Math;
   let seed=27384+ch;
@@ -280,13 +280,13 @@ function giftaleRoadLandscape(canvas, chapter) {
       const y=62+round(9*sin(x*.09));
       if(!r(3))fir(x,y,8+r(14),0x22385c,0x799cbc);
     }
-    for(let i=0;i<54;i++)house(r(W),73+r(9),4+r(5),!r(8));
+    for(let i=0;i<54;i++){const x=r(W),y=73+r(9),w=4+r(5);r(8);house(x,y,w,restored)}
     masonry(206,48,74,30);
-    spire(205,75,5,29,17,false,false);
-    spire(278,76,6,36,14,false,false);
-    spire(259,73,4,40,14);
-    spire(231,74,8,43,19);
-    spire(219,73,5,33,15,false,false);
+    spire(205,75,5,29,17,false,restored);
+    spire(278,76,6,36,14,false,restored);
+    spire(259,73,4,40,14,false,restored);
+    spire(231,74,8,43,19,false,restored);
+    spire(219,73,5,33,15,false,restored);
     masonry(217,55,48,21);
     for(let i=0;i<12;i++){
       const w=2*i;
@@ -294,11 +294,11 @@ function giftaleRoadLandscape(canvas, chapter) {
       box(240-w,44+i,2,1,0xc8e8f7);
       box(239+w,44+i,2,1,0x94c4e0);
     }
-    orb(240,56,6,ink);orb(240,56,4,0xffc65b);
-    glow(240,56,30,0xff9c45,.84);spark(240,56,5,0xfff5cf);
+    orb(240,56,6,ink);orb(240,56,4,restored?0xffc65b:0x536781);
+    if(restored){glow(240,56,30,0xff9c45,.84);spark(240,56,5,0xfff5cf)}
     for(let i=0;i<2;i++)for(let x=0;x<W;x+=8+r(11)){
       const y=80+13*i+r(7);
-      house(x,y,4+r(6),false);box(x-8,y,16,12,ink);
+      house(x,y,4+r(6),restored);box(x-8,y,16,12,ink);
     }
     for(let j=0;j<194;j++)dot(r(W),r(96),0xe7f4ff,.25+r(5)*.13);
   }
@@ -387,7 +387,7 @@ function giftaleRoadLandscape(canvas, chapter) {
   }
   for(let i=0;i<18;i++){
     const x=r(W),y=68+r(33);
-    if(abs(x-160)>54){glow(x,y,4,0xff9340,.45);dot(x,y,0xffdf8c)}
+    if((!snow||restored)&&abs(x-160)>54){glow(x,y,4,0xff9340,.45);dot(x,y,0xffdf8c)}
   }
   for(let x=0;x<W;x++){
     const v=abs(160-x)/160;
@@ -396,7 +396,7 @@ function giftaleRoadLandscape(canvas, chapter) {
       dot(x,y,0x051328,middle*.70+max(0,v-.66)*.94+max(0,y-98)*.014);
     }
   }
-  frames[ch]=image;
+  frames[key]=image;
   ctx.putImageData(image,0,0);
 }
 

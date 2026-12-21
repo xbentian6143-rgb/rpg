@@ -73,7 +73,7 @@ for(let i=0;i<24;i++){
  for(const k of elite.learning.active)assert(equipped(elite,k));
  giftaleRecruitScene(3);
  assert.equal(scene.memberCount,2);
- assert(scene.rows.at(-1)[1].includes(giftaleIcons.name(elite.learning.renewalSecondary)));
+ assert(scene.rows.some(row=>row[1].includes(giftaleIcons.name(elite.learning.renewalSecondary))));
  p.records['union-sanctuary']={};
  p.level+=7;learningAdvance(p.learning,p.level);
  assert.equal(giftaleAllyAwaken(),null);
@@ -90,7 +90,7 @@ for(let i=0;i<24;i++){
  assert.equal(pendingRecruit(),0);
  const manual=i%3===1?before.learningDeck.slice(0,3):i%3===2?before.learningDeck.slice(0,6):null;
  if(manual)a.manualDeck=manual.slice();
- p.records['forgotten-palace']={};
+ p.records['moon-corridor']={};
  const event=giftaleAllyAwaken();
  assert(event&&event.member===a);
  assert(event.spell.core===event.build.learning.renewalSecondary);
@@ -208,4 +208,4 @@ assert(giftaleRecruitmentPage().includes('仲間と案内人'));
 p.records['union-sanctuary']={};
 assert(giftaleRecruitmentPage().includes('旅の仲間'));
 `,rt,{filename:'party-journey-checks.js'});
-console.log('PASS: solo/duo/trio stage limits, 24 seeded guilds, reserved affinities, 4-3 awakening, 5-1 variant, save/reload, deck preservation, replays, veteran, endgame and legacy saves');
+console.log('PASS: solo/duo/trio stage limits, 24 seeded guilds, reserved affinities, 4-2 awakening, 5-1 variant, save/reload, deck preservation, replays, veteran, endgame and legacy saves');

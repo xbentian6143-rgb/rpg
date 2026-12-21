@@ -12,7 +12,7 @@ function giftaleCompanionProgress(member,state,level){
   learningAdvance(state,level);
   return;
  }
- // Reserve the seeded second spell and its ID. Before the palace, all ordinary
+ // Reserve the seeded second spell and its ID. Before the moon corridor, all ordinary
  // level rolls are drawn from the basic element and arts alone. Replaying those
  // same rolls after the event preserves tuning, proficiency and deck references.
  learningAdvance(state,Math.min(level,2));
@@ -92,7 +92,7 @@ function giftaleAllyAwakePending(){
 }
 function giftaleAllyAwaken(){
  const member=p.companion;
- if(member?.journeyRole!=='apprentice'||member.secondAwakened||p.level<2||!p.records?.['forgotten-palace'])return null;
+ if(member?.journeyRole!=='apprentice'||member.secondAwakened||p.level<2||!(p.records?.['moon-corridor']||p.records?.['forgotten-palace']))return null;
  const state=giftaleCompanionBook(member.seed,member);
  const core=learningAttributes.find(a=>a.id===state.renewalSecondary);
  const spell=renewalAwakeningSpell(state,core,p.level,learningRandom(member.seed^renewalHash('forgotten-palace')));

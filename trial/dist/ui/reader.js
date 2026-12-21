@@ -2,11 +2,11 @@
 // Rebuild the cast from the bookmark on each spread so jumping back also undoes awakenings.
 const giftaleReader=(()=>{
  const key='giftale-story-bookmark-1';
- const sequence=['light','outside','departure','cave',0,1,'guild','recruit1','meet1',2,3,4,5,'guild3','recruit3','meet3',6,'guess',7,8,'invite',9,10,11,'lamp',12,13,14,'summit','end'];
+ const sequence=['light','outside','departure','cave',0,1,'guild','recruit1','meet1',2,3,4,5,'guild3','recruit3','meet3',6,'guess',7,8,'invite',9,10,'awake',11,'crystalQuest',12,13,14,'summit','end'];
  const position=page=>sequence.indexOf(page);
  const chapters=['light','departure',3,'guild3',9,12,'summit'];
  const atChapter=idx=>chapters.reduce((n,pg,k)=>idx>=position(pg)?k:n,0);
- const scenes=['cave','guild','guild3','meet1','meet3','guess','invite','lamp','summit','inbox'];
+ const scenes=['cave','guild','guild3','meet1','meet3','guess','invite','awake','crystalQuest','summit','inbox'];
  const clone=o=>JSON.parse(JSON.stringify(o));
  let book,app,rail,contents,ready=false,waiting=false;
  function load(){
@@ -14,7 +14,7 @@ const giftaleReader=(()=>{
    const b=JSON.parse(localStorage.getItem(key));
    if(b&&Number.isInteger(b.seed)){
     // Index-only bookmarks predate both guild scenes. Named ones survive insertions.
-    const idx=b.page!==undefined?position(b.page):Number.isInteger(b.idx)?b.idx+(b.idx>=6?1:0)+(b.idx>=12?1:0):-1;
+    const idx=b.page!==undefined?position(b.page==='lamp'?'crystalQuest':b.page):Number.isInteger(b.idx)?b.idx+(b.idx>=6?1:0)+(b.idx>=12?1:0)+(b.idx>=22?1:0):-1;
     if(sequence[idx]!==undefined)return {...b,idx};
    }
   }catch{}
@@ -24,12 +24,6 @@ const giftaleReader=(()=>{
   if(!ready)return;
   const m=p.returnMap||{};
   if(m.guess)book.guess=m.guess[0];
-  if(m.lamp!=null&&m.lamp!==book.lamp){
-   // Only the first letter changes sender when a different lamp is chosen.
-   if(book.answers)delete book.answers[0];
-   if(book.mailRead)delete book.mailRead[0];
-   book.lamp=m.lamp;
-  }
   if(m.answers)book.answers=m.answers;
   if(m.mailRead)book.mailRead=m.mailRead;
   book.page=sequence[book.idx];
@@ -67,13 +61,12 @@ const giftaleReader=(()=>{
    const opts=R.guesses();
    R.fold(opts.includes(book.guess)?book.guess:opts[0]);
   }
-  if(past(11)){
-   // Keep the palace grant at its original level even after a chapter jump.
-   const level=p.level;p.level=13;
-   R.record(11,{});
-   if(past('lamp')||book.pending&&book.pending!=='lamp')m.lamp=book.lamp??2;
-   if(past('lamp')||book.pending==='answer')delete p.companion.awakeningPending;
-   if(past('lamp'))delete m.pending;
+  if(past(10)){
+   // Keep the 4-2 grant at the same level even after a chapter jump.
+   const level=p.level;p.level=12;
+   R.record(10,{});
+   if(past('awake')||book.pending==='answer')delete p.companion.awakeningPending;
+   if(past('awake'))delete m.pending;
    if(past(12)){p.level=14;R.record(12,{})}
    p.level=level;
   }
@@ -82,6 +75,7 @@ const giftaleReader=(()=>{
    m.answers=book.answers||{};m.mailRead=book.mailRead||{};
   }
   for(const k of ['pending','letterIndex','awakeStep','lightStep'])if(book[k]!==undefined)m[k]=book[k];
+  if(['lamp','promise'].includes(m.pending))m.pending='crystalQuest';
  }
  function pick(ch,i){
   const k='recruit'+ch;
@@ -108,7 +102,7 @@ const giftaleReader=(()=>{
  }
  function caption(pg){
   if(typeof pg==='number')return D[pg][0]+'へ';
-  return {cave:'草原の洞窟へ',guild:'ギルドに立ち寄る',guild3:'次の依頼を聞く',guess:'夜の見張りへ',invite:'峠の分かれ道へ',lamp:'灯りを届ける',summit:'北の町を見渡す'}[pg]||'次へ';
+  return {cave:'草原の洞窟へ',guild:'ギルドに立ち寄る',guild3:'次の依頼を聞く',guess:'夜の見張りへ',invite:'峠の分かれ道へ',awake:'仲間の目覚めへ',crystalQuest:'世界樹へ向かう',summit:'結晶を都へ届ける'}[pg]||'次へ';
  }
  function footer(label){
   return '<div class="rd-controls"><button data-back>前へ</button>'+(label?'<button class="rd-go" data-next>'+esc(label)+'</button>':'')+'</div>';
@@ -196,13 +190,13 @@ const giftaleReader=(()=>{
   if(pg==='end'&&['letter','inbox'].includes(book.pending))openScene('inbox');
  }
  function menu(){
-  const list=[['light','序章','はじまりの夜'],['departure','第一章',chapterTitles[0]],['cave','1-1','主人公の覚醒'],[1,'1-2','最初の仲間'],[3,'第二章',chapterTitles[1]],[5,'2-3','黒鉄の古城'],['guild3','第三章',chapterTitles[2]],['guess','3-1','属性の予想'],[9,'第四章',chapterTitles[3]],['lamp','4-3','最後の一灯と仲間の覚醒'],[12,'第五章',chapterTitles[4]],['summit','終幕','帰還と三人の二つ名'],['end','後日談','三通の手紙']];
+  const list=[['light','序章','はじまりの夜'],['departure','第一章',chapterTitles[0]],['cave','1-1','主人公の覚醒'],[1,'1-2','最初の仲間'],[3,'第二章',chapterTitles[1]],[5,'2-3','黒鉄の古城'],['guild3','第三章',chapterTitles[2]],['guess','3-1','属性の予想'],[9,'第四章',chapterTitles[3]],['awake','4-2','仲間の覚醒'],['crystalQuest','4-3','都にもう一度、灯りを'],[12,'第五章',chapterTitles[4]],['summit','終幕','帰還と三人の二つ名'],['end','後日談','三通の手紙']];
   contents.innerHTML='<div class="rd-menu-head"><h2>目次</h2><button data-close>物語に戻る</button></div>'+
    '<p>戦闘なしで読み進められます。読んだ位置と選択は、通常の冒険と別にこの端末に保存します。</p>'+
    '<div class="rd-index">'+list.map(([page,mark,name],i)=>{
      const current=book.idx>=position(page)&&(!list[i+1]||book.idx<position(list[i+1][0]));
      return '<button data-jump="'+position(page)+'" '+(current?'aria-current="step"':'')+'><span>'+mark+'</span>'+name+'</button>';
-   }).join('')+'</div><p>先の章を開くと、まだ選んでいない仲間や灯りの届け先は仮に決まります。戻って選び直せます。</p><a href="./?save=map">戦闘ありの試遊版へ</a>';
+   }).join('')+'</div><p>先の章を開くと、まだ選んでいない仲間は仮に決まります。戻って選び直せます。</p><a href="./?save=map">戦闘ありの試遊版へ</a>';
   contents.querySelector('[data-close]').onclick=()=>contents.close();
   for(const button of contents.querySelectorAll('[data-jump]'))button.onclick=()=>{contents.close();show(+button.dataset.jump)};
   contents.showModal();contents.scrollTop=0;

@@ -55,12 +55,12 @@ const giftaleRoadBook=(()=>{
    if(!R.passed(id))continue;
    history.push('<section class="map-recollection"><h3>'+esc(label(id))+'</h3>'+((ch===2||ch===3)?prose(R.before(id)):'')+prose(R.after(id))+'</section>');
   }
-  if(ch===3&&R.passed(8))history.push('<div class="map-recollection">'+prose('案内の契約を終えた'+R.who(2)+'が、旅の仲間になった。次の行き先は、絵葉書の街、白銀の廃都だ。')+'</div>');
-  if(ch===4&&R.passed(11)&&R.lights[p.returnMap?.lamp])history.push('<div class="map-recollection">'+prose(R.lights[p.returnMap.lamp].now)+'</div>');
+  if(ch===3&&R.passed(8))history.push('<div class="map-recollection">'+prose('案内の契約を終えた'+R.who(2)+'が、旅の仲間になった。次の行き先は、絵葉書の街、白銀の都だ。')+'</div>');
+  if(ch===5&&R.passed(14))history.push('<div class="map-recollection">'+prose('世界樹の結晶を魔法灯に納め、白銀の都に灯りを取り戻した。')+'</div>');
   const act=entry?'<button class="map-main" onclick="giftaleRoadBook.guild()">'+(ch===3?'依頼を確認する':'ギルドに立ち寄る')+'</button>':'';
   return '<article class="map-chapter chapter-story"><small>第'+chapterNumbers[ch-1]+'章</small><h2>'+chapterTitles[ch-1]+'</h2>'+partyPic(ch,chapterSize(i))+
    '<div class="map-note">'+prose(chapterStories[ch-1])+history.join('')+
-   (ch===4&&R.night()?'<button onclick="giftaleRoadBook.recall()">仲間の目覚めを見返す</button>':'')+
+   (ch===4&&p.companion?.secondAwakened?'<button onclick="giftaleRoadBook.recall()">仲間の目覚めを見返す</button>':'')+
    (act||'<button class="map-main" onclick="go(\'dungeon\')">探索を続ける</button>')+'</div></article>';
  }
  function recall(){
@@ -83,7 +83,7 @@ const giftaleRoadBook=(()=>{
   const reading=typeof giftaleReading!=='undefined'&&giftaleReading;
   let active=body.active||body.roadPage,step=m.letterIndex??0;
   if(active==='letter'&&![0,1,2].includes(step)){step=0;active='inbox'}
-  const ending=['summit','gate','honors','address','inbox','letter'].includes(active);
+  const ending=['summit','relight','gate','honors','address','inbox','letter'].includes(active);
   guideOpen=true;giftaleAudio.scene(ending?'ending':'story');
   d.className='map-dialog';d.setAttribute('aria-labelledby','map-title');
   function finish(advance=true){
@@ -112,7 +112,7 @@ const giftaleRoadBook=(()=>{
      top='冒険者ギルド';title='三人目を探そう';
      artwork=hall(R.party().slice(0,2));
      html='<p class="map-request">「共闘の聖域　巡礼路の魔物退治」</p>'+
-      prose('受付係「魔物のせいで、巡礼の人たちが聖域へ行けずにいます」\n「この依頼は三人以上で。途中の双星の砦は、三人で同時に魔力を込めないと門が開かないんです」\n'+a+'「それなら、聖域までの道を知ってる人を誘おうよ！」');
+      prose('受付係「魔物のせいで、巡礼の人たちが聖域へ行けずにいます」\n「この依頼は三人以上で。途中の双星の砦は、三人で同時に魔力を込めないと門が開かないんです」\n'+a+'「それなら、聖域までの道を知ってる人に案内を頼もうよ！」');
      button('案内人を探す',()=>{
       if(!d.open)return;
       if(!reading){delete m.pending;choose(3)}
@@ -139,37 +139,36 @@ const giftaleRoadBook=(()=>{
      next('夜が明けるまで休む');break;
     case 'invite':
      top='第三章　峠の分かれ道';title='次は、どこへ？';place=3;focus=2;
-     html=prose(a+'「ねえ、'+g+'はどこに行きたい？」\n'+g+'は一枚の絵葉書を取り出した。\n「……白銀の廃都。この坂から、灯りのともる街を見たかったんだ」');
+     html=prose(g+'は荷物をまとめ、帰り支度を始めた。\n'+a+'「待って。行きたいところがあるって言ってたよね？　ほら、あの絵葉書の街」\n'+g+'「……白銀の都。祖母が見たあの景色を、自分の目でも見てみたいんだ」\n'+a+'「じゃあ、三人でそこも行こうよ！」');
      next('じゃあ、三人で行こう','joined');break;
     case 'joined':
      top='第三章　峠の分かれ道';title='旅の仲間';place=4;
-     html=prose(g+'「でも、その先は案内できないよ？」\n'+a+'「うん。今度は、仲間として一緒に行きたいんだ」\n'+g+'「……うん。これからも、よろしくね」')+'<p class="map-gold">'+esc(g)+'が、正式に旅の仲間になった。</p>';
+     html=prose(g+'「でも、もう依頼は終わったよ？」\n'+a+'「うん。戦いでも息が合ってきたし、三人ならもっといろんなところへ行けるよ。案内人としてじゃなくて、仲間として！」\n'+g+'「……うん。これからも、よろしくね」')+'<p class="map-gold">'+esc(g)+'が、正式に旅の仲間になった。</p>';
      next('これからの戦い方を話す','leader');break;
     case 'leader':
      top='第三章　峠の分かれ道';title='三人のリーダー';place=4;
      html=prose(a+'「これからは、ずっと三人で冒険するんだね！」\n'+g+'「そうだね。パーティのリーダーも決めておこうか」\n'+a+'「それならもう決まってるんじゃない？」\n二人は自然とあなたの方を向いた。\n'+g+'「ここまで一緒に戦ってきて、あなたになら任せられると思ったんだ」\n'+a+'「私たちの得意な魔法も、うまく活かしてくれそうだしね！」\n'+g+'「魔法の装備や改良も、あなたに任せるよ」')+'<hr><p class="map-gold">仲間の魔法管理 解放！</p><p>仲間が装備する魔法を選び、才能に合わせて改良できます。</p>';
-     next('白銀の廃都を目指す');break;
-    case 'lamp':
-     top='第四章　白銀の廃都';title='最後の一灯';place=4;
-     html=prose(g+'「……絵葉書と同じだ」\n坂の上で灯りを掲げる。これを、誰に託そう。')+
-     '<div class="map-lamps">'+R.lights.map((l,i)=>'<button data-lamp="'+i+'"><strong>'+l.choice+'</strong><span>'+l.why+'</span></button>').join('')+'</div>';break;
-    case 'promise':
-     top='第四章　坂の上で';title='灯りの行方';place=4;
-     html=prose(R.lights[m.lamp].now);
-     if(p.companion?.awakeningPending)button('出発前夜へ',()=>{m.pending='awake';finish(false)});
-     else next('北へ続く道を探す');break;
+     next('白銀の都を目指す');break;
+    case 'lamp':case 'promise':case 'crystalQuest':
+     top='第四章　忘れられた王宮';title='都にもう一度、灯りを';place=4;
+     html=prose(g+'「祖母が見た景色を、もう一度ここに取り戻せるんだね」\n'+a+'「きっとできるよ。世界樹まで行ってみよう！」\n三人は魔法灯を見上げ、結晶を求めて旅立つことにした。');
+     next('世界樹を目指す');break;
     case 'answer':{
      top='第四章　星空の下';title='見てたよ';place=4;focus=1;
      const build=companionBuild(p.companion.seed,p.level);
      const gift=giftaleSecondSpell(build);
      html=prose(a+'「ねえ、今の見た！？」\n「うん、いちばん近くで」')+'<hr>'+prose(R.answer(gift?.core))+
       (gift&&!build.learningDeck.includes(gift.id)?'<p class="map-gold">装備枠がいっぱいです。仲間画面で新しい魔法を装備できます。</p>':'');
-     next('三人で朝を迎える');break;
+     button('三人で朝を迎える',()=>{if(m.afterAwakeQuest){delete m.afterAwakeQuest;move('crystalQuest')}else finish()});break;
     }
     case 'summit':
-     top='第五章　世界樹の頂';title='三人で見つけた道';place=5;
-     html=prose(g+'「北の町から、あの古い橋まで道が続いてる」\n'+a+'「橋の先、見て！　雪のない尾根を通れば、白銀の廃都まで行けるよ！」\n三人で顔を見合わせた。これで、北の町に物資を届けられる。')+'<hr>'+prose('「……あれ、うちの街だ」\n最初は、あの門を出るだけで大冒険だった。');
-     next('街へ帰る','gate');break;
+     top='第五章　世界樹の頂';title='世界樹の結晶';place=5;
+     html=prose(a+'「すごい……。こんなに暖かい光なんだ」\n'+g+'「これで、あの街に灯りをともせる。早く帰ろう！」');
+     next('白銀の都へ帰る','relight');break;
+    case 'relight':
+     top='第五章　白銀の都';title='よみがえる灯り';place=7;
+     html=prose('三人で世界樹の結晶を魔法灯に納めると、光が王宮から街へ広がった。\n一軒、また一軒。窓に灯りがともり、夕暮れの坂が黄金色に輝いていく。\n'+g+'は絵葉書を取り出し、目の前の景色と見比べた。\n「……おばあちゃんが見ていた景色だ」\n「ふたりと冒険できて、本当によかった」');
+     next('はじまりの街へ帰る','gate');break;
     case 'gate':
      top='終幕　夕暮れの門';title='あの日の石';place=6;
      html=prose('「待って、靴に石が入った！」\nあなたが肩を貸し、'+g+'が靴を預かる。'+a+'が片足で跳ねるたびに、三人で笑った。')+'<hr>'+prose('門の脇の石に、子どもがふたり。\n「いいなあ。ぼくも、あんな仲間と冒険したいな」\n何度もあの石の上から見た景色を、今日は、こっち側から見ている。\n門番「おかえり、冒険者さん」');
@@ -204,7 +203,6 @@ const giftaleRoadBook=(()=>{
    paint(d);d.scrollTop=0;
    if(d.open)d.focus({preventScroll:true});
    d.querySelectorAll('[data-action]').forEach(el=>el.onclick=()=>actions[+el.dataset.action].fn());
-   d.querySelectorAll('[data-lamp]').forEach(el=>el.onclick=()=>{m.lamp=+el.dataset.lamp;move('promise')});
    d.querySelectorAll('[data-guess]').forEach(el=>el.onclick=()=>{R.fold(el.dataset.guess);move('folded')});
    d.querySelectorAll('[data-letter]').forEach(el=>el.onclick=()=>{step=m.letterIndex=+el.dataset.letter;(m.mailRead??={})[step]=true;move('letter')});
    d.querySelectorAll('[data-reply]').forEach(el=>el.onclick=()=>{(m.answers??={})[step]=+el.dataset.reply;move('inbox')});

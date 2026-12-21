@@ -115,7 +115,7 @@ function journey(seed,light,old=false){
   if(i===6)recruit(3);
   assert(explorationPage().includes('★15'));
   if(i>0)assert(ui.journey().includes(D[i][0]),'next stage '+i);
-  if(i===11){
+  if(i===10){
    conclude(i,false);assert(!R.passed(i));assert(!p.returnMap.pending);
    if(old)beforeOld=companionBuild(p.companion.seed,p.level).learning.spells;
   }
@@ -156,13 +156,9 @@ function journey(seed,light,old=false){
    readDialog('joined').click('action');assert(!renewalMagicManagement());reload();
    readDialog('leader').click('action');assert.equal(roster().length,2);assert(renewalMagicManagement());
   }
-  if(i===11){
+  if(i===10){
    assert(p.companion.secondAwakened);
    if(old)assert.deepEqual(companionBuild(p.companion.seed,p.level).learning.spells,beforeOld);
-   reload();readDialog('lamp').click('lamp',light);
-   reload();const promise=readDialog('promise');
-   assert.equal(p.returnMap.lamp,light);assert(promise.html.includes(R.lights[light].now.split('\\n')[0]));
-   promise.click('action');
    if(!old){
     assert(guideQueue[0][1].awakening);const spell=giftaleSecondSpell(guideQueue[0][1].ally);
     assert.equal(spell.level,p.level);
@@ -173,7 +169,11 @@ function journey(seed,light,old=false){
     answer.click('action');
    }
    assert.deepEqual(roster().map(c=>companionBuild(c.seed,p.level).learning.active.length),[2,2]);
-   assert(R.before(12).includes(R.lights[light].dawn));
+  }
+  if(i===11){
+   assert(p.companion.secondAwakened);
+   assert.match(result.story,/世界樹の結晶/);
+   reload();readDialog('crystalQuest').click('action');
   }
   if(i===12){
    assert(result.variation);
@@ -182,10 +182,10 @@ function journey(seed,light,old=false){
   if(i===14){
    reload();const honors=p.returnMap.honors;
    assert.equal(honors.length,3);assert.equal(new Set(honors.map(h=>h.title)).size,3);
-   readDialog('summit').click('action');reload();readDialog('gate').click('action');reload();
+   readDialog('summit').click('action');reload();const lights=readDialog('relight');assert.match(lights.html,/窓に灯りがともり/);lights.click('action');reload();readDialog('gate').click('action');reload();
    const d=readDialog('honors');assert(honors.every(h=>d.html.includes(h.title)));
    d.click('action');d.click('action');reload();
-   let inbox=readDialog('inbox');assert(inbox.html.includes(R.lights[light].title));
+   let inbox=readDialog('inbox');assert(inbox.html.includes(R.letters()[0].title));
    for(let j=0;j<3;j++){
     const l=R.letters()[j];inbox.click('letter',j);assert(inbox.html.includes(l.letter.split('\\n')[0]));
     reload();inbox=readDialog('letter');assert(inbox.html.includes(l.letter.split('\\n')[0]));
@@ -197,7 +197,7 @@ function journey(seed,light,old=false){
    ui.open('inbox');readDialog('inbox').click('action');
   }
   assert.equal(p.returnMap.pending,undefined);
-  if([6,8,11,12,14].includes(i)){
+  if([6,8,10,11,12,14].includes(i)){
    const snapshot=JSON.stringify([p.returnMap,p.companion.palaceSpell,p.companion.starSpell]);
    const again=conclude(i);assert.equal(again.story,undefined);assert.equal(again.variation,undefined);
    reload();assert.equal(guideQueue.length,0);
@@ -207,5 +207,15 @@ function journey(seed,light,old=false){
 }
 for(let i=0;i<3;i++)journey(101+i,i);
 journey(930,2,true);
+// Saved after 4-2 in the preceding release: catch up on resume, without duplicate grants.
+p={...castMember(102,'主役'),avatarName:'主役',records:{'moon-corridor':{}},level:19,giftaleIntro:'done',learning:learningCreate(102),companion:castMember(349,'リゼ','apprentice'),returnMap:{}};
+learningAdvance(p.learning,p.level);p.learningDeck=p.learning.spells.slice(0,6).map(s=>s.id);
+save();reload();assert(p.companion.secondAwakened);assert.equal(p.companion.secondLevel,19);
+const grant=JSON.stringify(p.companion.palaceSpell);assert(guideQueue[0][1].awakening);
+reload();assert.equal(JSON.stringify(p.companion.palaceSpell),grant);guideQueue.shift()[1].onFinish();reload();readDialog('answer').click('action');reload();assert.equal(guideQueue.length,0);
+// A save from the retired lamp scene keeps the old grant and resumes the new quest.
+p.returnMap.pending='promise';p.returnMap.lamp=2;save();reload();
+assert.equal(p.returnMap.lamp,2);assert.equal(JSON.stringify(p.companion.palaceSpell),grant);
+readDialog('crystalQuest').click('action');
 `,ctx,{filename:'road-flow-run'});
-console.log('PASS: all 15 first-clear events, all three lamps, guess, palace, awakening, star variant, epithets, letters, replies, interrupted saves, replays and old temple save');
+console.log('PASS: all 15 first-clear events, crystal quest, guess, 4-2 awakening, star variant, epithets, letters, replies, interrupted saves, replays and old temple save');

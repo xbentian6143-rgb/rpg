@@ -32,7 +32,7 @@ function giftaleSlimeVictory(){
 }
 function giftaleFirstChapter(){
  return '<section class="gt-road chapter-story"><small>第一章</small><h2>'+chapterTitles[0]+'</h2>'+giftaleRoadArt(false)+
- '<p>この手で、本当に魔物を倒した。<br>子どもの頃、門の脇の石に座って、何度も冒険者を見送った。今度は、自分の番だ。</p>'+
+ '<p>この手で、本当に魔物を倒した。<br>子どもの頃、門の脇の石に座って、何度も冒険者を見送った。今度は、自分の番だ。</p><p>まだ知らない世界がある。まだ知らない自分がいる。どんな冒険になるかは、これからの自分次第だ。</p>'+
  '<p>朝一番の鐘が鳴る。ギルドの掲示板のいちばん下に、依頼書が一枚。</p>'+
  '<p class="map-order">草原の洞窟の魔物を退け、牧場へ続く道を取り戻してほしい。</p>'+
  '<button class="road-gold" onclick="start(0)">草原の洞窟へ</button></section>';
@@ -134,6 +134,10 @@ function giftaleJourneyResume(){
  // rerun the battle, draw rewards or grant another party member.
  if(b?.awakeMoment){giftaleResumeCaveMoment();return}
  const m=p.returnMap;
+ // An older save may have cleared 4-2 before the event moved here.
+ if(p.companion?.journeyRole==='apprentice'&&!p.companion.secondAwakened&&giftaleAllyAwaken()){
+  const r=p.returnMap??={};r.awakenedHere=true;if(['lamp','promise','crystalQuest'].includes(r.pending))r.afterAwakeQuest=true;r.pending='awake';save();
+ }
  if(m?.result?.dungeonResult&&m.result.story){
   giftaleRoadStory.refreshResult(m.result);
   queueGuide('ダンジョンクリア！',m.result);
