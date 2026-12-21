@@ -27,15 +27,16 @@ button:focus-visible{outline:2px solid #8ed4fb}tbody tr:nth-child(even) button:n
 <p>基本の5属性 × 第二属性14種類。表から組み合わせを選ぶと、戦い方に応じた称号と目撃談を確認できます。</p>
 <div class="preview"><article>
 <div id="elements"></div><h2 aria-live="polite"></h2><p id="words"></p>
-<div class="controls"><label>魔法使用回数<select id="level"><option value="1">100回</option><option value="2">300回</option><option value="3">1,000回</option></select></label>
+<div class="controls"><label>魔法使用回数<select id="level" aria-label="魔法使用回数"></select></label>
 <label>戦い方<select id="style"></select></label></div>
 </article></div>
 <table aria-label="複合称号の前半 70通り"><thead></thead><tbody></tbody></table>
 <p>初級の30回では、戦い方だけで称号が決まります。ここでの選択は冒険の記録に影響しません。</p>
 </main>
-<script src="core/spell-icons.js?v=67"></script><script src="core/titles.js?v=74"></script>
+<script src="core/spell-icons.js?v=67"></script><script src="core/titles.js?v=75"></script>
 <script>
 const q=s=>document.querySelector(s),level=q('#level'),style=q('#style');
+for(const [rank,count] of titleRanks.entries())if(rank)level.add(new Option(count.toLocaleString('ja-JP')+'回',rank));
 const head=k=>giftaleIcons.icon(k)+giftaleIcons.name(k);
 q('thead').innerHTML='<tr><th></th>'+titlePrimary.map(k=>'<th scope="col">'+head(k)+'</th>').join('')+'</tr>';
 q('tbody').innerHTML=titlePairRows.map(([b,...names])=>'<tr><th scope="row">'+head(b)+'</th>'+names.map((name,i)=>'<td><button aria-pressed="false" data-first="'+titlePrimary[i]+'" data-second="'+b+'">'+name+'</button></td>').join('')+'</tr>').join('');
@@ -45,7 +46,7 @@ function show(cell){
  q('[aria-pressed=true]')?.setAttribute('aria-pressed','false');
  cell.setAttribute('aria-pressed','true');
  const {first,second}=cell.dataset,t=titleEntry(titleId(+level.value,titlePrefix([first,second]),style.value));
- q('#elements').innerHTML=head(first)+' × '+head(second);
+ q('#elements').innerHTML=titleRankNames[t.rank]+'　'+head(first)+' × '+head(second);
  q('h2').textContent=t.name;
  q('#words').textContent='「'+titleRumors[style.value]+'」';
 }

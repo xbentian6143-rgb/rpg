@@ -22,26 +22,28 @@ const titlePairRows=[
  ['void',   '灰燼','虚海','真空','奈落','虚雷']
 ];
 const titlePairNames=Object.fromEntries(titlePairRows.flatMap(([b,...names])=>titlePrimary.map((a,i)=>[titlePairKey(a,b),names[i]])));
-const titleRanks=[30,100,300,1000],titleRankNames=['初級','中級','上級','最上級'];
+const titleRanks=[30,100,300,600,1000],titleRankNames=['初級','中級','上級','特級','伝説級'];
+// Save IDs are independent of display order. v5-3-* always means 1,000 casts.
+const titleRankIds=[0,1,2,600,3];
 const titleStyles={
- melee:['闘士','魔闘士','拳聖','闘神'],
- ranged:['狩人','射手','狙撃手','神射手'],
- emission:['先鋒','突破者','破陣者','万軍を裂く者'],
- aura:['踊り手','舞闘士','舞踏家','舞神'],
- area:['術師','魔導士','殲滅者','覇者'],
- balanced:['策士','戦術家','軍師','大軍師'],
- heal:['癒し手','治癒師','聖者','命を繋ぐ者'],
- guard:['守り手','守護者','鉄壁','守護神'],
- support:['助け手','導き手','導師','大賢者'],
- control:['呪い手','呪術師','封術師','支配者'],
- position:['操り手','操術師','調律者','空間を操る者'],
- arts:['助力者','支援術師','賢者','万術を修めし者'],
- heavy:[null,'一閃','破壊者','破壊神'],
- sweep:[null,'掃討者','殲滅将','万軍を屠る者'],
- efficient:[null,'魔巧師','名匠','魔力を統べる者'],
- sacrifice:[null,'命知らず','命を削る者','命を燃やす者'],
- survivor:[null,'生還者','勇者','不死鳥'],
- general:['魔法使い','魔術師','大魔道士','魔法を極めし者']
+ melee:['闘士','魔闘士','拳聖','拳王','闘神'],
+ ranged:['狩人','射手','狙撃手','天弓','神射手'],
+ emission:['先鋒','突破者','破陣者','破陣将','万軍を裂く者'],
+ aura:['踊り手','舞闘士','舞踏家','舞聖','舞神'],
+ area:['術師','魔導士','殲滅者','征服者','覇者'],
+ balanced:['策士','戦術家','軍師','智将','大軍師'],
+ heal:['癒し手','治癒師','聖者','大聖者','命を繋ぐ者'],
+ guard:['守り手','守護者','鉄壁','不落城','守護神'],
+ support:['助け手','導き手','導師','大導師','大賢者'],
+ control:['呪い手','呪術師','封術師','傀儡師','支配者'],
+ position:['操り手','操術師','調律者','戦場を操る者','空間を操る者'],
+ arts:['助力者','支援術師','賢者','賢王','万術を修めし者'],
+ heavy:[null,'一閃','破壊者','破壊王','破壊神'],
+ sweep:[null,'掃討者','殲滅将','千軍を薙ぐ者','万軍を屠る者'],
+ efficient:[null,'魔巧師','名匠','神匠','魔力を統べる者'],
+ sacrifice:[null,'命知らず','命を削る者','命を賭す者','命を燃やす者'],
+ survivor:[null,'生還者','勇者','英雄','不死鳥'],
+ general:['魔法使い','魔術師','大魔道士','魔道王','魔法を極めし者']
 };
 const titleStyleLabels={
  melee:'近距離単点',ranged:'遠距離単点',emission:'放出',aura:'周囲',area:'範囲',balanced:'攻撃方式の使い分け',
@@ -77,7 +79,7 @@ function titlePrefix(cores){
  if(cores.length>1&&titlePairName(...cores))return titlePairKey(...cores);
  return cores.find(k=>k!=='space'&&Object.hasOwn(titleElementNames,k))||'';
 }
-function titleId(rank,prefix,style){return 'v5-'+rank+'-'+(rank?prefix+'-':'')+style}
+function titleId(rank,prefix,style){return 'v5-'+titleRankIds[rank]+'-'+(rank?prefix+'-':'')+style}
 function titleCatalog(){
  const prefixes=[...Object.entries(titleElementNames).filter(([id])=>id!=='space'),...Object.entries(titlePairNames)];
  const out=[];
@@ -110,12 +112,12 @@ function titleEntry(id){
  const special={sacrifice:'命を燃やす者',survivor:'不屈の魔道士',mana:'魔力の循環者','ally-healer':'命の導き手','art-master':'万術の賢者'};
  if(id.startsWith('v4-intro-'))return {id,name:intro[id.slice(9)]||'魔道士',rank:0,min:30,legacy:true};
  if(id.startsWith('v4-special-')){
-  const key=id.slice(11),rank=key==='art-master'?3:2;
+  const key=id.slice(11),rank=key==='art-master'?titleRanks.indexOf(1000):2;
   return {id,name:special[key],rank,min:titleRanks[rank],legacy:true};
  }
  const m=id.match(/^v4-(.+)-([a-z]+)-([012])$/);
  if(!m)return;
- const [,key,style,i]=m, rank=+i+1;
+ const [,key,style,i]=m, rank=titleRankIds.indexOf(+i+1);
  const [kind,a,b]=key.split('-');
  const names={single:['狩人','狙撃手','必殺者'],area:['術師','殲滅者','覇者'],balanced:['戦術師','戦術家','戦略家'],heavy:['戦士','破壊者','破壊神'],control:['軍師','策謀者','支配者'],heal:['癒し手','聖騎士','聖者'],guard:['守護者','城塞','守護神'],support:['導き手','導師','賢者'],efficient:['魔巧師','精巧師','大賢者'],finish:['討伐者','処刑者','死神'],position:['操術師','操縦者','調律者']};
  const prefix=kind==='pair'?oldTitlePairs[a+'-'+b]||titleElements.filter(([k])=>k===a||k===b).map(([,n])=>n).join('と'):kind==='palette'?['','一','二','三','四','五','六','七','八','九','十'][a]+'彩':kind==='arts'?'術理':titleElementNames[a];
@@ -134,7 +136,7 @@ function titleMigrate(c){
 }
 
 // Counters belong to the shared style stats, including when a party member
-// is temporarily reconstructed for battle. Only four immutable records persist.
+// is temporarily reconstructed for battle. One record persists per milestone.
 function titleWindow(){
  return {n:0,attack:0,elements:{},forms:{},arts:{},effective:0,heavy:0,sweep:0,efficient:0,sacrifice:0,wins:0,low:0};
 }
@@ -206,12 +208,64 @@ function titleAccumulate(j,e,active){
  j.records[rank]=titleDecide(j.window,rank,active);
  j.window=titleWindow();
 }
-function titleJournal(s,active){
- if(s.honorsV5)return s.honorsV5;
+// v74 kept a single 301–1,000 counter. Preserve completed awards verbatim,
+// and separate an unfinished interval using the retained cast and run logs.
+function titleSplitAt600(s,active,pendingCasts){
+ const j=s.honorsV5,old=j.window,records=j.records;
+ if(records[3]?.to===1000){
+  records[4]={...records[3],rank:4};
+  delete records[3];
+ }
+ if(j.total<600||j.total>=1000||records[3])return;
+ const after=j.total-600,tail=titleWindow();
+ const events=s.casts||[];
+ for(const e of events.slice(Math.max(0,events.length-after)))titleTally(tail,e);
+ // A victory belongs to the interval containing the last cast of that run.
+ // Finishing exactly at a milestone leaves the next interval empty.
+ let remaining=after-pendingCasts,boundaryWin=0,boundaryLow=0;
+ for(const run of [...(s.runs||[])].reverse()){
+  if(!run.casts)continue;
+  if(remaining<0||tail.wins>=old.wins)break;
+  if(run.outcome==='clears'){
+   const low=Number(run.minHp<=.2);
+   if(remaining===0){boundaryWin=1;boundaryLow=low}
+   else {tail.wins++;tail.low+=low}
+  }
+  remaining-=run.casts;
+ }
+ j.window=tail;
+ // Do not manufacture a retroactive award if earlier casts have expired.
+ if(tail.n!==after||old.n!==300+after)return;
+ const first=titleWindow();
+ for(const key of Object.keys(first)){
+  if(typeof first[key]==='number'){
+   first[key]=old[key]-tail[key];
+   if(first[key]<0)return;
+  }else{
+   for(const [name,value] of Object.entries(old[key])){
+    const count=value-(tail[key][name]||0);
+    if(count<0)return;
+    if(count)first[key][name]=count;
+   }
+  }
+ }
+ first.wins-=boundaryWin;first.low-=boundaryLow;
+ if(remaining>0||first.low<0||first.low>first.wins)first.wins=first.low=0;
+ records[3]=titleDecide(first,3,active);
+}
+function titleJournal(s,active,pendingCasts=0){
+ if(s.honorsV5){
+  if(!s.honorsV5.split600){
+   titleSplitAt600(s,active,pendingCasts);
+   s.honorsV5.split600=true;
+  }
+  return s.honorsV5;
+ }
  const total=s.totals?.casts||0,events=s.casts||[];
- const j=s.honorsV5={total:Math.min(1000,Math.max(0,total-events.length)),window:titleWindow(),records:{}};
+ const j=s.honorsV5={split600:true,total:Math.min(1000,Math.max(0,total-events.length)),window:titleWindow(),records:{}};
  // Replay the retained prefix once, never fill gaps with guessed casts.
  for(const e of events.slice(-total))if(j.total<total)titleAccumulate(j,e,active);
+ if(j.records[3]?.observed<300)delete j.records[3];
  return j;
 }
 function titleRecordCast(c,s,e){
@@ -249,8 +303,8 @@ function titleEvidence(r){
  return lines;
 }
 function titleRecord(c,t){
- const r=c.achievementStats?.styleV1?.honorsV5?.records?.[t.rank];
- return r?.id===t.id?r:null;
+ const records=c.achievementStats?.styleV1?.honorsV5?.records;
+ return Object.values(records||{}).find(r=>r?.id===t.id)||null;
 }
 // Switch off after beta. Keep the catalog entry for existing owners.
 const giftaleBetaTravelerEnabled=true;
@@ -267,8 +321,13 @@ function titleDiscoverFor(c){
  titleMigrate(c);
  const owned=c.titleUnlocked,messages=[],s=c.achievementStats?.styleV1;
  if(s?.totals?.casts>=30){
-  const active=c.learning?.active||(s.honorsV5?[]:companionBuild(c.seed,p.level).learning.active);
-  const records=titleJournal(s,active).records;
+  const journal=s.honorsV5;
+  const needsActive=!journal||(!journal.split600&&journal.total>=600&&journal.total<1000);
+  const active=c.learning?.active||(needsActive?companionBuild(c.seed,p.level).learning.active:[]);
+  // On battle resume, casts from the open run are not in s.runs yet.
+  const pending=needsActive&&typeof b!=='undefined'&&!b?.done&&b?.styleRun
+   ?[...b.styleRun].find(([ch])=>ch.achievementStats?.styleV1===s)?.[1]?.casts:0;
+  const records=titleJournal(s,active,pending).records;
   for(const r of Object.values(records)){
    if(titleOwned(c).some(t=>t.rank===r.rank))continue;
    const entry=titleLookup().get(r.id);
@@ -346,12 +405,13 @@ function titleOpen(i){
  const other=owned.filter(t=>t.rank==null);
  const row=t=>{
   const r=titleRecord(c,t);
-  return button(t.id,t.name,'<small class="title-description">'+esc(giftaleTitleDescription(t))+'</small>'+titleEvidenceMarkup(r&&titleEvidence(r)));
+  const grade=t.rank==null?'':titleRankNames[t.rank]+'　'+t.min.toLocaleString('ja-JP')+'回<br>';
+  return button(t.id,t.name,'<small class="title-description">'+grade+esc(giftaleTitleDescription(t))+'</small>'+titleEvidenceMarkup(r&&titleEvidence(r)));
  };
  d.className='guide-dialog honor-list';
- d.innerHTML='<h2>称号</h2><p>戦い方の証は、魔法を30・100・300・1,000回使ったときに一つずつ。前の節目からの戦い方で決まり、ずっと残ります。</p>'+
+ d.innerHTML='<h2>称号</h2><p>魔法を'+titleRanks.map(n=>n.toLocaleString('ja-JP')).join('・')+'回使うと、前の節目からの戦い方に応じて称号を一つずつ獲得できます。</p>'+
   '<div class="honor-options">'+button('__auto','最高ランクを自動装備')+button('','なし')+'</div>'+
-  '<h3>戦い方の証</h3><p class="muted">'+(next?'次の称号まであと'+(next-count)+'回':'すべての節目に到達しました')+'</p>'+
+  '<h3>戦い方の証</h3><p class="muted">'+(next?titleRankNames[titleRanks.indexOf(next)]+'の称号まであと'+(next-count)+'回':'すべての節目に到達しました')+'</p>'+
   rows.map(row).join('')+(other.length?'<h3>冒険の証・記念称号</h3>'+other.map(row).join(''):'')+
   '<button data-close>閉じる</button>';
  document.body.append(d);
