@@ -34,3 +34,6 @@ body dialog.loan-dialog {
 @media(max-height:480px){
  .loan-dialog .loan-actions{padding-block:6px}
 }
+.coop-party .coop-lending-bar{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:8px 0 12px}
+.coop-party .coop-lending-bar small{flex:1 1 6em;color:var(--muted);line-height:1.45}
+.coop-party .coop-lending-bar button{flex:0 0 auto;width:auto;min-height:44px;padding:7px 10px;font-size:14px;margin:0}

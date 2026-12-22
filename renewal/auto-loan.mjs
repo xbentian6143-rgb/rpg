@@ -11,7 +11,7 @@ export function autoLoan(put,get,replace,web){
   ["['sent','incoming'].includes(row.pending)","['sent','incoming','unavailable'].includes(row.pending)"],
   [/ const scopeNames=[\s\S]*?(?= return \{enabled,normalize,list,borrow,finish,request,settings,open\};)/,
    ['loan-actors.js','loan-sync.js','loan-settings.js'].map(web).join('\n')+'\n'],
-  ['request,settings,open};','request,settings,open,scheduleLoans,refreshLoans,loanStatus,loanSave};'],
+  ['request,settings,open};','request,settings,open,scheduleLoans,refreshLoans,loanStatus,loanSave,loanSummary};'],
   ['  character.name=base.name;',`  character.name=base.name;
   if(row.kind==='friend'&&typeof row.team==='string')base.team=row.team;
   if(row.character.companion===true)base.recruit=true;
@@ -27,7 +27,7 @@ export function autoLoan(put,get,replace,web){
    'function companionBuild(seed,level,isolated=false,loanOwner=null){let owner=loanOwner||(isolated?null:roster().find(c=>c.seed===seed)),n='],
   ['const manual=giftaleManualDeck(owner,n.learning);','const manual=giftaleManualDeck(loanOwner?roster().find(c=>c.seed===seed):owner,n.learning);'],
   ['if(!giftaleCloudLastOK)giftaleCloudSchedule();','if(!giftaleCloudLastOK)giftaleCloudSchedule();else if(typeof coopOnline!=="undefined")coopOnline.scheduleLoans();'],
-  ["if(giftaleReading)return giftaleReader.settled();if(screen==='book'", "if(giftaleReading)return giftaleReader.settled();if(typeof coopOnline!=='undefined'&&['home','dungeon'].includes(screen))coopOnline.scheduleLoans();if(screen==='book'"],
+  ["if(giftaleReading)return giftaleReader.settled();if(screen==='book'", "if(giftaleReading)return giftaleReader.settled();if(typeof coopOnline!=='undefined'&&['home','dungeon','friendParty'].includes(screen))coopOnline.scheduleLoans();if(screen==='book'"],
   ['貸出設定を保存すると、フレンドが第2章以降の探索であなたのキャラクターを召喚できます。','2-2クリア後はGoogle連携なしで、主人公と仲間を自動で貸し出せます。「共闘の貸出設定」で一人ずつ公開範囲を変更できます。'],
   ['「貸出設定を保存」を押すとフレンドが召喚できるようになります。','装備中の魔法がセーブ時に自動で反映されます。']
  ]);
@@ -43,7 +43,13 @@ export function autoLoan(put,get,replace,web){
   d.selected.push(i);`],
   ['申請すると、相手にあなたの名前とフレンドIDが表示されます。','仲間と共闘した場合は、その仲間を育てたプレイヤーに申請します。相手にあなたの名前とフレンドIDが表示されます。']
  ]);
+ put('core/coop.js',get('core/coop.js')+'\n'+web('coop-refresh.js'));
  patch('ui/coop-party.js',[
+  [`  (d.loading?'<p role="status">冒険者を探しています…</p>':'')+`,
+   `  (d.loading?'<p role="status">冒険者を探しています…</p>':'')+
+  (coopOnline.enabled()?'<div class="coop-lending-bar"><small id="coop-loan-summary">'+esc(coopOnline.loanSummary())+'</small>'+
+   '<button type="button" onclick="coopOnline.open()"'+disabled()+'>貸出設定</button>'+
+   (selected.some(i=>coopRemote(options[i]))?'':'<button type="button" onclick="coopRefreshCandidates()"'+disabled(d.loading)+'>候補を更新</button>')+'</div>':'')+`],
   ["others=cards(['guild','visitor'])","players=cards(['visitor']),guildCards=cards(['guild'])"],
   ['<section class="coop-list"><h3>道中で出会った冒険者</h3>','<section class="coop-list">'],
   [`  '<div class="coop-grid">'+others+'</div>'+

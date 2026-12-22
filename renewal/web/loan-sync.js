@@ -17,7 +17,7 @@
   if(!sameLoan(ctx)||!Array.isArray(status?.members)||typeof status.started!=='boolean'||
     !status.version||!Object.hasOwn(scopeNames,status.defaultVisibility)||
     status.members.some(m=>!Number.isInteger(m.slot)||!Object.hasOwn(scopeNames,m.visibility)))invalid();
-  ctx.status=status;
+  ctx.status=status;paintLoanSummary();
   return status;
  }
  async function loanStatus(){
@@ -56,7 +56,7 @@
   }finally{ctx.saving=false}
  }
  function quietLoanScreen(){
-  return ['home','dungeon'].includes(screen)&&!guideOpen&&!guideQueue.length&&
+  return (['home','dungeon'].includes(screen)||screen==='friendParty'&&friendParty?.coop&&!friendParty.busy&&friendParty.detail==null)&&!guideOpen&&!guideQueue.length&&
     !p.returnMap?.result&&!document.querySelector('dialog[open]')&&document.visibilityState!=='hidden';
  }
  async function refreshLoans(){
@@ -70,7 +70,8 @@
    if(!status.started){
     if(!quietLoanScreen())return;
     ctx.deferred=true;
-    await loanWelcome(status);
+    const saved=await loanWelcome(status);
+    if(saved&&sameLoan(ctx)&&screen==='friendParty')coopRefreshCandidates(true);
     return;
    }
    const key=loanKey();
@@ -90,7 +91,7 @@
    ctx.status=null;ctx.key=null;
    if(ctx.retries++<3)setTimeout(()=>{if(lending===ctx)scheduleLoans()},5000*ctx.retries);
   }).finally(()=>{
-   ctx.pending=null;
+   ctx.pending=null;paintLoanSummary();
    if(ctx.wait&&lending===ctx){ctx.wait=false;scheduleLoans()}
   });
   return ctx.pending;
@@ -98,4 +99,19 @@
  function scheduleLoans(){
   // Run outside the save critical path, including after the 2-2 popup closes.
   void Promise.resolve().then(refreshLoans).catch(()=>{});
+ }
+
+ function loanSummary(){
+  const ctx=loanContext();
+  if(!ctx)return '通信とセーブの同期を確認してください。';
+  const s=ctx.status;
+  if(!s)return ctx.retries?'貸出状況を確認できません。設定から再確認できます。':'貸出状況を確認しています…';
+  if(!s.started)return '自動貸出はまだ始まっていません。';
+  const count=s.members.filter(m=>m.published).length;
+  if(count)return '貸出中：'+count+'人';
+  return s.members.every(m=>m.visibility==='off')?'全員非公開':'貸出中の冒険者はいません。';
+ }
+ function paintLoanSummary(){
+  const label=document.getElementById('coop-loan-summary');
+  if(label&&screen==='friendParty')label.textContent=loanSummary();
  }

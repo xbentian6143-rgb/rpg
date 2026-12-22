@@ -277,6 +277,7 @@ const deadline=setTimeout(()=>{throw Error('Unfinished cloud integration test')}
     coop.ctx.fixtureRPC=async(name,{op,payload})=>{
       assert.equal(name,'giftale_v2_coop');
       ops.push(op);
+      if(op==='roster_status')return {data:{started:true,version:'1',defaultVisibility:'off',members:[]}};
       if(op==='list'||op==='borrow'){
         assert.equal(payload.stage,'tower-party-003');
         return {data:{guests:[visitor],run:payload.run}};
@@ -349,7 +350,7 @@ const deadline=setTimeout(()=>{throw Error('Unfinished cloud integration test')}
     assert.equal(restored.run('accountSave.coopPending?.length'),0);
     const reply=await restored.run('coopOnline.request(b.coopRun,b.party[2].friendUid)');
     assert.equal(reply.state,'sent');
-    assert.deepEqual(ops,['list','borrow','finish','request_from_run']);
+    assert.deepEqual(ops,['roster_status','list','borrow','finish','request_from_run']);
     restored.isolated();
     coop.isolated();
     console.log('PASS V2 visitor selection, first turn, battle resume, tower clear and friend request');

@@ -234,9 +234,54 @@ async function privateFromStart(){
  assert.equal(server.calls.filter(c=>c.op==='roster_save').length,1);
  assert.equal(dialog(),null);
 }
+async function partyResume(){
+ const first=await fixture(false),second=await fixture(false);
+ let shared=null;
+ for(const x of [first,second]){
+  const {run,server,unlock,flush,dialog}=x;
+  assert(run("giftaleCompanionNames('女').includes(p.avatarName)"));
+  const initial=run('p.avatarName');
+  assert(!run('p.nameChangedOnce'));
+  assert(run("giftaleFirstLight().includes('名前：'+p.avatarName)"));
+  // Recruitment narrows the pool. Preserve an assigned name across joins,
+  // and check legacy migrations twice with the same set of companions.
+  run('giftaleAssignHeroName()');
+  assert.equal(run('p.avatarName'),initial);
+  run("p.avatarName='あなた';giftaleAssignHeroName()");
+  const migrated=run('p.avatarName');
+  assert(run("giftaleCompanionNames('女').includes(p.avatarName)&&!roster().some(c=>c.name===p.avatarName)"));
+  run("p.avatarName='あなた';giftaleAssignHeroName()");
+  assert.equal(run('p.avatarName'),migrated);
+  run("p.avatarName='旅人';giftaleAssignHeroName()");
+  assert.equal(run('p.avatarName'),'旅人');
+  run("p.avatarName='';p.avatarGender='男';giftaleAssignHeroName()");
+  assert(run("giftaleCompanionNames('男').includes(p.avatarName)"));
+  run("p.nameChangedOnce=false;prompt=()=> 'ハル';confirm=()=>true;playerNameEdit();giftaleAssignHeroName()");
+  assert.equal(run('p.avatarName'),'ハル');
+  assert(run('p.nameChangedOnce'));
+  unlock();
+  run(`p.guideSeen.coopIntro=true;
+    p.level=11;learningAdvance(p.learning,p.level);
+    screen='friendParty';friendParty={id:dungeonIds.indexOf('tower-party-003'),guild:[],options:[],selected:[],loading:true,resumeSelection:['npc:-1','npc:0']};
+    giftaleReloadResumePage();`);
+  await flush();await tick();
+  assert(dialog()?.open,'First lending notice on restored party screen');
+  await dialog().act('save');await tick();
+  assert.equal(run('coopOnline.loanSummary()'),'貸出中：2人');
+  const loan=server.calls.find(c=>c.op==='roster_save').payload.actors[1];
+  assert(loan.build&&loan.deck.length);
+  shared={kind:'visitor',uid:'other-adventurer',name:'旅の仲間',character:{...loan.build,appearance:loan.build.avatarAppearance,learningDeck:loan.deck,companion:true}};
+ }
+ first.server.intercept=op=>op==='list'?{data:{guests:[shared]}}:null;
+ first.run('coopRefreshCandidates()');
+ await tick();await tick();
+ assert.equal(first.run("friendParty.options[2].kind"),'visitor');
+ assert.equal(first.run("friendParty.selected.length"),2);
+ assert(first.run("coopPartyPage(friendParty).includes('候補を更新')"));
+}
 const deadline=setTimeout(()=>{throw Error('Loan flow did not complete')},15000);
 (async()=>{
- await gates();await defaults();await privateFromStart();
+ await partyResume();await gates();await defaults();await privateFromStart();
  assert.deepEqual(violations,[]);
  console.log('PASS: guest and linked 2-2 gates, disclosure, defaults, equipment sync, privacy, borrowed title, one character per friend, interrupted RPC, account switch and save isolation');
 })().catch(err=>{console.error(err);process.exitCode=1}).finally(()=>clearTimeout(deadline));
