@@ -29,6 +29,17 @@ function pixels(a,label) {
   }
   return (x,y,w,h)=>rows.slice(y+9,y+9+h).flatMap(row=>row.slice(x+9,x+9+w));
 }
+// The librarian rims leave four columns open except for one straight nose bridge.
+for (const accessory of [208,209,210]) {
+  const bare=pixels({...hero,accessory:0},'bare');
+  const glasses=pixels({...hero,accessory},'librarian '+accessory);
+  for (const [y,h] of [[17,4],[22,5]]) {
+    assert.deepEqual(glasses(22,y,4,h),bare(22,y,4,h),'merged rims '+accessory);
+  }
+  const bridge=glasses(21,21,6,1);
+  assert.equal(new Set(bridge).size,1,'bridge must join both rims '+accessory);
+  assert.notDeepEqual(bridge,bare(21,21,6,1),'missing bridge '+accessory);
+}
 const hairIds=Array.from({length:12},(_,i)=>i);
 const base={...hero,hair:6,freckles:false};
 for (const [field,values] of Object.entries({

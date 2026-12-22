@@ -948,16 +948,19 @@ function drawPixelHats(b, kind, id, set) {
   }
   if(kind==='accessory'){
     if(id===1||between(208,210)){
-      // Thin antique frames with transparent lenses. Stop short of the pupils.
+      // Antique frames with transparent lenses. Stop short of the pupils.
       const round=id!==1, frame=round ? D[0] : '#74482f';
       pair((s,h,f,l)=>{
         if(round){
-          f(16,17,5,1,frame);f(16,26,5,1,frame);
-          f(13,20,1,4,frame);f(23,20,1,4,frame);
-          l(14,19,15,18,frame);l(21,18,22,19,frame);
-          l(14,24,15,25,frame);l(21,25,22,24,frame);
-          f(16,17,3,1,T[3]);l(14,19,15,18,T[2]);f(13,21,1,2,T[1]);
-          f(17,26,3,1,T[1]);f(11,20,2,1,D[0]);f(12,20,1,1,T[2]);
+          // Librarian: put the extra weight on the top and outside of each rim.
+          f(15,17,4,1,frame);f(14,18,6,1,frame);
+          f(13,19,2,1,frame);f(19,19,2,1,frame);f(20,20,1,1,frame);
+          f(12,20,2,4,frame);f(21,20,1,4,frame);
+          f(13,24,1,1,frame);f(20,24,1,1,frame);
+          f(13,25,2,1,frame);f(19,25,2,1,frame);f(15,26,4,1,frame);
+          f(10,20,2,1,frame);f(11,20,1,1,T[2]);
+          f(15,17,2,1,T[3]);l(13,19,14,18,T[2]);f(12,21,1,2,T[1]);
+          f(14,25,1,1,T[2]);
         }else{
           // Transparent, single-pixel oval rims with the temples above the earrings.
           const gold='#c4934e',glint='#f2d99a';
@@ -969,7 +972,7 @@ function drawPixelHats(b, kind, id, set) {
           f(17,25,2,1,gold);f(19,25,1,1,glint);f(22,20,1,1,gold);
         }
       });
-      if(round){r(22,21,4,1,frame);r(23,20,2,1,T[3])}
+      if(round) r(22,21,4,1,frame);
       else r(23,21,2,1,'#ba8542');
     }else if(id===2||id===3||between(246,248)||id===104){
       const A=id===2?G:id===3?ramp('#66c78b'):id===104?C:T;
