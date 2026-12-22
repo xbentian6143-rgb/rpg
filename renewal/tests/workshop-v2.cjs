@@ -81,7 +81,7 @@ for(const element of known){
   firstGuide();assert.equal(notices.length,0);
   page=renewalTuneEditor(spell,learnPatch,p,comp);
   assert.doesNotMatch(page,/gt-tune-help|選択中です|data-workshop-save|data-workshop-choice/);
-  openHelp();assert.equal(notices[0].title,'魔法の改良とは？');assert.match(notices[0].body.join(''),/未改良/);
+  openHelp();assert.equal(notices[0].title,'魔法の改良とは？');assert.match(notices[0].body.join(''),/改良なし/);
  }
 }
 // Full decks from earlier builds must allow re-equipping the original boss spell.

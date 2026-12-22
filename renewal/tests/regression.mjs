@@ -38,9 +38,42 @@ try {
  const glowText=readFileSync(join(root,glow),'utf8');
  if(!glowText.includes('pioneerID=2026,'))throw Error('Unexpected glow fixture');
  writeFileSync(glowTest,glowText.replace('pioneerID=2026,','pioneerID=2026,starID=9201,starOwned=()=>false,starVerified=()=>true,'));
+ // The V2 journey routes the two first tower clears through a mandatory
+ // notice and opens the chapter archive only after all three victories.
+ const road='trial/tests/road-flow.cjs',roadTest=join(tmp,'tests','road-flow.cjs');
+ const roadSource=readFileSync(join(root,road),'utf8');
+ const adaptRoad=(code,from,to)=>{
+  if(code.split(from).length!==2)throw Error('Unexpected road-flow fixture '+from);
+  return code.replace(from,()=>to);
+ };
+ let flow=adaptRoad(roadSource,"  }else if(result.forward)d.click('result-forward','');",
+  `  }else if(id===2||id===4){
+   assert.equal(d.html.match(/<button/g).length,1);assert.match(d.html,/data-result-forward>次へ/);
+   d.click('result-forward','');assert.match(d.html,/新コンテンツ解放/);d.click('result-close','');
+  }else if(result.forward)d.click('result-forward','');`);
+ flow=adaptRoad(flow,"assert.match(ui.chapter(2),/灯台.*魔物/);",
+  "assert(!ui.albumPages(2).length);assert.doesNotMatch(ui.chapter(2),/灯台.*魔物/);");
+ writeFileSync(roadTest,flow);
+ // The standalone editor extracts only selected game functions. Include the
+ // same V2 book helpers as the deployed page, keeping every trial assertion.
+ const art='trial/tests/art-editor.cjs',artTest=join(tmp,'tests','art-editor.cjs');
+ const artSource=readFileSync(join(root,art),'utf8');
+ const bookRows="part('function learnBookRows(','function learnBookDeck('),";
+ if(artSource.split(bookRows).length!==2)throw Error('Unexpected art-editor fixture');
+ writeFileSync(artTest,artSource.replace(bookRows,"part('function v2BookStep(','function giftaleBookContext('),\n "+bookRows));
+ const fixtures=new Map([[road,roadTest],[party,adapted],[gear,gearTest],[glow,glowTest],[art,artTest]]);
+ // The live recruitment dialogue and album now share the same lines.
+ // Expand the selected chunk to include the extracted dialogue builder.
+ for(const name of ['party-journey.cjs','awake-journey.cjs']){
+  const file='trial/tests/'+name,test=join(tmp,'tests',name);
+  const source=readFileSync(join(root,file),'utf8'),start="'function giftaleRecruitScene('";
+  if(source.split(start).length!==2)throw Error('Unexpected recruitment fixture '+file);
+  writeFileSync(test,source.replace(start,"'function giftaleRecruitLines('"));
+  fixtures.set(file,test);
+ }
  for(const file of ['renewal/tests/workshop-v2.cjs', ...checks.map(n=>'trial/tests/'+n+'.cjs')]){
    console.log('Checking '+file);
-   execFileSync(process.execPath,[file===party?adapted:file===gear?gearTest:file===glow?glowTest:join(root,file)],{cwd:tmp,stdio:'inherit'});
+   execFileSync(process.execPath,[fixtures.get(file)??join(root,file)],{cwd:tmp,stdio:'inherit'});
  }
  console.log('Passed '+(checks.length+1)+' regression scripts');
 } finally {rmSync(tmp,{recursive:true,force:true})}

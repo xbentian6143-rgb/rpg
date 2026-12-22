@@ -32,9 +32,9 @@ function v2WelcomePanel(){
     '<p class="store-mail-body">β版でGoogle連携を済ませてから、正式版のタイトルで「Googleで始める・つづきから」を選び、同じGoogleアカウントでログインしてください。</p>'+
     '<p class="store-mail-body">βテストで獲得した限定の称号・衣装・オーラだけが自動で引き継がれます。レベルや物語の進行状況は引き継がれません。</p>'+
     btn('引き継ぎ状況を確認','pioneerOpen()',storeBusy)+
-    '<details class="v2-mail-help"><summary>ゲストで遊んでいる方へ</summary>'+
-    '<p class="store-mail-body">β版を遊んだブラウザで、下の「未連携のβ版セーブを探す」から「この冒険を開く」を選びます。β版ホームの「アカウント連携」から「今の冒険をGoogleに連携」を選んでください。</p>'+
-    '<p class="store-mail-body">正式版ですでにゲストの冒険を始めた方は、今のセーブを消さず、別のブラウザでログインしてください。2つの冒険は統合できません。</p>'+
+    '<details class="v2-mail-help"><summary>β版でGoogle連携をしていない方へ</summary>'+
+    '<p class="store-mail-body">β版を遊んだブラウザで、下の「未連携のβ版セーブを探す」から「この冒険を開く」を選びます。β版ホームの「アカウント連携」で「今の冒険をGoogleに連携」を選びます。連携が終わったら、正式版のタイトルから同じGoogleアカウントでログインしてください。</p>'+
+    '<p class="store-mail-body">正式版でGoogle連携をせずに冒険を始めた方は、今のセーブを消さず、別のブラウザでログインしてください。2つの冒険は統合できません。</p>'+
     v2BetaLinks()+'</details>'+
     btn('閉じる','storeOpened=null;render()',storeBusy));
 }

@@ -28,7 +28,8 @@ async function openLetter(page){
   assert.match(page.app.innerHTML,/v2ReadWelcome\(\)/);
   page.run('v2ReadWelcome()');
   assert.match(page.app.innerHTML,/Googleで始める・つづきから[\s\S]*自動で引き継がれます[\s\S]*引き継ぎ状況を確認[\s\S]*beta-rescue\//);
-  assert.doesNotMatch(page.app.innerHTML,/storeClaim\(|store-unread/);
+  assert.match(page.app.innerHTML,/β版でGoogle連携をしていない方へ/);
+  assert.doesNotMatch(page.app.innerHTML,/storeClaim\(|store-unread|ゲスト/);
 }
 (async()=>{
   for(const perks of [false,{claimed:[],traveler:false,dawn:false,glow:false},
