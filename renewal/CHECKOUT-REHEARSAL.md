@@ -31,3 +31,7 @@
 ### 2026-12-22 開発適用記録
 
 `giftale-dev` にだけ新規SQLを適用。適用後に同じSQLテストをROLLBACK付きで再実行して成功。開発用Edge Function `giftale-v2-checkout` v1 を配備した。本番側には同名テーブル・RPCが存在しないことを確認。実HTTPで未認証401、本番originから403、テスト設定未完了の署名ルート503を確認。Stripeへの実リクエストはまだ行っていない。通常の開発サイトおよび試遊版の配信は変更していない。GA4変更後の開発用決済ビルドでもクラウド・Googleフロー・ショップのモック検証に成功した。
+
+### 開発プレビュー反映（2026-12-22）
+
+本人限定の既存サイト `giftale-v2-check` を Sites v10（source commit `3751d64650793467cae0eb06ba07fc79a34dd4e7`）に更新し配備成功。v9との差は `dist/core/store.js`、`dist/core/ga4.js`、`dist/index.html` の3ファイルのみ。ゲーム本体、保存スロット、Google設定、素材、旧βと本番の配信は変更していない。Stripe未設定時は購入不可。実Googleアカウントでの動作およびテスト決済の通し確認は残る。
