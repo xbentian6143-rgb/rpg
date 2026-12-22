@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="ja"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>第一部クリア報酬｜Giftale</title>
+<link rel="stylesheet" href="ui/aura.css"><link rel="stylesheet" href="ui/worldtree.css">
+<style>
+body{background:#122226;color:#efe5c9;margin:0;font:15px/1.55 system-ui,sans-serif}
+main{display:grid;justify-items:center;gap:14px;padding:18px 12px}
+header{display:flex;justify-content:space-between;align-items:center;width:min(412px,100%);font-size:13px;color:#bfcebf}
+header b{font:700 25px Georgia,serif;color:#f1d395}
+section.tree-reward{max-height:none;margin:0}
+.tree-reward .tree-controls{margin-top:0}
+.tree-controls [aria-pressed=true]{background:#394e3b;color:#f6e8ac;border-color:#8a9e6d}
+footer{text-align:center;color:#bbc9bf;font-size:13px}
+a{display:block;margin:5px auto;min-height:44px;line-height:44px;font-size:15px;color:#f1d395;text-underline-offset:4px}
+</style></head><body>
+<main>
+<header><b>Giftale</b>物語クリア報酬の見本</header>
+<section class="tree-reward" aria-labelledby="tree-heading">
+<div id="award"></div>
+<div class="tree-controls"><button id="model">モデルを変更</button><button id="aura" aria-pressed="true">オーラ ON</button></div>
+</section>
+<footer>この見本ではセーブや報酬の受け取りは行いません。<a href="./">開発版で遊ぶ</a></footer>
+</main>
+<!-- wardrobe scripts -->
+<script>
+/* reward card */
+(()=>{
+ const models=[527,8573,931,9957].map(n=>storyWardrobeDefault(avatarData(n)));
+ const byId=id=>document.getElementById(id);
+ let chosen=0,show=true;
+ function draw(){
+  byId('award').innerHTML=giftaleTreeCard(models[chosen]);
+  if(!show)byId('award').querySelector('.tree-hero').innerHTML=avatarSVG({...models[chosen],aura:0});
+  byId('aura').textContent='オーラ '+(show?'ON':'OFF');
+  byId('aura').setAttribute('aria-pressed',String(show));
+ }
+ byId('model').onclick=()=>{chosen=(chosen+1)%models.length;draw()};
+ byId('aura').onclick=()=>{show=!show;draw()};
+ draw();
+})();
+</script></body></html>

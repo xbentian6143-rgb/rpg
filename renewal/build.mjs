@@ -5,6 +5,7 @@ import {buildGuide} from './rescue.mjs';
 import {hardenGoogle} from './google.mjs';
 import {settings,publishFiles} from './targets.mjs';
 import {starCampaign} from './star-campaign.mjs';
+import {worldTreeRewards} from './worldtree.mjs';
 import {previewTools} from './dev-preview.mjs';
 import {join,resolve,dirname,relative} from 'node:path';
 import {fileURLToPath} from 'node:url';
@@ -145,6 +146,7 @@ edit('game.js',game);
 put('game.js',hardenGoogle(get('game.js')));
 previewTools(config,out,put,get,replace,web);
 starCampaign(put,get,replace,web);
+worldTreeRewards(put,get,replace,web);
 if(config.release)put('ui/awake-journey.js',replace(get('ui/awake-journey.js'),'<a class="aw-entry read-link" href="./?story=1">ストーリー＋チュートリアル（戦闘なし）</a>',''));
 publishFiles(config,put,get,replace);
 buildGuide(out,config.release);
@@ -159,11 +161,17 @@ if(!config.release){
  put('perks-check.html',web('perks-check.html'));
  // Local-only model wardrobe: no bootstrap, session, persistence or RPC.
  const index=get('index.html');
- put('postman.html',web('postman.html').replace(/(src|href)="([\w/-]+\.(?:js|css))"/g,(tag,attr,file)=>{
+ const wardrobePreview=html=>html.replace(/(src|href)="([\w/-]+\.(?:js|css))"/g,(tag,attr,file)=>{
   const url=index.split('"').find(s=>s.startsWith(file+'?v='));
   if(!url)throw Error('Missing wardrobe asset '+file);
   return attr+'="'+url+'"';
- }));
+ });
+ const postman=wardrobePreview(web('postman.html'));
+ put('postman.html',postman);
+ const scripts=postman.match(/<script src="[^"]+"><\/script>/g).join('\n');
+ const card=web('worldtree.js').match(/function giftaleTreeCard\(look\)\{[\s\S]*?\n\}/)[0];
+ const preview=replace(wardrobePreview(web('worldtree.html')),'<!-- wardrobe scripts -->',scripts);
+ put('worldtree.html',replace(preview,'/* reward card */',card));
 }
 for(const f of ['game.js','core/pioneer.js','core/store.js','core/friends.js','core/funnel.js','storage/account.js',...(coop?coopAssets.filter(name=>name.endsWith('.js')):[])]){
  const js=readFileSync(join(out,f),'utf8');

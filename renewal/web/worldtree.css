@@ -1,0 +1,19 @@
+.tree-reward{box-sizing:border-box;width:min(414px,calc(100vw - 28px));max-height:90dvh;overflow:auto;padding:14px;border-radius:18px;border:1px solid #96ab83;color:#f4efda;background:#192e30}
+.tree-reward::backdrop{background:#091319bb}
+.tree-reward .tree-stage{text-align:center;border-radius:10px;overflow:hidden;padding:16px 8px 14px;background:
+ linear-gradient(122deg,transparent 31%,#ecedac0d 31% 34%,transparent 34% 41%,#ebe89511 41% 49%,transparent 49%),
+ radial-gradient(ellipse at 65% 0%,#61794d77,transparent 72%),linear-gradient(#28493c,#193536)}
+.tree-reward .tree-kicker{display:flex;align-items:center;justify-content:center;gap:12px;font-size:13px;letter-spacing:.16em;color:#d5e5b3}
+.tree-reward .tree-kicker:before,.tree-reward .tree-kicker:after{content:'';display:block;width:28px;height:1px;background:#a9bd88}
+.tree-reward h2{font:700 clamp(22px,6.1vw,28px)/1.4 serif;letter-spacing:.06em;color:#f5e3a4;margin:5px 0}
+.tree-reward .tree-hero{width:clamp(116px,24dvh,176px);margin:auto;filter:drop-shadow(0 4px 2px #0b161e55)}
+.tree-reward .tree-hero svg{width:100%!important;height:auto}
+.tree-reward .tree-stage p{font-size:14px;color:#e7eddc;margin:4px auto 0;line-height:1.75}
+.tree-reward .tree-prizes{margin:7px 6px 14px}
+.tree-reward .tree-prizes div{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:10px 0;border-bottom:1px solid #435c51}
+.tree-reward dt{font-size:13px;color:#c3d4c5}
+.tree-reward dd{font-size:clamp(14px,4.1vw,17px);font-weight:bold;color:#e5edc9;margin:0}
+.tree-reward button{min-height:46px;width:100%;padding:8px 6px;margin:0;border:1px solid #657c71;border-radius:9px;background:#25403f;color:#f4f4e4;font-size:15px;font-weight:600;cursor:pointer}
+.tree-reward button.primary{background:#ecdaa2;color:#27302a;border-color:#f6e4b2}
+.tree-reward button:disabled{opacity:.8;cursor:default}
+.tree-reward .tree-controls{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
