@@ -1,0 +1,110 @@
+// Dependency-injected handler: the Node tests use only fake Stripe and DB clients.
+// This rehearsal intentionally cannot accept live-mode payments.
+const allowed=new Set(['https://giftale-v2-check.poeticanvil18.chatgpt.site','https://dev.play.giftale.games']);
+const project='https://nzwlwmeqlpbqkkadvuua.supabase.co';
+const validId=x=>typeof x==='string'&&/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(x);
+const eventType=new Set(['checkout.session.completed','checkout.session.async_payment_succeeded','checkout.session.async_payment_failed','checkout.session.expired']);
+const reviewType=new Set(['charge.refunded','charge.dispute.created','charge.dispute.closed']);
+const intent=s=>typeof s?.payment_intent==='string'?s.payment_intent:s?.payment_intent?.id??null;
+const publicOrder=o=>o?Object.fromEntries(['id','product_id','product_name','amount','status','created_at'].map(k=>[k,o[k]])):null;
+export function createCheckoutHandler({url,key,signing,rpc,getUser,stripe,verifyEvent,now=()=>Date.now()}) {
+ const ready=url===project&&/^rk_test_/.test(key)&&/^whsec_/.test(signing)&&!!stripe;
+ const cors=origin=>allowed.has(origin)?{'Access-Control-Allow-Origin':origin,'Access-Control-Allow-Headers':'authorization, x-client-info, apikey, content-type','Access-Control-Allow-Methods':'POST, OPTIONS','Vary':'Origin'}:{};
+ const respond=(origin,value,status=200)=>new Response(JSON.stringify(value),{status,headers:{...cors(origin),'Content-Type':'application/json','Cache-Control':'no-store'}});
+ function sessionData(session){
+   const order=session.metadata?.giftale_v2_order;
+   if(session.livemode!==false||session.mode!=='payment'||!validId(order)||session.client_reference_id!==order||
+     typeof session.id!=='string'||!session.id.startsWith('cs_test_')||
+     !Number.isInteger(session.amount_total)||session.currency!=='jpy')throw Error('foreign_session');
+   return {order,session:session.id,amount:session.amount_total,currency:session.currency,intent:intent(session)};
+ }
+ async function ensureSession(o,origin){
+   if(o.session_id)return stripe.checkout.sessions.retrieve(o.session_id);
+   if(!Number.isFinite(Date.parse(o.created_at))||now()-Date.parse(o.created_at)>23*3600_000)throw Error('order_review');
+   const s=await stripe.checkout.sessions.create({
+     mode:'payment',ui_mode:'hosted_page',integration_identifier:'giftale_v2_test_bpqckjmx',
+     line_items:[{price_data:{currency:'jpy',unit_amount:o.amount,product_data:{name:o.product_name}},quantity:1}],
+     managed_payments:{enabled:false},adaptive_pricing:{enabled:false},client_reference_id:o.id,
+     metadata:{giftale_v2_order:o.id},payment_intent_data:{metadata:{giftale_v2_order:o.id}},
+     // A stable canonical development return URL keeps retries idempotent.
+     success_url:'https://giftale-v2-check.poeticanvil18.chatgpt.site/?giftale_v2_checkout=return',
+     cancel_url:'https://giftale-v2-check.poeticanvil18.chatgpt.site/?giftale_v2_checkout=cancel'
+   },{idempotencyKey:'giftale-v2-test-'+o.id});
+   const data=sessionData(s);
+   if(data.order!==o.id)throw Error('order_mismatch');
+   await rpc('bind',null,data);
+   return s;
+ }
+ async function webhook(req,origin,sig){
+   if(!ready)return respond(origin,{error:'not configured'},503);
+   let ev;try{ev=await verifyEvent(await req.text(),sig,signing)}catch{return respond(origin,{error:'signature'},400)}
+   if(ev.livemode!==false)return respond(origin,{error:'live forbidden'},400);
+   try{
+     if(eventType.has(ev.type)){
+       const obj=ev.data?.object;
+       // A shared sandbox may emit unrelated checkout events. Never process legacy orders.
+       if(!obj?.metadata?.giftale_v2_order)return respond(origin,{received:true});
+       const session=await stripe.checkout.sessions.retrieve(obj.id);
+       const data=sessionData(session);
+       const status=session.payment_status==='paid'?'paid':session.status==='expired'?'expired':
+         ev.type==='checkout.session.async_payment_failed'?'failed':'pending';
+       await rpc('event',null,{...data,status,event:ev.id});
+     }else if(reviewType.has(ev.type)){
+       const pi=intent(ev.data?.object);
+       if(pi){
+         const payment=await stripe.paymentIntents.retrieve(pi);
+         const order=payment.metadata?.giftale_v2_order;
+         if(order){
+           if(payment.livemode!==false||!validId(order))throw Error('foreign_intent');
+           await rpc('review',null,{order,intent:pi,event:ev.id});
+         }
+       }
+     }
+     return respond(origin,{received:true});
+   }catch{return respond(origin,{error:'retry'},500)}
+ }
+ return async function handle(req){
+   const origin=req.headers.get('origin')||'';
+   if(req.method==='OPTIONS')return allowed.has(origin)?new Response(null,{headers:cors(origin)}):respond(origin,{error:'origin'},403);
+   if(req.method!=='POST')return respond(origin,{error:'method'},405);
+   const sig=req.headers.get('stripe-signature');
+   if(sig)return webhook(req,origin,sig);
+   if(url!==project||!allowed.has(origin))return respond(origin,{error:'origin'},403);
+   const token=req.headers.get('authorization')?.match(/^Bearer (.+)$/i)?.[1];
+   if(!token)return respond(origin,{error:'login required'},401);
+   let user;try{user=await getUser(token)}catch{return respond(origin,{error:'login required'},401)}
+   if(!user||user.is_anonymous||!user.identities?.some(i=>i.provider==='google'))return respond(origin,{error:'Google連携が必要です'},403);
+   let body;try{body=await req.json()}catch{return respond(origin,{error:'body'},400)}
+   if(!body||typeof body!=='object')return respond(origin,{error:'body'},400);
+   const uid=user.id;
+   try{
+     if(body.op==='ready')return respond(origin,{ready});
+     if(body.op==='summary')return respond(origin,{...(await rpc('summary',uid)),linked:true,ready});
+     if(body.op==='catalog')return respond(origin,{products:await rpc('catalog',uid),ready});
+     if(body.op==='history')return respond(origin,{orders:await rpc('history',uid)});
+     if(!ready)return respond(origin,{error:'新版のStripeテスト設定が未完了です'},503);
+     if(body.op==='start'){
+       if(typeof body.product!=='string'||!Number.isInteger(body.expected_amount)||body.expected_amount<50)
+         return respond(origin,{error:'invalid product'},400);
+       const o=await rpc('start',uid,{product:body.product,expected_amount:body.expected_amount});
+       if(o.product_id!==body.product||o.amount!==body.expected_amount)return respond(origin,{order:publicOrder(o),error:'別の未完了注文があります'},409);
+       const s=await ensureSession(o,origin);
+       if(sessionData(s).order!==o.id)throw Error('order mismatch');
+       return respond(origin,{order:publicOrder(o),url:s.status==='open'&&s.payment_status==='unpaid'?s.url:null});
+     }
+     if(body.op==='status'||body.op==='cancel'){
+       if(body.order!=null&&!validId(body.order))return respond(origin,{error:'invalid order'},400);
+       let o=body.order?await rpc('get',uid,{order:body.order}):await rpc('latest',uid);
+       if(!o)return respond(origin,{order:null});
+       if(o.status!=='pending')return respond(origin,{order:publicOrder(o)});
+       let s=await ensureSession(o,origin);
+       if(sessionData(s).order!==o.id)throw Error('order mismatch');
+       if(body.op==='cancel'&&s.status==='open')try{s=await stripe.checkout.sessions.expire(s.id)}catch{s=await stripe.checkout.sessions.retrieve(s.id)}
+       // A return page never grants ownership. Only a verified webhook changes status.
+       o=await rpc('get',uid,{order:o.id});
+       return respond(origin,{order:publicOrder(o),url:o.status==='pending'&&s.status==='open'&&s.payment_status==='unpaid'?s.url:null});
+     }
+     return respond(origin,{error:'invalid operation'},400);
+   }catch{return respond(origin,{error:'注文を処理できませんでした。購入履歴をご確認ください。'},409)}
+ };
+}
