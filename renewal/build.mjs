@@ -155,7 +155,16 @@ if(!config.release&&googleOrigin){
  const gate="(()=>{try{return sessionStorage.getItem('giftale-v2-google-test')==='ready'}catch{return false}})()";
  put('index.html',replace(get('index.html'),'window.v2GoogleEnabled=location.origin===','window.v2GoogleEnabled='+gate+'&&location.origin==='));
 }
-if(!config.release)put('perks-check.html',web('perks-check.html'));
+if(!config.release){
+ put('perks-check.html',web('perks-check.html'));
+ // Local-only model wardrobe: no bootstrap, session, persistence or RPC.
+ const index=get('index.html');
+ put('postman.html',web('postman.html').replace(/(src|href)="([\w/-]+\.(?:js|css))"/g,(tag,attr,file)=>{
+  const url=index.split('"').find(s=>s.startsWith(file+'?v='));
+  if(!url)throw Error('Missing wardrobe asset '+file);
+  return attr+'="'+url+'"';
+ }));
+}
 for(const f of ['game.js','core/pioneer.js','core/store.js','core/friends.js','core/funnel.js','storage/account.js',...(coop?coopAssets.filter(name=>name.endsWith('.js')):[])]){
  const js=readFileSync(join(out,f),'utf8');
  if(/\b(giftale_saves|giftale_master|giftale_dev_reset|giftale_store|giftale_pioneer|giftale_friend|giftale_play_sessions|giftale_funnel)\b|\.unlinkIdentity\(|giftale-map-save-v1/.test(js))throw Error('Legacy client in '+f);

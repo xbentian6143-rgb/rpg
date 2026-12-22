@@ -63,7 +63,7 @@ async function checkStar(assert){
  }
  assert.ok(starReady({...initial,days:7},'cape'));
  assert.equal(p.titleUnlocked.join(','),'release-star');
- assert.equal(titleEntry('release-star').name,'星渡り');
+ assert.equal(titleEntry('release-star').name,'配達人');
  assert.equal(wardrobeCollectionSeries('limited').find(x=>x.key==='release').parts.filter(a=>a.count).length,6);
  assert.ok(starParts.every(([k,v])=>pioneerOwned(k,v)));
  screen='appearance';starEquipSet();

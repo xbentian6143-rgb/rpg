@@ -1,9 +1,9 @@
 // V2 release entitlements can only come from the current play session.
 const starID=9201,starTitle='release-star';
-const starParts=wardrobeSlots.parts('星渡りの使者',[
- ['hat',starID,'翼の配達帽','hat'],['footwear','#325d83','雲路のブーツ','footwear'],
- ['held',starID,'翼の封書','held'],['outfit',starID,'星渡りの制服','outfit'],
- ['cape',starID,'流星のマフラー','cape'],['aura',starID,'星の渡り鳥','aura']
+const starParts=wardrobeSlots.parts('町の配達員',[
+ ['hat',starID,'町の配達帽','hat'],['footwear','#325d83','革の編み上げ靴','footwear'],
+ ['held',starID,'預かった手紙','held'],['outfit',starID,'配達服と革の鞄','outfit'],
+ ['cape',starID,'レンガ色の首巻き','cape'],['aura',starID,'風の便り','aura']
 ]);
 const starRewards=starParts.map(part=>part[3]);
 const starMugenUrl='https://freegame-mugen.jp/browser/game_16761.html';
@@ -128,7 +128,7 @@ function starEquipSet(){
 function starHomeCard(){
  const s=starState(),ready=starRewards.filter(key=>starReady(s,key)).length;
  if(s?.active===false)return '<div id="star-home" hidden></div>';
- const hint=ready?'受け取れる特典 '+ready+'件':s?.claimed.length===6?'すべて受け取り済み':'星渡りの使者　'+(s?.claimed.length??0)+'/6';
+ const hint=ready?'受け取れる特典 '+ready+'件':s?.claimed.length===6?'すべて受け取り済み':'町の配達員　'+(s?.claimed.length??0)+'/6';
  return '<button class="star-home" id="star-home" onclick="starOpen()"><span class="star-badge" aria-hidden="true">'+
   wardrobePartSVG(playerAvatar(),'held',starID)+'</span><span><b>リリースキャンペーン</b><small>'+hint+
   '</small></span><span class="star-arrow" aria-hidden="true">›</span></button>';
@@ -156,7 +156,7 @@ function starMission(s,part,a,busy){
  else if(key==='footwear')action=starMugenLink();
  else if(s)action='<small>'+({outfit:Math.min(s.days,3)+'/3日',cape:Math.min(s.days,7)+'/7日',held:'未クリア',aura:Math.min(s.claimed.length,5)+'/5点'})[key]+'</small>';
  return '<li class="star-mission'+(key==='aura'?' star-final':'')+'"><span class="star-piece">'+wardrobePartSVG(a,kind,value)+
-  '</span><div><b>'+name+'</b>'+(key==='aura'?'<b>＋ 称号「星渡り」</b>':'')+'<small>'+condition+
+  '</span><div><b>'+name+'</b>'+(key==='aura'?'<b>＋ 称号「配達人」</b>':'')+'<small>'+condition+
   '</small></div><div class="star-action">'+action+'</div></li>';
 }
 function starPage(){
@@ -166,8 +166,8 @@ function starPage(){
   fail?'確認できませんでした。再確認して、未達成のリンクはもう一度開いてください。':
   !s?'クラウド接続後に参加できます。':'累計 '+s.days+' 日　・　受取済み '+s.claimed.length+' / 6';
  return '<section class="star-page"><div class="star-heading"><button onclick="go(&quot;home&quot;)">‹ ホーム</button><h2>リリースキャンペーン</h2></div>'+
-  '<div class="star-scene"><div class="star-hero">'+avatarSVG(a)+'</div><div><small>限定衣装</small><h3>星渡りの使者</h3>'+
-  '<p>星明かりを頼りに、遠くの誰かへ手紙を届ける。</p></div></div>'+
+  '<div class="star-scene"><div class="star-hero">'+avatarSVG(a)+'</div><div><small>限定衣装</small><h3>町の配達員</h3>'+
+  '<p>今日も鞄に手紙を詰めて、いつもの道を歩いていく。</p></div></div>'+
   '<div class="star-status"><span role="status">'+status+'</span><button onclick="'+(giftaleCloudReady?'starRefresh()':'pioneerRetry()')+'"'+
   (busy?' disabled':'')+'>'+(giftaleCloudReady?'再確認':'再接続')+'</button></div>'+
   '<ul>'+starParts.map(part=>starMission(s,part,a,busy)).join('')+'</ul>'+

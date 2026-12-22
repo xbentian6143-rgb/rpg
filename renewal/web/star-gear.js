@@ -1,109 +1,165 @@
-// 星渡りの使者. Both the inventory icons and the layered character use this brush.
+// The town postman's satchel is sewn into the shirt sprite. The scarf and
+// letter are separate pieces so the bag stays wearable with any held item.
 function drawStarGear(b,kind,id){
  if(kind==='footwear'?id!=='#325d83':+id!==9201||!['hat','outfit','cape','held'].includes(kind))return false;
- const day={
-  '#':b.ink, '1':'#151a37','2':'#1b2a54','3':'#234177','4':'#325d98','5':'#5283bd','6':'#82b9db',
-  a:'#0c4058',b:'#116879',c:'#14a1a7',d:'#41d2c5',e:'#b3ffdf',
-  f:'#352031',g:'#603338',h:'#954a32',i:'#bd6a3b',j:'#e99a55',
-  k:'#794723',l:'#c58a38',m:'#f4c963',n:'#fff4ab',
-  o:'#384973',p:'#738db6',q:'#adcee0',r:'#e0f2ef',s:'#fffef2',
-  u:'#8a2341',v:'#dc4050',w:'#ff7a65'
+ const sun={
+  '#':b.ink,
+  // Olive twill, unbleached cotton, chestnut leather, iron and brick dye.
+  '1':'#24292b','2':'#373e39','3':'#4b5345','4':'#656d55','5':'#7d866a','6':'#9ea183','7':'#b8b999',
+  a:'#544345',b:'#877466',c:'#b79f85',d:'#d2bfa0',e:'#dfd2b7',f:'#f1e7ce',g:'#fff6df',
+  h:'#251b24',i:'#422928',j:'#623831',k:'#805037',l:'#9b613d',m:'#b77a4f',n:'#d59766',
+  p:'#4b4851',q:'#79767a',r:'#b2aba2',s:'#d7cdb8',
+  t:'#46212b',u:'#6d2e2a',v:'#913e32',w:'#ae5139',x:'#c76949',y:'#de8560'
  };
- const dusk={...day,2:'#192340',3:'#213361',4:'#2c4b7c',5:'#446ba6',6:'#739aca',
-  c:'#118791',d:'#2db2ae',e:'#79e5dd',r:'#ccdfeb',s:'#effbf5',n:'#ffde85',m:'#dba447',l:'#a46737'};
- const patch=(x,y,rows)=>b.stamp(x,y,rows,day);
- function pair(x,y,lines){
-  lines.forEach((row,i)=>{
-   b.stamp(x,y+i,[row],day);
-   b.stamp(48-x-row.length,y+i,[[...row].reverse().join('')],dusk);
-  });
+ const shade={...sun,'6':'#868968','5':'#6a7157','4':'#535b46','3':'#444939',
+   d:'#bdab91',e:'#ccb89d',f:'#dbcbac',g:'#ebdec0',k:'#6c4033',l:'#864d34',m:'#9c603d',n:'#b2774c'};
+ const draw=(x,y,rows)=>b.stamp(x,y,rows,sun);
+ function pair(x,y,rows){
+  draw(x,y,rows);
+  rows.forEach((row,i)=>b.stamp(48-x-row.length,y+i,[...row].reverse().join(''),shade));
  }
  if(kind==='hat'){
-  // Sloped cap, a gilt visor, and the seal at the base of the flight feather.
-  pair(5,-3,[
-   '...........########','........###56665555','......##55665555555',
-   '....##5566555554444','...#455555554444444','..#4555554444444444',
-   '..#4444444443333333','.#34444433333333333','.#33333333332222222',
-   '.#22222222221111111','..#1111111111111111','..#kllmmmmmnnnnnnnn',
-   '...#1kkllllmmmmmmmm','....#11111111111111','....#12344444444444',
-   '...#344555555444444','..#4566665555444433','..#2223333333333333',
-   '...#kllmmmmmmmmllll','....###############'
+  // Low, slightly slouched crown. The cotton mail patch is stitched to
+  // the band, just off centre above a short weathered leather visor.
+  draw(5,-2,[
+   '..............###########',
+   '..........####56555555554####',
+   '.......###5676655555444434454###',
+   '.....##5666655555444344455544432##',
+   '...##56665555444444344555444433332#',
+   '..#56655554444444434444443333333221#',
+   '.#55544444444443333444433333332221#',
+   '.#54444444333332223333333222222111#',
+   '.#4333333322222111222222111111111#',
+   '..#322222211111111111111123333332#',
+   '...#11111123333333444444443332221#',
+   '...#34444444555555444333322211111#',
+   '...#433333333322211111111hhhhiiiih#',
+   '...#2222111111hhhhijjkkkllllkkjjjih#',
+   '....#11hhijjkllmmmllkkkjjjjiiiiihhh#',
+   '.....##hijkkkkjjjjiiiiihhhhhhhhh###',
+   '.......#hhhhhhhhhhh######',
+   '........###########'
   ]);
-  patch(3,-5,[
-   '###.............','#ss##...........','.#sss##.........',
-   '.#rssss##.......','..#rrssss##.....','##oqrrsssrr#....',
-   '#srrqqrrsqr#....','.#rrsrqrrrqq#...','..#qqrrqqqpq#...',
-   '...##pqqrrqp#...','....#srqqppp#...','.....#qqqppo#...',
-   '......###oo#....'
+  draw(21,5,[
+   '.iiiiiii.',
+   'ibfffffbi',
+   'ifbegebfi',
+   'ieebbbeei',
+   'iddcccbdi',
+   '.iiiiiii.'
   ]);
-  patch(10,3,'...###.../..#mnm#../..#mnm#../##lnsnl##/#mnnssnm#/##lnsnl##/..#mlm#../..#mlm#../...###...');
-  patch(34,7,'#lml#/#mnm#/#klk#/.###.');
  }else if(kind==='outfit'){
+  // Soft collar, rolled cuffs, a tucked hem and a narrow belt.
   pair(7,30,[
-   '......###########','.....#44#3322#rqq','....#5664#443#rsr',
-   '...#56554#654#rsr','..#lmnnml#654#nmm','..#344332#444#ljl',
-   '.#455443#4544#qrr','.#554333#3444#orr','.#443322#3444#mnm',
-   '.#333432#3443#llk','.#344432#3443#qrr','#3444432#3443#pqq',
-   '#2333321#3443#llk','#lmmnmlk#2222#kkl','#1kkkk21#fffffklm',
-   '#########ghhigkmm','........#fffffklm','........#3443#111',
-   '.......#345543#22','.......#344433#11','.......#lmmmmkl##',
-   '.......#122211#..','........######...'
+   '......###########',
+   '....##bcceefffdbi',
+   '...#efdcdfggffedb',
+   '..#efgfbefggffedc',
+   '..#fggedbfggfedcb',
+   '.#fgfeddceffedbfe',
+   '#ffeedcbefedcbffd',
+   '#eeedc#dfedcbfeed',
+   '#edccd#eefedeeedc',
+   '.#deed#defefeeedc',
+   '.#edcb#cdeffeedcb',
+   '#cbbba#bcdeeedcde',
+   '#gfffd#cdddddccdb',
+   '#eedec#bcbcccbccb',
+   '#cddcb#hhhhhhhhhh',
+   '######hikllkkkipr',
+   '......hijjjjjjiqp',
+   '......hhhhhhhhhhh'
   ]);
-  // An oilskin satchel on the left hip. The dark edge sits under its strap.
-  for(let i=0;i<17;i++){
-   const x=30-i,y=30+i;
-   patch(x-1,y,'#gjihf#');
-  }
-  patch(24,36,'kmmmmk/kmhigk/kngigk/kllmlk');
-  patch(11,43,[
-   '..##########.','.#gijjjjiihg#','#ijjjjiiiihhg','#jiiiiiihhhhg',
-   '#hiihmnmlhhgf','#ghhgnmmkgggf','#fggglmklfff#','#hiiifmlfghg#',
-   '#hhigfffghhg#','#ghhgggghggg#','.#ggggggggf#.','..#########..'
+  draw(23,35,'bf/ce/bp/ce/cd/bp/cd/bc');
+  // A shoulder strap cut on the diagonal, with a worn iron adjuster.
+  draw(14,30,[
+   '...............hh',
+   '..............hmkh',
+   '.............hmllih',
+   '............hmlkih',
+   '...........hmlkih',
+   '..........hmlkih',
+   '.........hqqkih',
+   '........hrkqph',
+   '.......hmpqph',
+   '......hmlpih',
+   '.....hmlkih',
+   '....hmlkih',
+   '...hmlkih',
+   '..hmlkih'
   ]);
-  pair(12,29,[
-   '.####.......','#deee#######','#cddddeeeecc','.#bccdddddcc',
-   '..##abbccccb','....###aabbb','.......#####'
+  draw(11,41,[
+   '..hhhhhhhhhhh',
+   '.hmnnmmmmlllkh',
+   'hmmlmlllllkkjjh',
+   'hmlklllllkkkjih',
+   'hlkkkkjijjjjijh',
+   'hikjjhqriiiijjh',
+   'hjihihpqhhiijkh',
+   'hkihkhkihkkijkh',
+   'hklhkhjihkkijkh',
+   'hklhkhhhkkjijjh',
+   '.hklkkkkkjjijh',
+   '..hjjjjjjjjih',
+   '...hhhhhhhhh'
   ]);
-  patch(21,32,'..ll../.lmml./lmnnml/klnmlk/.kllk./..kk..');
  }else if(kind==='footwear'){
-  // A split gaiter with white feathers and an amber ankle buckle.
+  // Work trousers tucked into lace-up boots, scuffed on the toes.
   pair(9,46,[
-   '.....##########','.....#344443332','.....#234433222','.....#344332221',
-   '.....#23332221#','....#344333211#','....#mnnmmllk#','...##12222221#',
-   '..#rsq4455432#','..#prrq455432#','...#pqrlml332#','..#4455mnm432#',
-   '.#566654l4332#','#455544443322#','#llmmmmllllkk#','#121222222111#',
+   '.....##########',
+   '.....#34443321#',
+   '.....#45443321#',
+   '.....#44333221#',
+   '.....#33443321#',
+   '....#34333321#',
+   '....#22222221#',
+   '....#hhhhhihi#',
+   '....#kcnnkiih#',
+   '....#kiijkjih#',
+   '...#jmdcjjjih#',
+   '..#kliijkjjih#',
+   '.#kmlcbkjjiii#',
+   '#kmnmlkjjjjih#',
+   '#lkjjjjiiiihh#',
+   '#iiihhhhhhhih#',
    '##############'
   ]);
  }else if(kind==='cape'){
-  // Two independently curving tails, drawn behind the wearer's arms.
-  const {poly}=b;
-  const shape=(c,...xy)=>poly(day[c],...xy);
-  shape('#',26,32,15,26,9,27,5,33,0,35,-6,32,-3,40,-7,43,0,44,9,42,17,38,24,39);
-  shape('b',21,32,15,27,10,28,6,34,0,36,-4,34,-1,40,-4,42,0,43,8,41,17,36,21,37);
-  shape('d',16,29,10,28,6,34,0,36,-3,35,-1,38,5,38,10,34);
-  shape('e',13,29,10,29,7,34,4,36,8,35);
-  shape('c',2,40,8,39,14,33,17,33,9,40,0,42);
-  shape('m',0,36,1,36,4,41,3,41);
-  shape('#',14,33,8,38,6,45,1,49,-5,50,-1,54,-4,59,4,57,11,53,17,45,22,35);
-  shape('a',14,35,9,39,7,46,1,50,-3,51,1,54,-1,57,4,56,10,52,16,44,20,36);
-  shape('c',13,36,9,39,7,46,1,50,-2,51,1,53,6,51,10,46);
-  shape('d',8,43,7,46,1,50,-2,51,2,51,8,47);
-  shape('b',14,41,8,50,1,55,1,56,9,52);
-  shape('m',1,50,2,50,5,55,4,55);
-  patch(3,49,'.m./mnm/.l.');
- }else if(kind==='held'){
-  // A folded letter. The right wing clears the hand and the front seal.
-  patch(39,35,[
-   '..........###','........##ss#','......##ssr#.',
-   '....##sssrr#.', '...#ssssrq#..','..#rssrqpo##.',
-   '.#rrrqqrrrs#.', '.#rqqqrrrq#..','.#qpqqqq##...',
-   '.#oqrrr#.....','..#pqq#......'
+  // Two short ends, just visible past the left shoulder.
+  draw(0,28,[
+   '............#######.........#######',
+   '..........##xwwwvvu#########vvvwwvu#',
+   '........##xywxwvvuuuuuuuuuuuuuvvvvu#',
+   '.......#yxwxxwvutttttttttttttuuuuu#',
+   '.....##xwwwvvutt#############tttt#',
+   '..###yxxwvvuut##',
+   '.#xywwwvuuuvut#',
+   '#xywvvuutvvwt#',
+   '.#vuuuttvwwvt#',
+   '.#utt#tvwwvut#',
+   '..##.#vxwvut#',
+   '....#wxwwvu#',
+   '...#wxwwvuu#',
+   '..#yxwwvuuu#',
+   '...#wvuu##',
+   '....####'
   ]);
-  patch(32,45,[
-   '.###############.','#lnnnnnnnnnnnnml#','#rposssssssssopr#',
-   '#qsrposssssoprsq#','#qsssrpoooprsssq#','#qssqrguvugrqssq#',
-   '#qsqrgvwvvgrrqsq#','#qqrrguvvugrrrqq#','#qrrrsuggusrrrqq#',
-   '#nnnnnnmmmmmmlll#','.###############.'
+  draw(9,30,'.ctxv/btvwu/twxvu/uvvut');
+  draw(2,35,'n/m');
+ }else if(kind==='held'){
+  // Plain folded paper, held at the lower right beside the hand.
+  draw(35,47,[
+   '.#############',
+   '#dffffffffffec#',
+   '#ebeggggggfbcf#',
+   '#efbcffffbcdef#',
+   '#effdbvvbdeefe#',
+   '#eeddwxxwdeeec#',
+   '#edcbduuddbcdb#',
+   '#dcdeeeeeedccb#',
+   '#ccdddddddddcb#',
+   '.#############'
   ]);
  }
  return true;

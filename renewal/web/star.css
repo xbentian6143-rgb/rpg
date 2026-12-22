@@ -1,12 +1,12 @@
-/* 星渡りの使者 */
+/* 町の配達員 */
 #app .star-home,.star-scene{
- background:radial-gradient(ellipse at 10% 0%,#20607170,transparent 60%),linear-gradient(114deg,#172947,#1d314a 64%,#1a243c);
- border:1px solid #ac945f;color:#fff1ce;border-radius:12px;overflow:hidden
+ background:linear-gradient(115deg,#363d39,#27343e 78%);
+ border:1px solid #978564;color:#fff1ce;border-radius:12px;overflow:hidden
 }
 #app .star-home{display:grid;width:100%;grid-template-columns:42px 1fr 22px;gap:12px;align-items:center;text-align:left;padding:10px 14px;margin:10px 0;line-height:1.4}
-.star-home b{font-size:clamp(15px,4vw,18px);color:#ffe3a2}
+.star-home b{font-size:clamp(15px,4vw,18px);color:#f1dcaf}
 .star-home small,.star-mission small{display:block;font-size:13px;line-height:1.5;font-weight:500;margin-top:2px}
-.star-home small{color:#daf3f6}
+.star-home small{color:#dfddce}
 .star-badge svg,.star-piece svg{display:block;width:100%;height:100%;max-height:42px}
 .star-arrow{font-size:28px;color:#ffda8c;text-align:right}
 #app .star-beta{display:block;border:0;background:none;margin:6px auto;color:var(--accent,#f8d78a);min-height:44px;font-size:14px;text-decoration:underline;text-underline-offset:4px}
@@ -17,10 +17,10 @@ body[data-screen=home] #app>.giftale-official-x-home{grid-column:1/-1}
 .star-heading h2{font-size:clamp(15px,4.8vw,21px);margin:0}
 .star-page button,.star-action a{font-size:14px;min-height:44px;padding:7px 11px;line-height:1.35;margin:0;white-space:nowrap;width:auto}
 .star-scene{display:grid;grid-template-columns:42% 1fr;align-items:center;padding:10px 16px 10px 2px;gap:8px}
-.star-scene small{font-weight:bold;letter-spacing:.16em;font-size:12px;color:#8de5d8}
-.star-scene h3{font-size:clamp(18px,5.1vw,26px);color:#ffdb95;line-height:1.4;margin:3px 0 7px}
+.star-scene small{font-weight:bold;letter-spacing:.16em;font-size:12px;color:#d0d2ac}
+.star-scene h3{font-size:clamp(18px,5.1vw,26px);color:#f5dfb7;line-height:1.4;margin:3px 0 7px}
 .star-scene p{margin:0;font-size:14px;color:#f9f2dc;line-height:1.65}
-.star-hero{background:radial-gradient(ellipse closest-side,#36718b88,transparent)}
+.star-hero{background:radial-gradient(ellipse closest-side,#b2a37735,transparent)}
 .star-hero svg{height:auto;max-height:184px;overflow:visible}
 .star-status{margin:10px 0;font-size:14px;font-weight:bold}
 .star-page ul{list-style:none;padding:0;margin:0}

@@ -32,9 +32,15 @@ try {
  cpSync(join(root,'trial/dist/equipment.html'),join(tmp,'dist/equipment.html'),{errorOnExist:true,force:false});
  cpSync(join(root,gear),gearTest);
  writeFileSync(gearTest,gearFixture(readFileSync(gearTest,'utf8')));
+ // The chapter glow test extracts isolated functions and supplies its own
+ // reward providers. Its simulated account has no campaign entitlements.
+ const glow='trial/tests/glow61.cjs',glowTest=join(tmp,'tests','glow61.cjs');
+ const glowText=readFileSync(join(root,glow),'utf8');
+ if(!glowText.includes('pioneerID=2026,'))throw Error('Unexpected glow fixture');
+ writeFileSync(glowTest,glowText.replace('pioneerID=2026,','pioneerID=2026,starID=9201,starOwned=()=>false,starVerified=()=>true,'));
  for(const file of ['renewal/tests/workshop-v2.cjs', ...checks.map(n=>'trial/tests/'+n+'.cjs')]){
    console.log('Checking '+file);
-   execFileSync(process.execPath,[file===party?adapted:file===gear?gearTest:join(root,file)],{cwd:tmp,stdio:'inherit'});
+   execFileSync(process.execPath,[file===party?adapted:file===gear?gearTest:file===glow?glowTest:join(root,file)],{cwd:tmp,stdio:'inherit'});
  }
  console.log('Passed '+(checks.length+1)+' regression scripts');
 } finally {rmSync(tmp,{recursive:true,force:true})}
