@@ -21,9 +21,50 @@ function pixelBrush(){
 }
 
 
+// Chapter IV — keep the story slot and all other equipment interchangeable.
+function drawRoyalRegalia(b){
+ const colors={
+   '#':b.ink,
+   a:'#27112a',b:'#51132e',c:'#7a1b36',d:'#a2233b',e:'#c93644',f:'#f75a57',
+   k:'#1c1a2c',l:'#2d283e',m:'#423950',n:'#5e5162',
+   A:'#643337',B:'#a25c32',C:'#d88b36',D:'#f6ba51',E:'#ffe58a',F:'#fffbd6',
+   s:'#86655e',t:'#cab3a8',u:'#f2ddc8',v:'#fffaeb',
+   x:'#76182c',y:'#ce1732',z:'#ff6171'
+ };
+ const patch=(x,y,rows)=>b.stamp(x,y,rows,colors);
+ const pair=(x,y,rows)=>{
+   patch(x,y,rows);
+   const lines=rows.split('/'),w=Math.max(...lines.map(r=>r.length));
+   b.stamp(48-x-w,y,lines.map(r=>[...r.padEnd(w,'.')].reverse().join('')).join('/'),colors);
+ };
+ // Gold-edged skirt and a row of buttons underneath the jabot.
+ pair(12,30,
+  '....########/...#kllmmmlk/..#kllmmmlkk/..#lllmmllkk/..#lllmmllkk/..#lllmmllkk/..#llmmllkkk/..#llmmllkkk/..#llmmllkEk/..#llmmllkDl/..#llmmllkDC/..#llmmllkDl/..#llmmllkDl/..#klmmlkkCk/..#aaaaaaaaa/..#ababbbbbk/..#aaaaaaaaa/..#klmmllkDl/.#llmmllkkDl/.#lmmlmlkDDl/#klmmlmlkDkl/#CkllkllkDkk/#BDDEkkkED##/.##ABDEEE#../...######...');
+ patch(14,44,'.#EDB..........EDB#./.#DBA..........DBA#.');
+ patch(21,43,'EDDDDC/DklmkC/EDklkD/DCCCDB');
+ // Velvet fold behind the hand and the exposed sleeve.
+ patch(32,33,'..####......./.#decd#....../#dcbccc#...../#dbccdcb#..../#dbcdedcb#.../#dbcefedcb#../#dbcefedcb#../#dbcedddccb#./#dbcedddcca#./#dbcddccbba#./#dbcdccba##../#dbcdcbcbba#./#dbcdcbcdba#./#######edb#../......#edb#../......#dc#.../.....#dcb#.../....#dec#..../...#cDCa#..../..#cDcb#...../.#dDCA#....../.####........');
+ pair(7,31,
+  '......####/.....#mml#/....#mmll#/...#nmmll#/...#mmlkk#/..#mmmlkk#/..#lmmlkk#/.#lmmlmkk#/.#mmlmlkk#/#lmmlmlkk#/#EDDCBAA#./#klmmlkk#./.#lmmlkk#./.#EEDCBA#./.########.');
+ // A fold over the right arm with an embroidered gold flourish.
+ patch(26,27,
+  '...######.........../..#aacddc###......../.#abbddcccde##....../#bcdeecbcdeeed#...../#dedccbcdeedccb#..../#cbbcdeeedccbbab#.../#bddddcccbbaabcc#.../#abcccbbbaabccccb#../.#baabbabbcccbbaa#../..#dcbbbcdeeeedcab#./...#Eddcbbbbcdedcb#./....#EDcbbccbbbbcbc#/.....#DDcbdDDdbdDcb#/......#DDecDbCbcEcc#/.......#CDdcCcbCDDc#/.........#CDDDccbdC#/...........##CDDDCC#/.............######.');
+ // Standing collar and small shoulder drape.
+ patch(14,28,'######........######/#eddcD########EDbba#/#bdedcEDkkklkDCbab#./#cbcddcEDlkkDCacb#../#abbcdebaDDCabcc#/..#abbbbkklabbb#../...##########...');
+ // Two chains joining the left shoulder to the cravat.
+ patch(10,35,'#B........B#/AD.......CD#/.CB.....CD#./.BEC...CEB../.BADEFEDA.../.CB.AAA.DB../.DE....CD#../.ABEC.DEB.../...DEEDB..../....AAA.....');
+ // Gilt epaulette with twisted bullion fringe.
+ patch(5,29,
+  '.......#####../....###DEFEDB#/..##EFEDDCCB#./.#DECCCCDDEB#./.#CDEFEEDCB#../#BACBCBCBCAB#./#DCDCDCDCDCD#./#DBEFDEBDBD#../#DBEBDDABC#.../#C#D##A###..../.###.##.......');
+ // Ruby clasp and pleated ivory jabot.
+ patch(18,31,
+  '...#EDDC#.../..#EzyxxD#../..#DyyxxC#../..#ACDDCA#../..#vututv#../.#vvutuvuu#./#vvtuvvutuu#/.#ttuvvuts#./..#ssstss#../.#uvuttvuu#./.##tuvvut##./...######...');
+}
+
 // One garment in the 48 x 64 avatar grid. The sleeves and bodice share a light
 // source. Left and right panels use the same cut but different colour ramps.
 function drawPixelTops(b,id,set) {
+ if(id===35)return drawRoyalRegalia(b);
  const {stamp,ramp,ink}=b;
  const legacy={
   2:['',1,'#35313f','#79628e'],3:['',2,'#45634c','#b6b28a'],
@@ -44,7 +85,7 @@ function drawPixelTops(b,id,set) {
  ];
  const accents={1:'#88735e',2:'#674992',3:'#92603a',4:'#572739',5:'#86452f',
   6:'#3d77b1',7:'#db5676',8:'#354462',9:'#718abb',10:'#bd4945',11:'#45733d',
-  30:'#a9d5f1',32:'#b3c1ce',35:'#614443',38:'#78a65e',9001:'#957865'};
+  30:'#a9d5f1',32:'#b3c1ce',38:'#78a65e',9001:'#957865'};
  const C=ramp(primary),T=ramp(trim);
  const D=ramp(set?.d || lining[id-40] || (set?.key && set.color) ||
    (form!==id ? C[1] : accents[form]) || C[1]);
@@ -163,11 +204,6 @@ function drawPixelTops(b,id,set) {
   pair(7,30,'.....#####./...##34432#/..#3444321#/.#4333221#./#33222110#./#IHHHHGG#../.#######...');
   pair(14,37,'..#JIHHHHG/..#IHHHHGG/...#GFFFGG/....####FF');
   headOfStar(16,33);headOfStar(26,33);break;
- case 35:
-  mantle();placket(36,43);
-  pair(13,33,'..##IHH##../...#JHHHG##/....#GGGHHH/.....###GGG/........###');
-  patch(20,34,'.##HH##./#I3322G#/#H2211F#/.#GFFG#.');
-  break;
  case 38:
   pair(14,32,'.....#I#../..###HI#../.#442#H#../.#3422#I#./..#312#IH#/...##1#IHG/.....##IHG/..##...##I/.#334####I/.#211#JIHG/..####GFFG');
   placket(42,46);break;
@@ -665,13 +701,13 @@ function drawPixelHand(b,kind,id,set){
       jewel(8,40,3,3,ramp('#e95158'));return;
     }
     if(id===7||(id>=208&&id<=210)){
-      const m=id===7?ramp('#644797'):C,trim=id===7?gold:T;
+      const m=id===7?ramp(set?.cover||'#644797'):C,trim=id===7?gold:T;
       P(O,34,38,47,34,51,49,37,53);P(m[0],35,39,46,35,50,48,38,52);
       L(38,51,49,48,ivory);L(38,50,49,47,'#d1ac76');
       P(O,34,37,47,33,50,46,37,50);P(m[2],35,38,46,34,49,45,38,49);
       L(36,38,39,48,m[4]);L(38,37,41,47,m[0]);L(39,37,46,35,trim[3]);
       L(40,46,48,44,trim[2]);L(46,35,48,44,trim[2]);
-      if(id===7){L(42,38,44,44,trim[3]);L(41,41,46,40,trim[3]);}
+      if(id===7){const foil=set?.foil||trim[3];L(42,38,44,44,foil);L(41,41,46,40,foil);}
       else{jewel(43,41,3,4,trim);L(46,49,47,53,m[2]);L(45,49,46,54,m[0]);p(46,53,trim[3]);}
       return;
     }

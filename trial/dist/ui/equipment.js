@@ -23,9 +23,10 @@
   ['物語',storyWardrobeSeries.map((s,i)=>({...s,source:'第'+(i+1)+'章のドロップ'}))],
   ['塔・高難度',endgameLootSets.map(s=>({name:s.name,source:s.key.startsWith('tower-')?'無限の塔':'高難度のドロップ',parts:s.parts.map(a=>[a.kind,a.v,a.name])}))],
   ['限定',[{name:'原初の旅人',source:'βテスターキャンペーン',parts:pioneerParts}]],
-  ['オーラ',giftaleAuraCatalog().filter(([id])=>id).map(([id,name])=>({name,source:'オーラ',parts:[['aura',id,name]]}))]
+  ['オーラ',giftaleAuraCatalog().filter(([id])=>id).map(([id,name])=>({name,source:'オーラ',parts:[['aura',id,name]]}))],
+  ['新作試着',wardrobeFittings.sets]
  ];
- let group=['characters','shop','story','tower','limited','aura'].indexOf(query.get('tab'));
+ let group=['characters','shop','story','tower','limited','aura','academy'].indexOf(query.get('tab'));
  if(group<0)group=0;
  let index=group===0?wearer:group===1?cosmeticSets.findIndex(s=>s.id==='atelier-armor-silver'):0,single=-1;
  const requestedItem=Number(query.get('item'));

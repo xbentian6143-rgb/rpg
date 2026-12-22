@@ -7,6 +7,8 @@ function avatarShade(c,f){return '#'+[1,3,5].map(i=>Math.max(0,Math.min(255,Math
 const giftaleCostume = (() => {
  const box='-9 -9 66 78', parts=new Map(), faces=new Map(), colors=new Map();
  const starter='#344c78';
+ // Only equipment.html loads the optional fitting-room sketches.
+ const fittings=typeof wardrobeFittings==='undefined'?null:wardrobeFittings.art;
  let catalog;
  function getSet(kind,id){
   if(!catalog){
@@ -144,6 +146,8 @@ const giftaleCostume = (() => {
     }
    }
    else{
+    const draw=fittings?.get(+id)?.[kind];
+    if(draw){draw(b);return pack(b,kind)}
     const set=getSet(kind,id);
     switch(kind){
      case 'outfit':drawPixelTops(b,+id,set);break;
@@ -171,7 +175,7 @@ const giftaleCostume = (() => {
    a=wardrobeSlots.upgrade(a);
   }
   const hat=+a.hat||0;
-  const mode=!hat?'open':([1,2,4,5,11,13,14,208,209,210,9001].includes(hat)||(hat>=240&&hat<=254)?'brim':pixelHatMode(hat));
+  const mode=!hat||fittings?.has(hat)?'open':([1,2,4,5,11,13,14,208,209,210,9001].includes(hat)||(hat>=240&&hat<=254)?'brim':pixelHatMode(hat));
   const h=head(a,mode),gear=k=>a[k]?part(a,k,a[k]).svg:'';
   const hands=cached(parts,'hands:'+a.skin,()=>{const b=pixelBrush();applyFrame(b,giftaleSpriteArt.hands,palette(a));return pack(b).svg});
   return gear('aura')+'<ellipse cx="24" cy="62" rx="17" ry="2" fill="#10152a" opacity=".36"/>'+

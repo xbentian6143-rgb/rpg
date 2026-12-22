@@ -53,4 +53,9 @@ footer{padding:14px 0;text-align:center;margin-top:20px;border-top:1px solid #b0
 #wearer:not([hidden]){display:flex;align-items:center;justify-content:center;gap:.8em;margin:0 auto 10px;font-size:14px;color:#e6dcc6}
 #sample{min-height:40px;font:inherit;font-size:16px;padding:5px 10px;border:1px solid #817b6e;border-radius:5px;color:#f4ead6;background:#15253d}
 #parts:empty{display:none}
-@media(max-width:420px){#tabs{display:grid;grid-template-columns:repeat(3,1fr)} #tabs button{font-size:14px;min-height:38px;padding:6px 2px}}
+/* Keep both rows even on phones, including the fitting-room collection. */
+@media(max-width:560px),(min-width:801px) and (max-width:1020px){
+ #tabs{display:grid;grid-template-columns:repeat(12,1fr)}
+ #tabs button{grid-column:span 3;font-size:14px;min-height:38px;padding:6px 2px}
+ #tabs button:nth-child(n+5){grid-column:span 4}
+}
