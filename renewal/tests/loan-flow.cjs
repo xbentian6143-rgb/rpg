@@ -83,20 +83,22 @@ async function fixture(linked=true){
 
 async function gates(){
  const guest=await fixture(false);
- guest.unlock();await guest.flush();
- await guest.run('coopOnline.refreshLoans()');
+ await guest.flush();
+ assert.equal(guest.run('coopOnline.enabled()'),false);
  assert.deepEqual(guest.server.calls,[]);
- assert.equal(guest.dialog(),null);
- // Existing 2-2 guests can later link this same adventure.
+ guest.unlock();await guest.flush();
+ assert.equal(guest.run('coopOnline.enabled()'),true);
+ assert(guest.dialog()?.open);
+ assert(guest.server.calls.every(c=>c.op==='roster_status'));
+ assert.match(guest.run("friendPanelHTML(null,friendMessages.link_required)"),/共闘の貸出設定/);
+ await guest.dialog().act('save');await tick();
+ assert.equal(guest.server.status().started,true);
+ assert.deepEqual(guest.server.calls.find(c=>c.op==='roster_save').payload.actors.map(c=>c.slot),[0,1]);
+ // Linking afterwards must not reset visibility or show a second prompt.
  guest.device.put(MAIN,session(GUEST));
  guest.run('giftaleLinkRememberUser(JSON.parse(localStorage.getItem("giftale-v2-auth-v1")).user)');
  await guest.flush();
- assert(guest.dialog()?.open);
- assert(guest.server.calls.every(c=>c.op==='roster_status'));
- guest.dialog().close();
- await tick();
- assert.equal(guest.server.status().started,false);
- assert(!guest.server.calls.some(c=>c.op!=='roster_status'));
+ assert.equal(guest.dialog(),null);
  const locked=await fixture();
  await locked.flush();await locked.run('coopOnline.refreshLoans()');
  assert.deepEqual(locked.server.calls,[]);
@@ -236,5 +238,5 @@ const deadline=setTimeout(()=>{throw Error('Loan flow did not complete')},15000)
 (async()=>{
  await gates();await defaults();await privateFromStart();
  assert.deepEqual(violations,[]);
- console.log('PASS: Google and 2-2 gates, disclosure, defaults, equipment sync, privacy, borrowed title, one character per friend, interrupted RPC, account switch and save isolation');
+ console.log('PASS: guest and linked 2-2 gates, disclosure, defaults, equipment sync, privacy, borrowed title, one character per friend, interrupted RPC, account switch and save isolation');
 })().catch(err=>{console.error(err);process.exitCode=1}).finally(()=>clearTimeout(deadline));

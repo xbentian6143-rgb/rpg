@@ -6,6 +6,9 @@ export function autoLoan(put,get,replace,web){
   put(name,s);
  };
  patch('core/coop-online.js',[
+  ["giftaleLinkKnownUser===giftaleCloudUser && giftaleLinkKnownState==='linked' &&",
+   "giftaleLinkKnownUser===giftaleCloudUser && !!p.records?.['sky-tower'] &&"],
+  ["['sent','incoming'].includes(row.pending)","['sent','incoming','unavailable'].includes(row.pending)"],
   [/ const scopeNames=[\s\S]*?(?= return \{enabled,normalize,list,borrow,finish,request,settings,open\};)/,
    ['loan-actors.js','loan-sync.js','loan-settings.js'].map(web).join('\n')+'\n'],
   ['request,settings,open};','request,settings,open,scheduleLoans,refreshLoans,loanStatus,loanSave};'],
@@ -16,6 +19,7 @@ export function autoLoan(put,get,replace,web){
   if(typeof tid==='string'&&typeof titleEntry==='function')base.loanTitle=titleEntry(tid)?.name||'';`]
  ]);
  patch('ui/journey-polish.js',[
+  ['Google連携でフレンドも、フレンド登録していない冒険者も誘えます。','Google連携やフレンド登録をしなくても、ほかのプレイヤーの冒険者を誘えます。'],
   ['相手がログインしていなくても遊べます。','相手がログインしていなくても遊べます。あなたと仲間も、自動貸出で誰かの冒険を手伝えます。'],
  ]);
  patch('game.js',[
@@ -24,11 +28,14 @@ export function autoLoan(put,get,replace,web){
   ['const manual=giftaleManualDeck(owner,n.learning);','const manual=giftaleManualDeck(loanOwner?roster().find(c=>c.seed===seed):owner,n.learning);'],
   ['if(!giftaleCloudLastOK)giftaleCloudSchedule();','if(!giftaleCloudLastOK)giftaleCloudSchedule();else if(typeof coopOnline!=="undefined")coopOnline.scheduleLoans();'],
   ["if(giftaleReading)return giftaleReader.settled();if(screen==='book'", "if(giftaleReading)return giftaleReader.settled();if(typeof coopOnline!=='undefined'&&['home','dungeon'].includes(screen))coopOnline.scheduleLoans();if(screen==='book'"],
-  ['貸出設定を保存すると、フレンドが第2章以降の探索であなたのキャラクターを召喚できます。','2-2クリアとGoogle連携の後、主人公と仲間を自動で貸し出せます。「共闘の貸出設定」で一人ずつ公開範囲を変更できます。'],
+  ['貸出設定を保存すると、フレンドが第2章以降の探索であなたのキャラクターを召喚できます。','2-2クリア後はGoogle連携なしで、主人公と仲間を自動で貸し出せます。「共闘の貸出設定」で一人ずつ公開範囲を変更できます。'],
   ['「貸出設定を保存」を押すとフレンドが召喚できるようになります。','装備中の魔法がセーブ時に自動で反映されます。']
  ]);
  // A friend may own multiple adventurers, but only one can join a single party.
  patch('core/coop.js',[
+  ["m=>m.coopKind==='visitor'", "m=>m.coopKind==='visitor'&&m.coopPending!=='unavailable'"],
+  ["  visitors.splice(4-fixed.length);","  // Keep explicitly selected guild allies without displacing online candidates."],
+  ["[...fixed,...rest].slice(0,4-visitors.length)","[...fixed,...rest.slice(0,Math.max(0,4-visitors.length-fixed.length))]"],
   ['  &&new Set(list.map(coopKey)).size===list.length','  &&new Set(list.map(o=>o.team||coopKey(o))).size===list.length'],
   ['  d.selected.push(i);',`  if(o.team&&d.selected.some(j=>d.options[j].team===o.team)){
    d.notice='同じフレンドから誘えるのは一人までです。';return coopDraw(false);
@@ -37,6 +44,13 @@ export function autoLoan(put,get,replace,web){
   ['申請すると、相手にあなたの名前とフレンドIDが表示されます。','仲間と共闘した場合は、その仲間を育てたプレイヤーに申請します。相手にあなたの名前とフレンドIDが表示されます。']
  ]);
  patch('ui/coop-party.js',[
+  ["others=cards(['guild','visitor'])","players=cards(['visitor']),guildCards=cards(['guild'])"],
+  ['<section class="coop-list"><h3>道中で出会った冒険者</h3>','<section class="coop-list">'],
+  [`  '<div class="coop-grid">'+others+'</div>'+
+  (friends?'<h3>フレンド</h3><div class="coop-grid">'+friends+'</div>':'')+`,
+   `  (players?'<h3>他のプレイヤーの冒険者</h3><div class="coop-grid">'+players+'</div>':'')+
+  (friends?'<h3>フレンド</h3><div class="coop-grid">'+friends+'</div>':'')+
+  (guildCards?'<h3>ギルド冒険者（NPC）</h3><div class="coop-grid">'+guildCards+'</div>':'')+`],
   ["'+kindName[o.kind]+(ch?.level?","'+kindName[o.kind]+(o.recruit?'の仲間':'')+(ch?.level?"],
   ["'<strong>'+esc(o.name)+'</strong><div class=\"coop-attrs\">'","(o.loanTitle?'<small class=\"coop-gold\">'+esc(o.loanTitle)+'</small>':'')+'<strong>'+esc(o.name)+'</strong><div class=\"coop-attrs\">'"]
  ]);

@@ -51,7 +51,7 @@ function validate(d,mode){
  assert.match(d.innerHTML,/<canvas class="tower-art"/);
  assert.doesNotMatch(d.innerHTML,/魔法書へ|ダンジョンクリア|undefined|NaN/);
  if(mode==='solo')assert.match(d.innerHTML,/無限の塔・ソロ.*一人.*才能.*魔法/s);
- else assert.match(d.innerHTML,/無限の塔・共闘.*三人.*仲間.*ギルド.*NPC.*ほかのプレイヤー.*得意な魔法.*Google連携.*フレンド.*ログイン/s);
+ else assert.match(d.innerHTML,/無限の塔・共闘.*三人.*仲間.*ギルド.*NPC.*ほかのプレイヤー.*得意な魔法.*Google連携やフレンド登録をしなくても.*ログイン/s);
  let blocked=false;
  d.handlers.cancel({preventDefault(){blocked=true}});assert(blocked);
 }

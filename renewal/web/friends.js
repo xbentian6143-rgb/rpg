@@ -84,7 +84,7 @@ function friendPartyStart(){
 }
 
 const friendMessages={
-  link_required:'Google連携後にフレンドを登録できます。',
+  link_required:'フレンド登録にはGoogle連携が必要です。共闘と自動貸出は2-2クリア後、連携なしで使えます。',
   save_required:'クラウド保存が完了してから再度お試しください。',
   invalid_code:'相手のフレンドIDを確認してください。',
   list_full:'申請中を含め、登録できるのはお互いに50人までです。',
@@ -95,7 +95,7 @@ function friendPanelHTML(data,notice){
   const action=(op,label,i='')=>'<button type="button" data-op="'+op+'" data-index="'+i+'">'+label+'</button>';
   const head='<h2>フレンド</h2><p role="status">'+esc(notice)+'</p>';
   const refresh=action('list','再読み込み')+action('close','閉じる');
-  if(!data)return head+action('account','アカウント設定')+refresh;
+  if(!data)return head+(typeof coopOnline!=='undefined'?coopOnline.settings():'')+action('account','アカウント設定')+refresh;
   return head+'<strong>あなたのフレンドID</strong><p><code>'+esc(data.code)+'</code></p>'+action('copy','IDをコピー')
     +(typeof coopOnline!=='undefined'?coopOnline.settings():'')
     +'<p>相手のIDを入力して申請します。承認後にフレンドになります。相手にもあなたの名前とIDが表示されます。</p>'

@@ -264,10 +264,11 @@ const deadline=setTimeout(()=>{throw Error('Unfinished cloud integration test')}
     assert.equal(coop.run('ACCOUNT_SAVE_KEY'),SAVE);
     assert.equal(coop.run('friendEnabled()'),false);
     assert.equal(fresh.run('coopOnline.enabled()'),false);
-    assert.equal(coop.run('coopOnline.enabled()'),true);
+    assert.equal(coop.run('coopOnline.enabled()'),false);
     const menu="friendPanelHTML({code:'FAKE',links:[]},'')";
     assert.doesNotMatch(coop.run(menu),/共闘の貸出設定/);
     coop.run("p.records['sky-tower']={count:1};p.level=11;save()");
+    assert.equal(coop.run('coopOnline.enabled()'),true);
     assert.match(coop.run(menu),/共闘の貸出設定/);
     const ops=[];
     const fixture=coop.run("coopGuildBuild('wind-line',11)");
@@ -315,7 +316,9 @@ const deadline=setTimeout(()=>{throw Error('Unfinished cloud integration test')}
     assert.match(coop.app.innerHTML,/ほかの冒険者と共闘/);
     assert.equal(coop.run('friendParty.options.length'),6);
     assert.equal(coop.run('friendParty.options[2].kind'),'visitor');
-    coop.run('coopIntroDone();coopDetail(2)');
+    coop.run('coopIntroDone()');
+    assert.match(coop.app.innerHTML,/他のプレイヤーの冒険者[\s\S]*data-kind="visitor"[\s\S]*ギルド冒険者（NPC）[\s\S]*data-kind="guild"/);
+    coop.run('coopDetail(2)');
     assert.match(coop.app.innerHTML,/得意な魔法/);
     coop.run('coopToggle(2)');
     assert.equal(coop.run('coopPartyValid(friendParty)'),true);

@@ -19,7 +19,7 @@
   d.setAttribute('aria-label','共闘の貸出設定');
   let status,actors,scopes,busy=false,saved=false;
   const valid=()=>d.open&&owner===p&&user===giftaleCloudUser&&client===giftaleCloudClient&&
-    !giftaleResetting&&giftaleLinkKnownUser===user&&giftaleLinkKnownState==='linked';
+    enabled();
   const closed=new Promise(resolve=>d.addEventListener('close',()=>{
    d.remove();
    resolve(saved);
@@ -47,7 +47,7 @@
   function paint(){
    const first=!status.started;
    const intro=first?'<small class="loan-kicker">共闘の自動貸出</small><h2>あなたも、誰かの冒険の仲間に</h2>'+
-    '<p>2-2クリアとGoogle連携で、あなたと仲間の分身が、留守の間もほかの冒険者を手伝えます。</p>'+
+    '<p>2-2クリアで、あなたと仲間の分身が、留守の間もほかの冒険者を手伝えます。</p>'+
     '<p>この設定で進むと自動貸出が始まります。これから加わる仲間も含め、初期設定は<strong>全体公開</strong>です。</p>':
     '<h2>共闘の貸出設定</h2>';
    const info='<p class="loan-info">名前・外見・称号・属性・能力と、装備中の魔法やその改良内容・熟練度を共有します。セーブ時に自動で更新され、HPやMP、持ち物は減りません。</p>';
