@@ -1,9 +1,14 @@
-.aura-rise{animation:auraRise 1.2s infinite ease-out}.aura-orbit,.aura-wind{animation:auraSway 1.8s infinite ease-in-out}.aura-float{animation:auraFloat 2s infinite ease-in-out}.aura-flash{animation:auraFlash .85s infinite steps(2,end)}.aura-grand{animation:auraGrand 1.2s infinite ease-in-out;transform-origin:24px 29px}.aura-ring{animation:auraRing 1.5s linear infinite}.aura-sparkle{animation:auraSparkle 2s infinite ease-in-out}.aura-sparkle rect:nth-child(3n){animation:auraFlash 1.4s infinite steps(2,end)}@keyframes auraRise{0%{transform:translateY(3px);opacity:.55}70%{opacity:1}100%{transform:translateY(-5px);opacity:.25}}
-@keyframes auraSway{0%,100%{transform:translateX(-2px)}50%{transform:translateX(3px)}}
-@keyframes auraFloat{0%,100%{transform:translateY(2px)}50%{transform:translateY(-4px)}}
-@keyframes auraFlash{0%,100%{opacity:1}50%{opacity:.35}}
-@keyframes auraGrand{0%,100%{transform:scale(.96);opacity:.65}50%{transform:scale(1.05);opacity:1}}
-@keyframes auraRing{to{stroke-dashoffset:-44}}
-@keyframes auraSparkle{0%,100%{opacity:.55}50%{opacity:1}}
-@media(prefers-reduced-motion:reduce){.aura-rise,.aura-orbit,.aura-wind,.aura-float,.aura-flash,.aura-grand,.aura-ring,.aura-sparkle,.aura-sparkle rect{animation:none!important}}
-
+/* Move by whole sprite pixels. Keep the large silhouettes still. */
+.pixel-aura-float{animation:pixelAuraDrift 2.8s steps(1,end) infinite}
+.pixel-aura-flicker{animation:pixelAuraFlicker 1.8s steps(4,end) infinite}
+.pixel-aura-spark{animation:pixelAuraSpark 2.4s steps(5,end) infinite}
+@keyframes pixelAuraDrift{
+  0%,85%,100%{transform:translateY(0)}
+  15%,65%{transform:translateY(-1px)}
+  35%{transform:translateY(-2px)}
+}
+@keyframes pixelAuraFlicker{0%,100%{opacity:1}45%{opacity:.68}}
+@keyframes pixelAuraSpark{0%,100%{opacity:.46}40%{opacity:1}76%{opacity:.24}}
+@media(prefers-reduced-motion:reduce){
+  .pixel-aura-float,.pixel-aura-flicker,.pixel-aura-spark{animation:none}
+}

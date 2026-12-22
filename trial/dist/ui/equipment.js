@@ -28,6 +28,8 @@
  let group=['characters','shop','story','tower','limited','aura'].indexOf(query.get('tab'));
  if(group<0)group=0;
  let index=group===0?wearer:group===1?cosmeticSets.findIndex(s=>s.id==='atelier-armor-silver'):0,single=-1;
+ const requestedItem=Number(query.get('item'));
+ if(group&&Number.isInteger(requestedItem)&&requestedItem>=1&&requestedItem<=groups[group][1].length)index=requestedItem-1;
  const findItem=()=>groups[group][1][index];
  const outfit=(item,part=-1)=>({...(item.base||presets[wearer].base),...Object.fromEntries(part===-1?item.parts:[item.parts[part]])});
  const btn=(text,active)=>'<button type="button" aria-pressed="'+active+'">'+text+'</button>';

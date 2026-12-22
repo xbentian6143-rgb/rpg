@@ -190,7 +190,6 @@ function endgameReward(owner,id,random=Math.random){
  let item=pool[Math.min(pool.length-1,Math.floor(random()*pool.length))];(owner.endgameLoot??=[]).push(item.id);
  return [item.name+' を獲得！'+(pool.length===1?'　シリーズコンプリート！':'')];
 }
-function endgameAuraArt(id,R,P,v){let a=endgameAuraData.find(x=>x.id===id);if(!a)return false;v.push('<g class="'+(a.tier===3?'aura-grand':'aura-float')+'">');let points=[[1,10],[46,14],[3,44],[45,50],[8,3],[40,3],[0,29],[48,31],[18,56],[30,56],[7,53],[41,54]];for(let [x,y] of points.slice(0,a.tier*4)){P(x+','+(y-4)+' '+(x+3)+','+y+' '+x+','+(y+4)+' '+(x-3)+','+y,a.color);R(x,y,1,1,a.light)}if(a.tier>=2)v.push('<ellipse cx="24" cy="43" rx="27" ry="13" fill="none" stroke="'+a.color+'" stroke-width="1.5" stroke-dasharray="7 3"/>');if(a.tier===3){P('1,5 11,26 4,22 12,47 2,37 -3,19',a.color);P('47,5 37,26 44,22 36,47 46,37 51,19',a.color)}v.push('</g>');return true}
 function endgameCape(a,R,P){let part=endgamePart('cape',a.cape);if(!part)return false;let s=endgameLootSets.find(s=>s.key===part.set),o='#292631',c=s.color,d=s.dark,l=s.light;
  if(s.key==='raid-wind'){for(let sign of [-1,1]){let f=x=>24+sign*x;P(f(8)+',26 '+f(24)+',21 '+f(20)+',37 '+f(10)+',53 '+f(5)+',44',o);for(let n=0;n<4;n++)P(f(8+n*3)+','+(28+n*3)+' '+f(21-n)+','+(24+n*5)+' '+f(11+n)+','+(40+n*3),n%2?l:c)}}
  else if(s.key==='raid-water'){P('13,25 35,25 46,43 38,53 29,48 24,56 19,48 10,53 2,43',o);P('15,27 33,27 43,43 37,50 29,45 24,52 19,45 11,50 5,43',d);for(let x of [9,17,31,39])P(x+',31 '+(x+3)+',44 '+x+',49 '+(x-2)+',42',l)}

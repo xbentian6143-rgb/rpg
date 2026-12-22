@@ -138,12 +138,6 @@ function pioneerBody(a,R,P,c,t,p,s){
  }if(pioneerPart('footwear',a.footwear)){R(17,48,3,2,avatarShade(p,1.22));R(17,49,1,1,avatarShade(p,.7));R(28,50,2,1,'#77634a');
   R(12,52,4,1,'#847058');R(30,53,5,1,'#847058');}
 }
-function pioneerAura(i,R,P,v){if(i!==pioneerID)return false;
- const pts=[[4,18],[43,12],[2,38],[47,51]];
- v.push('<g opacity=".85">');
- for(const [x,y] of pts){R(x-1,y,3,1,'#c0a169');R(x,y-1,1,3,'#e7cb8b');R(x,y,1,1,'#f6e3b7')}
- v.push('</g>');return true;
-}
 function pioneerHeld(i,R,P,skin){if(i!==pioneerID)return false;
  const o='#292631',m=pioneerDesign.lantern;
  // Grip and carry handle, then lantern housing.

@@ -5,7 +5,7 @@ const storyWardrobeSeries=[
  {name:'見習い魔道士',color:'#526a9a',parts:[['outfit',30,'見習い魔道士の衣',1,'#526a9a','#d8c9a1'],['hat',1,'見習い魔道士の帽子'],['legColor','#435574','見習い魔道士の脚衣'],['shoeColor','#b58b53','見習い魔道士の革靴'],['cape',2,'見習い魔道士の外套'],['held',1,'見習い魔道士の杖']]},
  {name:'白の巡礼者',color:'#ded9cb',parts:[['outfit',1,'白魔道士のローブ'],['hat',11,'白の巡礼帽'],['legColor','#ded9cb','白の巡礼脚衣'],['shoeColor','#ded9cb','白の巡礼靴'],['accessory',2,'白の巡礼耳飾り'],['held',6,'祈りの数珠']]},
  {name:'双星の騎士',color:'#697e91',parts:[['outfit',32,'双星の軽鎧',0,'#697e91','#d3c39a'],['hat',12,'双星の兜'],['legColor','#35313f','双星の脚衣'],['shoeColor','#35313f','双星の靴'],['cape',1,'双星の赤外套'],['held',2,'双星の剣']]},
- {name:'古王国の賢者',color:'#8c7650',parts:[['outfit',35,'古王国の礼装',2,'#8c7650','#e6d7a7'],['hat',3,'古王国の王冠'],['legColor','#b58b53','古王国の脚衣'],['shoeColor','#8c7650','古王国の靴'],['accessory',1,'古王国の眼鏡'],['held',7,'古い魔導書']]},
+ {name:'古王国の賢者',color:'#8c7650',parts:[['outfit',35,'古王国の礼装',2,'#8c7650','#e6d7a7'],['hat',3,'古王国の額飾り'],['legColor','#b58b53','古王国の脚衣'],['shoeColor','#8c7650','古王国の靴'],['accessory',1,'古王国の眼鏡'],['held',7,'古い魔導書']]},
  {name:'世界樹の旅人',color:'#40654e',parts:[['outfit',38,'世界樹の旅人服',2,'#40654e','#e8d7a0'],['hat',10,'世界樹の葉冠'],['legColor','#45634c','世界樹の脚衣'],['shoeColor','#45634c','世界樹の靴'],['cape',10,'世界樹の外套'],['held',10,'世界樹の枝杖']]}
 ];
 for(const set of storyWardrobeSeries)set.parts=wardrobeSlots.parts(set.name,set.parts);
