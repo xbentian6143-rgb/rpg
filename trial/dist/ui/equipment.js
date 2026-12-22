@@ -16,18 +16,23 @@
  let wearer=presets.findIndex(p=>p.name[0]===query.get('model'));
  if(wearer<0)wearer=0;
  $('sample').innerHTML=presets.map(({name},i)=>'<option value="'+i+'">'+name+'</option>').join('');
- const labels={hat:'頭',outfit:'上衣',legColor:'下衣',shoeColor:'靴',cape:'背中',accessory:'装飾',held:'持ち物',aura:'オーラ'};
+ const labels={hat:'頭',outfit:'上衣',footwear:'足元',cape:'背中',accessory:'装飾',earring:'耳飾り',held:'持ち物',aura:'オーラ'};
+ const shop=cosmeticSets.map(s=>({...s,source:'ショップ'}));
+ const academy=shop.filter(s=>giftaleShopFamilies[s.id]?.family==='academy');
  const groups=[
   ['キャラ',presets],
-  ['ショップ',cosmeticSets.map(s=>({...s,source:'ショップ'}))],
+  ['ショップ',shop],
   ['物語',storyWardrobeSeries.map((s,i)=>({...s,source:'第'+(i+1)+'章のドロップ'}))],
   ['塔・高難度',endgameLootSets.map(s=>({name:s.name,source:s.key.startsWith('tower-')?'無限の塔':'高難度のドロップ',parts:s.parts.map(a=>[a.kind,a.v,a.name])}))],
   ['限定',[{name:'原初の旅人',source:'βテスターキャンペーン',parts:pioneerParts}]],
-  ['オーラ',giftaleAuraCatalog().filter(([id])=>id).map(([id,name])=>({name,source:'オーラ',parts:[['aura',id,name]]}))]
+  ['オーラ',giftaleAuraCatalog().filter(([id])=>id).map(([id,name])=>({name,source:'オーラ',parts:[['aura',id,name]]}))],
+  ['王立魔導院',academy]
  ];
- let group=['characters','shop','story','tower','limited','aura'].indexOf(query.get('tab'));
+ let group=['characters','shop','story','tower','limited','aura','academy'].indexOf(query.get('tab'));
  if(group<0)group=0;
  let index=group===0?wearer:group===1?cosmeticSets.findIndex(s=>s.id==='atelier-armor-silver'):0,single=-1;
+ const requestedItem=Number(query.get('item'));
+ if(group&&Number.isInteger(requestedItem)&&requestedItem>=1&&requestedItem<=groups[group][1].length)index=requestedItem-1;
  const findItem=()=>groups[group][1][index];
  const outfit=(item,part=-1)=>({...(item.base||presets[wearer].base),...Object.fromEntries(part===-1?item.parts:[item.parts[part]])});
  const btn=(text,active)=>'<button type="button" aria-pressed="'+active+'">'+text+'</button>';
@@ -41,7 +46,8 @@
   $('sample').value=String(wearer);
   const base=presets[wearer].base;
   $('model').innerHTML=avatarSVG(look);
-  $('origin').textContent=item.source+'　'+(index+1)+' / '+groups[group][1].length;
+  const cost=academy.includes(item)?'　'+(single<0?pieces.length+'点セット '+academySetPrice:storePartPrice({kind:pieces[single][0]}))+'円':'';
+  $('origin').textContent=item.source+cost+'　'+(index+1)+' / '+groups[group][1].length;
   $('item').textContent=single<0?item.name:pieces[single][2];
   $('parts').innerHTML=pieces.length<=1?'':pieces.map(([kind,id],i)=>btn(wardrobePartSVG(base,kind,id)+labels[kind],i===single)).join('');
   $('help').textContent=!group?'キャラを選び、試着したい装備のタブを開いてください。':pieces.length===1?'':single<0?'部位をタップすると単品で試着できます。':'同じ部位をもう一度タップするとセットに戻ります。';

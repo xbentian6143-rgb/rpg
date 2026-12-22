@@ -10,9 +10,8 @@ const api = vm.createContext({
   giftaleAccountOwner: a => a.account.id, save() { writes++ },
   window: {v2GoogleEnabled: true},
   roster: () => [api.p.companion, ...(api.p.extraCompanions || [])].filter(Boolean),
-  storyWardrobeStarter: ['hat','outfit','legColor','shoeColor','cape','held'].map(kind =>
-    ({kind, v:kind.endsWith('Color')?'#344c78':0})),
-  storyWardrobeItem: () => null, endgamePart: () => null, cosmeticParts: () => [],
+  endgameLootSets: [], endgamePart: () => null, cosmeticParts: () => [],
+  playerAvatar: () => api.p.avatarAppearance,
   giftaleCloudReconnect(force) { assert.equal(force,true); reconnects++ },
   titleMigrate(p) { assert.equal(p.titleSchemaVersion, 4); return false }
 });
@@ -32,7 +31,11 @@ function switchAccount(id) {
     pioneerV1:{uid:id,claimed:['aura']}, pioneerPreviewV1:{claimed:['held']}
   };
 }
-vm.runInContext(source, api);
+const dist=process.argv[2]||path.join(__dirname,'../../trial/dist');
+for (const name of ['wardrobe-slots','story-wardrobe']) {
+  vm.runInContext(fs.readFileSync(path.join(dist,'core/'+name+'.js'),'utf8'),api);
+}
+vm.runInContext(process.argv[2]?fs.readFileSync(path.join(dist,'core/pioneer.js'),'utf8'):source, api);
 (async () => {
   switchAccount('a');
   assert.equal(api.pioneerVerified(), false);
@@ -45,8 +48,22 @@ vm.runInContext(source, api);
   assert.match(api.pioneerPage(), /主人公の称号を選ぶ/);
   assert.match(api.pioneerPage(), /主人公の着せ替え/);
   assert(api.pioneerOwned('hat', 9001));
-  assert(api.pioneerOwned('shoeColor', '#524136'));
-  assert(api.pioneerOwned('legColor', '#48433e'));
+  assert(api.pioneerOwned('footwear', '#524136'));
+  assert.equal(api.pioneerOwnedParts('footwear').length,1);
+  assert.match(api.pioneerPage(), /原初の旅人の足元/);
+  assert.doesNotMatch(api.pioneerPage(), /原初の旅人の脚衣|原初の旅人の革靴/);
+  assert.equal(vm.runInContext('pioneerParts.length',api),6);
+  for(const legacy of [{shoeColor:'#524136'},{legColor:'#48433e'},{footwear:'#524136'}]){
+    const next=api.storyWardrobeNormalize(legacy);
+    assert.equal(next.footwear,'#524136');
+    assert(!('legColor' in next || 'shoeColor' in next));
+  }
+  const preview=api.pioneerPreview({hair:2,earring:104,accessory:1,legColor:'#111111',shoeColor:'#222222'});
+  assert.equal(preview.hair,2);
+  assert.equal(preview.footwear,'#524136');
+  assert.equal(preview.accessory,0);
+  assert.equal(preview.earring,0);
+  assert(!('legColor' in preview || 'shoeColor' in preview));
   assert(!api.pioneerOwned('held', 9001));
   assert.match(api.pioneerPage(), /始まりの星光/);
   assert.doesNotMatch(api.pioneerPage(), /<img>|ランタン|原初の灯火/);
@@ -164,20 +181,20 @@ vm.runInContext(source, api);
   Object.assign(api.p, {
     titleUnlocked:['story','beta-dawn-pioneer','tutorial-original-traveler'],
     titleEquipped:'beta-dawn-pioneer', dawnRewardV1:{earned:true,presented:true},
-    avatarAppearance:{hat:9001,outfit:9001,legColor:'#48433e',shoeColor:'#524136',aura:100,accessory:21},
+    avatarAppearance:{hat:9001,outfit:9001,footwear:'#524136',aura:100,accessory:21,earring:104},
     auraUnlocked:[24,100,9001,1234],
     companion:{appearance:{cape:9001, held:2, aura:9001},auraUnlocked:[9001,24]},
     extraCompanions:[{appearance:{hat:1,outfit:2,legColor:'#654321',held:9001,aura:24},auraUnlocked:[24]}]
   });
   // Simulate overlap with an ordinary item. Keep it even if 'lower' is gone.
-  api.cosmeticParts = k => k==='shoeColor'?[{v:'#524136'}]:[];
+  api.cosmeticParts = k => k==='footwear'?[{v:'#524136'}]:[];
   reply = async () => ({data:{claimed:['hat','cape'],traveler:true,dawn:false}});
   await api.pioneerRetry();
   assert.equal(writes,2);
   assert.deepEqual(Array.from(api.p.titleUnlocked),['story','tutorial-original-traveler']);
   assert.equal(api.p.titleEquipped,'');
   assert.equal(api.p.dawnRewardV1,undefined);
-  assert.deepEqual(api.p.avatarAppearance,{hat:9001,outfit:0,legColor:'#344c78',shoeColor:'#524136',aura:0,accessory:21});
+  assert.deepEqual(api.p.avatarAppearance,{hat:9001,outfit:0,footwear:'#524136',aura:0,accessory:21,earring:104});
   assert.deepEqual(Array.from(api.p.auraUnlocked),[24,1234]);
   assert.deepEqual(api.p.companion,{appearance:{cape:9001,held:2,aura:0},auraUnlocked:[24]});
   assert.deepEqual(api.p.extraCompanions,[{appearance:{hat:1,outfit:2,legColor:'#654321',held:0,aura:24},auraUnlocked:[24]}]);
@@ -206,6 +223,35 @@ vm.runInContext(source, api);
   assert.equal(api.p.dawnRewardV1.earned,true);
   assert.deepEqual(Array.from(api.p.titleUnlocked),['story']);
   assert.equal(writes,5);
+  switchAccount('paired');
+  api.cosmeticParts=()=>[];
+  api.p.avatarAppearance={footwear:'#524136',accessory:21,earring:104};
+  reply = async () => ({error:'offline'});
+  await api.pioneerRetry();
+  assert.equal(api.p.avatarAppearance.footwear,'#524136');
+  assert.equal(writes,5);
+  reply = async () => ({data:{claimed:[],traveler:false,dawn:false}});
+  await api.pioneerRetry();
+  assert.deepEqual(api.p.avatarAppearance,{footwear:'#344c78',accessory:21,earring:104});
+  assert.equal(writes,6);
+  if(process.argv[2]){
+    // Legacy v77 boots and trousers may be split across two characters. Keep one
+    // complete pair until account verification, then retain it after confirmation.
+    switchAccount('legacy');
+    Object.assign(api.p,{storyWardrobeVersion:3,storyWardrobeLoot:['story-1-accessory'],
+      avatarAppearance:{legColor:'#48433e',accessory:2,hat:9001},
+      companion:{appearance:{shoeColor:'#524136',hat:0}}});
+    api.storyWardrobeMigrate(false);
+    assert.equal(api.p.avatarAppearance.footwear,'#524136');
+    assert.equal(api.p.avatarAppearance.hat,9001);
+    assert.equal(api.p.avatarAppearance.earring,2);
+    assert.equal(api.p.avatarAppearance.accessory,0);
+    assert.equal(api.p.companion.appearance.footwear,'#344c78');
+    reply=async()=>({data:{claimed:['lower','hat'],traveler:false,dawn:false}});
+    await api.pioneerRetry();
+    assert.equal(api.p.avatarAppearance.footwear,'#524136');
+    assert.equal(writes,6);
+  }
   assert(calls.every(args => args.length === 1 && args[0] === 'giftale_v2_perks'));
   console.log('V2 perks: guest, session isolation, retries, stale replies, rewards and selective party gear reconciliation passed.');
 })().catch(e => {console.error(e); process.exitCode=1});

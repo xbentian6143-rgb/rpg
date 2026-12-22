@@ -15,6 +15,10 @@ for(const [i, count, message] of [[0,9,'始まりの星光'],[1,3,'ランタン'
  assert(nodes.example.innerHTML.includes(message));
  assert.equal(nodes.example.innerHTML.split('class="pioneer-task"').length-1,count);
  assert(nodes.hero.innerHTML.startsWith('<svg'));
+ if(i===0){
+  assert(nodes.example.innerHTML.includes('原初の旅人の足元'));
+  for(const kind of ['hat','outfit','footwear','cape','held','aura'])assert(nodes.hero.innerHTML.includes('data-gear="'+kind+'"'),kind);
+ }
  assert(!/NaN|undefined/.test(nodes.hero.innerHTML));
 }
 console.log('Five isolated perks previews passed');

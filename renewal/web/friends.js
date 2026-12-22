@@ -6,6 +6,29 @@ const friendListEnabled=()=>giftaleHosted();
 function friendRecordOutcome(){}
 function friendDrain(){}
 
+// A loan is a display-only snapshot. Check the game's catalogues without
+// applying the borrower's ownership flags, and never copy unknown fields.
+function friendSafeAvatar(a){
+  const out=avatarData(12345);
+  if(!a||typeof a!=='object'||Array.isArray(a))return out;
+  for(const k of ['hairColor','skin','eyes','topColor','footwear','legColor','shoeColor']){
+    if(typeof a[k]==='string'&&/^#[0-9a-f]{6}$/i.test(a[k]))out[k]=a[k];
+  }
+  const max={hair:11,palette:7,style:3,face:3,eyeShape:3,brow:2,mouth:3,hat:5,outfit:11,cape:3,accessory:1,held:9};
+  for(const [k,n] of Object.entries(max))if(Number.isInteger(a[k])&&a[k]>=0&&a[k]<=n)out[k]=a[k];
+  if(['男','女'].includes(a.gender))out.gender=a.gender;
+  out.freckles=a.freckles===true;
+  for(const k of ['hat','outfit','cape','accessory','held']){
+    const id=a[k];
+    if(!Number.isInteger(id)||id<0||k==='accessory'&&wardrobeSlots.isEarring(id))continue;
+    if(endgamePart(k,id)||storyWardrobeItem(k,id)||pioneerPart(k,id)||cosmeticParts(k).some(x=>x.v===id))out[k]=id;
+  }
+  const earring=id=>Number.isInteger(id)&&wardrobeSlots.isEarring(id);
+  out.earring=earring(a.earring)?a.earring:earring(a.accessory)?a.accessory:0;
+  if(Number.isInteger(a.aura)&&giftaleAuraCatalog().some(([id])=>id===a.aura))out.aura=a.aura;
+  return wardrobeSlots.upgrade(out);
+}
+
 function friendChooseParty(id, previous=null){
   if(!partyManagementUnlocked())return startBattleWithParty(id);
   if(friendBusy||!chapterAvailable(id))return;

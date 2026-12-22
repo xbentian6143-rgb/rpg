@@ -24,7 +24,7 @@ const {hero, sets, starter, pieces, auras, shop, render, icon, tryOn} = vm.runIn
   ({
     hero, sets, starter:storyWardrobeStarter, pieces:sets.flatMap(s=>s.parts).filter(([kind])=>kind!=='aura'),
     auras:giftaleAuraCatalog().filter(([id])=>id).map(([id,name])=>['aura',id,name]),
-    shop:renewalStoreCatalog.filter(x=>x.kind!=='theme'),
+    shop:storeWardrobeCatalog(renewalStoreCatalog).filter(x=>x.kind!=='theme'),
     render:avatarSVG, icon:wardrobePartSVG, tryOn:storeTryAppearance
   })
 `, runtime);
@@ -33,7 +33,12 @@ const all = [...pieces,...auras];
 const key = (k,v) => k + '/' + v;
 const ids = new Set(all.map(([k,v])=>key(k,v)));
 assert.equal(ids.size, all.length, 'Duplicate item IDs');
-assert.ok(pieces.length>=314 && auras.length>=69 && sets.length>=56, 'Missing a reward catalogue');
+assert.ok(pieces.length>=278 && auras.length>=69 && sets.length>=59, 'Missing a reward catalogue');
+assert.equal(pieces.filter(([k])=>k==='footwear').length,sets.length);
+assert.equal(pieces.filter(([k])=>k==='earring').length,8);
+assert.equal(pieces.filter(([k])=>k==='accessory').length,14);
+assert(!pieces.some(([k])=>['legColor','shoeColor'].includes(k)));
+assert.equal(shop.filter(p=>p.kind==='footwear').length,46);
 const skus = new Set(shop.map(x=>key(x.kind,x.asset)));
 for (const set of sets.filter(s=>s.id)) {
   assert.ok(skus.has(key('bundle',set.id)), set.name);
@@ -68,7 +73,7 @@ for (const {kind,v,name} of starter) {
   if (kind==='outfit' || v) validate(icon(hero,kind,v),[kind],name+' starter');
   else assert.ok(icon(hero,kind,v).includes('wardrobe-none'),kind+' empty');
 }
-character(hero,['outfit','legColor','shoeColor'],'unequipped');
+character(hero,['outfit','footwear'],'unequipped');
 for (const [k,v,name] of all) {
   const svg=icon(hero,k,v);
   validate(svg,[k],name+' icon');
@@ -83,7 +88,7 @@ for (const set of sets) {
   character(full,set.parts.map(([k])=>k),set.name);
 }
 // Mix sources and all eight slots, including the legacy colour IDs for tower equipment.
-const mixed={hat:240,outfit:32,legColor:'#8bd8f5',shoeColor:'#355779',cape:200,accessory:1,held:9001,aura:100};
+const mixed={hat:240,outfit:32,footwear:'#355779',earring:2,cape:200,accessory:1,held:9001,aura:100};
 for (const [slot,value] of Object.entries(mixed)) assert.ok(ids.has(key(slot,value)),slot);
 character({...hero,...mixed},Object.keys(mixed),'mixed loadout');
 for (const item of shop) {

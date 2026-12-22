@@ -2,9 +2,58 @@
 var storeSummary=null,storeOwner=null,storeBusy=false,storePoll=null,storeInbox=[],storeCatalog=[],storeOpened=null,storeMessage='',storeFilter='outfit';
 function storeEnabled(){return true}
 function storeAvailable(){return storeEnabled()&&giftaleCloudReady&&!giftaleCloudConflict&&!giftaleResetting&&!!giftaleCloudClient}
-async function storeRPC(op,arg={}){if(!giftaleHosted()){if(op==='catalog')return renewalStoreCatalog;if(op==='summary')return {owned:[],unread:0,friends:0,linked:false};if(op==='inbox')return [];throw Error('開発版では通信機能は未接続です')}if(giftaleBetaProduction()&&op==='buy_test')throw Error('βテスト中は購入できません');if(!storeAvailable())throw Error('クラウド同期を確認してください');let q=await giftaleCloudClient.rpc('giftale_store',{op,arg});if(q.error)throw Error(q.error.message);return q.data}
+async function storeRPC(op,arg={}){if(!giftaleHosted()){if(op==='catalog')return storeWardrobeCatalog(renewalStoreCatalog);if(op==='summary')return {owned:[],unread:0,friends:0,linked:false};if(op==='inbox')return [];throw Error('開発版では通信機能は未接続です')}if(giftaleBetaProduction()&&op==='buy_test')throw Error('βテスト中は購入できません');if(!storeAvailable())throw Error('クラウド同期を確認してください');let q=await giftaleCloudClient.rpc('giftale_store',{op,arg});if(q.error)throw Error(q.error.message);return op==='catalog'?storeWardrobeCatalog(q.data,true):q.data}
 function storeBadge(n,id){return '<span class="home-notice-badge" id="'+id+'"'+(n>0?'':' hidden')+' aria-label="'+(Number(n)||0)+'件">'+(n>99?'99+':Number(n)||0)+'</span>'}
-function storeOwn(id){return storeEnabled()&&storeOwner===giftaleCloudUser&&!!storeSummary?.owned?.includes(id)}
+// Keep both historical purchase IDs valid without rewriting server entitlements.
+function storeFootwearId(id){return id.replace(/-legColor$/,'-shoeColor')}
+function storeOwn(id){
+ const ids=storeSummary?.owned;
+ if(!id||!ids||!storeEnabled()||storeOwner!==giftaleCloudUser)return false;
+ const key=storeFootwearId(id),bundle=storeBundleOf.get(key);
+ return ids.includes(key)||!!(bundle&&ids.includes(bundle))||(key.endsWith('-shoeColor')&&ids.includes(key.replace(/-shoeColor$/,'-legColor')));
+}
+function storePartPrice(x){return Number(x.price_yen??(['outfit','footwear'].includes(x.kind)?200:100))}
+
+// The catalogue is read-only. Merge the two old rows independently in each
+// list, so an item costs the same whether viewed alone or inside a bundle.
+function storeWardrobeCatalog(raw,quoted=false){
+ const owned=new Set(),items=new Map();
+ const footwear=new Map(cosmeticParts('footwear').map(p=>[p.id,p]));
+ for(const item of raw){
+  for(const part of [item,...(item.parts||[])]){
+   if(item.owned||part.owned||storeOwn(part.id))owned.add(storeFootwearId(part.id));
+   if(!items.has(part.id)||part===item)items.set(part.id,part);
+  }
+ }
+ function products(rows){
+  const byId=new Map(rows.map(x=>[x.id,x]));
+  return rows.flatMap(x=>{
+   const id=storeFootwearId(x.id),have=owned.has(id);
+   if(x.kind==='bundle'){
+    const parts=products(x.parts);
+    const missing=parts.filter(p=>!p.owned).length;
+    const credit=parts.reduce((sum,p)=>sum+(p.owned?storePartPrice(p):0),0);
+    // Only simulate discounts for the offline catalogue. A server quote takes precedence.
+    const price=quoted&&x.effective_price!=null?x.effective_price:Math.max(0,x.price_yen-credit);
+    const description=x.description?.replace(/[0-9]+点/,parts.length+'点');
+    return [{...x,parts,description,missing,owned:have||missing===0,
+     effective_price:missing?price:0}];
+   }
+   if(x.kind==='legColor'||x.kind==='shoeColor'){
+    if(x.kind==='legColor'&&byId.has(id))return [];
+    const legId=id.replace(/-shoeColor$/,'-legColor');
+    const shoe=byId.get(id)||items.get(id),leg=byId.get(legId)||items.get(legId);
+    const part=footwear.get(id);
+    const price=(leg?storePartPrice(leg):0)+(shoe?storePartPrice(shoe):0);
+    return [{...x,id,kind:'footwear',asset:part?.v??shoe?.asset,name:part?.name??x.name,
+     price_yen:price,effective_price:have?0:price,owned:have}];
+   }
+   const kind=x.kind==='accessory'&&wardrobeSlots.isEarring(Number(x.asset))?'earring':x.kind;
+   return [{...x,kind,owned:have}];
+  });
+ }
+ return products(raw);
+}
 function storeOutfitAllowed(v){if(pioneerPart('outfit',v))return pioneerOwned('outfit',v);let ordinary=storyWardrobeItem('outfit',v);if(ordinary)return storyWardrobeOwned(ordinary);let part=endgamePart('outfit',v);if(part)return endgameLootOwned(p,part);return Number.isInteger(v)&&v>=0&&(storeOwn(({6:'outfit-star',7:'outfit-rose',8:'outfit-moon'})[v])||v>=9&&cosmeticParts('outfit').some(x=>x.v===v&&storeOwn(x.id)))}
 function storeOutfitChoices(){let items=wardrobeOutfitItems(),ids=Object.keys(items).map(Number).filter(storeOutfitAllowed);return wardrobeRow('衣装','outfit',ids,ids.map(i=>items[i][0]))+(storeEnabled()?'<p class="muted">入手済みの衣装のみ表示しています。</p>':'')}
 const giftaleWorldThemes=[["classic","標準"],["abyss","深淵"],["stars","星詠み"],["parchment","古代魔導書"],["sakura","東方幻想"],["holy","白銀の神殿"],["forest","精霊の森"],["ocean","蒼海の王国"],["flame","紅蓮の帝国"],["frost","氷雪の城"],["clockwork","機巧都市"],["dream","夢幻の庭"],["aurora","極光の夜"]];
@@ -38,8 +87,8 @@ async function storeStripeHistory(){
 function storeStripeRedirect(url,order){let u=new URL(url);if(u.protocol!=='https:'||u.hostname!=='checkout.stripe.com')throw Error('決済URLが不正です');if(order?.id)try{sessionStorage.setItem('giftale-stripe-return',JSON.stringify({id:order.id,uid:giftaleCloudUser}))}catch{}location.assign(u.href)}
 function storePurchaseComplete(order){
  if(order?.status!=='paid'||screen!=='shop')return;
- let x=storeCatalog.find(x=>x.id===order.product_id),theme=x?.kind==='theme',d=document.createElement('dialog');d.className='guide-dialog purchase-complete';
- let art=x?(theme?storeThemePreview(x.asset,true):x.kind==='bundle'?avatarSVG(storeTryAppearance(x),true):wardrobePartSVG(playerAvatar(),x.kind,['legColor','shoeColor'].includes(x.kind)?x.asset:Number(x.asset))):'';
+ let x=storeCatalog.find(x=>x.id===storeFootwearId(order.product_id||'')),theme=x?.kind==='theme',d=document.createElement('dialog');d.className='guide-dialog purchase-complete';
+ let art=x?(theme?storeThemePreview(x.asset,true):x.kind==='bundle'?avatarSVG(storeTryAppearance(x),true):wardrobePartSVG(playerAvatar(),x.kind,storeAssetValue(x))):'';
  d.innerHTML='<div class="purchase-mark" aria-hidden="true">✓</div><h2>購入完了</h2>'+(art?'<div class="purchase-art">'+art+'</div>':'')+'<h3>'+esc(order.product_name)+'</h3><p class="muted">テスト決済 ¥'+Number(order.amount)+' ／ 入手済み</p><div class="purchase-actions">'+(x?'<button class="purchase-primary" data-wardrobe>'+(theme?'テーマ設定へ':'着せ替えへ')+'</button>':'')+'<button data-continue>買い物を続ける</button></div>';
  d.querySelector('[data-continue]').onclick=()=>d.close();let goTo=d.querySelector('[data-wardrobe]');if(goTo)goTo.onclick=()=>{d.close();if(theme)go('themes');else playerAppearanceEdit()};
  d.addEventListener('close',()=>d.remove());document.body.append(d);d.showModal()
@@ -63,7 +112,18 @@ async function storeRead(i){if(storeBusy||screen!=='inbox'||!storeInbox[i])retur
 async function storeClaim(i){let n=storeInbox[i];if(storeBusy||screen!=='inbox'||!n||!n.gift_id||n.claimed)return;storeBusy=true;try{await storeRPC('claim',{id:n.id});n.read=true;n.claimed=true;await storeRefresh(true);storeMessage='';queueGuide(n.gift+'を受け取りました！','着せ替え・ゲームテーマ設定から使用できます。')}catch(e){storeMessage=e.message}finally{storeBusy=false;if(screen==='inbox')render()}}
 function storeInboxPage(){let cat={info:'運営情報',dungeon:'ダンジョン',event:'イベント',costume:'衣装'};return '<h2>お知らせ</h2><p class="muted">運営からのお知らせ・プレゼント</p>'+panel('<strong>未読 '+(storeSummary?.unread??'—')+' 件 / 未受取 '+(storeSummary?.unclaimed??'—')+' 件</strong>'+btn('更新',"storeOpen('inbox')",storeBusy))+(storeMessage?'<p role="status">'+esc(storeMessage)+'</p>':'')+(storeInbox.length?storeInbox.map((n,i)=>panel('<div class="store-mail-meta"><span>'+esc(cat[n.category]||'お知らせ')+'</span><small>'+esc(storeDate(n.published_at))+'</small>'+(!n.read?'<span class="store-unread">未読</span>':'')+(n.gift_id&&!n.claimed?'<span class="store-unread">プレゼント</span>':'')+'</div><strong>'+esc(n.title)+'</strong>'+(storeOpened===n.id?'<p class="store-mail-body">'+esc(n.body)+'</p>'+(n.gift_id?'<div class="store-gift">🎁 '+esc(n.gift)+(n.claimed?'　受取済み':btn('受け取る','storeClaim('+i+')',storeBusy))+'</div>':'')+btn('閉じる',"storeOpened=null;render()",storeBusy):btn('読む','storeRead('+i+')',storeBusy)))).join(''):'<p class="muted">お知らせはありません。</p>')+btn('ホームへ',"go('home')",storeBusy)}
 function storeFilterSet(v){if(!['outfit','theme','owned'].includes(v))return;storeFilter=v;storeSub='bundle';render()}
-function storeTryAppearance(x,combine=false){let original=playerAvatar(),a=combine?{...original}:{...original,outfit:0,hat:0,cape:0,accessory:0,held:0,aura:0,legColor:'#343747',shoeColor:'#343747'};if(x.kind==='bundle'){let t=cosmeticSets.find(t=>t.id===x.asset);if(t)a=cosmeticSetAppearance(a,t)}else if(['outfit','hat','cape','accessory','held','legColor','shoeColor'].includes(x.kind))a[x.kind]=['legColor','shoeColor'].includes(x.kind)?x.asset:Number(x.asset);return a}
+function storeAssetValue(x){return x.kind==='footwear'?x.asset:Number(x.asset)}
+function storeTryAppearance(x,combine=false){
+ let a=wardrobeSlots.upgrade(playerAvatar());
+ if(!combine)a={...a,outfit:0,hat:0,cape:0,accessory:0,earring:0,held:0,aura:0,footwear:wardrobeSlots.starter};
+ if(x.kind==='bundle'){
+  const set=cosmeticSets.find(t=>t.id===x.asset);
+  if(set)return cosmeticSetAppearance(a,set);
+ }else if(['outfit','hat','cape','earring','accessory','held','footwear'].includes(x.kind)){
+  a[x.kind]=storeAssetValue(x);
+ }
+ return a;
+}
 
 function storeThemeName(key){return giftaleWorldThemes.find(([k])=>k===key)?.[1]||'標準'}
 function storeThemePreview(key,compact=false){
@@ -85,12 +145,12 @@ var storeDetailDialog=null,storeDetailId=null,storeTryCombine=true;
 function storeDetailOpen(i){if(storeBusy||screen!=='shop'||!storeCatalog[i])return;storeDetailDialog?.close();let d=document.createElement('dialog');d.className='guide-dialog shop-detail-dialog';d.setAttribute('aria-label',storeCatalog[i].kind==='theme'?'テーマ詳細・プレビュー':'商品詳細・試着');storeDetailDialog=d;storeDetailId=storeCatalog[i].id;storeTryCombine=true;d.addEventListener('close',()=>{d.remove();if(storeDetailDialog===d){storeDetailDialog=null;storeDetailId=null}});document.body.append(d);storeDetailRender();d.showModal()}
 function storeDetailClose(){if(storeBusy)return;storeDetailDialog?.close()}
 function storeDetailMode(combine){storeTryCombine=!!combine;storeDetailRender()}
-function storeDetailRender(){let d=storeDetailDialog,x=storeCatalog.find(x=>x.id===storeDetailId);if(!d||!x)return;let clothing=x.kind!=='theme';let price=Number(x.effective_price??x.price_yen);let compare=clothing?'<div class="shop-try-grid"><div><small>現在の姿</small><div class="shop-try-avatar">'+avatarSVG(playerAvatar())+'</div></div><div><small>試着後</small><div class="shop-try-avatar">'+avatarSVG(storeTryAppearance(x,storeTryCombine))+'</div></div></div>'+(x.kind==='bundle'?'<p class="muted">セットの一括装着後の姿です。セット外の帽子・マント・装飾・持ち物は外れます。</p>':'<div class="shop-try-modes"><button class="'+(storeTryCombine?'chosen':'')+'" aria-pressed="'+storeTryCombine+'" onclick="storeDetailMode(true)">今の衣装に合わせる</button><button class="'+(!storeTryCombine?'chosen':'')+'" aria-pressed="'+!storeTryCombine+'" onclick="storeDetailMode(false)">商品だけ確認</button></div>')+'<p class="muted">試着はプレビューです。実際の装備は変わりません。</p>':storeThemeCompare(x);
+function storeDetailRender(){let d=storeDetailDialog,x=storeCatalog.find(x=>x.id===storeDetailId);if(!d||!x)return;let clothing=x.kind!=='theme';let price=Number(x.effective_price??x.price_yen);let compare=clothing?'<div class="shop-try-grid"><div><small>現在の姿</small><div class="shop-try-avatar">'+avatarSVG(playerAvatar())+'</div></div><div><small>試着後</small><div class="shop-try-avatar">'+avatarSVG(storeTryAppearance(x,storeTryCombine))+'</div></div></div>'+(x.kind==='bundle'?'<p class="muted">セットの一括装着後の姿です。セット外の帽子・マント・耳飾り・装飾・持ち物は外れます。</p>':'<div class="shop-try-modes"><button class="'+(storeTryCombine?'chosen':'')+'" aria-pressed="'+storeTryCombine+'" onclick="storeDetailMode(true)">今の衣装に合わせる</button><button class="'+(!storeTryCombine?'chosen':'')+'" aria-pressed="'+!storeTryCombine+'" onclick="storeDetailMode(false)">商品だけ確認</button></div>')+'<p class="muted">試着はプレビューです。実際の装備は変わりません。</p>':storeThemeCompare(x);
 d.innerHTML='<header class="shop-detail-header"><h2>'+esc(storeDetailTitle(x))+'</h2><button class="shop-detail-close" aria-label="閉じる" onclick="storeDetailClose()" '+(storeBusy?'disabled':'')+'>×</button></header>' +storeFamilySwatches(x)+storeDetailSelectedName(x)+compare+'<p>'+esc(x.description)+'</p>'+storeSetInfo(x)+'<p class="shop-detail-price">'+(x.owned?'入手済み':'予定価格 ¥'+price)+'</p>'+(x.owned?btn(clothing?'着せ替えへ':'テーマ設定へ','storeDetailToWardrobe()',storeBusy):btn(!giftaleHosted()?'決済未接続':giftaleBetaProduction()?'β期間中は購入不可':'Stripeテスト購入','storeDetailBuy()',!giftaleHosted()||giftaleBetaProduction()||storeBusy||!x.for_sale))+(storeMessage?'<p role="status">'+esc(storeMessage)+'</p>':'')+'<button onclick="storeDetailClose()" '+(storeBusy?'disabled':'')+'>閉じる</button>'}
 function storeDetailToWardrobe(){let x=storeCatalog.find(x=>x.id===storeDetailId);if(!x?.owned||storeBusy)return;storeDetailClose();if(x.kind==='theme')go('themes');else playerAppearanceEdit()}
 async function storeDetailBuy(){let i=storeCatalog.findIndex(x=>x.id===storeDetailId);if(i<0||storeBusy)return;await storeBuy(i);storeDetailRender()}
 
-function storeShopPage(){return '<h2>ショップ</h2><p class="muted">'+(!giftaleHosted()?'開発版：旧開発版の商品で閲覧・試着ができます。購入・決済は未接続です。':giftaleBetaProduction()?'βテスト中は閲覧・試着のみ。表示価格は予定価格で、購入・決済はできません。':'Stripeサンドボックス：テストカード専用。実際の決済は発生しません。')+'</p>'+panel('<div class="store-tabs">'+[['outfit','衣装'],['theme','テーマ'],['owned','入手済み']].map(([k,n])=>'<button class="'+(storeFilter===k?'chosen':'')+'" onclick="storeFilterSet(\''+k+'\')">'+n+'</button>').join('')+'</div>')+(storeFilter==='outfit'?'<div class="store-subtabs">'+Object.entries(storePartLabels).map(([k,n])=>'<button class="'+(storeSub===k?'chosen':'')+'" onclick="storeSubSet(\''+k+'\')">'+n+'</button>').join('')+'</div>':'')+(storeMessage?'<p role="status">'+esc(storeMessage)+'</p>':'')+'<div class="store-grid">'+storeGridCards()+'</div>'+(storeStripeDev()?btn('テスト購入履歴・決済確認','storeStripeHistory()',storeBusy):'')+btn('更新',"storeOpen('shop')",storeBusy)+btn('ホームへ',"go('home')",storeBusy)}
+function storeShopPage(){return '<h2>ショップ</h2><p class="muted">'+(!giftaleHosted()?'試遊版では商品の閲覧と試着ができます。表示は予定価格で、購入はできません。':giftaleBetaProduction()?'βテスト中は閲覧・試着のみ。表示価格は予定価格で、購入・決済はできません。':'Stripeサンドボックス：テストカード専用。実際の決済は発生しません。')+'</p>'+panel('<div class="store-tabs">'+[['outfit','衣装'],['theme','テーマ'],['owned','入手済み']].map(([k,n])=>'<button class="'+(storeFilter===k?'chosen':'')+'" onclick="storeFilterSet(\''+k+'\')">'+n+'</button>').join('')+'</div>')+(storeFilter==='outfit'?'<div class="store-subtabs">'+Object.entries(storePartLabels).map(([k,n])=>'<button class="'+(storeSub===k?'chosen':'')+'" onclick="storeSubSet(\''+k+'\')">'+n+'</button>').join('')+'</div>':'')+(storeMessage?'<p role="status">'+esc(storeMessage)+'</p>':'')+'<div class="store-grid">'+storeGridCards()+'</div>'+(storeStripeDev()?btn('テスト購入履歴・決済確認','storeStripeHistory()',storeBusy):'')+btn('更新',"storeOpen('shop')",storeBusy)+btn('ホームへ',"go('home')",storeBusy)}
 async function storeBuy(i){
  if(!storeStripeDev()||giftaleBetaProduction())return;let x=storeCatalog[i];
  if(storeBusy||screen!=='shop'||!x||x.owned||!x.for_sale)return;
@@ -152,12 +212,49 @@ function giftaleAtelierArt(a,R,P){
 const giftaleRecolors=[{"id":"recolor-sage-black","name":"漆黒の賢者","parts":[["outfit",60,"漆黒の賢者・上衣"],["legColor","#1d1b23","漆黒の賢者・下衣"],["shoeColor","#2a2732","漆黒の賢者・靴"],["hat",240,"漆黒の賢者・帽子"],["held",240,"漆黒の賢者・杖"]],"base":"sage","style":1,"c":"#35313f","t":"#a998c2","d":"#24212b","light":"#454052"},{"id":"recolor-sage-blue","name":"蒼銀の賢者","parts":[["outfit",61,"蒼銀の賢者・上衣"],["legColor","#374660","蒼銀の賢者・下衣"],["shoeColor","#50668b","蒼銀の賢者・靴"],["hat",241,"蒼銀の賢者・帽子"],["held",241,"蒼銀の賢者・杖"]],"base":"sage","style":1,"c":"#647fae","t":"#dce6f5","d":"#445676","light":"#82a5e2"},{"id":"recolor-sage-purple","name":"紫銀の賢者","parts":[["outfit",62,"紫銀の賢者・上衣"],["legColor","#4e3e5c","紫銀の賢者・下衣"],["shoeColor","#715a86","紫銀の賢者・靴"],["hat",242,"紫銀の賢者・帽子"],["held",242,"紫銀の賢者・杖"]],"base":"sage","style":1,"c":"#8d71a7","t":"#e9d9f5","d":"#604d72","light":"#b793d9"},{"id":"recolor-knight-blue","name":"蒼天の戦士","parts":[["outfit",63,"蒼天の戦士・上衣"],["legColor","#243955","蒼天の戦士・下衣"],["shoeColor","#35537c","蒼天の戦士・靴"],["cape",243,"蒼天の戦士・マント"],["held",243,"蒼天の戦士・剣"]],"base":"knight","style":0,"c":"#42689b","t":"#d7dce7","d":"#2d4769","light":"#5687ca"},{"id":"recolor-knight-gold","name":"白金の戦士","parts":[["outfit",64,"白金の戦士・上衣"],["legColor","#7d7767","白金の戦士・下衣"],["shoeColor","#b6ae96","白金の戦士・靴"],["cape",244,"白金の戦士・マント"],["held",244,"白金の戦士・剣"]],"base":"knight","style":0,"c":"#e3d9bc","t":"#b18b4b","d":"#9a9480","light":"#fffff4"},{"id":"recolor-knight-black","name":"黒鉄の戦士","parts":[["outfit",65,"黒鉄の戦士・上衣"],["legColor","#25272a","黒鉄の戦士・下衣"],["shoeColor","#36383e","黒鉄の戦士・靴"],["cape",245,"黒鉄の戦士・マント"],["held",245,"黒鉄の戦士・剣"]],"base":"knight","style":0,"c":"#44464d","t":"#bac4cc","d":"#2e3034","light":"#585b64"},{"id":"recolor-forest-autumn","name":"紅葉の精霊使い","parts":[["outfit",66,"紅葉の精霊使い・上衣"],["legColor","#663f22","紅葉の精霊使い・下衣"],["shoeColor","#945b31","紅葉の精霊使い・靴"],["hat",246,"紅葉の精霊使い・帽子"],["accessory",246,"紅葉の精霊使い・耳飾り"]],"base":"forest","style":2,"c":"#b9723d","t":"#f3d18d","d":"#7e4e29","light":"#f1944f"},{"id":"recolor-forest-snow","name":"雪原の精霊使い","parts":[["outfit",67,"雪原の精霊使い・上衣"],["legColor","#6e797f","雪原の精霊使い・下衣"],["shoeColor","#a0b0b9","雪原の精霊使い・靴"],["hat",247,"雪原の精霊使い・帽子"],["accessory",247,"雪原の精霊使い・耳飾り"]],"base":"forest","style":2,"c":"#c8dce7","t":"#668caa","d":"#88969d","light":"#ffffff"},{"id":"recolor-forest-flower","name":"花園の精霊使い","parts":[["outfit",68,"花園の精霊使い・上衣"],["legColor","#6f4f5f","花園の精霊使い・下衣"],["shoeColor","#a1738a","花園の精霊使い・靴"],["hat",248,"花園の精霊使い・帽子"],["accessory",248,"花園の精霊使い・耳飾り"]],"base":"forest","style":2,"c":"#c990ad","t":"#f8e1a3","d":"#896276","light":"#ffbbe1"},{"id":"recolor-star-purple","name":"星詠みの魔道士・紫紺","parts":[["outfit",69,"星詠みの魔道士・紫紺・上衣"],["hat",249,"星詠みの魔道士・紫紺・帽子"],["legColor","#3a274b","星詠みの魔道士・紫紺・下衣"],["shoeColor","#54396d","星詠みの魔道士・紫紺・靴"],["held",249,"星詠みの魔道士・紫紺・杖"]],"base":"star","style":1,"c":"#694788","t":"#e8c477","d":"#47305c","light":"#895cb1"},{"id":"recolor-star-ivory","name":"星詠みの魔道士・白金","parts":[["outfit",70,"星詠みの魔道士・白金・上衣"],["hat",250,"星詠みの魔道士・白金・帽子"],["legColor","#827d70","星詠みの魔道士・白金・下衣"],["shoeColor","#beb6a2","星詠みの魔道士・白金・靴"],["held",250,"星詠みの魔道士・白金・杖"]],"base":"star","style":1,"c":"#ede3cb","t":"#ad8847","d":"#a19a8a","light":"#ffffff"},{"id":"recolor-star-black","name":"星詠みの魔道士・黒金","parts":[["outfit",71,"星詠みの魔道士・黒金・上衣"],["hat",251,"星詠みの魔道士・黒金・帽子"],["legColor","#1f1d20","星詠みの魔道士・黒金・下衣"],["shoeColor","#2d2a2f","星詠みの魔道士・黒金・靴"],["held",251,"星詠みの魔道士・黒金・杖"]],"base":"star","style":1,"c":"#38343b","t":"#f0c96d","d":"#262328","light":"#49444d"},{"id":"recolor-rose-blue","name":"薔薇の魔道士・青薔薇","parts":[["outfit",72,"薔薇の魔道士・青薔薇・上衣"],["hat",252,"薔薇の魔道士・青薔薇・帽子"],["legColor","#273858","薔薇の魔道士・青薔薇・下衣"],["shoeColor","#385280","薔薇の魔道士・青薔薇・靴"],["held",252,"薔薇の魔道士・青薔薇・杖"]],"base":"rose","style":1,"c":"#4666a0","t":"#e0d9ba","d":"#30456d","light":"#5b85d0"},{"id":"recolor-rose-white","name":"薔薇の魔道士・白薔薇","parts":[["outfit",73,"薔薇の魔道士・白薔薇・上衣"],["hat",253,"薔薇の魔道士・白薔薇・帽子"],["legColor","#84807a","薔薇の魔道士・白薔薇・下衣"],["shoeColor","#c0bab1","薔薇の魔道士・白薔薇・靴"],["held",253,"薔薇の魔道士・白薔薇・杖"]],"base":"rose","style":1,"c":"#f0e9dd","t":"#c3986b","d":"#a39e96","light":"#ffffff"},{"id":"recolor-rose-black","name":"薔薇の魔道士・黒薔薇","parts":[["outfit",74,"薔薇の魔道士・黒薔薇・上衣"],["hat",254,"薔薇の魔道士・黒薔薇・帽子"],["legColor","#271c26","薔薇の魔道士・黒薔薇・下衣"],["shoeColor","#392937","薔薇の魔道士・黒薔薇・靴"],["held",254,"薔薇の魔道士・黒薔薇・杖"]],"base":"rose","style":1,"c":"#473345","t":"#db9eb2","d":"#30232f","light":"#5c425a"},{"id":"recolor-moon-black","name":"月影の旅人・黒紫","parts":[["outfit",75,"月影の旅人・黒紫・上衣"],["hat",255,"月影の旅人・黒紫・帽子"],["legColor","#231d2b","月影の旅人・黒紫・下衣"],["shoeColor","#332a3e","月影の旅人・黒紫・靴"],["held",255,"月影の旅人・黒紫・杖"]],"base":"moon","style":2,"c":"#40354e","t":"#c0b0d8","d":"#2c2435","light":"#534565"},{"id":"recolor-moon-white","name":"月影の旅人・月白","parts":[["outfit",76,"月影の旅人・月白・上衣"],["hat",256,"月影の旅人・月白・帽子"],["legColor","#7a7a7b","月影の旅人・月白・下衣"],["shoeColor","#b1b1b3","月影の旅人・月白・靴"],["held",256,"月影の旅人・月白・杖"]],"base":"moon","style":2,"c":"#dddde0","t":"#8e9ab7","d":"#969698","light":"#ffffff"},{"id":"recolor-moon-sand","name":"月影の旅人・砂金","parts":[["outfit",77,"月影の旅人・砂金・上衣"],["hat",257,"月影の旅人・砂金・帽子"],["legColor","#63553d","月影の旅人・砂金・下衣"],["shoeColor","#907b58","月影の旅人・砂金・靴"],["held",257,"月影の旅人・砂金・杖"]],"base":"moon","style":2,"c":"#b49a6e","t":"#f3dfb1","d":"#7a694b","light":"#eac88f"}];
 const giftaleShopFamilies={"sage":{"family":"sage","label":"白銀","color":"#e7e8ed","group":"賢者"},"recolor-sage-black":{"family":"sage","label":"漆黒","color":"#35313f","group":"賢者"},"recolor-sage-blue":{"family":"sage","label":"蒼銀","color":"#647fae","group":"賢者"},"recolor-sage-purple":{"family":"sage","label":"紫銀","color":"#8d71a7","group":"賢者"},"knight":{"family":"knight","label":"紅蓮","color":"#873e43","group":"戦士の装束"},"recolor-knight-blue":{"family":"knight","label":"蒼天","color":"#42689b","group":"戦士の装束"},"recolor-knight-gold":{"family":"knight","label":"白金","color":"#e3d9bc","group":"戦士の装束"},"recolor-knight-black":{"family":"knight","label":"黒鉄","color":"#44464d","group":"戦士の装束"},"forest":{"family":"forest","label":"森林","color":"#527d53","group":"精霊使い"},"recolor-forest-autumn":{"family":"forest","label":"紅葉","color":"#b9723d","group":"精霊使い"},"recolor-forest-snow":{"family":"forest","label":"雪原","color":"#c8dce7","group":"精霊使い"},"recolor-forest-flower":{"family":"forest","label":"花園","color":"#c990ad","group":"精霊使い"},"star":{"family":"star","label":"紺青","color":"#273b79","group":"星詠みの魔道士"},"recolor-star-purple":{"family":"star","label":"紫紺","color":"#694788","group":"星詠みの魔道士"},"recolor-star-ivory":{"family":"star","label":"白金","color":"#ede3cb","group":"星詠みの魔道士"},"recolor-star-black":{"family":"star","label":"黒金","color":"#38343b","group":"星詠みの魔道士"},"rose":{"family":"rose","label":"紅薔薇","color":"#923449","group":"薔薇の魔道士"},"recolor-rose-blue":{"family":"rose","label":"青薔薇","color":"#4666a0","group":"薔薇の魔道士"},"recolor-rose-white":{"family":"rose","label":"白薔薇","color":"#f0e9dd","group":"薔薇の魔道士"},"recolor-rose-black":{"family":"rose","label":"黒薔薇","color":"#473345","group":"薔薇の魔道士"},"moon":{"family":"moon","label":"灰青","color":"#566178","group":"月影の旅人"},"recolor-moon-black":{"family":"moon","label":"黒紫","color":"#40354e","group":"月影の旅人"},"recolor-moon-white":{"family":"moon","label":"月白","color":"#dddde0","group":"月影の旅人"},"recolor-moon-sand":{"family":"moon","label":"砂金","color":"#b49a6e","group":"月影の旅人"},"atelier-armor-silver":{"family":"armor","label":"銀青","color":"#a5aec8","group":"騎士団の装束"},"atelier-armor-crimson":{"family":"armor","label":"紅","color":"#a3424d","group":"騎士団の装束"},"atelier-armor-onyx":{"family":"armor","label":"黒金","color":"#3e394a","group":"騎士団の装束"},"atelier-armor-jade":{"family":"armor","label":"翠緑","color":"#71856b","group":"騎士団の装束"},"atelier-ninja-shadow":{"family":"ninja","label":"黒紫","color":"#3f364f","group":"忍者"},"atelier-ninja-indigo":{"family":"ninja","label":"藍","color":"#344b83","group":"忍者"},"atelier-ninja-red":{"family":"ninja","label":"紅","color":"#733943","group":"忍者"},"atelier-ninja-moss":{"family":"ninja","label":"深緑","color":"#3d6254","group":"忍者"},"atelier-librarian-violet":{"family":"librarian","label":"紫苑","color":"#6c4d83","group":"司書"},"atelier-librarian-green":{"family":"librarian","label":"若葉","color":"#456d55","group":"司書"},"atelier-librarian-wine":{"family":"librarian","label":"葡萄色","color":"#8a495a","group":"司書"},"atelier-ritual-scarlet":{"family":"ritual","label":"白紅","color":"#a44d57","group":"祭司"},"atelier-ritual-azure":{"family":"ritual","label":"白藍","color":"#4667a4","group":"祭司"},"atelier-cleric-ivory":{"family":"cleric","label":"白金","color":"#efe7d3","group":"神官"},"atelier-cleric-navy":{"family":"cleric","label":"紺金","color":"#374b82","group":"神官"},"atelier-cleric-emerald":{"family":"cleric","label":"翠金","color":"#3c6c5a","group":"神官"},"atelier-martial-red":{"family":"martial","label":"紅帯","color":"#9a444c","group":"武道家"},"atelier-martial-blue":{"family":"martial","label":"藍帯","color":"#426b9d","group":"武道家"},"atelier-martial-white":{"family":"martial","label":"白帯","color":"#b9a787","group":"武道家"}};
 cosmeticSets.push(...giftaleRecolors.map(({id,name,parts})=>({id,name,parts})));
+// Each academy design owns five independent shop items. Nothing here
+// refers to the chapter IV drops that were used for the early mock-up.
+const giftaleAcademy=[
+ {id:'academy-astral',name:'星詠みの大賢者',label:'星詠み',color:'#7b3da5',parts:[
+  ['outfit',9101,'星詠みの法衣'],['hat',9101,'月星の髪飾り'],['footwear','#442e79','紫紺のブーツ'],
+  ['earring',9101,'星の耳飾り'],['held',9101,'夜空の魔導書']
+ ]},
+ {id:'academy-court',name:'白金の宮廷賢者',label:'白金',color:'#fff5ea',parts:[
+  ['outfit',9102,'白金の礼装'],['hat',9102,'白羽のティアラ'],['footwear','#dfced1','白金のブーツ'],
+  ['earring',9102,'紫水晶の耳飾り'],['held',9102,'白金の魔導書']
+ ]},
+ {id:'academy-warden',name:'禁書の守護者',label:'禁書',color:'#169a9d',parts:[
+  ['outfit',9103,'守護者の長衣'],['hat',9103,'封印の額当て'],['footwear','#1b233c','黒と深碧のブーツ'],
+  ['accessory',9103,'深碧のモノクル'],['held',9103,'深碧の魔導書']
+ ]}
+];
+const academySetPrice=600;
+for(const set of giftaleAcademy){
+ giftaleShopFamilies[set.id]={family:'academy',label:set.label,color:set.color,group:'王立魔導院'};
+}
+cosmeticSets.push(...giftaleAcademy);
+function academyOutfits(items){
+ for(const set of giftaleAcademy){
+  const [,id,name]=set.parts.find(([kind])=>kind==='outfit');
+  items[id]=[name,1,set.color,'#f4b951'];
+ }
+ return items;
+}
+for(const set of cosmeticSets)set.parts=wardrobeSlots.parts(set.name,set.parts);
+const storeBundleOf=new Map();
+for(const set of cosmeticSets)for(const [kind] of set.parts){
+ storeBundleOf.set(cosmeticPartProductId(set,kind),'set-'+set.id);
+}
+// Title art and the colour/gear lookups share the same slots as the shop.
+for(const variant of [...giftaleAtelier,...giftaleRecolors]){
+ variant.parts=cosmeticSets.find(s=>s.id===variant.id).parts;
+}
 function giftaleRecolorPart(k,v){return giftaleRecolors.find(x=>x.parts.some(p=>p[0]===k&&p[1]===v))}
 function giftaleRecolorOutfits(items){for(let x of giftaleRecolors){let p=x.parts.find(p=>p[0]==='outfit');items[p[1]]=[p[2],x.style,x.c,x.t]}return items}
 function giftaleRecolorHood(v){return giftaleRecolorPart('hat',v)?.base==='moon'}
 function giftaleRecolorCape(a,R,P){let x=giftaleRecolorPart('cape',a.cape);if(!x)return false;P('13,25 35,25 42,51 6,51','#292631');P('14,26 34,26 40,49 8,49',x.c);return true}
 function giftaleRecolorArt(a,R,P){
- for(let k of ['outfit','hat','held','accessory']){
+ for(let k of ['outfit','hat','held','accessory','earring']){
   let x=giftaleRecolorPart(k,a[k]);if(!x)continue;
   let old=cosmeticSets.find(t=>t.id===x.base),v=old.parts.find(p=>p[0]===k)[1];
   let recolor=f=>{if(f==='#292631')return f;let map={
@@ -172,7 +269,7 @@ function giftaleRecolorArt(a,R,P){
   if(k==='held'&&[8,9].includes(v))avatarHeld(v,r,p);
   else if(k==='hat'&&v===4){p('5,12 14,8 18,-1 27,-3 35,8 43,12 37,15 11,15','#292631');p('8,12 16,8 20,0 27,-1 33,9 40,12 36,13 12,13','#e7e8ed');r(16,8,17,3,'#849bc2');r(23,7,4,4,'#f6dd9b')}
   else if(k==='hat'&&v===5){p('7,12 16,3 30,1 40,11 36,15 12,15','#292631');p('10,11 17,5 29,3 37,11 34,13 14,13','#476c47');p('27,9 36,0 39,3 32,12','#c7d991');r(14,10,20,2,'#b7d39b')}
-  else if(k==='accessory'&&v===3){r(10,22,3,5,'#b8e5a1');r(35,22,3,5,'#b8e5a1');r(11,24,1,2,'#3c9768');r(36,24,1,2,'#3c9768')}
+  else if(k==='earring'&&v===3){r(10,22,3,5,'#b8e5a1');r(35,22,3,5,'#b8e5a1');r(11,24,1,2,'#3c9768');r(36,24,1,2,'#3c9768')}
   else giftaleShopGearArt({[k]:v},r,p)
  }
 }
@@ -181,22 +278,32 @@ function storeFamilyProducts(x){let m=storeProductFamily(x);if(!m)return [x];ret
 function storeFamilySelect(i){let x=storeCatalog[i];if(storeBusy||!storeDetailDialog||!x)return;let current=storeCatalog.find(y=>y.id===storeDetailId);if(!current||!storeFamilyProducts(current).includes(x))return;storeDetailId=x.id;storeDetailRender()}
 function storeDetailTitle(x){let m=storeProductFamily(x);return m?m.group+(x.kind==='bundle'?'':'・'+storePartLabels[x.kind]):x.name}
 function storeDetailSelectedName(x){return storeProductFamily(x)?'<p class="shop-selected-product"><strong>'+esc(x.name)+'</strong></p>':''}
-function storeFamilySwatches(x){let choices=storeFamilyProducts(x);if(choices.length<2)return '';return '<div class="shop-color-picker"><strong>色を選ぶ（'+choices.length+'色）</strong><div class="shop-color-options">'+choices.map(y=>{let m=storeProductFamily(y),active=y.id===x.id;return '<button type="button" class="'+(active?'chosen':'')+'" aria-pressed="'+active+'" onclick="storeFamilySelect('+storeCatalog.indexOf(y)+')" '+(storeBusy?'disabled':'')+'><span class="shop-color-swatch" style="background:'+m.color+'"></span><span>'+esc(m.label)+'</span><small>'+(y.owned?'所持済み':active?'選択中':'')+'</small></button>'}).join('')+'</div></div>'}
+function storeFamilySwatches(x){let choices=storeFamilyProducts(x);if(choices.length<2)return '';const academy=storeProductFamily(x).family==='academy';
+ const prompt=academy?'デザインを選ぶ（'+choices.length+'種）':'色を選ぶ（'+choices.length+'色）';
+ return '<div class="shop-color-picker"><strong>'+prompt+'</strong><div class="shop-color-options"'+(academy?' style="grid-template-columns:repeat('+choices.length+',minmax(0,1fr))"':'')+'>'+choices.map(y=>{let m=storeProductFamily(y),active=y.id===x.id;return '<button type="button" class="'+(active?'chosen':'')+'" aria-pressed="'+active+'" onclick="storeFamilySelect('+storeCatalog.indexOf(y)+')" '+(storeBusy?'disabled':'')+'><span class="shop-color-swatch" style="background:'+m.color+'"></span><span>'+esc(m.label)+'</span><small>'+(y.owned?'所持済み':active?'選択中':'')+'</small></button>'}).join('')+'</div></div>'}
 function storeProductCard(x,i){let action=x.kind==='theme'?'詳細・プレビュー':'詳細・試着';return panel('<button class="shop-product-preview-button" onclick="storeDetailOpen('+i+')" aria-label="'+esc(x.name)+'の'+action+'">'+storeProductPreview(x)+'<strong>'+esc(x.name)+'</strong><small>'+action+'を見る</small></button><p class="muted">'+esc(x.description)+'</p>'+storeSetInfo(x)+'<strong>'+ (x.owned?'入手済み':'予定価格 ¥'+Number(x.effective_price??x.price_yen))+'</strong>'+ (x.owned?btn(x.kind==='theme'?'テーマ設定へ':'着せ替えへ',x.kind==='theme'?"go('themes')":"playerAppearanceEdit()"):btn(!giftaleHosted()?'決済未接続':giftaleBetaProduction()?'β期間中は購入不可':'Stripeテスト購入','storeBuy('+i+')',!giftaleHosted()||giftaleBetaProduction()||storeBusy||!x.for_sale)))}
-function storeGridCards(){let shown=storeCatalog.filter(storeVisible);if(storeFilter!=='outfit')return shown.map(x=>storeProductCard(x,storeCatalog.indexOf(x))).join('');let seen=new Set();return shown.map(x=>{let m=storeProductFamily(x);if(!m)return storeProductCard(x,storeCatalog.indexOf(x));if(seen.has(m.family))return '';seen.add(m.family);let choices=storeFamilyProducts(x).filter(y=>shown.includes(y)),first=choices[0];if(!first)return '';let title=m.group+(x.kind==='bundle'?'':('・'+storePartLabels[x.kind]));return panel('<button class="shop-product-preview-button" onclick="storeDetailOpen('+storeCatalog.indexOf(first)+')" aria-label="'+esc(title)+'の色選択・試着">'+storeProductPreview(first)+'<strong>'+esc(title)+'</strong><span class="shop-family-swatches">'+choices.map(y=>'<i style="background:'+storeProductFamily(y).color+'"></i>').join('')+'</span><small>全'+choices.length+'色 / 所持 '+choices.filter(y=>y.owned).length+'色</small><small>色を選ぶ・試着する ›</small></button>')}).join('')}
+function storeGridCards(){let shown=storeCatalog.filter(storeVisible);if(storeFilter!=='outfit')return shown.map(x=>storeProductCard(x,storeCatalog.indexOf(x))).join('');let seen=new Set();return shown.map(x=>{let m=storeProductFamily(x);if(!m)return storeProductCard(x,storeCatalog.indexOf(x));if(seen.has(m.family))return '';seen.add(m.family);let choices=storeFamilyProducts(x).filter(y=>shown.includes(y)),first=choices[0];if(!first)return '';let title=m.group+(x.kind==='bundle'?'':('・'+storePartLabels[x.kind]));const academy=m.family==='academy',unit=academy?'種':'色';
+ const action=academy?(choices.length===1?'詳細・試着':'デザインを選ぶ・試着する'):'色を選ぶ・試着する';
+ const price=academy?'<span>予定価格 ¥'+first.price_yen+'</span>':'';
+ return panel('<button class="shop-product-preview-button" onclick="storeDetailOpen('+storeCatalog.indexOf(first)+')" aria-label="'+esc(title)+'の'+action+'">'+storeProductPreview(first)+'<strong>'+esc(title)+'</strong><span class="shop-family-swatches">'+choices.map(y=>'<i style="background:'+storeProductFamily(y).color+'"></i>').join('')+'</span><small>全'+choices.length+unit+' / 所持 '+choices.filter(y=>y.owned).length+unit+'</small>'+price+'<small>'+action+'</small></button>')}).join('')}
 
-function cosmeticPartProductId(t,k){return k==='outfit'&&['star','rose','moon'].includes(t.id)?'outfit-'+t.id:t.id+'-'+k}
+function cosmeticPartProductId(t,k){
+ if(k==='outfit'&&['star','rose','moon'].includes(t.id))return 'outfit-'+t.id;
+ return t.id+'-'+(k==='footwear'?'shoeColor':k==='earring'?'accessory':k);
+}
 function cosmeticParts(k){return cosmeticSets.flatMap(t=>t.parts.filter(x=>x[0]===k).map(([kind,v,name])=>({id:cosmeticPartProductId(t,kind),v,name})))}
 function cosmeticAllowed(k,v){if(pioneerPart(k,v))return pioneerOwned(k,v);let ordinary=storyWardrobeItem(k,v);if(ordinary)return storyWardrobeOwned(ordinary);let part=endgamePart(k,v);if(part)return endgameLootOwned(p,part);let x=cosmeticParts(k).find(x=>x.v===v);return x?storeOwn(x.id):k==='aura'||k==='outfit'&&storeOutfitAllowed(v)}
 function cosmeticSetOwned(t){return t.parts.every(([k,v])=>storeOwn(cosmeticPartProductId(t,k)))}
-function cosmeticSetAppearance(a,t){return {...a,hat:0,cape:0,accessory:0,held:0,...Object.fromEntries(t.parts.map(([k,v])=>[k,v]))}}
+function cosmeticSetAppearance(a,t){
+ return {...wardrobeSlots.upgrade(a),hat:0,cape:0,accessory:0,earring:0,held:0,...Object.fromEntries(t.parts)};
+}
 function cosmeticEquipSet(i){let t=cosmeticSets[i];if(!t||!cosmeticSetOwned(t))return;if(screen==='friendWardrobe'&&friendLendDraft)friendLendDraft.appearance=cosmeticSetAppearance(friendLendDraft.appearance,t);else if(screen==='companionAppearance'&&companionAppearanceDraft)companionAppearanceDraft.next=cosmeticSetAppearance(companionAppearanceDraft.next,t);else if(screen==='appearance'){let a=cosmeticSetAppearance(playerAvatar(),t);if(!wardrobeTransfer(a,p))return;p.avatarAppearance=a;save()}else return;render()}
 function cosmeticWardrobeRow(label,k,values,names){let extra=[...cosmeticParts(k).filter(x=>storeOwn(x.id)),...endgameOwnedParts(k),...pioneerOwnedParts(k)];return wardrobeRow(label,k,[...values,...extra.map(x=>x.v)],[...names,...extra.map(x=>x.name)])}
 function cosmeticSetWardrobe(a){let rows=cosmeticSets.map((t,i)=>cosmeticSetOwned(t)?panel('<div class="store-preview">'+avatarSVG(cosmeticSetAppearance(a,t),true)+'</div><strong>'+esc(t.name)+'セット</strong>'+btn('一括装着','cosmeticEquipSet('+i+')')):'').filter(Boolean);return rows.length?'<div class="store-grid">'+rows.join('')+'</div>':'<p class="muted">全パーツを入手したセットがここに表示されます。</p>'}
-const storePartLabels={bundle:'セット',outfit:'上衣',legColor:'下衣',shoeColor:'靴',hat:'帽子',cape:'マント',accessory:'装飾',held:'持ち物'};
+const storePartLabels={bundle:'セット',outfit:'上衣',footwear:'足元',hat:'帽子',cape:'マント',earring:'耳飾り',accessory:'装飾',held:'持ち物'};
 function storeSubSet(v){if(!(v in storePartLabels))return;storeSub=v;render()}
 function storeVisible(x){if(storeFilter==='owned')return x.owned;if(storeFilter==='theme')return x.kind==='theme';if(storeFilter==='outfit')return x.kind!=='theme'&&x.kind===storeSub;return true}
-function storeSetInfo(x){if(x.kind!=='bundle')return '';let total=x.parts.reduce((n,y)=>n+Number(y.price_yen??(y.kind==='outfit'?200:100)),0),credit=total-x.parts.filter(y=>!y.owned).reduce((n,y)=>n+Number(y.price_yen??(y.kind==='outfit'?200:100)),0);return '<p class="muted">単品合計 ¥'+total+' / セット割引 ¥'+(total-x.price_yen)+(credit?' / 所持分 −¥'+credit:'')+'</p><details class="store-set-parts"><summary>'+x.parts.length+'点セット / 所持 '+(Number.isFinite(x.missing)?x.parts.length-x.missing:x.parts.filter(y=>y.owned).length)+'点</summary>'+x.parts.map(y=>'<div>'+esc(y.name)+(y.owned?'（所持）':'')+'</div>').join('')+'</details>'}
+function storeSetInfo(x){if(x.kind!=='bundle')return '';let total=x.parts.reduce((n,y)=>n+storePartPrice(y),0),credit=x.parts.reduce((n,y)=>n+(y.owned?storePartPrice(y):0),0);return '<p class="muted">単品合計 ¥'+total+' / セット割引 ¥'+(total-x.price_yen)+(credit?' / 所持分 −¥'+credit:'')+'</p><details class="store-set-parts"><summary>'+x.parts.length+'点セット / 所持 '+(Number.isFinite(x.missing)?x.parts.length-x.missing:x.parts.filter(y=>y.owned).length)+'点</summary>'+x.parts.map(y=>'<div>'+esc(y.name)+(y.owned?'（所持）':'')+'</div>').join('')+'</details>'}
 
 function giftaleShopGearArt(a,R,P){
  const o='#292631',star='#e7c477',rose='#efd7a7',moon='#dce6ee';

@@ -66,7 +66,8 @@ edit('storage/account.js',[
 ]);
 edit('ui/reader.js',[[/\.\/\?save=(?:map|journey)/g,'./'],[/戦闘ありの試遊版へ/g,'ゲームのタイトルへ']]);
 edit('core/story-wardrobe.js',[
- ["next[k]=pioneerOwned(k,v)?v:fallback","next[k]=!pioneerVerified()||pioneerOwned(k,v)?v:fallback"]
+ ["next[k]=pioneerOwned(k,v)?v:fallback","next[k]=!pioneerVerified()||pioneerOwned(k,v)?v:fallback"],
+ ["if(pioneerPart('footwear',v)&&!pioneerOwned('footwear',v))return false;", "if(pioneerPart('footwear',v)&&pioneerVerified()&&!pioneerOwned('footwear',v))return false;"]
 ]);
 edit('core/titles.js',[['const giftaleBetaTravelerEnabled=true;','const giftaleBetaTravelerEnabled=false;']]);
 edit('core/first-journey.js',[[/function giftaleJourneySwitch\(\)\{[\s\S]*?\n\}/,"function giftaleJourneySwitch(){return ''}"]]);
@@ -77,10 +78,10 @@ edit('core/funnel.js',[
 ]);
 edit('core/store.js',[
  [/giftale-stripe-return/g,'giftale-v2-stripe-return'],
- [/^async function storeRPC\(.*$/m,"async function storeRPC(op){if(op==='catalog')return renewalStoreCatalog;if(op==='summary')return {owned:[],unread:0,friends:0,linked:false};if(op==='inbox')return [];throw Error('現在は購入できません')}"],
+ [/^async function storeRPC\(.*$/m,"async function storeRPC(op){if(op==='catalog')return storeWardrobeCatalog(renewalStoreCatalog);if(op==='summary')return {owned:[],unread:0,friends:0,linked:false};if(op==='inbox')return [];throw Error('現在は購入できません')}"],
  [/^function storeStripeDev\(\).*$/m,'function storeStripeDev(){return false}'],
  [/^async function storeStripeCall\([\s\S]*?\n\}/m,"async function storeStripeCall(){throw Error('決済は無効です')}"],
- ['開発版：旧開発版の商品で閲覧・試着ができます。購入・決済は未接続です。','商品の閲覧・試着ができます。購入は準備中です。'],
+ ['試遊版では商品の閲覧と試着ができます。表示は予定価格で、購入はできません。','商品の閲覧・試着ができます。購入は準備中です。'],
  [/!giftaleHosted\(\)/g,'true']
 ]);
 edit('ui/awake-journey.js',[[/<div class="aw-compare-links">.*?<\/div>/,'']]);
@@ -90,6 +91,7 @@ edit('core/pwa.js',[['giftale-pwa-link-complete','giftale-v2-pwa-link-complete']
 put('core/ga4.js',replace(web('ga4.js'),'/*PRODUCTION*/false',config.release?"location.origin==='https://giftale.games'":'false'));
 if(config.release)put('analytics-info.html',web('analytics-info.html'));
 const game=[
+ ['試遊版では衣装やテーマを確認できます。購入はできません。','商品の閲覧と試着ができます。購入の可否はショップの表示をご確認ください。'],
  [/rpg-battle-speed/g,'giftale-v2-battle-speed'],['giftale-rune-claim-v1','giftale-v2-rune-claim-v1'],
  [/^function giftaleUpgradeMagic\(\).*$/m,'function giftaleUpgradeMagic(){}'],
  ["marker.revision!==q.data.revision){await giftaleClaimPlay(data.session);","marker.revision!==q.data.revision){"],

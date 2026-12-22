@@ -1,10 +1,10 @@
 // Beta campaign is available on the hosted development and production environments.
 const pioneerID=9001;
-const pioneerParts=[
+const pioneerParts=wardrobeSlots.parts('原初の旅人',[
  ['hat',pioneerID,'原初の旅人の帽子','hat'],['outfit',pioneerID,'原初の旅人の旅装','outfit'],
  ['legColor','#48433e','原初の旅人の脚衣','lower'],['shoeColor','#524136','原初の旅人の革靴','lower'],
  ['cape',pioneerID,'原初の旅人のマント','cape'],['held',pioneerID,'原初の旅人のランタン','held'],['aura',pioneerID,'原初の灯火','aura']
-];
+]);
 const pioneerRewards=['hat','outfit','lower','cape','held','aura'];
 function pioneerEnabled(){return true /* isolated preview supports local campaign */}
 function pioneerPart(k,v){return pioneerParts.find(x=>x[0]===k&&x[1]===v)}
@@ -12,7 +12,7 @@ function pioneerState(){if(!giftaleHosted()){const prev=typeof accountSave!=='un
 function pioneerOwned(k,v){let x=pioneerPart(k,v);return !!x&&pioneerState().claimed?.includes(x[3])===true}
 function pioneerOwnedParts(k){return pioneerParts.filter(x=>x[0]===k&&pioneerOwned(k,x[1])).map(x=>({v:x[1],name:x[2]}))}
 function pioneerOutfits(items){items[pioneerID]=['原初の旅人の旅装',0,'#726d67','#69635e'];return items}
-function pioneerPreview(a){return {...a,...Object.fromEntries(pioneerParts.map(x=>[x[0],x[1]])),accessory:0,topColor:undefined}}
+function pioneerPreview(a){return {...storyWardrobeDefault(a),...Object.fromEntries(pioneerParts)}}
 function pioneerCapture(){if(!giftaleHosted())return;let code=new URL(location.href).searchParams.get('ref');if(code&&/^[0-9a-f-]{36}$/i.test(code))try{localStorage.setItem('giftale-pioneer-ref',code)}catch{}}
 pioneerCapture();
 let pioneerBusy=false,pioneerError='';
@@ -70,7 +70,7 @@ async function pioneerClaim(reward){
  if(pioneerBusy||!uid||!pioneerRewards.includes(reward)||before.claimed?.includes(reward))return;
  const success=await pioneerAction('claim',{reward},true),after=pioneerState();
  if(!success||after.uid!==uid||!after.claimed?.includes(reward))return;
- const labels={hat:'頭装備',outfit:'上衣',legColor:'下衣',shoeColor:'靴',cape:'背中',held:'持ち物',aura:'限定オーラ'};
+ const labels={hat:'頭装備',outfit:'上衣',footwear:'足元',cape:'背中',held:'持ち物',aura:'限定オーラ'};
  const cards=pioneerParts.filter(x=>x[3]===reward).map(([kind,v,name])=>({
   kind:kind==='aura'?'aura':'loot',name,rare:true,color:'#c0a169',sub:labels[kind]+' / 原初の旅人シリーズ',
   description:kind==='aura'?'原初の旅人の装備をすべて集めた証。旅路を照らすささやかな灯火。':'Giftaleの黎明期を共に歩んだ旅人に贈られる、βテスト限定装備。',
@@ -82,7 +82,7 @@ function pioneerCount(){return pioneerRewards.filter(x=>pioneerState().claimed?.
 function pioneerHomeCard(){if(!pioneerEnabled())return '';return '<section class="pioneer-banner"><div><strong>βテスター限定　原初の旅人</strong><small>開拓者の装備を集めよう　'+pioneerCount()+' / 6</small></div><button onclick="pioneerOpen()">キャンペーン ↗</button></section>'}
 function pioneerPage(){
  const s=pioneerState(),n=pioneerCount(),done=r=>s.claimed?.includes(r),days=s.days||0,ready=[s.xVisited,days>=3,s.mugenVisited,days>=7||s.referrals>=1,s.surveyDone,pioneerRewards.slice(0,5).every(done)];
- const labels=['帽子','旅装','脚衣・革靴','マント','ランタン','オーラ'];
+ const labels=['帽子','旅装','足元','マント','ランタン','オーラ'];
  const tasks=['公式Xを見に行く','累計3日間プレイ（'+Math.min(days,3)+' / 3日）','フリーゲーム夢現の掲載ページを見に行く（レビューは任意）','累計7日間プレイ（'+Math.min(days,7)+' / 7日）'+(giftaleHosted()?'または紹介した新規プレイヤー1人が最初の魔法の改良まで完了（'+Math.min(s.referrals||0,1)+' / 1人）':'')+'','アンケートに回答（5問・約1分）','他の5つの報酬をすべて獲得'];
  const action=['<a class="pioneer-link" href="https://x.com/giftalegames" target="_blank" rel="noopener noreferrer" onclick="pioneerVisit()">公式Xを見に行く ↗</a>','',pioneerMugenLink('夢現を見に行く'),(giftaleHosted()?'<button onclick="pioneerShare()" '+(!s.code||pioneerBusy?'disabled':'')+'>紹介リンクをコピー</button>':''),'<button onclick="pioneerSurvey()" '+(s.surveyDone||pioneerBusy||!s.uid?'disabled':'')+'>アンケートに回答する</button>',''];
  return '<section class="pioneer-page"><button onclick="go(\'home\')">← ホーム</button><h2>原初の旅人</h2>'+(!giftaleHosted()?'<p class="muted">開発版の端末内検証です。紹介・正式な報酬・アンケート送信には影響しません。</p>':'')+'<p class="muted">Giftaleの黎明期を共に歩む、旅人たちへ。βテスト参加記念の限定装備です。</p><div class="pioneer-hero">'+avatarSVG(pioneerPreview(playerAvatar()))+'<div><strong>原初の旅人シリーズ</strong><p>古道を切り開く開拓者の旅装。</p><progress value="'+n+'" max="6"></progress><p>'+n+' / 6 報酬獲得</p><small>プレビュー・能力値への影響なし</small></div></div><button onclick="pioneerAction(\'status\',{},true)" '+(pioneerBusy?'disabled':'')+'>進捗を更新</button>'+(pioneerBusy?'<p class="muted">確認中…</p>':'')+(pioneerError?'<p role="alert">'+esc(pioneerError)+'</p>':'')+pioneerRewards.map((r,i)=>'<article class="pioneer-task"><div><strong>'+labels[i]+'</strong><span class="pioneer-status">'+(done(r)?'✓ 獲得済み':ready[i]?'達成済み':'未達成')+'</span></div><p>'+tasks[i]+'</p>'+(done(r)?'':action[i]+'<button onclick="pioneerClaim(\''+r+'\')" '+(!ready[i]||pioneerBusy||!s.uid?'disabled':'')+'>報酬を受け取る</button>')+'</article>').join('')+'<p class="muted">公式Xのフォロー・夢現のレビューは任意です。これまでのプレイ日数・攻略状況も対象です。報酬は着せ替えから装備できます。キャンペーン参加状況・紹介の達成記録・任意のアンケート回答は報酬判定と品質改善に使用します。<a href="beta-info.html" target="_blank" rel="noopener">プライバシーポリシー</a></p></section>';
@@ -135,14 +135,8 @@ function pioneerBody(a,R,P,c,t,p,s){
  // Patched sleeves, fabric creases and mud scuffs.
  R(9,35,3,4,dark);R(9,36,3,1,light);R(35,36,3,4,dark);R(35,37,3,1,light);
  R(15,37,3,2,dark);R(16,37,1,1,light);R(31,39,2,2,light);R(32,40,1,1,dark);
- }if(pioneerPart("legColor",a.legColor)){R(17,48,3,2,avatarShade(p,1.22));R(17,49,1,1,avatarShade(p,.7));R(28,50,2,1,'#77634a');
- }if(pioneerPart('shoeColor',a.shoeColor)){R(12,52,4,1,'#847058');R(30,53,5,1,'#847058');}
-}
-function pioneerAura(i,R,P,v){if(i!==pioneerID)return false;
- const pts=[[4,18],[43,12],[2,38],[47,51]];
- v.push('<g opacity=".85">');
- for(const [x,y] of pts){R(x-1,y,3,1,'#c0a169');R(x,y-1,1,3,'#e7cb8b');R(x,y,1,1,'#f6e3b7')}
- v.push('</g>');return true;
+ }if(pioneerPart('footwear',a.footwear)){R(17,48,3,2,avatarShade(p,1.22));R(17,49,1,1,avatarShade(p,.7));R(28,50,2,1,'#77634a');
+  R(12,52,4,1,'#847058');R(30,53,5,1,'#847058');}
 }
 function pioneerHeld(i,R,P,skin){if(i!==pioneerID)return false;
  const o='#292631',m=pioneerDesign.lantern;

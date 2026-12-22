@@ -33,6 +33,15 @@ begin
      not giftale_v2.coop_stage('{"sky-tower":{},"tower-party-009":{}}','tower-party-010') or
      not giftale_v2.coop_stage('{"sky-tower":{},"world-tree":{}}','raid-water')
   then raise exception 'stage gate'; end if;
+  -- V83 equipment must survive a projection, both new and old representations.
+  hero:=giftale_v2.coop_snapshot(jsonb_set(p,'{avatarAppearance}',
+    '{"footwear":"#524136","earring":9101,"accessory":1,"seed":777,"extra":"private"}'), '["learn-1-0"]');
+  if hero->'appearance' is distinct from '{"footwear":"#524136","earring":9101,"accessory":1}'::jsonb
+  then raise exception 'new appearance projection'; end if;
+  hero:=giftale_v2.coop_snapshot(jsonb_set(p,'{avatarAppearance}',
+    '{"legColor":"#48433e","shoeColor":"#524136","accessory":2}'), '["learn-1-0"]');
+  if hero->'appearance' is distinct from '{"legColor":"#48433e","shoeColor":"#524136","accessory":2}'::jsonb
+  then raise exception 'legacy appearance projection'; end if;
   -- Space is a supported rare second attribute; no seed or unselected spells are exposed.
   if giftale_v2.coop_snapshot(jsonb_set(p,'{learning,active}','["wind","space"]'), '["learn-1-0"]')#>>'{learning,active,1}' is distinct from 'space'
   then raise exception 'space attribute projection'; end if;

@@ -127,5 +127,5 @@ async function resumeBattle(){
  }
  assert.deepEqual(books(await fresh.x.boot()),rolled);
  assert.deepEqual([...old.violations,...next.violations],[]);
- console.log('PASS: v47 to v77 guest battle resumed, linked party, talents, tuning, decks, spell uses, beta perks and owner retained across two cloud saves; fresh v77 party retained its new talents');
+ console.log('PASS: previous-to-current guest battle resumed, linked party, talents, tuning, decks, spell uses, beta perks and owner retained across two cloud saves; fresh party retained its new talents');
 })().catch(e=>{console.error(e);process.exitCode=1});

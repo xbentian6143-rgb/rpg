@@ -1,6 +1,26 @@
 # Giftale 新版
 
-## 共闘の開発テスト
+## 統合開発版（2026-12-22）
+
+[開発テスト](https://giftale-v2-check.poeticanvil18.chatgpt.site/) をプレイ確認の共通URLとする。
+試遊版 v83（trial-spellbook 846959e9、trialツリー 91ede7f5）のデザインを取り込んだ。元の試遊版や現行βのURL・データには変更なし。
+`trial/` はデザイン元と一致させ、認証、セーブ、β特典、共闘、決済、GA4、リセットは `renewal/` で統合する。
+今回の配信物は `node renewal/checkout-build.mjs out/dist < "$DEV_SETTINGS_FILE"` で生成。通常ビルドでは決済無効。開発用リセットで検証セーブを作成できる。元の開発セーブも保持する。
+足元と耳飾りの貸出には 20261222023000_giftale_v2_coop_wardrobe.sql を適用。旧スナップショットはそのまま読み込める。装備を変えたキャラは貸出を更新して確認する。
+
+```sh
+node renewal/tests/design-v83.mjs out/dist
+node renewal/tests/upgrade-wardrobe.cjs previous-v77/dist out/dist
+node renewal/tests/upgrade-v77.cjs previous-v77/dist out/dist
+node renewal/tests/friends.cjs out/dist
+node renewal/tests/perks.cjs out/dist
+node renewal/tests/checkout-client.cjs out/dist
+node renewal/tests/regression.mjs out/dist
+```
+
+dev専用URLと公開範囲は維持。本番環境の切り替えは未実施。詳細は [リリース確認表](GO-LIVE-CHECKLIST.md) を参照。
+
+## 共闘の開発テスト（分岐時の記録）
 
 `giftale-v2-dev` を分岐元とし、`trial/` に試遊版 v77（trial-spellbook b0e4587a）を取り込んで共闘を検証する。この構成では `renewal/build.mjs` が正式版向けのビルドを拒否する。既存の開発サイトにも自動反映されない。旧βの復旧用クライアントは引き続き `beta-origin/` のソースを使う。
 
@@ -37,7 +57,7 @@
 β版の進行状況はそのまま残る。正式版では、最初にタイトルから同じ Google アカウントでログインする。新版のセーブがなければ確認後にレベル1から開始し、保存済みなら復元の確認を出す。現在のゲスト冒険を別のユーザーの初回データとして取り込まない。β版ゲストは先にβ版で Google 連携を済ませる。
 
 - `giftale_v2_perks()` は本人の認証情報だけを使い、β版の現在のキャラクターの称号「原初の旅人」「黎明の開拓者」と、後者と同時に得る主人公のオーラ「始まりの星光」を判定する。
-- キャンペーンの受取記録から、帽子、旅装、脚衣と革靴、マント、ランタン、限定オーラ「原初の灯火」の6枠を照合する。条件達成後に未受取の品は付与しない。ホームの「βテスター特典」から再確認できる。
+- キャンペーンの受取記録から、帽子、旅装、足元（旧脚衣と革靴）、マント、ランタン、限定オーラ「原初の灯火」の6枠を照合する。条件達成後に未受取の品は付与しない。ホームの「βテスター特典」から再確認できる。
 - 開発環境からβ本番の特典は取得できない。専用のテスト画面に実アカウントの保有状況は表示しない。ゲスト、通信エラー、未確認、特典なしを区別し、取得失敗やアカウント切替中に装備を消さない。
 - ローカルの保存先は `giftale-v2-save-v1`。試遊中の `giftale-map-save-v1` やβ版の保存先には書き込まない。クラウドは本人の新版データに限り、更新番号、所有者、キャラクター、初期シード、プレイセッションを照合する。直前の1件を非公開の `giftale_v2.previous_save` に保持する。
 

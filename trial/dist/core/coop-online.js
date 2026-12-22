@@ -12,22 +12,33 @@ const coopOnline=(()=>{
   return out;
  }
  function avatar(a){
+  if(typeof friendSafeAvatar==='function')return friendSafeAvatar(a);
+  // Standalone trials may run without the friends or wardrobe scripts.
   const out=avatarData(12345);
-  if(!a||typeof a!=='object')return out;
-  for(const k of ['hairColor','skin','eyes','topColor','legColor','shoeColor']){
+  if(!a||typeof a!=='object'||Array.isArray(a))return out;
+  for(const k of ['hairColor','skin','eyes','topColor','footwear','legColor','shoeColor']){
    if(typeof a[k]==='string'&&/^#[0-9a-f]{6}$/i.test(a[k]))out[k]=a[k];
   }
-  for(const [k,max] of Object.entries({hair:11,palette:7,style:3,face:3,eyeShape:3,brow:2,mouth:3,hat:5,outfit:11,cape:3,accessory:3,held:9,aura:66})){
+  for(const [k,max] of Object.entries({hair:11,palette:7,style:3,face:3,eyeShape:3,brow:2,mouth:3,hat:5,outfit:11,cape:3,accessory:1,held:9,aura:66})){
    if(Number.isInteger(a[k])&&a[k]>=0&&a[k]<=max)out[k]=a[k];
   }
   if(['男','女'].includes(a.gender))out.gender=a.gender;
-  for(const k of ['hat','outfit','cape','accessory','held']){
+  const slots=typeof wardrobeSlots==='undefined'?null:wardrobeSlots;
+  const earring=id=>Number.isInteger(id)&&(slots?slots.isEarring(id):[2,3,104,246,247,248].includes(id));
+  for(const k of ['hat','outfit','cape','accessory','held','aura']){
+   if(!Number.isInteger(a[k])||a[k]<0||k==='accessory'&&earring(a[k]))continue;
    if((typeof endgamePart==='function'&&endgamePart(k,a[k]))||
       (typeof storyWardrobeItem==='function'&&storyWardrobeItem(k,a[k]))||
+      (typeof pioneerPart==='function'&&pioneerPart(k,a[k]))||
       (typeof cosmeticParts==='function'&&cosmeticParts(k).some(x=>x.v===a[k])))out[k]=a[k];
   }
   if(typeof endgameAuraData!=='undefined'&&endgameAuraData.some(x=>x.id===a.aura))out.aura=a.aura;
   out.freckles=a.freckles===true;
+  out.earring=earring(a.earring)?a.earring:earring(a.accessory)?a.accessory:0;
+  if(slots)return slots.upgrade(out);
+  out.footwear=(out.footwear===a.footwear&&out.footwear)||out.shoeColor||'#344c78';
+  delete out.legColor;
+  delete out.shoeColor;
   return out;
  }
  function deckOK(deck){

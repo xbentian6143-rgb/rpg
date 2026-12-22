@@ -21,9 +21,50 @@ function pixelBrush(){
 }
 
 
+// Chapter IV — keep the story slot and all other equipment interchangeable.
+function drawRoyalRegalia(b){
+ const colors={
+   '#':b.ink,
+   a:'#27112a',b:'#51132e',c:'#7a1b36',d:'#a2233b',e:'#c93644',f:'#f75a57',
+   k:'#1c1a2c',l:'#2d283e',m:'#423950',n:'#5e5162',
+   A:'#643337',B:'#a25c32',C:'#d88b36',D:'#f6ba51',E:'#ffe58a',F:'#fffbd6',
+   s:'#86655e',t:'#cab3a8',u:'#f2ddc8',v:'#fffaeb',
+   x:'#76182c',y:'#ce1732',z:'#ff6171'
+ };
+ const patch=(x,y,rows)=>b.stamp(x,y,rows,colors);
+ const pair=(x,y,rows)=>{
+   patch(x,y,rows);
+   const lines=rows.split('/'),w=Math.max(...lines.map(r=>r.length));
+   b.stamp(48-x-w,y,lines.map(r=>[...r.padEnd(w,'.')].reverse().join('')).join('/'),colors);
+ };
+ // Gold-edged skirt and a row of buttons underneath the jabot.
+ pair(12,30,
+  '....########/...#kllmmmlk/..#kllmmmlkk/..#lllmmllkk/..#lllmmllkk/..#lllmmllkk/..#llmmllkkk/..#llmmllkkk/..#llmmllkEk/..#llmmllkDl/..#llmmllkDC/..#llmmllkDl/..#llmmllkDl/..#klmmlkkCk/..#aaaaaaaaa/..#ababbbbbk/..#aaaaaaaaa/..#klmmllkDl/.#llmmllkkDl/.#lmmlmlkDDl/#klmmlmlkDkl/#CkllkllkDkk/#BDDEkkkED##/.##ABDEEE#../...######...');
+ patch(14,44,'.#EDB..........EDB#./.#DBA..........DBA#.');
+ patch(21,43,'EDDDDC/DklmkC/EDklkD/DCCCDB');
+ // Velvet fold behind the hand and the exposed sleeve.
+ patch(32,33,'..####......./.#decd#....../#dcbccc#...../#dbccdcb#..../#dbcdedcb#.../#dbcefedcb#../#dbcefedcb#../#dbcedddccb#./#dbcedddcca#./#dbcddccbba#./#dbcdccba##../#dbcdcbcbba#./#dbcdcbcdba#./#######edb#../......#edb#../......#dc#.../.....#dcb#.../....#dec#..../...#cDCa#..../..#cDcb#...../.#dDCA#....../.####........');
+ pair(7,31,
+  '......####/.....#mml#/....#mmll#/...#nmmll#/...#mmlkk#/..#mmmlkk#/..#lmmlkk#/.#lmmlmkk#/.#mmlmlkk#/#lmmlmlkk#/#EDDCBAA#./#klmmlkk#./.#lmmlkk#./.#EEDCBA#./.########.');
+ // A fold over the right arm with an embroidered gold flourish.
+ patch(26,27,
+  '...######.........../..#aacddc###......../.#abbddcccde##....../#bcdeecbcdeeed#...../#dedccbcdeedccb#..../#cbbcdeeedccbbab#.../#bddddcccbbaabcc#.../#abcccbbbaabccccb#../.#baabbabbcccbbaa#../..#dcbbbcdeeeedcab#./...#Eddcbbbbcdedcb#./....#EDcbbccbbbbcbc#/.....#DDcbdDDdbdDcb#/......#DDecDbCbcEcc#/.......#CDdcCcbCDDc#/.........#CDDDccbdC#/...........##CDDDCC#/.............######.');
+ // Standing collar and small shoulder drape.
+ patch(14,28,'######........######/#eddcD########EDbba#/#bdedcEDkkklkDCbab#./#cbcddcEDlkkDCacb#../#abbcdebaDDCabcc#/..#abbbbkklabbb#../...##########...');
+ // Two chains joining the left shoulder to the cravat.
+ patch(10,35,'#B........B#/AD.......CD#/.CB.....CD#./.BEC...CEB../.BADEFEDA.../.CB.AAA.DB../.DE....CD#../.ABEC.DEB.../...DEEDB..../....AAA.....');
+ // Gilt epaulette with twisted bullion fringe.
+ patch(5,29,
+  '.......#####../....###DEFEDB#/..##EFEDDCCB#./.#DECCCCDDEB#./.#CDEFEEDCB#../#BACBCBCBCAB#./#DCDCDCDCDCD#./#DBEFDEBDBD#../#DBEBDDABC#.../#C#D##A###..../.###.##.......');
+ // Ruby clasp and pleated ivory jabot.
+ patch(18,31,
+  '...#EDDC#.../..#EzyxxD#../..#DyyxxC#../..#ACDDCA#../..#vututv#../.#vvutuvuu#./#vvtuvvutuu#/.#ttuvvuts#./..#ssstss#../.#uvuttvuu#./.##tuvvut##./...######...');
+}
+
 // One garment in the 48 x 64 avatar grid. The sleeves and bodice share a light
 // source. Left and right panels use the same cut but different colour ramps.
 function drawPixelTops(b,id,set) {
+ if(id===35)return drawRoyalRegalia(b);
  const {stamp,ramp,ink}=b;
  const legacy={
   2:['',1,'#35313f','#79628e'],3:['',2,'#45634c','#b6b28a'],
@@ -44,7 +85,7 @@ function drawPixelTops(b,id,set) {
  ];
  const accents={1:'#88735e',2:'#674992',3:'#92603a',4:'#572739',5:'#86452f',
   6:'#3d77b1',7:'#db5676',8:'#354462',9:'#718abb',10:'#bd4945',11:'#45733d',
-  30:'#a9d5f1',32:'#b3c1ce',35:'#614443',38:'#78a65e',9001:'#957865'};
+  30:'#a9d5f1',32:'#b3c1ce',38:'#78a65e',9001:'#957865'};
  const C=ramp(primary),T=ramp(trim);
  const D=ramp(set?.d || lining[id-40] || (set?.key && set.color) ||
    (form!==id ? C[1] : accents[form]) || C[1]);
@@ -163,11 +204,6 @@ function drawPixelTops(b,id,set) {
   pair(7,30,'.....#####./...##34432#/..#3444321#/.#4333221#./#33222110#./#IHHHHGG#../.#######...');
   pair(14,37,'..#JIHHHHG/..#IHHHHGG/...#GFFFGG/....####FF');
   headOfStar(16,33);headOfStar(26,33);break;
- case 35:
-  mantle();placket(36,43);
-  pair(13,33,'..##IHH##../...#JHHHG##/....#GGGHHH/.....###GGG/........###');
-  patch(20,34,'.##HH##./#I3322G#/#H2211F#/.#GFFG#.');
-  break;
  case 38:
   pair(14,32,'.....#I#../..###HI#../.#442#H#../.#3422#I#./..#312#IH#/...##1#IHG/.....##IHG/..##...##I/.#334####I/.#211#JIHG/..####GFFG');
   placket(42,46);break;
@@ -665,13 +701,13 @@ function drawPixelHand(b,kind,id,set){
       jewel(8,40,3,3,ramp('#e95158'));return;
     }
     if(id===7||(id>=208&&id<=210)){
-      const m=id===7?ramp('#644797'):C,trim=id===7?gold:T;
+      const m=id===7?ramp(set?.cover||'#644797'):C,trim=id===7?gold:T;
       P(O,34,38,47,34,51,49,37,53);P(m[0],35,39,46,35,50,48,38,52);
       L(38,51,49,48,ivory);L(38,50,49,47,'#d1ac76');
       P(O,34,37,47,33,50,46,37,50);P(m[2],35,38,46,34,49,45,38,49);
       L(36,38,39,48,m[4]);L(38,37,41,47,m[0]);L(39,37,46,35,trim[3]);
       L(40,46,48,44,trim[2]);L(46,35,48,44,trim[2]);
-      if(id===7){L(42,38,44,44,trim[3]);L(41,41,46,40,trim[3]);}
+      if(id===7){const foil=set?.foil||trim[3];L(42,38,44,44,foil);L(41,41,46,40,foil);}
       else{jewel(43,41,3,4,trim);L(46,49,47,53,m[2]);L(45,49,46,54,m[0]);p(46,53,trim[3]);}
       return;
     }
@@ -912,22 +948,32 @@ function drawPixelHats(b, kind, id, set) {
   }
   if(kind==='accessory'){
     if(id===1||between(208,210)){
-      // Thin antique frames with transparent lenses. Stop short of the pupils.
-      const round=id!==1, frame=round ? D[0] : o;
+      // Antique frames with transparent lenses. Stop short of the pupils.
+      const round=id!==1, frame=round ? D[0] : '#74482f';
       pair((s,h,f,l)=>{
         if(round){
-          f(16,17,5,1,frame);f(16,26,5,1,frame);
-          f(13,20,1,4,frame);f(23,20,1,4,frame);
-          l(14,19,15,18,frame);l(21,18,22,19,frame);
-          l(14,24,15,25,frame);l(21,25,22,24,frame);
-          f(16,17,3,1,T[3]);l(14,19,15,18,T[2]);f(13,21,1,2,T[1]);
-          f(17,26,3,1,T[1]);f(11,20,2,1,D[0]);f(12,20,1,1,T[2]);
+          // Librarian: put the extra weight on the top and outside of each rim.
+          f(15,17,4,1,frame);f(14,18,6,1,frame);
+          f(13,19,2,1,frame);f(19,19,2,1,frame);f(20,20,1,1,frame);
+          f(12,20,2,4,frame);f(21,20,1,4,frame);
+          f(13,24,1,1,frame);f(20,24,1,1,frame);
+          f(13,25,2,1,frame);f(19,25,2,1,frame);f(15,26,4,1,frame);
+          f(10,20,2,1,frame);f(11,20,1,1,T[2]);
+          f(15,17,2,1,T[3]);l(13,19,14,18,T[2]);f(12,21,1,2,T[1]);
+          f(14,25,1,1,T[2]);
         }else{
-          f(13,18,10,1,frame);f(13,25,10,1,frame);f(13,19,1,6,frame);f(22,19,1,6,frame);
-          f(11,20,2,1,G[1]);f(14,18,3,1,G[3]);f(13,19,1,2,G[2]);f(19,25,2,1,G[1]);
+          // Transparent, single-pixel oval rims with the temples above the earrings.
+          const gold='#c4934e',glint='#f2d99a';
+          f(16,18,5,1,frame);f(15,19,1,1,gold);f(21,19,1,1,frame);
+          f(14,20,1,4,frame);f(22,20,1,4,frame);
+          f(15,24,1,1,gold);f(21,24,1,1,gold);f(16,25,5,1,frame);
+          f(11,20,3,1,gold);f(12,20,1,1,glint);
+          f(16,18,2,1,glint);f(18,18,1,1,gold);f(14,21,1,2,gold);
+          f(17,25,2,1,gold);f(19,25,1,1,glint);f(22,20,1,1,gold);
         }
       });
-      r(22,21,4,1,frame);r(23,20,2,1,round?T[3]:G[2]);
+      if(round) r(22,21,4,1,frame);
+      else r(23,21,2,1,'#ba8542');
     }else if(id===2||id===3||between(246,248)||id===104){
       const A=id===2?G:id===3?ramp('#66c78b'):id===104?C:T;
       pair((s,h,f,l)=>{
@@ -1114,8 +1160,54 @@ function drawPixelHats(b, kind, id, set) {
     }
     return;
   }
-  if(id===12||between(200,203)||id===100||id===101){
-    const tower=between(100,101),A=id===12?ramp('#9aaab8'):C;
+  if(id===100||id===101){
+    // Tower helms enclose the brow and jaw. Both guards follow the same face opening.
+    const solo=id===100,gem=ramp(solo?'#57b5d6':'#b885dc');
+    P(o,6,18,6,12,10,7,15,4,21,2,26,2,32,4,37,7,41,12,41,18,
+      36,22,33,18,30,17,26,18,24,20,23,20,21,18,17,17,14,18,11,22);
+    pair((s,h,f,l)=>{
+      // A rounded plate underneath the raised, crenellated front.
+      h(D[1],7,17,7,12,11,7,17,4,21,3,24,3,24,18,20,16,15,16,11,18);
+      h(C[1],8,14,10,9,15,6,21,3,23,3,23,13);
+      h(C[3-s],11,11,14,6,21,3,18,9);
+      l(14,7,20,4,C[4-s]);
+      if(solo){
+        h(o,7,14,5,3,11,8,15,8,18,3,21,11,20,14);
+        h(C[1],8,13,6,5,11,9,16,9,18,6,20,12,17,13);
+        h(C[3-s],7,7,11,10,16,10,18,6,17,12,9,12);
+        l(7,6,11,9,T[3-s]);l(11,9,15,9,T[3-s]);f(9,11,4,1,C[2-s]);
+      }else{
+        h(o,7,14,6,6,12,9,16,2,19,7,21,12);
+        h(C[1],8,13,7,8,12,10,16,4,19,10,17,12);
+        h(C[3-s],8,9,12,11,16,4,16,9,13,12,9,12);
+        l(12,10,16,4,T[3-s]);l(8,8,11,10,C[4-s]);
+        f(16,8,1,3,D[2]);
+      }
+      // The brim dips at the temples and leaves one clear row above each eye.
+      h(o,6,14,11,12,19,12,24,15,23,19,19,17,15,17,11,19,7,19);
+      h(C[1],7,14,12,13,19,13,22,15,22,17,18,16,14,16,10,18,7,17);
+      h(C[3-s],8,14,13,13,18,13,21,15,14,15,9,17);
+      l(8,15,13,13,T[3-s]);f(13,13,5,1,T[3-s]);f(10,15,2,1,C[4-s]);
+      // Articulated ear and cheek plates taper towards the shoulders.
+      h(o,6,17,10,15,14,17,13,23,16,27,14,30,9,28,6,24);
+      h(D[2],7,18,10,16,13,17,12,23,15,27,14,29,10,27,7,23);
+      h(C[1],7,18,10,16,13,17,11,22,14,27,10,26,7,23);
+      h(C[3-s],7,19,10,17,10,22,13,26,10,25,7,22);
+      l(7,19,10,17,T[3-s]);l(8,20,8,22,C[4-s]);l(9,23,12,26,C[2]);
+      l(10,27,13,28,T[2-s]);f(10,19,2,2,D[0]);f(10,19,1,1,T[3-s]);
+    });
+    P(o,19,10,20,4,23,1,24,1,27,4,28,10,30,12,24,20,23,20,17,12);
+    P(C[1],20,11,21,4,23,2,24,2,26,4,27,11,29,12,24,19,23,19,18,12);
+    P(C[3],21,10,22,4,24,2,23,10,19,12,23,18,20,14,19,12);
+    L(22,5,23,3,T[4]);L(22,6,22,9,C[4]);L(25,4,25,8,D[2]);
+    P(T[2],19,12,24,8,28,12,24,17,23,17);
+    P(C[1],24,9,28,12,24,17);
+    jewel(24,12,4,gem,D[0]);
+    if(!solo){p(21,12,T[4]);p(26,12,T[4]);p(24,10,W)}
+    return;
+  }
+  if(id===12||between(200,203)){
+    const A=id===12?ramp('#9aaab8'):C;
     if(between(200,203)){
       P(o,20,1,24,-5,31,-8,39,-7,45,-3,48,3,43,1,43,4,38,0,32,-1,27,4);
       P(D[1],22,1,25,-4,31,-7,38,-6,44,-3,46,1,40,-1,42,2,36,-1,31,-2,26,3);
@@ -1134,13 +1226,7 @@ function drawPixelHats(b, kind, id, set) {
       h(o,8,16,13,14,13,24,10,28,7,23);
       h(A[1],8,17,12,16,12,24,10,26,8,22);
       h(A[3-s],9,17,11,16,10,24,8,22);f(9,18,2,1,T[3]);f(9,20,1,2,A[4-s]);
-      if(tower){
-        const hgt=id===100?-3:0;
-        h(o,7,11,5,hgt,10,3,15,3,18,-2,23,8,18,11);
-        h(A[1],8,10,7,hgt+3,10,4,16,4,18,1,21,7,18,10);
-        h(T[2],8,8,7,hgt+3,11,5,15,5,18,2,16,7,13,9);
-        l(9,7,15,7,A[3]);l(10,5,14,5,T[4]);f(11,8,3,2,D[1]);
-      }else if(id===12){
+      if(id===12){
         star(s?34:13,9,3,T);
       }else{
         for(const x of [14,18]){f(x,6,2,4,A[0]);f(x,6,1,3,D[1]);f(x+1,5,1,1,A[4-s])}
@@ -1150,14 +1236,30 @@ function drawPixelHats(b, kind, id, set) {
     P(T[1],21,0,24,-2,26,0,25,9,28,11,24,16,20,11,22,8);
     P(T[3],22,0,24,-2,24,14,21,11,23,8);
     L(23,1,23,8,T[4]);
-    if(tower){jewel(24,8,id===100?4:5,D,T[2]);if(id===101)star(24,8,2,T)}
-    else jewel(24,11,3,id===12?M:D);
+    jewel(24,11,3,id===12?M:D);
     return;
   }
-  if(id===3||id===10||between(102,106)||between(213,215)){
-    const cleric=between(213,215),A=id===3?G:id===10?ramp('#78a65e'):C;
-    const B=id===3?G:T;
-    const V=id===3?ramp('#c63856'):id===10?ramp('#57c7a1'):cleric?D:C;
+  if(id===3){
+    // Chased gold wire follows the hairline and dips to a small amethyst.
+    const gold=['#543540','#865331','#c09251','#e6bf73','#fff0b1'];
+    pair((s,h,f,l)=>{
+      l(9,12,14,11,gold[0]);l(14,11,22,14,gold[0]);
+      l(9,11,14,10,gold[3-s]);l(14,10,22,13,gold[3-s]);
+      l(10,10,13,9,gold[1]);l(14,9,17,10,gold[2]);
+      f(11,10,2,1,gold[4-s]);f(14,10,1,1,gold[4]);f(17,11,1,1,gold[4-s]);
+      f(10,12,1,2,gold[2]);f(10,13,1,1,gold[4]);
+      f(19,11,1,1,gold[2]);f(20,10,1,1,gold[3]);
+    });
+    b.stamp(20,10,'...ss.../..sHHs../.sHvvhs./sHvlbvhS/.shbavS./..ShhS../...ss...', {
+      s:gold[0],S:gold[1],h:gold[2],H:gold[4],
+      v:'#563675',a:'#8054ab',b:'#b483e0',l:'#f5deff'
+    });
+    return;
+  }
+  if(id===10||between(102,106)||between(213,215)){
+    const cleric=between(213,215),A=id===10?ramp('#78a65e'):C;
+    const B=T;
+    const V=id===10?ramp('#57c7a1'):cleric?D:C;
     if(cleric){
       P(o,7,15,8,7,14,2,24,-6,33,1,39,6,40,15,33,17,24,14,15,17);
       P(A[1],8,14,9,7,15,2,24,-5,33,3,38,7,39,14,33,16,24,13,15,16);
@@ -1170,13 +1272,6 @@ function drawPixelHats(b, kind, id, set) {
         l(6,5,11,10,B[4]);l(10,9,14,10,B[1]);
         l(12,7,22,-2,B[2]);l(13,7,22,-1,B[4-s]);
       });
-    }else if(id===3){
-      P(o,7,13,6,0,16,6,23,-4,31,6,41,0,40,13,34,16,13,16);
-      P(G[1],8,13,7,2,17,8,23,-2,31,8,40,2,39,13,33,15,14,15);
-      P(G[2],9,10,8,4,18,9,23,0,30,9,39,4,38,11,23,12);
-      P(G[3],17,10,23,0,25,5,20,11);
-      L(19,7,23,1,G[4]);
-      pair((s,h,f,l)=>{h(G[3-s],9,11,8,4,14,8,15,11);l(8,3,15,7,G[4]);f(8,4,1,4,G[4-s]);jewel(s?40:7,1,2,G)});
     }
     if(id===102){
       pair((s,h,f,l)=>{
@@ -1245,17 +1340,7 @@ function drawPixelHats(b, kind, id, set) {
       leaf(23,12,29,2,A);leaf(24,13,18,5,V);
     }
     if(cleric){star(24,7,8,B);jewel(24,8,4,D,T[0])}
-    else if(id===3){star(23,8,6,G);jewel(23,10,5,V,G[0]);jewel(11,11,2,V);jewel(36,11,2,V)}
     else{jewel(24,11,5,V,B[0]);jewel(24,11,3,B,V[0]);if(id===106)star(24,11,3,T)}
     return;
   }
 }
-
-const giftaleGearLight=(()=>{
- function aura(content){
-  // The shadow travels with each animated spark and ring, including paths drawn
-  // directly rather than through R/P. Preserve the original luminous centres.
-  return '<g transform="translate(1 1)" opacity=".57">'+content.replace(/(fill|stroke)="#[0-9a-f]{3,8}"/gi,'$1="#242040"')+'</g>'+content;
- }
- return {aura};
-})();

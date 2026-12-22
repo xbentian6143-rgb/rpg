@@ -1,17 +1,19 @@
 // V2 reads the beta reward flags for the active session only. No beta save,
 // registration, referral, survey or claim operations are available here.
 const pioneerID=9001;
-const pioneerParts=[
+// Retain the beta RPC's 'lower' reward identity while registering both
+// historical colours as one wearable pair in the current inventory.
+const pioneerParts=wardrobeSlots.parts('原初の旅人',[
  ['hat',pioneerID,'原初の旅人の帽子','hat'],['outfit',pioneerID,'原初の旅人の旅装','outfit'],
  ['legColor','#48433e','原初の旅人の脚衣','lower'],['shoeColor','#524136','原初の旅人の革靴','lower'],
  ['cape',pioneerID,'原初の旅人のマント','cape'],['held',pioneerID,'原初の旅人のランタン','held'],['aura',pioneerID,'原初の灯火','aura']
-];
+]);
 const pioneerRewards=['hat','outfit','lower','cape','held','aura'];
 function pioneerPart(k,v){return pioneerParts.find(x=>x[0]===k&&x[1]===v)}
 function pioneerOwned(k,v){let x=pioneerPart(k,v);return !!x&&pioneerState()?.claimed?.includes(x[3])===true}
 function pioneerOwnedParts(k){return pioneerParts.filter(x=>x[0]===k&&pioneerOwned(k,x[1])).map(x=>({v:x[1],name:x[2]}))}
 function pioneerOutfits(items){items[pioneerID]=['原初の旅人の旅装',0,'#726d67','#69635e'];return items}
-function pioneerPreview(a){return {...a,...Object.fromEntries(pioneerParts.map(x=>[x[0],x[1]])),accessory:0,topColor:undefined}}
+function pioneerPreview(a){return {...storyWardrobeDefault(a),...Object.fromEntries(pioneerParts)}}
 
 let pioneerRequest = null;
 let pioneerResult = null;
@@ -42,8 +44,7 @@ function pioneerReconcileEquipment({ claimed, glow }) {
     if (look) {
       for (const [key, value, , reward] of pioneerParts) {
         if (key === 'aura' || look[key] !== value || claimed.includes(reward)) continue;
-        // The two exclusive colours are literal values, not numeric item IDs.
-        // Leave them alone if an ordinary, paid or endgame item uses one too.
+        // The footwear swatch may also occur as ordinary, paid or endgame gear.
         if (typeof value === 'string' && (storyWardrobeItem(key, value) ||
             endgamePart(key, value) || cosmeticParts(key).some(item => item.v === value))) continue;
         const starter = storyWardrobeStarter.find(item => item.kind === key);
@@ -230,14 +231,8 @@ function pioneerBody(a,R,P,c,t,p,s){
  // Patched sleeves, fabric creases and mud scuffs.
  R(9,35,3,4,dark);R(9,36,3,1,light);R(35,36,3,4,dark);R(35,37,3,1,light);
  R(15,37,3,2,dark);R(16,37,1,1,light);R(31,39,2,2,light);R(32,40,1,1,dark);
- }if(pioneerPart("legColor",a.legColor)){R(17,48,3,2,avatarShade(p,1.22));R(17,49,1,1,avatarShade(p,.7));R(28,50,2,1,'#77634a');
- }if(pioneerPart('shoeColor',a.shoeColor)){R(12,52,4,1,'#847058');R(30,53,5,1,'#847058');}
-}
-function pioneerAura(i,R,P,v){if(i!==pioneerID)return false;
- const pts=[[4,18],[43,12],[2,38],[47,51]];
- v.push('<g opacity=".85">');
- for(const [x,y] of pts){R(x-1,y,3,1,'#c0a169');R(x,y-1,1,3,'#e7cb8b');R(x,y,1,1,'#f6e3b7')}
- v.push('</g>');return true;
+ }if(pioneerPart('footwear',a.footwear)){R(17,48,3,2,avatarShade(p,1.22));R(17,49,1,1,avatarShade(p,.7));R(28,50,2,1,'#77634a');
+  R(12,52,4,1,'#847058');R(30,53,5,1,'#847058');}
 }
 function pioneerHeld(i,R,P,skin){if(i!==pioneerID)return false;
  const o='#292631',m=pioneerDesign.lantern;
