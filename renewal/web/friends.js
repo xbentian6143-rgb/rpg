@@ -1,4 +1,4 @@
-// V2 registration and opt-in co-op share a dialog. The legacy lending API
+// V2 registration and automatic co-op lending share a dialog. The legacy lending API
 // stays disabled, including for restored own-party screens.
 var friendBusy=false, friendParty=null, friendLendDraft=null;
 const friendEnabled=()=>false;

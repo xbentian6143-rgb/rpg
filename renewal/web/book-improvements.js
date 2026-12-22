@@ -22,29 +22,65 @@ function v2BookGuide(step,id){
 function v2BookNext(step){
  const w=giftaleSpellWorkshopState(p);
  if(!w||step!==v2BookStep(w)||giftaleResetting||guideOpen)return;
- if(step<3)w.bookIntroStep=step+1;
- else{
+ const app=document.getElementById('app'),old=app.querySelector('.v2-book-guide');
+ if(old&&old.dataset.ready!=='true')return;
+ if(step===3){
   if(giftaleWorkshopPlan()?.step==='tune')return;
   w.bookIntroSeen=true;delete w.bookIntroStep;
+  save();render();return;
  }
- save();render();
+ w.bookIntroStep=step+1;
+ save();
+ // Change only the annotation. Replacing the whole book resets the browser's
+ // scroll anchor, and makes the old and new positions impossible to follow.
+ const target=old&&(step===0?app.querySelector('#learn-book-search')?.closest('.panel'):
+  step===1?app.querySelector('#learn-book-results'):
+  [...app.querySelectorAll('.spell-tune[data-spell-id]')].find(b=>b.dataset.spellId===w.spellIds[0])?.closest('.spell-book-card'));
+ if(!target){render();return}
+ old.parentElement.classList.remove('v2-book-focus');
+ old.remove();
+ target.insertAdjacentHTML('afterbegin',v2BookGuide(step+1,w.spellIds[0]));
+ v2BookGuideFocus();
 }
 function v2BookGuideFocus(){
  const app=document.getElementById('app'),guide=app.querySelector('.v2-book-guide');
  if(!guide)return;
- document.body.classList.add("giftale-spotlight-active");
- if(guide.hasAttribute("data-mounted"))return;
+ document.body.classList.add('giftale-spotlight-active');
+ if(guide.hasAttribute('data-mounted'))return;
  guide.setAttribute('data-mounted','');
- const section=guide.parentElement;
- section.classList.add('v2-book-focus');
- // A focused spell uses its normal action, so the next tap opens the real lab.
- const tune=guide.dataset.bookStep==='3'?section.querySelector('.spell-tune:not(:disabled)'):null;
- if(tune)tune.classList.add('v2-book-target');
- for(const control of app.querySelectorAll('button,input,select')){
-  if(!guide.contains(control)&&control!==tune)control.inert=true;
+ const section=guide.parentElement,step=Number(guide.dataset.bookStep);
+ const tune=step===3?section.querySelector('.spell-tune:not(:disabled)'):null;
+ const controls=app.querySelectorAll('button,input,select');
+ for(const control of controls)control.inert=true;
+ // The normal book scrolls in the document, not the inner battle/lab pane.
+ // The floating pointer is anchored to its section, even on the desktop grid.
+ const scroll=document.scrollingElement||document.documentElement;
+ const reduced=window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+ const from=scroll.scrollTop;
+ const gutter=step===2?Math.min(70,scroll.clientHeight*.09):20;
+ const to=Math.max(0,Math.min(scroll.scrollHeight-scroll.clientHeight,
+   from+guide.getBoundingClientRect().top-gutter-(window.visualViewport?.offsetTop||0)));
+ const distance=to-from;
+ const ms=reduced||Math.abs(distance)<2?0:Math.min(850,410+.5*Math.abs(distance));
+ let start;
+ function frame(now){
+  if(!guide.isConnected||giftaleResetting||screen!=='book')return;
+  if(guideOpen||document.querySelector('dialog[open]')){
+   guide.removeAttribute('data-mounted');
+   return;
+  }
+  start??=now;
+  const t=ms?Math.min(1,(now-start)/ms):1;
+  scroll.scrollTop=from+distance*t*t*(3-2*t);
+  if(t<1){requestAnimationFrame(frame);return}
+  section.classList.add('v2-book-focus');
+  if(tune)tune.classList.add('v2-book-target');
+  // No next action is enabled while the player is moving to the target.
+  for(const control of controls)if(guide.contains(control)||control===tune)control.inert=false;
+  guide.dataset.ready='true';
+  guide.focus({preventScroll:true});
  }
- guide.focus({preventScroll:true});
- guide.scrollIntoView({block:'start',inline:'nearest',behavior:'instant'});
+ requestAnimationFrame(frame);
 }
 function v2DeckTune(x,id,s){
  const locked=!p.records?.['grass-cave']||renewalWorkshopRequired(p)||x.owner!==p&&!renewalMagicManagement();

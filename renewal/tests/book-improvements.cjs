@@ -56,20 +56,83 @@ function guide(page,step){
   assert.equal(run('p.spellWorkshopV1.spellIds[0]'),target);
   assert(app.innerHTML.slice(marker).split('</section>')[0].includes('data-workshop-action="tune" data-spell-id="'+target+'"'));
  }
- // Simulate the first animation frame. Only the tour control (or the actual
- // target's tuning button at the final stop) should be interactive.
- const oldQuery=app.querySelector,oldAll=app.querySelectorAll;
- const classes=[],next={},filter={},tune={classList:{add:c=>classes.push(c)}};
- const focus={dataset:{bookStep:String(step)},contains:el=>next===el,
+ // The callout and the actual tune button are both inactive in flight.
+ // A restored stop must behave just like a newly reached one.
+ scrollCheck(page,step);
+ if(step===0){
+  scrollCheck(page,step,'reduced');
+  scrollCheck(page,step,'detach');
+  scrollCheck(page,step,'dialog');
+ }
+}
+function scrollCheck({run,app,document},step,mode){
+ const oldQuery=app.querySelector,oldAll=app.querySelectorAll,oldScroll=document.scrollingElement;
+ const frames=[],classes=[],next={},filter={},tune={classList:{add:c=>classes.push(c)}};
+ let mounted=false,focused=false;
+ const scroll=document.scrollingElement={scrollTop:65,scrollHeight:2500,clientHeight:700};
+ const focus={dataset:{bookStep:String(step)},contains:el=>next===el,isConnected:true,
   parentElement:{classList:tune.classList,querySelector:()=>tune},
-  hasAttribute:()=>false,setAttribute(){},focus(){},scrollIntoView(){classes.push('scrolled')}};
+  hasAttribute:()=>mounted,setAttribute(){mounted=true},removeAttribute(){mounted=false},
+  getBoundingClientRect(){return {top:720-scroll.scrollTop}},
+  focus(options){assert(options.preventScroll);focused=true}};
+ document.testFrame=fn=>frames.push(fn);
+ document.testMotion=()=>({matches:mode==='reduced'});
  app.querySelector=s=>s==='.v2-book-guide'?focus:null;
  app.querySelectorAll=()=>[next,filter,tune];
- try{run('v2BookGuideFocus()')}finally{app.querySelector=oldQuery;app.querySelectorAll=oldAll}
- assert(classes.includes('scrolled')&&classes.includes('v2-book-focus'));
- assert.equal(classes.includes('v2-book-target'),step===3);
- assert(!next.inert&&filter.inert);
- assert.equal(!!tune.inert,step!==3);
+ try{
+  run('document.oldFrame=requestAnimationFrame;document.oldMotion=matchMedia;requestAnimationFrame=document.testFrame;matchMedia=document.testMotion');
+  run('v2BookGuideFocus();v2BookGuideFocus()');
+  assert.equal(frames.length,1);
+  assert(next.inert&&filter.inert&&tune.inert);
+  assert(!focused&&!classes.length&&!focus.dataset.ready);
+  frames.shift()(0);
+  if(mode!=='reduced'){
+   assert.equal(scroll.scrollTop,65);
+   frames.shift()(310);
+   assert(scroll.scrollTop>65&&scroll.scrollTop<650);
+   assert(!focused&&!classes.length&&!focus.dataset.ready);
+   assert(next.inert&&filter.inert&&tune.inert);
+   run('v2BookNext('+step+')');
+   assert.equal(run('v2BookStep(p.spellWorkshopV1)'),step);
+   if(mode==='detach')focus.isConnected=false;
+   if(mode==='dialog')run('guideOpen=true');
+   frames.shift()(900);
+   if(mode==='detach'||mode==='dialog'){
+    assert(!focused&&!classes.length&&!frames.length);
+    if(mode==='dialog')assert.equal(mounted,false);
+    return;
+   }
+  }
+  assert.equal(scroll.scrollTop,step===2?657:700);
+  assert(focused&&classes.includes('v2-book-focus'));
+  assert.equal(focus.dataset.ready,'true');
+  assert.equal(classes.includes('v2-book-target'),step===3);
+  assert(!next.inert&&filter.inert);
+  assert.equal(!!tune.inert,step!==3);
+  assert(!frames.length);
+ }finally{
+  run('requestAnimationFrame=document.oldFrame;matchMedia=document.oldMotion;guideOpen=false');
+  app.querySelector=oldQuery;app.querySelectorAll=oldAll;document.scrollingElement=oldScroll;
+ }
+}
+// Exercise the actual in-place path across the deck, filter, list, and spell.
+function transition({run,app},step){
+ const oldQuery=app.querySelector,oldAll=app.querySelectorAll,book=app.innerHTML;
+ const target={insertAdjacentHTML(where,s){
+  assert.equal(where,'afterbegin');assert(s.includes('data-book-step="'+(step+1)+'"'));
+  this.marked=true;
+ }};
+ const old={dataset:{ready:'true'},remove(){this.removed=true},
+  parentElement:{classList:{remove:k=>assert.equal(k,'v2-book-focus')}}};
+ const item={dataset:{spellId:run('p.spellWorkshopV1.spellIds[0]')},closest:()=>target};
+ app.querySelector=s=>s==='.v2-book-guide'?(old.removed?null:old):s==='#learn-book-search'?item:s==='#learn-book-results'?target:null;
+ app.querySelectorAll=s=>s==='.spell-tune[data-spell-id]'?[item]:[];
+ try{
+  run('v2BookNext('+step+');v2BookNext('+step+')');
+  assert(old.removed&&target.marked);
+  assert.equal(app.innerHTML,book);
+  assert.equal(run('v2BookStep(p.spellWorkshopV1)'),step+1);
+ }finally{app.querySelector=oldQuery;app.querySelectorAll=oldAll}
 }
 (async()=>{
  const c=await cave(),result=resultDialog(c.page);
@@ -84,7 +147,7 @@ function guide(page,step){
   guide(page,step);
   page=await c.device.boot();guide(page,step);
   assert.equal(page.run('JSON.stringify([p.learning,p.learningDeck,p.records])'),initial);
-  page.run('v2BookNext('+step+');v2BookNext('+step+')');
+  if(step<3){transition(page,step);page.run('render()')}else page.run('v2BookNext(3)');
  }
  const {run,app}=page;
  assert.equal(run("giftaleWorkshopPlan().step"),'tune');
@@ -135,5 +198,5 @@ function guide(page,step){
  assert.equal(migrated.run('giftaleBookToggle(giftaleWorkshopPlan().ids[0]);giftaleWorkshopPlan().step'),'equip');
  assert.equal(migrated.run('giftaleBookToggle(giftaleWorkshopPlan().ids[0]);giftaleWorkshopPlan().step'),'tune');
  assert.deepEqual(violations,[]);
- console.log('PASS: first cave → 4 book steps + reloads, old prompts, full decks, hero & companion quick tune, unchanged tuning and deck rules');
+ console.log('PASS: first cave → 4 scroll → highlight → bubble steps, reloads, cancellation, reduced motion, old prompts, full decks, hero & companion quick tune, unchanged tuning and deck rules');
 })().catch(e=>{console.error(e);process.exitCode=1});

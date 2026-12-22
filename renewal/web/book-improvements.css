@@ -15,35 +15,66 @@
 @media(max-width:350px){
  #app .battle-deck .v2-deck-actions button{font-size:13px}
 }
-/* Keep the guide in the highlighted section so it cannot cover the controls
-   on short screens. Only the actual spell card opens the tuning editor. */
+/* The speech bubble points down from outside the real panel. Reserving
+   space once above the book keeps all four targets in their normal places. */
+body[data-screen=book] #app:has(.v2-book-guide){
+ padding-top:162px!important;overflow-anchor:none
+}
+#app :has(>.v2-book-guide){
+ position:relative!important;top:auto!important;z-index:3;overflow:visible
+}
+#app .v2-book-guide,#app .gt-tune-guide .gt-tune-help{
+ --paper:#fff2d2;--gold:#d1a65d;
+ z-index:4;padding:12px 14px;
+ background:linear-gradient(#fff8e5,var(--paper));color:#192d43;
+ border:2px solid var(--gold);border-radius:14px;
+ box-shadow:0 5px 18px #06112166,0 0 0 1px #3d291966;
+ line-height:1.5;text-align:left
+}
 #app .v2-book-guide{
- display:flex;gap:10px;align-items:center;grid-column:1/-1;
- padding:12px;margin:0 0 12px;border-radius:9px;scroll-margin-top:24px;
- background:#17273b;color:#f8efde;border-left:3px solid #f2cd88;
- line-height:1.55;outline:none
+ position:absolute;bottom:calc(100% + 20px);left:5px;right:5px;
+ display:flex;align-items:center;gap:10px;max-width:440px;margin:0 auto;
+ outline:none;visibility:hidden
+}
+#app .v2-book-guide::after,#app .gt-tune-guide .gt-tune-help::after{
+ content:"";position:absolute;bottom:-11px;left:16%;
+ width:17px;height:17px;transform:rotate(45deg);
+ background:var(--paper);border:solid var(--gold);border-width:0 2px 2px 0;
+ box-shadow:3px 3px 3px #04111f26
 }
 #app .v2-book-guide small,#app .v2-book-guide strong{display:block}
-#app .v2-book-guide small{color:#e8cc96;font-weight:600;font-size:13px}
-#app .v2-book-guide strong{font-size:16px}
-#app .v2-book-guide p{margin:4px 0 0;font-size:14px;font-weight:500}
+#app .v2-book-guide small{color:#88591c;font-weight:700;font-size:12px;letter-spacing:.06em}
+#app .v2-book-guide strong,#app .gt-tune-guide .gt-tune-help strong{font-size:16px;color:#182d46}
+#app .v2-book-guide p,#app .gt-tune-guide .gt-tune-help p{
+ margin:3px 0 0;color:#203750;font-size:14px;line-height:1.5;font-weight:500
+}
 #app .v2-book-guide button.primary{
- flex:none;min-height:44px;margin:0;padding:8px 13px;font-size:15px;
- border-color:#f2cd88;background:#f2cd88;color:#17273b;font-weight:700
+ flex:none;min-height:44px;min-width:62px;margin:0;padding:8px 10px;font-size:15px;
+ background:#203751;color:#fff4d5;font-weight:700;border:1px solid #142435;
+ border-radius:9px;box-shadow:0 2px 0 #101d31
 }
+#app .v2-book-guide button:focus-visible{outline:3px solid #915610;outline-offset:2px}
 #app .v2-book-guide[data-book-step="3"]{flex-wrap:wrap}
+#app .v2-book-guide[data-ready="true"]{visibility:visible}
 #app .v2-book-focus{
- outline:2px solid var(--accent,#efcf8e);outline-offset:0;
- border-radius:12px
+ outline:2px solid var(--accent,#efcf8e);outline-offset:2px;
+ border-radius:12px;box-shadow:0 0 16px #f3ce8229
 }
-#app #learn-book-results.v2-book-focus{padding:10px}
 #app .spell-book-actions button.v2-book-target{
  color:var(--page,#202936)!important;background:var(--accent,#efcf8e)!important;
  border-color:var(--accent,#efcf8e)!important
 }
-#app:has(.v2-book-guide)>:not(.v2-book-focus,:has(.v2-book-guide)),
-#app:has([data-book-step="3"]) #learn-book-results>:not(.v2-book-focus){opacity:.44}
+#app:has(.v2-book-focus)>:not(.v2-book-focus,:has(.v2-book-guide)),
+#app:has([data-book-step="3"][data-ready]) #learn-book-results>:not(.v2-book-focus){opacity:.42}
 #app:has(.v2-book-guide) :is(button,input,select)[inert]{pointer-events:none}
-@media(min-width:900px) and (min-height:520px){
- body[data-screen=book] #app>.panel:has(#learn-book-search):has(.v2-book-guide)>button{grid-area:2/2}
+#app .gt-tune-guide .gt-tune-help{position:relative;margin:3px 0 10px}
+#app .gt-tune-guide .gt-tune-help p+p{color:#774713;font-weight:700}
+@media(prefers-reduced-motion:no-preference){
+ #app .v2-book-guide[data-ready="true"]{animation:bookSpeak .21s .09s ease-out both}
+ #app:has(.v2-book-guide)>*,#app:has(.v2-book-guide) #learn-book-results>*{transition:opacity .16s}
+ @keyframes bookSpeak{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+}
+@media(max-width:355px){
+ #app .v2-book-guide{padding:9px;gap:7px}
+ #app .v2-book-guide button.primary{min-width:56px;padding-inline:8px}
 }

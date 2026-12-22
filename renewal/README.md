@@ -6,13 +6,17 @@
 試遊版 v83（trial-spellbook 846959e9、trialツリー 91ede7f5）のデザインを取り込んだ。元の試遊版や現行βのURL・データには変更なし。
 `trial/` はデザイン元と一致させ、認証、セーブ、β特典、共闘、決済、GA4、リセットは `renewal/` で統合する。
 今回の配信物は `node renewal/checkout-build.mjs out/dist < "$DEV_SETTINGS_FILE"` で生成。通常ビルドでは決済無効。開発用リセットで検証セーブを作成できる。元の開発セーブも保持する。
-足元と耳飾りの貸出には 20261222023000_giftale_v2_coop_wardrobe.sql を適用。旧スナップショットはそのまま読み込める。装備を変えたキャラは貸出を更新して確認する。
+共闘のDBには共闘本体、`20261222023000_giftale_v2_coop_wardrobe.sql`、`20261222065853_giftale_v2_auto_lending.sql` の順に適用する。旧スナップショットはそのまま読み込める。
+1-1後の魔法書では装備中の魔法、検索、習得一覧、第二属性の順に画面を移動し、各対象を強調して吹き出しを表示する。
 
 ```sh
 node renewal/tests/design-v83.mjs out/dist
 node renewal/tests/upgrade-wardrobe.cjs previous-v77/dist out/dist
 node renewal/tests/upgrade-v77.cjs previous-v77/dist out/dist
 node renewal/tests/friends.cjs out/dist
+node renewal/tests/book-improvements.cjs out/dist
+node renewal/tests/loan-actors.cjs out/dist
+node renewal/tests/loan-flow.cjs out/dist
 node renewal/tests/perks.cjs out/dist
 node renewal/tests/checkout-client.cjs out/dist
 node renewal/tests/regression.mjs out/dist
@@ -25,7 +29,8 @@ dev専用URLと公開範囲は維持。本番環境の切り替えは未実施�
 `giftale-v2-dev` を分岐元とし、`trial/` に試遊版 v77（trial-spellbook b0e4587a）を取り込んで共闘を検証する。この構成では `renewal/build.mjs` が正式版向けのビルドを拒否する。既存の開発サイトにも自動反映されない。旧βの復旧用クライアントは引き続き `beta-origin/` のソースを使う。
 
 - 2-2のクリア後、無限の塔・共闘でギルド冒険者を誘える。高難易度ダンジョンは5-3クリア後。どの共闘対象でも主人公必須の3人編成で、初めての共闘時だけ案内を表示する。「共闘の試練」は新規挑戦不可。非公開・オフラインでもNPCで参加できる。
-- 開発用の Google 連携と同期が完了したら「フレンド」から「共闘の貸出設定」を開く。主人公の公開範囲と貸出用の魔法を選び、公開中の内容を確認する。登録済みのフレンドと公開中の冒険者は共闘対象の編成画面に表示する。
+- 2-2クリア、Google連携、同期がそろうとホームか探索で自動貸出の案内を表示。「冒険を続ける」で主人公と仲間を今の設定で貸し出す。新規の初期値は全体公開。初回案内とホームの「フレンド」→「共闘の貸出設定」から、各キャラ・今後の仲間を全体公開、フレンドのみ、非公開から選べる。全員をまとめて非公開にすることもできる。
+- 共闘の編成ではフレンドの貸出可能な冒険者を表示し、フレンド以外は各プレイヤーからランダムに1人を候補にする。同じプレイヤーから一度に誘えるのは1人。仲間と共闘した後の申請先はその仲間を育てたプレイヤー。
 - フレンドの登録と承認は従来の `giftale_v2_friend`、共闘の貸出・出発・結果・共闘後の申請は開発 DB の `giftale_v2_coop` を使う。旧βの貸出処理は使用しない。
 - 下の `cloud.cjs` ではテスト用の冒険者で貸出設定の表示条件、候補取得、出発、クリア後の申請、試遊版スロットの保護を確認する。実際のログインや通信は行わない。
 
@@ -39,7 +44,9 @@ dev専用URLと公開範囲は維持。本番環境の切り替えは未実施�
 
 ### 共闘のデータベース検証
 
-対象は開発環境のみ。貸出は初期状態では非公開。参加者が選んだ魔法と公開用の情報だけを保存し、セーブデータと通常装備は更新しない。フレンド関係は既存の承認処理に従う。
+対象は開発環境のみ。初回設定後はクラウド保存の成功時に、公開範囲に応じて装備中の魔法や外見などの貸出情報を更新する。貸出によって本人の進行や装備は変わらない。公開範囲はサーバーで管理し、自動同期では変更しない。フレンド関係は既存の承認処理に従う。
+
+- `node renewal/tests/loan-db.cjs out/dist` が生成するSQLを開発DBで実行すると、テスト用の利用者で公開範囲・同期・候補取得・共闘申請を検証し、最後にロールバックする。
 
 - 追加定義は `supabase/migrations/20261221000000_giftale_v2_coop.sql` にある。既存の新版セーブとフレンド用のテーブルと関数が必要。
 - `renewal/tests/coop.sql` はデータのない貸出テーブルを前提に、テスト用の利用者を3人だけ作り、検証後にロールバックする。適用前の検証では `begin;` の直後に追加定義を挿入して一括実行する。

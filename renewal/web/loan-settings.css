@@ -1,0 +1,36 @@
+body dialog.loan-dialog {
+ --page:#17263a;--ink:#fbf3df;--accent:#eed095;--surface:#2a3c52;
+ --control-border:#75869b;--panel-border:#b49a65;color-scheme:dark;
+ width:min(94vw,446px);max-height:90vh;max-height:90dvh;padding:0;
+ overflow:hidden;text-align:left
+}
+.loan-dialog[open]{display:flex;flex-direction:column}
+.loan-dialog .loan-body{min-height:0;padding:16px 18px 10px;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin}
+.loan-dialog .loan-kicker{display:block;color:var(--accent);text-align:center;font-size:14px;letter-spacing:.12em}
+.loan-dialog h2{text-align:center;margin:4px 0 14px;font:bold clamp(18px,5vw,23px)/1.45 serif;color:#ffedc0;text-wrap:balance}
+.loan-dialog p{font-size:16px;line-height:1.55;text-wrap:pretty}
+.loan-dialog p strong{color:var(--accent)}
+.loan-dialog .loan-info{font-size:14px;line-height:1.6;color:#d8e3f0;margin:10px 0 4px}
+.loan-dialog details{margin-top:12px;border-block:1px solid #7688a477}
+.loan-dialog summary{cursor:pointer;min-height:46px;padding:12px 0;font-weight:700;font-size:15px;color:var(--accent)}
+.loan-dialog .loan-row{display:flex;flex-wrap:wrap;align-items:center;gap:4px;min-height:64px;padding:8px 0;border-top:1px solid #7688a477}
+.loan-dialog .loan-list{margin-top:12px}
+.loan-dialog details .loan-list{margin-top:0}
+.loan-dialog .loan-portrait{width:42px;flex:none}
+.loan-dialog .loan-row span:not(.loan-portrait),.loan-dialog .loan-row>strong{min-width:5em;flex:1;font-size:15px}
+.loan-dialog .loan-row small{display:block;line-height:1.45;color:var(--accent);font-size:13px}
+.loan-dialog .loan-row .loan-note{width:100%;font-size:14px;color:#cedbed}
+.loan-dialog select{font-size:16px;min-height:44px;padding:6px;cursor:pointer}
+.loan-dialog button[data-act=private]{width:100%;font-size:14px;line-height:1.5;margin:4px 0 10px}
+.loan-dialog .loan-actions{flex:none;display:flex;gap:8px;padding:12px 16px 14px;background:#101e31;border-top:1px solid #b49a6566}
+.loan-dialog .loan-actions button{width:auto;flex:1;margin:0;min-height:46px;font-size:16px;padding:6px}
+.loan-dialog .loan-actions button.primary{flex:1.4}
+@media(max-width:360px){
+ .loan-dialog .loan-body{padding:14px 12px 8px}
+ .loan-dialog .loan-portrait{width:32px}
+ .loan-dialog .loan-row>strong{font-size:14px}
+ .loan-dialog select{padding-inline:3px}
+}
+@media(max-height:480px){
+ .loan-dialog .loan-actions{padding-block:6px}
+}
