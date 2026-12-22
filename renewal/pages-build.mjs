@@ -14,7 +14,7 @@ const out='giftale-play-dist';
 function run(file,args=[],input){
  execFileSync(process.execPath,['renewal/'+file,...args],{cwd:root,input,stdio:['pipe','inherit','inherit']});
 }
-run('build.mjs',[out],JSON.stringify({
+run('build.mjs',[out,'--include-coop'],JSON.stringify({
  target:'release',url:'https://hyofjttopgcaroabclpt.supabase.co',key,googleOrigin:'https://giftale.games'
 }));
 run('tests/release.cjs',[out]);
@@ -29,3 +29,5 @@ run('tests/rescue.cjs',[out]);
 run('tests/local-copy.cjs',[out]);
 for(const test of ['identity','friends','perks'])run('tests/'+test+'.cjs');
 run('tests/regression.mjs',[out]);
+for(const test of ['loan-flow','loan-actors','tower-unlock','book-improvements','welcome-mail','worldtree','star-campaign'])
+ run('tests/'+test+'.cjs',[out,'https://giftale.games']);

@@ -42,7 +42,9 @@ function edit(name,changes){
 const assets=new Set([...read('index.html').matchAll(/(?:src|href)="([^"?]+\.(?:js|css))(?:\?[^"]*)?"/g)].map(m=>m[1]));
 const coopAssets=['core/coop-online.js','core/coop.js','core/coop-guild.js','ui/coop-party.js','ui/coop-party.css'];
 const coop=coopAssets.some(name=>assets.has(name));
-if(config.release&&coop)throw Error('Co-op preview is development only');
+// The Pages deployment separately pins the approved revision. Co-op uses the
+// selected V2 project, and must be installed there before publication.
+if(config.release&&coop&&!process.argv.includes('--include-coop'))throw Error('Co-op release requires explicit release build selection');
 if(coop&&!coopAssets.every(name=>assets.has(name)))throw Error('Incomplete co-op scripts or styles');
 for(const folder of ['core','data','ui','storage','media','manifest.webmanifest']){
  cpSync(join(source,folder),join(out,folder),{recursive:true,filter:p=>{

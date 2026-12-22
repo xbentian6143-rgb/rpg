@@ -31,6 +31,9 @@ function read(name) {
 const html = read('index.html'), recovery = read('recovery.html');
 const game = read('game.js'), release = read('core/release.js'), account = read('storage/account.js');
 assert(!files.has('ui/reader.js'),'Reader script shipped in production');
+for(const name of ['journey.html','transfer.html','google-check.html','perks-check.html'])assert(!files.has(name),'Preview page shipped: '+name);
+for(const name of ['home','book','dungeon','dex'])read('media/nav-'+name+'.png');
+assert(files.has('core/coop-online.js'),'Co-op absent from release');
 assert(!/story=1|物語を読む（戦闘なし）|v2DevReset|v2DevSlot|v2DevKey|開発用リセット/.test(html+game+release+account+recovery),'Developer preview or reset leaked');
 assert(/const giftaleReading=false;/.test(game),'Reader must be disabled even via URL');
 const attrs = tag => Object.fromEntries([...tag.matchAll(/([\w:-]+)\s*=\s*(["'])(.*?)\2/gs)].map(([,k,,v])=>[k.toLowerCase(),v]));
@@ -58,7 +61,7 @@ function dependency(ref, parent) {
   linked.add(name);
 }
 for (const [name,doc] of [['index.html',html],['recovery.html',recovery]]) {
-  for (const t of tags(doc,'(?:script|link|img|source|audio|video)')) {
+  for (const t of tags(doc.replace(/(<script\b[^>]*>)[\s\S]*?<\/script>/gi,'$1</script>'),'(?:script|link|img|source|audio|video)')) {
     if (t.rel==='canonical') continue;
     for (const ref of [t.src,t.href,t.poster]) if (ref!=null) dependency(ref,name);
   }

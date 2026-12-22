@@ -8,13 +8,14 @@ import {execFileSync} from 'node:child_process';
 if(!process.argv[2])throw Error('Usage: node renewal/tests/regression.mjs <built-output>');
 const root=resolve(dirname(fileURLToPath(import.meta.url)),'../..');
 const tmp=mkdtempSync(join(tmpdir(),'giftale-regression-'));
+const isRelease=readFileSync(join(resolve(process.argv[2]),'game.js'),'utf8').includes('const giftaleReading=false;');
 const checks=[
  'talent-draws','form-performance','art-draws','art-performance','art-editor','party-talents',
  'cards','crystal-barrier','defense-feedback','effect-labels','element-motion','ongoing-feedback',
  'first-light','first-cave-input','cave-dialog','combat','effect-turns','party-journey','road-flow',
  'road-honors','cast-gallery','glow61','reader','status-marks','awake-journey','gear-light','mage-card',
  'monsters','enemy-healing','enemy-feedback','talent-balance'
-];
+].filter(n=>!isRelease||n!=='reader');
 try {
  cpSync(resolve(process.argv[2]),join(tmp,'dist'),{recursive:true});
  for(const name of ['ui/awake-examples','ui/art-examples','ui/cast-gallery','ui/cast-examples','ui/cast-studies','core/analysis-spell-names','core/save-analysis']){

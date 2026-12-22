@@ -5,7 +5,7 @@ const fs=require('node:fs'),path=require('node:path');
 function browserAt(dist){
  const id=require.resolve('./google-flow.cjs'),argv=process.argv;
  try{
-  process.argv=[argv[0],__filename,dist];
+  process.argv=[argv[0],__filename,dist,...argv.slice(3)];
   delete require.cache[id];
   return require(id);
  }finally{process.argv=argv}
