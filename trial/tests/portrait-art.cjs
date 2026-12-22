@@ -7,9 +7,9 @@ for (const [,file] of read('equipment.html').matchAll(/<script src="([\w/-]+\.js
   if (file==='ui/equipment.js') break;
   vm.runInContext(read(file),runtime,{filename:file});
 }
-const {hero,sets,render,fittings,part,story}=vm.runInContext(`({
+const {hero,sets,render,academy,part,story}=vm.runInContext(`({
   hero:storyWardrobeDefault(avatarData(527)), render:avatarSVG,
-  fittings:wardrobeFittings.sets,part:giftaleCostume.part,story:storyWardrobeSeries[3],
+  academy:giftaleAcademy,part:giftaleCostume.part,story:storyWardrobeSeries[3],
   sets:[...cosmeticSets,...storyWardrobeSeries,...endgameLootSets.map(s=>({
     name:s.name,parts:s.parts.map(p=>[p.kind,p.v])})),{name:'原初の旅人',parts:pioneerParts}]
 })`,runtime);
@@ -40,28 +40,27 @@ for (const [field,values] of Object.entries({
   assert.equal(new Set(portraits).size,values.length,field+' variants must be visibly distinct');
 }
 
-assert.ok(sets.length>=56);
-// The court costumes reuse the glasses and footwear but no other sprites.
-// New items should be visible in the gallery without entering the game catalogue.
-assert(!read('index.html').includes('ui/academy.js'));
-assert.equal(fittings.length,3);
+assert.ok(sets.length>=59);
+for(const page of ['index.html','equipment.html']){
+  const html=read(page);
+  assert(html.includes('ui/academy.js') && html.indexOf('ui/academy.js')<html.indexOf('ui/avatars.js'));
+}
+assert.equal(academy.length,3);
 const royal=Object.fromEntries(story.parts);
 assert.equal(royal.outfit,35);
 assert.match(part(hero,'outfit',35).svg,/#a2233b/);
-const existing=new Set(sets.flatMap(s=>s.parts.map(([kind,v])=>kind+':'+v)));
-for(const kind of ['hat','held','outfit']){
-  const seen=new Set([part(hero,kind,royal[kind]).svg]);
-  for(const set of fittings){
-    const sample=Object.fromEntries(set.parts);
-    const value=sample[kind], art=part(hero,kind,value).svg;
-    assert(art && !existing.has(kind+':'+value),set.name+' '+kind);
-    assert.equal(sample.footwear,royal.footwear);
-    assert.equal(sample.accessory,royal.accessory);
-    seen.add(art);
+// All five pieces are distinct, including the boots and the accessory slot.
+for(const kind of ['hat','held','outfit','footwear','accessory']){
+  const seen=new Set();
+  for(const set of [story,...academy]){
+    assert(sets.includes(set));
+    const item=set.parts.find(([k])=>k===kind||kind==='accessory'&&k==='earring');
+    const art=part(hero,item[0],item[1]).svg;
+    assert.ok(art,set.name+' '+kind);
+    seen.add(art.replace(/data-gear="[^"]+"/g,''));
   }
   assert.equal(seen.size,4,'distinct chapter and academy '+kind);
 }
-sets.push(...fittings);
 for (const hair of hairIds) {
   const look={...base,hair,gender:[0,1,2,6,7,8].includes(hair)?'男':'女',eyeShape:hair%4,eyes:'#425c66'};
   const original=pixels(look,'hair '+hair);

@@ -7,8 +7,6 @@ function avatarShade(c,f){return '#'+[1,3,5].map(i=>Math.max(0,Math.min(255,Math
 const giftaleCostume = (() => {
  const box='-9 -9 66 78', parts=new Map(), faces=new Map(), colors=new Map();
  const starter='#344c78';
- // Only equipment.html loads the optional fitting-room sketches.
- const fittings=typeof wardrobeFittings==='undefined'?null:wardrobeFittings.art;
  let catalog;
  function getSet(kind,id){
   if(!catalog){
@@ -146,9 +144,9 @@ const giftaleCostume = (() => {
     }
    }
    else{
-    const draw=fittings?.get(+id)?.[kind];
-    if(draw){draw(b);return pack(b,kind)}
     const set=getSet(kind,id);
+    const draw=giftaleAcademyArt[set.id]?.[kind];
+    if(draw){draw(b);return pack(b,kind)}
     switch(kind){
      case 'outfit':drawPixelTops(b,+id,set);break;
      case 'footwear':{
@@ -175,7 +173,7 @@ const giftaleCostume = (() => {
    a=wardrobeSlots.upgrade(a);
   }
   const hat=+a.hat||0;
-  const mode=!hat||fittings?.has(hat)?'open':([1,2,4,5,11,13,14,208,209,210,9001].includes(hat)||(hat>=240&&hat<=254)?'brim':pixelHatMode(hat));
+  const mode=!hat||giftaleAcademyArt[getSet('hat',hat).id]?'open':([1,2,4,5,11,13,14,208,209,210,9001].includes(hat)||(hat>=240&&hat<=254)?'brim':pixelHatMode(hat));
   const h=head(a,mode),gear=k=>a[k]?part(a,k,a[k]).svg:'';
   const hands=cached(parts,'hands:'+a.skin,()=>{const b=pixelBrush();applyFrame(b,giftaleSpriteArt.hands,palette(a));return pack(b).svg});
   return gear('aura')+'<ellipse cx="24" cy="62" rx="17" ry="2" fill="#10152a" opacity=".36"/>'+
@@ -199,5 +197,5 @@ const giftaleAuraElements=[["fire","火",[1,14,19],"#ff7041"],["water","水",[2,
 function giftaleAuraMeta(id){if(id===pioneerID)return {key:'pioneer',name:'原初の灯火',tier:1,color:'#e7cb8b'};if(id===100)return {key:'dawn',name:'始まりの星光',tier:4,color:'#ffe0a0'};for(let [key,name,ids,color] of giftaleAuraElements){let j=ids.indexOf(id);if(j>=0)return {key,name,tier:j+1,color}}return null}
 // The item palette is fixed once the story, shop and endgame catalogues are loaded.
 let outfitPaletteCache;
-function wardrobeOutfitItems(){return outfitPaletteCache??=pioneerOutfits(giftaleRecolorOutfits(giftaleAtelierOutfits(storyWardrobeOutfits([['冒険者服',0,'#344c78','#e1d4b5'],['白魔道士のローブ',1,'#ded9cb','#d7ad58'],['黒魔道士のローブ',1,'#35313f','#79628e'],['森の旅装',2,'#45634c','#b6b28a'],['赤の長衣',3,'#783c50','#d4b36c'],['砂漠の旅装',0,'#b58b53','#e7d5b3'],['星詠みのローブ',1,'#273b79','#e7c477'],['薔薇の魔道士服',1,'#923449','#efd7a7'],['月影の旅装',2,'#566178','#dce6ee'],['白銀の法衣',1,'#e7e8ed','#a5b8d5'],['紅蓮の鎧',0,'#873e43','#e3b56f'],['精霊の旅装',2,'#527d53','#b8d79d'],...endgameOutfits()])))) }
+function wardrobeOutfitItems(){return outfitPaletteCache??=academyOutfits(pioneerOutfits(giftaleRecolorOutfits(giftaleAtelierOutfits(storyWardrobeOutfits([['冒険者服',0,'#344c78','#e1d4b5'],['白魔道士のローブ',1,'#ded9cb','#d7ad58'],['黒魔道士のローブ',1,'#35313f','#79628e'],['森の旅装',2,'#45634c','#b6b28a'],['赤の長衣',3,'#783c50','#d4b36c'],['砂漠の旅装',0,'#b58b53','#e7d5b3'],['星詠みのローブ',1,'#273b79','#e7c477'],['薔薇の魔道士服',1,'#923449','#efd7a7'],['月影の旅装',2,'#566178','#dce6ee'],['白銀の法衣',1,'#e7e8ed','#a5b8d5'],['紅蓮の鎧',0,'#873e43','#e3b56f'],['精霊の旅装',2,'#527d53','#b8d79d'],...endgameOutfits()]))))) }
 function giftaleAuraCatalog(){let old={1:'火の加護',14:'紅蓮の加護',19:'炎帝の加護',2:'水の加護',15:'蒼流の加護',20:'海皇の加護',3:'風の加護',16:'疾風の加護',21:'嵐王の加護',4:'土の加護',17:'岩壁の加護',22:'大地の覇者',5:'雷の加護',18:'迅雷の加護',23:'雷帝の加護',6:'氷',7:'光',8:'闇'};return [[0,'なし'],...giftaleAuraElements.flatMap(([k,n,ids])=>ids.map((id,j)=>[id,old[id]||n+'のオーラ'+['Ⅰ','Ⅱ','Ⅲ'][j]])),[24,'冒険者の輝き'],...endgameAuraData.map(a=>[a.id,a.name]),[100,'始まりの星光'],[pioneerID,'原初の灯火']]}

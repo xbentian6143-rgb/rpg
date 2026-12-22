@@ -1,20 +1,15 @@
-// These studies live only in the read-only fitting room. No products, save
-// values, or drops are created. IDs are local to this page.
-const wardrobeFittings=(()=>{
- const art=new Map();
- const chapter=storyWardrobeSeries.find(s=>s.parts.some(([kind,id])=>kind==='outfit'&&id===35));
- function look(id,name,top,head,book,outfit,hat,cover,foil){
-  art.set(id,{outfit,hat,held:b=>drawPixelHand(b,'held',7,{cover,foil})});
-  const names={outfit:top,hat:head,held:book};
-  return {name,source:'王立魔導院　試着限定',
-   parts:chapter.parts.map(([kind,v,label])=>names[kind]?[kind,id,names[kind]]:[kind,v,label])};
- }
- const sets=[
-  look(9101,'星詠みの大賢者','星詠みの法衣','月星の髪飾り','夜空の魔導書',drawAstralRobe,drawMoonPin,'#30429b'),
-  look(9102,'白金の宮廷賢者','白金の礼装','白羽のティアラ','白金の魔導書',drawCourtRobe,drawCourtDiadem,'#f6e9d9','#7933ad'),
-  look(9103,'禁書の守護者','守護者の長衣','封印の額当て','深碧の魔導書',drawWardenRobe,drawSealCirclet,'#10756f')
- ];
- return {art,sets};
+// Named by shop set so that even the individual boot swatches resolve to
+// the same artwork in the wardrobe, collection, battle and fitting room.
+const giftaleAcademyArt=(()=>{
+ const book=(cover,foil)=>b=>drawPixelHand(b,'held',7,{cover,foil});
+ return {
+  'academy-astral':{outfit:drawAstralRobe,hat:drawMoonPin,footwear:drawAstralBoots,
+   earring:drawStarEarrings,held:book('#30429b')},
+  'academy-court':{outfit:drawCourtRobe,hat:drawCourtDiadem,footwear:drawCourtBoots,
+   earring:drawAmethystEarrings,held:book('#f6e9d9','#7933ad')},
+  'academy-warden':{outfit:drawWardenRobe,hat:drawSealCirclet,footwear:drawWardenBoots,
+   accessory:drawJadeMonocle,held:book('#10756f')}
+ };
 
 function drawAstralRobe(b){
  const sun={
@@ -443,5 +438,168 @@ function drawSealCirclet(b){
   '...##HG##...',
   '.....ZZ.....'
  ],sun);
+}
+
+// Left half, waist through sole (rows 46–62). Reflect around the centre
+// seam and soften the right-side highlights, as on the matching robes.
+function drawAcademyPair(b,rows,palette,shade){
+ const sun={'#':b.ink,...palette},shadow={...sun,...shade};
+ rows.forEach((row,i)=>{
+  b.stamp(9,46+i,[row],sun);
+  b.stamp(39-row.length,46+i,[[...row].reverse().join('')],shadow);
+ });
+}
+
+function drawAstralBoots(b){
+ // Pleated damson trousers and gold four-pointed stars on turned-up boots.
+ drawAcademyPair(b,[
+  '.....##########',
+  '.....#abcbbbbaa',
+  '.....#BCDDECDCb',
+  '....#bcccbbaabb',
+  '....#cddcbbaaaa',
+  '...#cdeedccbba#',
+  '...#deedcbbba#',
+  '...#bcdccbaaa#',
+  '...#EDCCBBAA#',
+  '...#abacEabc#',
+  '...#cdaeFabaa#',
+  '..#cdbEFWEDba#',
+  '##cdbccDFccba#',
+  '#D#efeccEbbba#',
+  '#EDddcccbbbaa#',
+  '.#BCDDCCBBBAA#',
+  '..############'
+ ],{
+  a:'#1c1535',b:'#2a2051',c:'#442e79',d:'#66469c',e:'#a27bdd',
+  A:'#532f42',B:'#946044',C:'#cb8848',D:'#e5b85c',E:'#ffdf83',F:'#fff3b6',W:'#fffde9'
+ },{c:'#382764',d:'#563989',e:'#865bc0',C:'#ad6a40',D:'#d49746',E:'#ffcb65',F:'#ffe890'});
+}
+
+function drawCourtBoots(b){
+ // Silver brocade tucked into ivory boots with gilt amethyst buckles.
+ drawAcademyPair(b,[
+  '.....##########',
+  '.....#bcccccbba',
+  '.....#DEEFDDDCA',
+  '....#dedccbbbaa',
+  '....#efedccbbaa',
+  '...#dffedccba##',
+  '...#eedccbbba#',
+  '...#dccbbbbaa#',
+  '...#FEEDDDCCB#',
+  '...#cdeEDdbc#',
+  '...#gFEClDCB#',
+  '..#ffEDmjkDB#',
+  '..#eedCDkCdc#',
+  '.#fgffedCcbb#',
+  '.#eedccbbbaa#',
+  '.#FEEEDDD#CA#',
+  '.########.###'
+ ],{
+  a:'#3e3249',b:'#7d6882',c:'#b39eb0',d:'#dfced1',e:'#f5e6e4',f:'#fff9ef',g:'#ffffff',
+  A:'#63343c',B:'#97543b',C:'#bb7c3c',D:'#e5a344',E:'#ffce62',F:'#fff1aa',
+  j:'#8437b2',k:'#4d216d',l:'#c77aea',m:'#f2d5ff'
+ },{c:'#9e899f',d:'#c3afbf',e:'#dfd2da',f:'#f9e9e7',C:'#a66538',D:'#c28441',E:'#fabc55',F:'#ffdf86'});
+}
+
+function drawWardenBoots(b){
+ // Overlapping black plates, a pointed toe and a turquoise seal.
+ drawAcademyPair(b,[
+  '.....##########',
+  '.....#abbccbbaa',
+  '.....#CEDCCBBAA',
+  '....#cccbbbbaaa',
+  '....#cdccbbaaaa',
+  '...#cddccbbaa##',
+  '...#abbccbaaa#',
+  '...#GHIcbbba#',
+  '...#dvGHIGFF#',
+  '...#ccdsGHIG#',
+  '...#bFHIHbbb#',
+  '..#bGHwvtGca#',
+  '.#dcGHxtsGba#',
+  '#dHdbbGHGcbaa#',
+  '#HIGdcbbbaaaa#',
+  '#FHGHIIGGFFFF#',
+  '##############'
+ ],{
+  a:'#10132a',b:'#1b233c',c:'#304263',d:'#597097',
+  A:'#482933',B:'#784031',C:'#b5743b',D:'#e6a84b',E:'#ffe391',
+  F:'#784132',G:'#bd7a39',H:'#f5ba54',I:'#ffe28f',
+  s:'#0b3746',t:'#17707a',v:'#0eacaa',w:'#4bdbce',x:'#c2fff3'
+ },{c:'#293654',d:'#455a7a',G:'#a35233',H:'#df9035',I:'#f7c266',v:'#11938f',w:'#24bbb8'});
+}
+
+function drawStarEarrings(b){
+ // A gold stud and articulated four-point star, matching the astral clasp.
+ const sun={
+  '#':b.ink,a:'#65323b',b:'#ad5f2c',c:'#ec9c34',d:'#ffcc4b',
+  e:'#ffed86',f:'#fffacc',w:'#fffef6'
+ };
+ const shade={...sun,b:'#90442f',c:'#d78232',d:'#fab53e',e:'#ffda66',f:'#fff19c'};
+ const star=[
+  '...###...',
+  '...#fa...',
+  '...#c#...',
+  '...#e#...',
+  '..#afba..',
+  '.aafeda#.',
+  '#efewedc#',
+  '.aaccba#.',
+  '..#ada#..',
+  '...#c#...',
+  '...#a....'
+ ];
+ b.stamp(6,23,star,sun);
+ b.stamp(33,23,star,shade);
+}
+
+function drawAmethystEarrings(b){
+ // A pear-cut stone under an ivory bead, with a glint at the top left.
+ const light={
+  '#':b.ink,s:'#73515a',g:'#e4a649',h:'#ffe38e',w:'#fffbed',
+  a:'#3d165a',b:'#70279d',c:'#a348db',d:'#e493ff',f:'#ffecff'
+ };
+ const shadow={...light,g:'#cd853e',h:'#ffca70',a:'#35104d',b:'#5c218c',c:'#9336c9',d:'#d072fb'};
+ const drop=[
+  '..###..',
+  '..#ws..',
+  '..sgs..',
+  '..#h#..',
+  '..hds..',
+  '.shbc#.',
+  '.wdccg.',
+  '#hfdcbs',
+  '#gdcbas',
+  '.scbbg.',
+  '..shs..',
+  '...#...'
+ ];
+ b.stamp(7,23,drop,light);
+ b.stamp(34,23,drop,shadow);
+}
+
+function drawJadeMonocle(b){
+ // Leave the lens clear. The chain loops inwards to stay clear of the ear.
+ const m={
+  '#':b.ink,s:'#643834',g:'#db9443',h:'#ffda77',w:'#fff8c9',
+  a:'#0c3746',b:'#106372',c:'#19a298',d:'#55e6d0',f:'#b3fff4'
+ };
+ b.stamp(13,16,[
+  '..dghhga...',
+  '.c......b..',
+  '.f.......c.',
+  'd.........a',
+  'gh........a',
+  'hg........b',
+  'gc........c',
+  'sc........b',
+  '.ca.....ag.',
+  '..gh...bc..',
+  '...abcba...'
+ ],m);
+ b.stamp(10,19,['..s.','.ghg','swdb','.gba','..h.','..s.'],m);
+ b.stamp(12,25,['h....','.g...','.h...','..s..','...h.','...g.','....h','....s'],m);
 }
 })();

@@ -3,7 +3,7 @@
 const wardrobeSlots=(()=>{
  const starter='#344c78';
  const pairs=new Map(),legs=new Map();
- const isEarring=id=>[2,3,104,246,247,248].includes(Number(id));
+ const isEarring=id=>[2,3,104,246,247,248,9101,9102].includes(Number(id));
  function register(legColor,shoeColor){
   if(!legColor||!shoeColor)throw Error('Incomplete footwear');
   if(pairs.has(shoeColor)&&pairs.get(shoeColor).legColor!==legColor)throw Error('Duplicate footwear '+shoeColor);
@@ -16,6 +16,9 @@ const wardrobeSlots=(()=>{
  for(const set of endgameLootSets)register(set.legacyColor||set.color,set.legacyDark||set.dark);
  function parts(name,items){
   const leg=items.find(p=>p[0]==='legColor'),shoe=items.find(p=>p[0]==='shoeColor');
+  // A new one-piece boot has its own swatch and no legacy halves.
+  const pair=items.find(p=>p[0]==='footwear');
+  if(pair)register(pair[1],pair[1]);
   if(leg||shoe)register(leg?.[1],shoe?.[1]);
   return items.filter(p=>p[0]!=='legColor').map(p=>{
    if(p[0]==='shoeColor')return ['footwear',p[1],name+'の足元',...p.slice(3)];

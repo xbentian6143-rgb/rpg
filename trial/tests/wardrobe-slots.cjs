@@ -122,5 +122,6 @@ for(const [,earring] of gear.filter(x=>x[0]==='earring'))for(const [,accessory] 
  const loan=friendSafeAvatar(friendLendPayload({appearance:wearer}).appearance);
  assert.equal(loan.earring,earring);assert.equal(loan.accessory,accessory);
 }
-console.log('PASS: map save reload, story conversion, stock and transfers, 10 tabs, 43 shops, 78 accessory pairs');
+const pairs=gear.filter(x=>x[0]==='earring').length*gear.filter(x=>x[0]==='accessory').length;
+console.log('PASS: map save reload, story conversion, stock and transfers, 10 tabs,',cosmeticSets.length,'shops,',pairs,'accessory pairs');
 `,rt,{filename:'wardrobe-tests'});

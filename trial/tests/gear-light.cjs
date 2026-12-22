@@ -33,12 +33,12 @@ const all = [...pieces,...auras];
 const key = (k,v) => k + '/' + v;
 const ids = new Set(all.map(([k,v])=>key(k,v)));
 assert.equal(ids.size, all.length, 'Duplicate item IDs');
-assert.ok(pieces.length>=263 && auras.length>=69 && sets.length>=56, 'Missing a reward catalogue');
+assert.ok(pieces.length>=278 && auras.length>=69 && sets.length>=59, 'Missing a reward catalogue');
 assert.equal(pieces.filter(([k])=>k==='footwear').length,sets.length);
-assert.equal(pieces.filter(([k])=>k==='earring').length,6);
-assert.equal(pieces.filter(([k])=>k==='accessory').length,13);
+assert.equal(pieces.filter(([k])=>k==='earring').length,8);
+assert.equal(pieces.filter(([k])=>k==='accessory').length,14);
 assert(!pieces.some(([k])=>['legColor','shoeColor'].includes(k)));
-assert.equal(shop.filter(p=>p.kind==='footwear').length,43);
+assert.equal(shop.filter(p=>p.kind==='footwear').length,46);
 const skus = new Set(shop.map(x=>key(x.kind,x.asset)));
 for (const set of sets.filter(s=>s.id)) {
   assert.ok(skus.has(key('bundle',set.id)), set.name);
