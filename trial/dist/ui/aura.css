@@ -12,3 +12,13 @@
 @media(prefers-reduced-motion:reduce){
   .pixel-aura-float,.pixel-aura-flicker,.pixel-aura-spark{animation:none}
 }
+/* Only short forks pulse. Keep the main bolts readable at every frame. */
+@media(prefers-reduced-motion:no-preference){
+  .thunder-aura .pixel-aura-flicker{animation:boltBranch 2.2s steps(1,end) infinite}
+  .thunder-aura .pixel-aura-spark{animation:boltBranch 2.6s steps(1,end) -.84s infinite}
+  @keyframes boltBranch{
+    0%,17%,49%,88%{opacity:.34}
+    5%,14%,61%{opacity:1}
+    10%,67%{opacity:.62}
+  }
+}

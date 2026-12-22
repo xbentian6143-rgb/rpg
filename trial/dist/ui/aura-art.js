@@ -1,7 +1,7 @@
 // Render to the same integer grid as the clothes. The avatar caches the
 // packed paths by aura ID. Only independent glints and wisps move.
 const giftalePixelAura=(()=>{
- const groups={elements:['fire','water','wind','earth','thunder'],forces:['ice','light','dark','blast','lava'],nature:['plant','poison','crystal','magnet','sound'],cosmos:['gravity','time','space','life','void']};
+ const groups={elements:['fire','water','wind','earth'],forces:['ice','light','dark','blast','lava'],nature:['plant','poison','crystal','magnet','sound'],cosmos:['gravity','time','space','life','void']};
  function draw(id){
   const layers={base:pixelBrush(),float:pixelBrush(),flicker:pixelBrush(),spark:pixelBrush()};
   let active=layers.base;
@@ -9,7 +9,8 @@ const giftalePixelAura=(()=>{
   for(const fn of ['p','r','line','poly','stamp'])b[fn]=(...args)=>active[fn](...args);
   const m=giftaleAuraMeta(id)||endgameAuraData.find(a=>a.id===id)||{};
   const {key,tier}=m;
-  if(groups.elements.includes(key))drawElementAura(b,key,tier);
+  if(key==='thunder')drawThunderAura(b,tier);
+  else if(groups.elements.includes(key))drawElementAura(b,key,tier);
   else if(groups.forces.includes(key))drawForceAura(b,key,tier);
   else if(groups.nature.includes(key))drawNatureAura(b,key,tier);
   else if(groups.cosmos.includes(key))drawCosmosAura(b,key,tier);
@@ -19,7 +20,8 @@ const giftalePixelAura=(()=>{
  function render(id,pack){
   const layers=draw(id),still=pixelBrush(),moving=pixelBrush();
   let art='';
-  const glow=giftaleAuraMeta(id)?.color||endgameAuraData.find(a=>a.id===id)?.light||'#ffe795';
+  const meta=giftaleAuraMeta(id);
+  const glow=meta?.color||endgameAuraData.find(a=>a.id===id)?.light||'#ffe795';
   for(const [name,brush] of Object.entries(layers)){
    if(!brush.cells.size)continue;
    const radiance=name==='float'?moving:still;
@@ -33,9 +35,81 @@ const giftalePixelAura=(()=>{
    for(const k of cells.keys())still.cells.delete(k);
   }
   for(const k of layers.float.cells.keys())moving.cells.delete(k);
+  if(meta?.key==='thunder')art='<g class="thunder-aura">'+art+'</g>';
   const halo=(brush,cls)=>brush.cells.size?'<g opacity=".16"'+cls+'>'+pack(brush).svg+'</g>':'';
   return halo(still,'')+halo(moving,' class="pixel-aura-float"')+art;
  }
+
+// Gold lightning on an amber bevel. Keep the silhouette permanently visible
+// at party-icon scale. Only the smaller side discharges change brightness.
+function drawThunderAura(b,tier){
+ const deep='#46255f',edge='#b35610',amber='#f68a0a',gold='#ffc400',yellow='#ffe11a',lit='#fff45a';
+ const arc=(flip,c,points)=>{
+  const X=x=>flip?47-x:x;
+  for(let i=2;i<points.length;i+=2){
+   b.line(X(points[i-2]),points[i-1],X(points[i]),points[i+1],c);
+  }
+ };
+ function bolt(flip,points){
+  // Rasterize sharp, tapering facets once, then light each exposed edge.
+  const shape=pixelBrush();
+  shape.poly(yellow,...points);
+  const hit=k=>shape.cells.has(k);
+  for(const k of shape.cells.keys()){
+   const x=k%128-32,y=Math.floor(k/128)-16;
+   for(const d of [1,-1,128,-128])if(!hit(k+d)){
+    const xx=(k+d)%128-32;
+    b.p(flip?47-xx:xx,Math.floor((k+d)/128)-16,deep);
+   }
+   const rim=!hit(k+1)||!hit(k+128);
+   let c=!hit(k-128)?lit:!hit(k-1)?gold:rim?amber:!hit(k-2)?lit:!hit(k+2)?gold:yellow;
+   if(!hit(k+128)&&!hit(k+1)&&hit(k-128)&&hit(k-1))c=edge;
+   if(!hit(k-1)&&!hit(k+1))c=yellow;
+   b.p(flip?47-x:x,y,c);
+  }
+ }
+ for(const flip of [false,true]){
+  const branch=(points,color=yellow)=>{
+   arc(flip,color===yellow?edge:'#4e48b6',points.map((n,i)=>i%2?n+1:n));
+   arc(flip,color,points);
+  };
+  const shift=(points,y)=>points.map((v,i)=>i%2?v+y:v);
+  const d=flip?3:0;
+  b.layer('base');
+  if(tier===1){
+   bolt(flip,shift([1,17,6,14,-1,28,6,26,-5,45,0,31,-6,33],d));
+   b.layer('flicker');
+   branch(shift([-6,23,-3,17,-4,17,-1,12],d));
+   b.layer('spark');
+   branch(shift([0,46,5,39,4,43,8,41],d));
+  }else{
+   const h=flip?2:0;
+   if(tier===3){
+    bolt(flip,[21,-6,3,-2,8,0,-5,11,15,1,10,0]);
+    bolt(flip,[-6,51,3,57,1,51,11,60,5,56,7,63]);
+   }
+   bolt(flip,shift([2,9,6,6,-2,22,6,18,-1,36,7,32,-3,54,2,38,-6,42,1,24,-6,27],h));
+   b.layer('flicker');
+   branch(shift([-6,18,-3,12,-5,13,0,6],h));
+   branch(shift([1,29,6,25,5,29,9,27],h));
+   branch(shift([2,44,6,40,5,44,9,42],h));
+   b.layer('spark');
+   if(tier===2){
+    branch([3,7,7,3,6,6,12,2]);
+    branch([0,56,7,50,5,56,10,58]);
+    branch([-4,29,-6,34,-4,32,-6,37],'#82cfff');
+   }else{
+    branch([-5,8,1,0,-1,0,10,-5],'#8fcfff');
+    branch([10,3,14,3,13,5,20,2]);
+    branch([-4,29,-6,34,-4,32,-6,37],'#8fcfff');
+    branch([4,51,8,47,7,50,11,48]);
+    branch([-5,56,-1,61,-1,59,6,65],'#8fcfff');
+    branch([-2,49,-6,46,-5,50,-6,53]);
+   }
+  }
+ }
+ b.layer('base');
+}
 
 function drawElementAura(b,key,tier){
  const inks={
@@ -43,7 +117,6 @@ function drawElementAura(b,key,tier){
   water:['#2440a1','#2065ce','#229aec','#42d9fa','#99f9ff','#f3ffff'],
   wind:['#166460','#19906b','#36ca85','#88ed96','#dcffae','#faffea'],
   earth:['#66364a','#9c4936','#d47a38','#ffa83c','#ffda78','#fff9c5'],
-  thunder:['#653780','#ae5d49','#ee991b','#ffcf16','#fff778','#ffffee']
  }[key];
  const [D,S,M,L,H,W]=inks,grand=tier===3;
  for(const flip of [false,true]){
@@ -57,7 +130,7 @@ function drawElementAura(b,key,tier){
    else b.stamp(x,y,data,inks);
   };
   // Each vertex carries the radius of the stroke. Keep the cores continuous
-  // while tapering the tips, even through a sharp bend in a lightning bolt.
+  // while tapering the tips of each wave and gust.
   function ribbon(path,colors){
    colors.forEach((c,i)=>{
     for(let j=1;j<path.length;j++){
@@ -191,28 +264,6 @@ function drawElementAura(b,key,tier){
    b.layer('spark');
    for(const [x,y] of [[2,31],[3,14],[0,53],[-5,24],[3,3],[10,20]].slice(0,tier*2)){
     stamp(x,y,'.4./454/.4.');
-   }
-  }
-  if(key==='thunder'){
-   const bolt=path=>{
-    ribbon(path,[D,M,L,H]);
-    b.layer('flicker');
-    for(let j=1;j<path.length;j++)line(W,...path[j-1].slice(0,2),...path[j].slice(0,2));
-    b.layer('base');
-   };
-   if(grand){
-    bolt([[18,-3,0],[6,2,2],[9,-2,1],[-3,10,2],[4,8,2],[-1,20,3]]);
-    bolt([[0,13,1],[-5,19,1],[-4,24,0]]);
-    bolt([[-1,39,1],[-6,49,1],[0,46,1],[-2,54,0]]);
-   }
-   if(tier>=2){
-    bolt([[6,7,0],[-2,23,grand?3:2],[5,20,2],[-4,37,grand?3:2],[3,34,2],[0,49,2],[14,62,0]]);
-    bolt([[-2,30,1],[-6,27,1],[-4,17,0]]);
-    bolt([[0,49,1],[8,54,1],[6,51,0]]);
-   }else bolt([[6,18+drift,0],[-1,32+drift,2],[5,29+drift,2],[0,44+drift,0]]);
-   b.layer('spark');
-   for(const [x,y] of [[4,48],[-1,18],[-3,36],[2,57],[0,6],[8,-2]].slice(0,tier*2)){
-    stamp(x-3,y-3,'...3.../...4.../..343../3455543/..343../...4.../...3...');
    }
   }
  }

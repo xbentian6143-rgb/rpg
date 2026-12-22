@@ -54,4 +54,24 @@ for(const hat of [100,101]){
  const [x,y,w,h]=part(hero,'hat',hat).box.split(' ').map(Number);
  assert.ok(y>=-2 && y+h>=32 && x<=5 && x+w>=42,'helm must cover both cheeks');
 }
-console.log('PASS: 69 unique shaded auras, 20 tier sequences, motion bounds, layering, sage and both helms');
+
+// The charge is yellow and fully visible even at the dimmest frame.
+// Branches can pulse, but no star glints belong to these three auras.
+for(const id of [5,18,23]){
+ const {base,flicker,spark}=draw(id);
+ assert.ok(flicker.cells.size&&spark.cells.size,'missing secondary discharge '+id);
+ for(const layer of [base,flicker,spark]){
+  for(const color of layer.cells.values()){
+   const [r,g,b]=color.slice(1).match(/../g).map(c=>parseInt(c,16));
+   assert.ok(Math.min(r,g,b)<180,'white lightning '+id);
+  }
+ }
+ for(const side of [-1,1]){
+  const points=[...base.cells].filter(([pos])=>Math.sign((pos%128)-55.5)===side);
+  const rows=new Set(points.filter(([,c])=>/^#ff[a-f][0-9a-f][0-7]/i.test(c)).map(([k])=>Math.floor(k/128)));
+  assert.ok(rows.size>=30,'a main bolt should stay visible on each side');
+ }
+ assert.match(part(hero,'aura',id).svg,/class="thunder-aura"/);
+}
+assert.doesNotMatch(part(hero,'aura',24).svg,/thunder-aura/);
+console.log('PASS: 69 unique shaded auras, 20 tier sequences, motion bounds, layering, sage, both helms and three gold lightning silhouettes');
