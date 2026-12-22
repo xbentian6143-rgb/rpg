@@ -1,0 +1,25 @@
+<!doctype html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Giftale｜新しい旅の引き継ぎ</title>
+<style>body{background:#172433;color:#f4eee2;font:16px/1.8 system-ui;margin:8vh auto;padding:0 20px;max-width:440px}h1,small,a{color:#efcf88}h1{font-size:24px;margin:0}section{background:#2b394b;border:1px solid #66778a;padding:20px;border-radius:16px;margin:18px 0}button,a{display:block;text-align:center;font:inherit;margin:14px 0}button{width:100%;color:#182434;background:#ebcf93;padding:12px 4px;font-weight:bold;border-radius:10px;border:0}button:disabled{opacity:.5}summary{cursor:pointer}input{max-width:100%}</style>
+<small>Giftale　／　開発版</small><h1>新しい旅を引き継ぐ</h1>
+<section id="info">試遊版の記録を探しています…</section>
+<div id="panel" hidden>元の冒険を残し、新版に別の検証セーブを作ります。戦闘途中の状態とアカウント連携は移しません。
+<button id="go">新版にコピーする</button>
+<details id="help"><summary>新しい画面が開かない場合</summary>下のファイルを保存し、新版でそのファイルを選択してください。<a download="Giftale-journey.json" id="file">引き継ぎファイルを保存</a><a id="link">新版で読み込む</a></details></div>
+<script>
+const dest='https://giftale-v2-check.poeticanvil18.chatgpt.site',url=dest+'/journey.html',el=id=>document.getElementById(id);
+try{
+ const a=JSON.parse(localStorage.getItem('giftale-story-trial-v1')),p=a.characters[a.activeCharacterId].progress;
+ if(a.schemaVersion!==1||p.level<27||!p.companion?.name||!p.extraCompanions?.[0]?.name||!p.records['silver-city']||!Number.isFinite(p.learning.seed))throw Error();
+ const raw=JSON.stringify({format:'journey-copy-1',progress:p});
+ el('info').textContent='Lv.'+p.level+'　'+(p.avatarName||'あなた')+' ／ '+[p.companion,...p.extraCompanions].map(m=>m.name).join(' ／ ');
+ el('file').href=URL.createObjectURL(new Blob([raw],{type:'application/json'}));el('link').href=url;
+ el('panel').hidden=false;
+ let child;
+ window.addEventListener('message',event=>{
+  if(child&&event.source===child&&event.origin===dest&&event.data==='journey-ready'){
+   child.postMessage(raw,dest);child=null;
+  }
+ });
+ el('go').onclick=()=>{child=window.open(url,'_blank');el('help').open=true};
+}catch{el('info').textContent='対象の冒険が見つかりません。分析データを出した端末で、同じブラウザ・同じプロファイルからこのページを開いてください。'}
+</script></html>
