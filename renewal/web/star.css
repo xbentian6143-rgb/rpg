@@ -9,7 +9,6 @@
 .star-home small{color:#dfddce}
 .star-badge svg,.star-piece svg{display:block;width:100%;height:100%;max-height:42px}
 .star-arrow{font-size:28px;color:#ffda8c;text-align:right}
-#app .star-beta{display:block;border:0;background:none;margin:6px auto;color:var(--accent,#f8d78a);min-height:44px;font-size:14px;text-decoration:underline;text-underline-offset:4px}
 body[data-screen=home] #app>.giftale-official-x-home{grid-column:1/-1}
 .star-page{max-width:620px;margin:0 auto 20px}
 .star-heading,.star-status,.star-equip{display:flex;align-items:center;gap:10px;justify-content:space-between}
@@ -49,3 +48,8 @@ body[data-screen=home] #app>.giftale-official-x-home{grid-column:1/-1}
  .star-mission{grid-template-columns:36px minmax(0,1fr)}
  .star-action{grid-column:2;justify-self:start}
 }
+
+/* お知らせ */
+.v2-mail-subject{display:block;line-height:1.55;margin-bottom:8px}
+.v2-mail-help{margin:6px 0}
+.v2-mail-help summary{cursor:pointer;padding:11px 0;line-height:1.5;color:var(--accent,#f9d580)}

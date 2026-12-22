@@ -6,6 +6,7 @@ import {hardenGoogle} from './google.mjs';
 import {settings,publishFiles} from './targets.mjs';
 import {starCampaign} from './star-campaign.mjs';
 import {worldTreeRewards} from './worldtree.mjs';
+import {withWelcomeMail} from './welcome-mail.mjs';
 import {previewTools} from './dev-preview.mjs';
 import {join,resolve,dirname,relative} from 'node:path';
 import {fileURLToPath} from 'node:url';
@@ -93,6 +94,8 @@ edit('core/pwa.js',[['giftale-pwa-link-complete','giftale-v2-pwa-link-complete']
 put('core/ga4.js',replace(web('ga4.js'),'/*PRODUCTION*/false',config.release?"location.origin==='https://giftale.games'":'false'));
 if(config.release)put('analytics-info.html',web('analytics-info.html'));
 const game=[
+ [/giftaleBetaInfoLink\(\)/g,'v2AnalyticsLinks()'],
+ ["storeBadge(storeSummary?.unread||0,'giftale-mail-badge')","storeBadge(v2InboxUnread(),'giftale-mail-badge')"],
  ['試遊版では衣装やテーマを確認できます。購入はできません。','商品の閲覧と試着ができます。購入の可否はショップの表示をご確認ください。'],
  [/rpg-battle-speed/g,'giftale-v2-battle-speed'],['giftale-rune-claim-v1','giftale-v2-rune-claim-v1'],
  [/^function giftaleUpgradeMagic\(\).*$/m,'function giftaleUpgradeMagic(){}'],
@@ -145,6 +148,7 @@ const game=[
 edit('game.js',game);
 put('game.js',hardenGoogle(get('game.js')));
 previewTools(config,out,put,get,replace,web);
+put('core/store.js',withWelcomeMail(get('core/store.js'),replace));
 starCampaign(put,get,replace,web);
 worldTreeRewards(put,get,replace,web);
 if(config.release)put('ui/awake-journey.js',replace(get('ui/awake-journey.js'),'<a class="aw-entry read-link" href="./?story=1">ストーリー＋チュートリアル（戦闘なし）</a>',''));

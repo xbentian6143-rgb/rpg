@@ -19,9 +19,9 @@ function giftaleBetaGate(next){
   d.addEventListener('close',()=>d.remove()); document.body.append(d);d.showModal();return false;
 }
 function v2BetaLinks(){
-  return '<div class="v2-beta" role="navigation" aria-label="β版のご案内"><a href="./beta-rescue/">β版セーブの救済を試す</a></div>';
+  return '<div class="v2-beta" role="navigation" aria-label="β版のご案内"><a href="./beta-rescue/">未連携のβ版セーブを探す</a></div>';
 }
-function giftaleBetaInfoLink(){return v2BetaLinks()}
+function v2AnalyticsLinks(){return ''}
 function v2TitleActions(){
   const google=window.v2GoogleEnabled?'<button class="aw-entry v2-google" onclick="giftaleGoogleRestore()">Googleで始める・つづきから</button>':'';
   return google+'<a class="aw-entry read-link" href="./?story=1">物語を読む（戦闘なし）</a>'+
@@ -45,7 +45,7 @@ async function v2NewIdentity(flow,temp,uid){
   if(flow.sourceUser||flow.recovery||giftaleAccountOwner(accountSave)||!['concept','gender'].includes(p.giftaleIntro)){
     throw Error('No destination adventure. Keep source intact.');
   }
-  giftaleRestoreGate('このGoogleアカウントでレベル1から新版の冒険を始めます。β版の冒険はそのまま残ります。獲得済みのβ特典はチュートリアル後にホームで確認できます。',[
+  giftaleRestoreGate('このGoogleアカウントでレベル1から新版の冒険を始めます。β版の冒険はそのまま残ります。獲得済みのβ特典はホームの「お知らせ」から確認できます。',[
     ['新版を始める',async()=>{
       try{
         const u=await temp.auth.getUser(), t=await temp.auth.getSession();

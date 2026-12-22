@@ -24,8 +24,8 @@ export function publishFiles({release,url,googleOrigin},put,get,replace) {
  if(release){
    const analyticsConnect=' https://www.googletagmanager.com https://*.google-analytics.com https://*.analytics.google.com';
    html=replace(html,"connect-src 'self' "+url,"connect-src 'self' "+url+analyticsConnect);
-   js=replace(js,'function giftaleBetaInfoLink(){return v2BetaLinks()}',
-      `function giftaleBetaInfoLink(){return v2BetaLinks()+'<div class="v2-beta"><a href="./analytics-info.html" target="_blank" rel="noopener">アクセス解析について</a><button type="button" onclick="giftaleGAPreferences()">アクセス解析設定</button></div>'}`);
+   js=replace(js,"function v2AnalyticsLinks(){return ''}",
+      `function v2AnalyticsLinks(){return '<div class="v2-beta"><a href="./analytics-info.html" target="_blank" rel="noopener">アクセス解析について</a><button type="button" onclick="giftaleGAPreferences()">アクセス解析設定</button></div>'}`);
    js=replace(js,"function giftaleHosted(){ return true }","function giftaleHosted(){ return location.origin==="+JSON.stringify(googleOrigin)+" }");
    js=replace(js,'return giftaleBetaAccepted()&&!giftaleReading','return giftaleHosted()&&giftaleBetaAccepted()&&!giftaleReading');
    js=replace(js,'新版の開発テストです。旧β版と試遊版の冒険はそのまま残ります。ここではレベル1から始めます。','正式版の冒険はレベル1から始まります。β版と同じGoogleアカウントでログインすると、獲得済みのβ特典を確認できます。β版の冒険もそのまま続けられます。');
@@ -33,7 +33,7 @@ export function publishFiles({release,url,googleOrigin},put,get,replace) {
    js=replace(js,'テストデータは正式版には移りません。','β版の進行状況は引き継ぎません。');
    js=replace(js,'新版テスト専用の冒険です。<br>旧β版・試遊版のセーブは変わりません。','β特典を引き継ぐ方は、冒険を始める前に<br>β版と同じGoogleアカウントでログインしてください。 ');
    js=js.replace('開発版のセーブ','セーブの確認').replace('開発サーバー','サーバー').replace('Google連携はこの確認用URLでは準備中です。','Google連携を利用できません。接続をご確認ください。');
-   js=replace(js,'<a href="./beta-rescue/">β版セーブの救済を試す</a>','<a href="https://beta.giftale.games/" rel="noopener noreferrer">β版をプレイ</a><a href="./beta-rescue/">未連携のβ版セーブを探す</a>');
+   js=replace(js,'<a href="./beta-rescue/">未連携のβ版セーブを探す</a>','<a href="https://beta.giftale.games/" rel="noopener noreferrer">β版をプレイ</a><a href="./beta-rescue/">未連携のβ版セーブを探す</a>');
    js=replace(js,"function giftaleShareUrl(){return ''}","function giftaleShareUrl(){return '"+canonical+"/'}");
    js=js.replace("'検証版',giftaleShareUrl()","giftaleShareUrl()").replace(/function giftaleBetaRecruitText\(\)[\s\S]*$/,'');
    const redirect="if(location.origin!=="+JSON.stringify(canonical)+"){location.replace('"+canonical+"/');throw Error('Unexpected host')}";

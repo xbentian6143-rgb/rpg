@@ -52,7 +52,6 @@ export function starCampaign(put,get,replace,web){
   ['return giftaleGrantBetaTraveler(p);','return null;'], // Tutorial completion is not a title milestone.
 
   ["if(screen==='home')h=pioneerHomeCard()+","if(screen==='starCampaign')h=starPage();if(screen==='home')h=starHomeCard()+"],
-  ['pioneerMugenHome()+giftaleBetaInfoLink()','pioneerMugenHome()+starBetaLink()+giftaleBetaInfoLink()'],
   ['await pioneerOnCloudReady();','void starRefresh();await pioneerOnCloudReady();'],
   ['giftaleCloudLastOK=JSON.stringify(payload)===localStorage.getItem(ACCOUNT_SAVE_KEY);friendDrain();','giftaleCloudLastOK=JSON.stringify(payload)===localStorage.getItem(ACCOUNT_SAVE_KEY);starOnSave(payload);friendDrain();'],
   ['visit();save();pioneerReviewPromptCheck()','visit();save();pioneerReviewPromptCheck();if(!starState()||starResult.day!==starDay())void starRefresh()'],

@@ -144,7 +144,9 @@ async function pioneerRefresh() {
   }
 }
 function pioneerOnCloudReady() { return pioneerRefresh() }
+let pioneerFromInbox = false;
 function pioneerOpen() {
+  pioneerFromInbox = screen === 'inbox';
   go('pioneer');
   if (screen === 'pioneer') void pioneerRefresh();
 }
@@ -187,7 +189,8 @@ function pioneerPage() {
     (items.length ? '前回確認できた特典を表示しています。' : '');
   else if (!s) status = 'クラウドに接続すると特典を確認できます。';
   else if (!items.length) status = 'このアカウントに引き継げる特典はありません。β版で使ったGoogleアカウントをご確認ください。';
-  return '<section class="pioneer-page"><button onclick="go(\'home\')">← ホーム</button>' +
+  return '<section class="pioneer-page">' +
+    (pioneerFromInbox ? '<button onclick="go(\'inbox\')">← お知らせ</button>' : '<button onclick="go(\'home\')">← ホーム</button>') +
     '<h2>βテスター特典</h2><p>β版と同じGoogleアカウントで獲得した称号・衣装・オーラを使えます。冒険の進み具合は別々に保存されます。</p>' +
     (status ? '<p role="status">' + status + '</p>' : '') +
     (items.length ? '<h3>引き継ぎ済み ' + items.length + ' 件</h3>' : '') +

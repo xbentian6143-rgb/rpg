@@ -133,10 +133,6 @@ function starHomeCard(){
   wardrobePartSVG(playerAvatar(),'held',starID)+'</span><span><b>リリースキャンペーン</b><small>'+hint+
   '</small></span><span class="star-arrow" aria-hidden="true">›</span></button>';
 }
-function starBetaLink(){
- const n=pioneerItems(pioneerState()).length;
- return '<button class="star-beta" onclick="pioneerOpen()">βテスター特典の引き継ぎ'+(n?'（'+n+'件）':'')+'</button>';
-}
 function starMugenLink(){
  return '<a class="giftale-official-x-link" href="'+starMugenUrl+'" target="_blank" rel="noopener noreferrer" onclick="starVisit(&quot;mugen&quot;)">夢現を見る <span aria-hidden="true">↗</span></a>';
 }
