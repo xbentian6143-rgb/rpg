@@ -18,7 +18,7 @@ function walk(dir = '') {
       walk(name); continue;
     }
     assert(item.isFile() && fs.statSync(path.join(root,name)).size, 'Not a regular nonempty file: '+name);
-    assert(name==='beta-rescue/index.html'||/^(?:_headers|_redirects|robots\.txt|sitemap\.xml|(?:index|recovery|contact|404)\.html|manifest\.webmanifest)$|\.(?:js|css|png|jpe?g|webp|ico|svg|woff2?|avif|mp3|ogg|wav)$/i.test(name), 'Unexpected file: '+name);
+    assert(name==='beta-rescue/index.html'||/^(?:_headers|_redirects|robots\.txt|sitemap\.xml|(?:index|recovery|contact|404|analytics-info)\.html|manifest\.webmanifest)$|\.(?:js|css|png|jpe?g|webp|ico|svg|woff2?|avif|mp3|ogg|wav)$/i.test(name), 'Unexpected file: '+name);
     assert(!/(?:^|\/)(?:save-analysis|analysis-spell-names|promo|audio-(?:lab|test|demo)|(?:art|cast|awake)-(?:gallery|examples|studies))\./i.test(name), 'Developer assets: '+name);
     files.add(name);
   }
@@ -30,6 +30,9 @@ function read(name) {
 }
 const html = read('index.html'), recovery = read('recovery.html');
 const game = read('game.js'), release = read('core/release.js'), account = read('storage/account.js');
+assert(!files.has('ui/reader.js'),'Reader script shipped in production');
+assert(!/story=1|物語を読む（戦闘なし）|v2DevReset|v2DevSlot|v2DevKey|開発用リセット/.test(html+game+release+account+recovery),'Developer preview or reset leaked');
+assert(/const giftaleReading=false;/.test(game),'Reader must be disabled even via URL');
 const attrs = tag => Object.fromEntries([...tag.matchAll(/([\w:-]+)\s*=\s*(["'])(.*?)\2/gs)].map(([,k,,v])=>[k.toLowerCase(),v]));
 const tags = (doc, name) => [...doc.matchAll(new RegExp('<'+name+'\\b[^>]*>','ig'))].map(([s])=>attrs(s));
 const meta = tags(html,'meta');
@@ -121,7 +124,9 @@ assert(release.includes('https://beta.giftale.games/')&&release.includes('./beta
 assert(files.has('beta-rescue/index.html'));
 assert(read('sw.js').includes('registration.unregister()'));
 assert(!html.includes('https://play.giftale.games'));
-assert(!read('core/ga4.js').includes("PROD=location.hostname==='giftale.games'"));
+assert(read('core/ga4.js').includes("PROD=location.origin==='https://giftale.games'"));
+assert(read('analytics-info.html').includes('アクセス解析設定'));
+for(const policy of [html,headers.split('\n/contact\n')[0]])assert(policy.includes('https://www.googletagmanager.com')&&policy.includes('https://*.google-analytics.com'));
 require('node:child_process').execFileSync(process.execPath,[path.join(__dirname,'check-bundles.mjs'),root],{stdio:'inherit'});
 assert(!files.has('perks-check.html'));
 assert(!release.includes('βテスター募集'));

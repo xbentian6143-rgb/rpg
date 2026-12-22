@@ -41,10 +41,12 @@ function element() {
     append:noop,appendChild:noop,replaceChildren:noop,remove:noop,showModal:noop,close:noop,focus:noop,
     querySelector:()=>null,querySelectorAll:()=>[]};
 }
-async function boot({saved,cloud,fail=false,uid=USER,consent=true,linked=false,slot='map'}={}) {
+async function boot({saved,cloud,fail=false,uid=USER,consent=true,linked=false,slot='map',rehearsalSlot=null}={}) {
   const loc = new URL('/?save='+slot,origin);
+  const scope=k=>rehearsalSlot?'giftale-v2-dev-slot-'+rehearsalSlot+':'+k:k;
   const local = storage({...Object.fromEntries(old.map(k=>[k,'protected'])),...saved});
-  if (consent) local.setItem('giftale-v2-consent-v1','accepted');
+  if(rehearsalSlot)local.setItem('giftale-v2-dev-active-slot',rehearsalSlot);
+  if (consent) local.setItem(scope('giftale-v2-consent-v1'),'accepted');
   const calls=[], writes=[], warnings=[], unexpected=[], archives=new Map();
   let reloaded=false;
   loc.reload=()=>{reloaded=true};
@@ -70,10 +72,10 @@ async function boot({saved,cloud,fail=false,uid=USER,consent=true,linked=false,s
   function signIn(google=false) {
     session = {user:{id:uid,is_anonymous:!google,identities:google?[{provider:'google'}]:[]},
       access_token:'mock.'+Buffer.from(JSON.stringify({session_id:SESSION})).toString('base64url')+'.mock'};
-    local.setItem(AUTH,'simulated');
+    local.setItem(scope(AUTH),'simulated');
     return {data:{session,user:session.user}};
   }
-  if (local.getItem(AUTH)) signIn(linked);
+  if (local.getItem(scope(AUTH))) signIn(linked);
   const remote = {row:structuredClone(cloud)};
   const client = {
     auth:{getSession:async()=>({data:{session}}),signInAnonymously:async()=>signIn(),
@@ -130,7 +132,7 @@ async function boot({saved,cloud,fail=false,uid=USER,consent=true,linked=false,s
     matchMedia:()=>({matches:false,addEventListener:noop,addListener:noop}),
     fetch:async url=>{unexpected.push('fetch '+url);throw Error('unmocked fetch')},
     supabase:{createClient(url,key,options){
-      if (options?.auth?.storageKey!==AUTH) unexpected.push('auth key '+options?.auth?.storageKey);
+      if (options?.auth?.storageKey!==scope(AUTH)) unexpected.push('auth key '+options?.auth?.storageKey);
       return client;
     }}
   });
@@ -203,6 +205,29 @@ const deadline=setTimeout(()=>{throw Error('Unfinished cloud integration test')}
   assert.equal(fresh.remote.row.payload.edition,'giftale-v2');
   assert.deepEqual(JSON.parse(fresh.local.getItem(SAVE)),fresh.remote.row.payload);
   fresh.isolated();
+
+  if(origin!=='https://giftale.games'&&fresh.run('typeof v2DevSelectSlot')==='function'){
+    const id='01234567-abcd-4123-8123-0123456789ab';
+    const original=fresh.local.dump();
+    assert.match(fresh.run('v2DevResetButton()'),/開発用リセット/);
+    assert.equal(fresh.run('v2DevSelectSlot("'+id+'")'),true);
+    assert.equal(fresh.run('ACCOUNT_SAVE_KEY'),SAVE,'running page must retain its original slot');
+    const reset=await boot({saved:original,rehearsalSlot:id,uid:OTHER});
+    const scope=k=>'giftale-v2-dev-slot-'+id+':'+k;
+    assert.equal(reset.run('ACCOUNT_SAVE_KEY'),scope(SAVE));
+    assert.equal(reset.run('p.level'),1);
+    assert.equal(reset.run('giftaleAccountOwner(accountSave)'),null);
+    assert.equal(reset.local.getItem(scope(AUTH)),null);
+    reset.run('giftaleNext(); giftaleNext(); giftaleConfirmGender("女")');
+    await reset.run('giftaleGender("女")');await settle();
+    if(!reset.remote.row)await reset.tickCloud();
+    assert.equal(reset.remote.row.user_id,OTHER);
+    assert.equal(JSON.parse(reset.local.getItem(scope(SAVE))).account.id,OTHER);
+    for(const k of [SAVE,AUTH,MARKER])assert.equal(reset.local.getItem(k),original[k]);
+    reset.isolated();
+    assert.equal(fresh.run('v2DevSelectSlot("original")'),true);
+    console.log('PASS: reset starts a new guest, separate cloud session and save, original preserved');
+  }
 
   // Model the reload after signing in with an existing Google identity that
   // has beta perks and has never saved a v2 adventure. No guest sign-in here.

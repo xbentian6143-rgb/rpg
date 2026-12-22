@@ -4,6 +4,7 @@ import {readFileSync,writeFileSync,cpSync,mkdirSync,readdirSync,lstatSync} from 
 import {buildGuide} from './rescue.mjs';
 import {hardenGoogle} from './google.mjs';
 import {settings,publishFiles} from './targets.mjs';
+import {previewTools} from './dev-preview.mjs';
 import {join,resolve,dirname,relative} from 'node:path';
 import {fileURLToPath} from 'node:url';
 const here=dirname(fileURLToPath(import.meta.url)), source=join(here,'../trial/dist');
@@ -139,6 +140,7 @@ const game=[
 ];
 edit('game.js',game);
 put('game.js',hardenGoogle(get('game.js')));
+previewTools(config,out,put,get,replace,web);
 publishFiles(config,put,get,replace);
 buildGuide(out,config.release);
 // The archived beta and the original domain share the series contact form.

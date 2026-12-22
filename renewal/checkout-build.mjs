@@ -5,6 +5,7 @@ import {join,resolve,dirname} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {execFileSync} from 'node:child_process';
 import {settings} from './targets.mjs';
+import {slotStorage} from './dev-preview.mjs';
 const here=dirname(fileURLToPath(import.meta.url));
 const config=JSON.parse(readFileSync(0,'utf8'));
 if(settings(config).release||config.googleOrigin!=='https://giftale-v2-check.poeticanvil18.chatgpt.site')throw Error('Checkout rehearsal requires the isolated development origin');
@@ -46,6 +47,7 @@ const transforms=[
  ["storeRefresh()},5000)","storeRefresh()},30000)"]
 ];
 for(const [a,b] of transforms)js=replace(js,a,b);
+js=slotStorage(js);
 new Function(js);
 if(/\b(giftale_store|giftale-checkout)\b/.test(js))throw Error('Legacy purchase route detected');
 writeFileSync(join(out,'core/store.js'),js);
