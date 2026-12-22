@@ -55,7 +55,7 @@ dev専用URLと公開範囲は維持。本番環境の切り替えは未実施�
 
 ## 分岐元の環境
 
-- [非公開の開発テスト](https://giftale-v2-check.poeticanvil18.chatgpt.site/) は giftale-dev に接続。通常はゲスト同期を使う。[Google連携の確認](https://giftale-v2-check.poeticanvil18.chatgpt.site/google-check.html)で開発環境の設定確認後に、該当タブだけ有効化する。
+- [非公開の開発テスト](https://giftale-v2-check.poeticanvil18.chatgpt.site/) は giftale-dev に接続。通常のURLでGoogle連携が使える。今の冒険に連携する場合はホームの「アカウント連携」、復元する場合はタイトルの「Googleで始める・つづきから」を使う。ゲストのままでも同期できる。
 - [β版救済の表示例](https://giftale-v2-check.poeticanvil18.chatgpt.site/beta-rescue/) は7種類。[移設時の設定と救済テスト](RELEASE.md)を参照。実データへのアクセス、実際の復元、認証は行わない。
 - [β特典の表示例](https://giftale-v2-check.poeticanvil18.chatgpt.site/perks-check.html) は架空のプレイヤーで5パターンを切り替える。ゲーム本体や認証を起動せず、セーブを読まず、通信もしない。正式版には同梱しない。
 - 正式版は `giftale.games`、β版は `beta.giftale.games` を予定。元ドメインに `/beta-rescue/` を残す。本番 DB に新版の領域を追加済み。一般公開と独自ドメインの切り替えは未実施。[公開準備・復旧手順](RELEASE.md)を参照。

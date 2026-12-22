@@ -11,7 +11,7 @@
 
 ## 実アカウント検証の手順（開発版のみ）
 
-対象: https://giftale-v2-check.poeticanvil18.chatgpt.site/google-check.html
+対象: https://giftale-v2-check.poeticanvil18.chatgpt.site/
 開発専用のGoogleアカウントA、Bと別ブラウザ（Safari/Chromeなど）または別端末を利用。実際のβ版で使用しているユーザーや試遊版セーブを上書きしない。開発用のデータには正式版への引き継ぎなし。
 
 - [ ] A/B: 別ブラウザで同じ開発URLを開き、Google未連携で同期。2-2クリア前は貸出不可、クリア後は再読み込みでも双方に貸出可能。双方の名前・レベルを控える。

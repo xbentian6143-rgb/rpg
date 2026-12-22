@@ -15,6 +15,14 @@ function client(dist){
  }finally{process.argv=argv}
 }
 const old=client(oldDist),next=client(newDist);
+// Simulate the old confirmation tab only for the pre-upgrade client.
+// The new client must work in a fresh tab with no opt-in flag.
+const previousBrowser=old.browser;
+old.browser=opts=>{
+ const x=previousBrowser(opts);
+ x.tab.setItem('giftale-v2-google-test','ready');
+ return x;
+};
 const {USER,GUEST,MAIN,SAVE,MARKER}=old;
 const perks={traveler:true,dawn:true,claimed:['hat']};
 

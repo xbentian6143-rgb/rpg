@@ -168,10 +168,9 @@ publishFiles(config,put,get,replace);
 buildGuide(out,config.release);
 // The archived beta and the original domain share the series contact form.
 if(config.release)put('contact.html',readFileSync(join(here,'../beta-origin/contact.html'),'utf8'));
+// Keep old bookmarks working. The game enables Google only on the configured origin.
 if(!config.release&&googleOrigin){
  put('google-check.html',web('google-check.html').replace('/*ORIGIN*/',JSON.stringify(googleOrigin)));
- const gate="(()=>{try{return sessionStorage.getItem('giftale-v2-google-test')==='ready'}catch{return false}})()";
- put('index.html',replace(get('index.html'),'window.v2GoogleEnabled=location.origin===','window.v2GoogleEnabled='+gate+'&&location.origin==='));
 }
 if(!config.release){
  put('perks-check.html',web('perks-check.html'));

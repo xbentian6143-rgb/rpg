@@ -1,53 +1,10 @@
 <!doctype html>
 <html lang="ja">
-<head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#0e192b">
-<meta name="referrer" content="no-referrer">
-<meta name="robots" content="noindex,nofollow">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
-<title>Google連携の確認｜Giftale 開発版</title>
-<style>
-*{box-sizing:border-box}html{color-scheme:dark;background:#0e192b;color:#f4f1e9;font:16px/1.65 system-ui,sans-serif}body{margin:0;background:radial-gradient(ellipse at top,#1a354f,transparent 80%)}
-main{width:min(100%,525px);margin:auto;padding:26px 18px}header{font:700 30px Georgia,serif;color:#f5d498}small{font:14px system-ui;color:#9bdecf}
-h1{font:700 24px/1.5 serif;color:#ffe2ac;margin:22px 0 8px}p{margin:8px 0 14px}article{background:#12263e;border:1px solid #a88d5d;border-radius:10px;padding:16px;margin:18px 0}
-ol{margin:0;padding-left:23px}li{margin-bottom:8px}code{overflow-wrap:anywhere;color:#bfeade}
-label{display:flex;align-items:center;gap:10px;padding:14px 0;cursor:pointer}input{width:21px;height:21px;flex:none}button,a{display:block;text-align:center;padding:12px;width:100%;font:inherit}
-a{color:#ffe1a3;text-underline-offset:4px}button{border-radius:7px;background:#efcf93;color:#19263b;border:1px solid #ffe6c1;font-weight:700}button:disabled{opacity:.48}#msg{color:#aee7de}
-</style></head>
-<body><main>
-<header>Giftale <small>開発者用</small></header>
-<h1>Google連携と復元の確認</h1>
-<p>開発用のアカウントで試してください。この確認で作った冒険は正式版に移りません。</p>
-<article>
-<ol>
-<li>開発用の Supabase（giftale-dev）で、Googleログインと手動のアカウント連携が有効か確認します。</li>
-<li>認証後の戻り先に次のURLが登録されていることを確認します。<br><code id="url"></code></li>
-</ol>
-<label><input type="checkbox" id="accept" disabled>開発用の設定を確認した</label>
-<button id="try" disabled>このタブで連携を試す</button>
-<p id="msg" role="status"></p>
-</article>
-<p>タイトルの「Googleで始める・つづきから」から進みます。復元の確認では、別のブラウザでもこの画面を開き、同じGoogleアカウントを選んでください。</p>
-<a href="./" id="back">テストを終了してタイトルへ</a>
-</main><script>
-const origin=/*ORIGIN*/,key='giftale-v2-google-test';
-const el=id=>document.getElementById(id);
-el('url').textContent=origin+'/';
-function stop(){try{sessionStorage.removeItem(key)}catch{}}
-stop();
-if(location.origin===origin){
- el('accept').disabled=false;
- el('accept').onchange=()=>el('try').disabled=!el('accept').checked;
- el('try').onclick=()=>{
-  if(!el('accept').checked)return;
-  try{
-   sessionStorage.setItem(key,'ready');
-   if(sessionStorage.getItem(key)!=='ready')throw Error();
-   location.assign('./');
-  }catch{el('msg').textContent='タブの保存領域が利用できません。'}
- };
-}else el('msg').textContent='確認用サイトでのみ使用できます。';
-el('back').onclick=stop;
-</script></body></html>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Giftale 開発版</title>
+<p>Google連携はゲーム内で使えるようになりました。<a href="./">Giftaleを開く</a></p>
+<script>
+if(location.origin===/*ORIGIN*/)location.replace('./');
+</script>
+</html>

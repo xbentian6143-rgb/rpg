@@ -170,6 +170,9 @@ const deadline=setTimeout(()=>{throw Error('Unfinished cloud integration test')}
     assert.match(before.app.innerHTML,/Googleで始める・つづきから/);
     assert.match(before.app.innerHTML,/β版と同じGoogleアカウント/);
     assert.equal(before.run('giftaleShareUrl()'),origin+'/');
+  }else if(origin==='https://giftale-v2-check.poeticanvil18.chatgpt.site'){
+    assert.equal(before.run('v2GoogleEnabled'),true);
+    assert.match(before.app.innerHTML,/Googleで始める・つづきから/);
   }else{
     assert.equal(before.run('v2GoogleEnabled'),false);
     assert.doesNotMatch(before.app.innerHTML,/Googleで始める・つづきから/);

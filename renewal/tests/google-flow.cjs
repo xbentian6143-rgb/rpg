@@ -46,7 +46,6 @@ function session(id,google=true){
 }
 function browser({consent=true,perks=false}={}){
  const local=storage(),tab=storage(),backups=new Map(),rows=new Map(),writes=[],redirects=[];
- if(origin!=='https://giftale.games')tab.setItem('giftale-v2-google-test','ready');
  if(consent)local.setItem(CONSENT,'accepted');
  const get=k=>JSON.parse(local.getItem(k)),put=(k,x)=>local.setItem(k,JSON.stringify(x));
  const fail={};
