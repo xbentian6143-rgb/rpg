@@ -10,7 +10,7 @@ const endgameRaidDefs=[
  {key:'earth',name:'地晶岩殻の奈落',boss:'岩殻の地晶竜',legacy:'岩殻の巨人',art:'raid-earth',armor:.7,hue:35,color:'#a77d48',dark:'#594638',light:'#f4d092',weak:2,core:3,abilities:['push'],range:1,hp:19000,atk:320,pattern:4,adds:['石像兵','ゴーレム'],set:'地晶竜',material:['晶岩角冠','地晶殻鎧','鉱鱗の外套','地竜の骨槌','琥珀晶の首飾り','岩爪靴'],hint:'HPが半分より多い間、直接ダメージを30%軽減。防御低下・封印で岩殻を崩せる。'},
  {key:'thunder',name:'轟雷の天蓋',boss:'轟雷の天角獣',legacy:'轟雷の雷獣竜',art:'raid-thunder',hue:49,color:'#d6b63c',dark:'#6e5925',light:'#fff1a0',weak:3,core:4,abilities:['paralyze'],range:4,hp:15500,atk:290,pattern:4,adds:['雷鳥','嵐騎士'],set:'天角獣',material:['雷角冠','雷殻鎧','雷鬣の外套','雷牙槍','雷石の首飾り','雷爪靴'],hint:'遠距離攻撃・麻痺・広範囲攻撃。味方を散開させよう。'}
 ];
-// Both towers use the same ten boss identities. Stage IDs and all reward IDs are unchanged.
+// Both towers use the same ten boss identities and preserve the original stage IDs.
 const endgameTowerBosses=[
  {floor:10,boss:'炎角の守塔獣',art:'tower-10',core:0,weak:1,hue:12,color:'#c76838',dark:'#713434',light:'#ffcc7c',range:2,pattern:1,abilities:['burn'],warn:1,hint:'火傷を付与する守護獣。大技は移動後に発動。赤いマスが消えるまで離れよう。'},
  {floor:20,boss:'潮鱗の守塔獣',art:'tower-20',core:1,weak:4,hue:204,color:'#438fbd',dark:'#234868',light:'#b0f2fa',range:2,pattern:1,abilities:['regen'],regen:.015,warn:1,hint:'毎行動時に最大HPの1.5%を再生。回復阻害が有効。'},
@@ -50,13 +50,17 @@ function endgameResistance(e,k){
 function endgameDamageFactor(e){let m=endgameMonster(e.name);return m?.armor&&e.hp>e.max/2&&!e.effects?.break?.q&&!e.effects?.seal?m.armor:1}
 function endgameTowerReward(mode,floor){return endgameLootSets.find(s=>s.key==='tower-'+mode)?.parts.find(a=>a.floor===floor)}
 function endgameAddStage(key,name,floors,xp,meta){let id=D.length;rewards.push(Math.round(xp));D.push([name,rewards.length,floors]);dungeonIds.push(key);endgameStages.set(id,{...meta,id,key,name});return id}
-const endgamePartKinds=['hat','outfit','cape','held','accessory','shoeColor'];
+const endgamePartKinds=['hat','outfit','cape','held','accessory','footwear'];
 function endgameSet(key,name,colors,names,floors=null){
  let index=endgameLootSets.length,c={key,name,...colors,parts:[]};
- let kinds=floors?['hat','outfit','shoeColor','cape','accessory','legColor','held']:endgamePartKinds;
- for(let [j,kind] of kinds.entries()){
-  let v=kind==='outfit'?12+index:kind==='shoeColor'||kind==='legColor'?(kind==='shoeColor'?colors.legacyDark||colors.dark:colors.legacyColor||colors.color):100+index;
-  c.parts.push({id:key+'-'+kind,kind,v,name:name+'の'+names[j],set:key,floor:floors?.[j]||null});
+ const kinds=floors?['hat','outfit','footwear','cape','accessory','held']:endgamePartKinds;
+ for(const [j,slot] of kinds.entries()){
+  const kind=slot==='accessory'&&key==='raid-wind'?'earring':slot;
+  const v=kind==='outfit'?12+index:kind==='footwear'?(colors.legacyDark||colors.dark):100+index;
+  const part={id:key+'-'+kind,kind,v,name:name+'の'+names[j],set:key,floor:floors?.[j]||null};
+  if(kind==='footwear'&&!floors)part.legacyId=key+'-shoeColor';
+  if(kind==='earring')part.legacyId=key+'-accessory';
+  c.parts.push(part);
  }
  endgameLootSets.push(c);return c;
 }
@@ -95,7 +99,7 @@ function endgameInstall(){
  if(endgameStages.size)return;
  if(D.length!==endgameStoryCount||dungeonIds.length!==endgameStoryCount||rewards.length!==16)throw Error('invalid story base');
  for(let mode of endgameTowerModes){
-  endgameSet('tower-'+mode.id,mode.name+'の塔守',{color:mode.color,dark:mode.dark,light:mode.light,legacyColor:mode.legacyColor,legacyDark:mode.legacyDark},['兜','戦衣','靴','外套','勲章','脚衣','塔杖'],[10,30,40,60,70,80,90]);
+  endgameSet('tower-'+mode.id,mode.name+'の塔守',{color:mode.color,dark:mode.dark,light:mode.light,legacyColor:mode.legacyColor,legacyDark:mode.legacyDark},['兜','戦衣','足元','外套','勲章','塔杖'],[10,30,40,60,70,90]);
   for(let [j,floor] of [20,50,100].entries())endgameAuraData.push({id:67+endgameAuraData.length,mode:mode.id,floor,tier:j+1,name:mode.name+'の塔・'+['踏破者','征服者','頂天'][j],color:mode.color,light:mode.light});
   let prev=null;
   for(let block=0;block<endgameTowerCap/10;block++){
@@ -154,12 +158,22 @@ function endgameAvailable(id,owner=p){
 }
 function endgameAuraUnlocked(owner){return endgameAuraData.filter(a=>owner.records?.['tower-'+a.mode+'-'+String(a.floor).padStart(3,'0')]).map(a=>a.id)}
 function endgameLootOwned(owner,part){
- if(part.floor){let mode=part.set.slice(6);return !!owner.records?.['tower-'+mode+'-'+String(part.floor).padStart(3,'0')]}
- return !!owner.endgameLoot?.includes(part.id);
+ if(part.floor){
+  // Old saves may only have the 80F leggings record. It unlocks the same 40F pair.
+  return !!(owner.records?.[part.set+'-'+String(part.floor).padStart(3,'0')]||
+    (part.kind==='footwear'&&owner.records?.[part.set+'-080']));
+ }
+ const loot=owner.endgameLoot;
+ return !!(loot?.includes(part.id)||(part.legacyId&&loot?.includes(part.legacyId)));
 }
 function endgamePart(kind,v){return endgameLootSets.flatMap(s=>s.parts).find(p=>p.kind===kind&&p.v===v)}
 function endgameOwnedParts(kind,owner=p){return endgameLootSets.flatMap(s=>s.parts).filter(a=>a.kind===kind&&endgameLootOwned(owner,a))}
-function endgameEquipmentColor(kind,v){let part=endgamePart(kind,v),set=part&&endgameLootSets.find(s=>s.key===part.set);return set&&set.key.startsWith('tower-')?(kind==='shoeColor'?set.dark:set.color):v}
+function endgameEquipmentColor(kind,v){
+ if(typeof v!=='string'||!['footwear','legColor','shoeColor'].includes(kind))return v;
+ const set=endgameLootSets.find(s=>(kind==='legColor'&&s.legacyColor===v)||
+   s.parts.some(a=>a.kind==='footwear'&&a.v===v));
+ return set?(kind==='legColor'?set.color:set.dark):v;
+}
 function endgameOutfits(){return endgameLootSets.map(s=>[s.parts.find(a=>a.kind==='outfit').name,2,s.dark,s.light])}
 function endgameReward(owner,id,random=Math.random){
  let m=endgameStage(id);if(!m||!['tower','raid'].includes(m.type))return [];
@@ -167,6 +181,7 @@ function endgameReward(owner,id,random=Math.random){
  if(m.type==='tower'){
   if(record.count!==1||!m.boss)return [];
   let a=endgameAuraData.find(a=>a.mode===m.mode&&a.floor===m.last),item=endgameTowerReward(m.mode,m.last);
+  if(item?.kind==='footwear'&&owner.records?.[item.set+'-080'])return [];
   return a?[a.name+'（オーラ）を獲得！']:item?[item.name+' を獲得！']:[];
  }
  let set=endgameLootSets.find(s=>s.key===m.key),pool=set.parts.filter(a=>!endgameLootOwned(owner,a));
@@ -183,7 +198,9 @@ function endgameCape(a,R,P){let part=endgamePart('cape',a.cape);if(!part)return 
  else {P('12,24 36,24 45,48 37,51 30,47 24,53 18,47 11,51 3,48',o);P('14,26 34,26 42,47 37,49 30,44 24,50 18,44 11,49 6,47',d);for(let x of [13,24,35])P(x+',29 '+(x+3)+',42 '+x+',47 '+(x-2)+',42',c);if(s.key==='raid-thunder')for(let x of [9,33])P(x+',28 '+(x+6)+',36 '+(x+1)+',38 '+(x+7)+',48 '+(x-1)+',39 '+(x+3)+',36',l)}
  return true;
 }
-function endgameAvatarGear(a,R,P){let o='#292631';for(let kind of ['outfit','hat','accessory','held']){let part=endgamePart(kind,a[kind]);if(!part)continue;let s=endgameLootSets.find(s=>s.key===part.set),c=s.color,l=s.light,d=s.dark,key=s.key,raid=key.startsWith('raid-');
+function endgameAvatarGear(a,R,P){let o='#292631';for(let kind of ['outfit','hat','accessory','earring','held']){
+ let v=kind==='earring'?(a.earring||(a.accessory===104?104:0)):a[kind];
+ let part=endgamePart(kind,v);if(!part)continue;let s=endgameLootSets.find(s=>s.key===part.set),c=s.color,l=s.light,d=s.dark,key=s.key,raid=key.startsWith('raid-');
  if(kind==='outfit'){
   for(let x of [11,30]){P(x+',27 '+(x+8)+',26 '+(x+9)+',34 '+(x+3)+',37 '+(x-2)+',32',o);P(x+',28 '+(x+7)+',27 '+(x+7)+',33 '+(x+2)+',35',c)}
   for(let y of [34,38,42]){if(key==='raid-earth'){R(16,y,16,3,c);R(20,y,8,1,l)}else if(key==='raid-wind'){P('15,'+y+' 24,'+(y+3)+' 33,'+y+' 24,'+(y+5),c)}else{for(let x of [17,23,29]){P(x+','+y+' '+(x+5)+','+y+' '+(x+2)+','+(y+4),c);R(x+2,y,1,1,l)}}}
@@ -196,7 +213,8 @@ function endgameAvatarGear(a,R,P){let o='#292631';for(let kind of ['outfit','hat
   if(key==='raid-earth'){P('9,14 7,5 13,1 19,6 18,12',d);P('30,12 29,6 35,1 41,5 39,14',d);R(10,5,5,3,l);R(33,5,5,3,l)}
   if(key==='raid-thunder'){P('10,13 8,1 16,5 12,6 18,13',l);P('38,13 40,1 32,5 36,6 30,13',l)}
  }
- if(kind==='accessory'){P('18,27 24,33 30,27 29,31 24,36 19,31',l);if(key==='raid-wind'){P('22,29 28,28 25,36 21,38',c)}else{R(22,31,4,4,c);R(23,32,2,2,l)}}
+ if(kind==='accessory'){P('18,27 24,33 30,27 29,31 24,36 19,31',l);R(22,31,4,4,c);R(23,32,2,2,l)}
+ if(kind==='earring'){for(const x of [11,35]){R(x,21,2,5,c);R(x,21,2,1,l);R(x,25,1,2,l)}}
  if(kind==='held'){
   if(key==='raid-fire'){P('42,1 48,9 46,24 41,40 37,40 39,25 35,19 39,20',o);P('42,5 45,10 43,25 39,36 41,18',l);R(35,39,12,3,c);R(40,42,3,9,d)}
   else if(key==='raid-earth'){R(41,18,4,37,o);R(42,20,2,33,d);P('34,5 48,4 51,9 49,19 35,20 32,14',o);P('35,7 47,6 48,17 36,17',c);R(37,8,8,3,l)}
@@ -204,14 +222,14 @@ function endgameAvatarGear(a,R,P){let o='#292631';for(let kind of ['outfit','hat
   else {R(41,16,3,39,o);R(42,19,1,33,d);P('42,1 49,8 46,18 42,22 36,15 36,8',o);P('42,4 46,9 44,17 42,19 38,14 39,8',c);R(41,8,2,6,l);if(raid)P('37,13 32,8 34,17 40,21',l)}
  }
  }}
-function endgameRaidCollection(m){let set=endgameLootSets.find(s=>s.key===m.key);if(!set)return '';let a={...playerAvatar(),hat:0,cape:0,accessory:0,held:0,aura:0,...Object.fromEntries(set.parts.map(part=>[part.kind,part.v]))};return '<details><summary>限定装備・全'+set.parts.length+'種を見る</summary><div style="max-width:110px;margin:auto">'+avatarSVG(a)+'</div>'+set.parts.map(part=>'<p style="font-size:12px;margin:4px 0">'+(endgameLootOwned(p,part)?'✓ ':'□ ')+esc(part.name)+'</p>').join('')+'<p class="muted">プレビュー（能力変化なし）</p></details>'}
+function endgameRaidCollection(m){let set=endgameLootSets.find(s=>s.key===m.key);if(!set)return '';let a={...playerAvatar(),hat:0,cape:0,accessory:0,earring:0,held:0,aura:0,...Object.fromEntries(set.parts.map(part=>[part.kind,part.v]))};return '<details><summary>限定装備・全'+set.parts.length+'種を見る</summary><div style="max-width:110px;margin:auto">'+avatarSVG(a)+'</div>'+set.parts.map(part=>'<p style="font-size:12px;margin:4px 0">'+(endgameLootOwned(p,part)?'✓ ':'□ ')+esc(part.name)+'</p>').join('')+'<p class="muted">プレビュー（能力変化なし）</p></details>'}
 var endgameTab='story';
 const endgameTabs=[['story','物語'],['solo','塔・ソロ'],['party','塔・共闘'],['raid','高難度']];
 // Special dungeons join the same navigation and co-op editor when content is registered.
 function endgameVisibleTabs(){return [...endgameTabs,...([...endgameStages.values()].some(m=>m.type==='special'&&!m.retired)?[['special','特別']]:[])]}
 function endgameTabSet(t){if(!endgameVisibleTabs().some(([key])=>key===t))return;endgameTab=t;render()}
 function endgameNav(){return '<div class="store-tabs" style="grid-template-columns:repeat('+endgameVisibleTabs().length+',minmax(0,1fr))">'+endgameVisibleTabs().map(([k,n])=>'<button class="'+(endgameTab===k?'chosen':'')+'" onclick="endgameTabSet(\''+k+'\')">'+n+'</button>').join('')+'</div>'}
-function endgameRewardPreview(m){if(m.type==='raid'){if(!p.records?.[m.key])return '<small class="muted">ドロップ報酬：？？？</small>';let s=endgameLootSets.find(s=>s.key===m.key);if(!s)return '';return '<small class="muted">ドロップ報酬：'+esc(s.name)+'装備 '+s.parts.filter(a=>endgameLootOwned(p,a)).length+'/'+s.parts.length+'</small>'+endgameRaidCollection(m)}if(!m.boss)return '';let a=endgameAuraData.find(a=>a.mode===m.mode&&a.floor===m.last),item=endgameTowerReward(m.mode,m.last);if(!a&&!item)return '';return '<small class="muted">初回報酬：'+(p.records?.[m.key]?esc(a?a.name+'（オーラ）':item.name):'？？？')+'</small>'}
+function endgameRewardPreview(m){if(m.type==='raid'){if(!p.records?.[m.key])return '<small class="muted">ドロップ報酬：？？？</small>';let s=endgameLootSets.find(s=>s.key===m.key);if(!s)return '';return '<small class="muted">ドロップ報酬：'+esc(s.name)+'装備 '+s.parts.filter(a=>endgameLootOwned(p,a)).length+'/'+s.parts.length+'</small>'+endgameRaidCollection(m)}if(!m.boss)return '';let a=endgameAuraData.find(a=>a.mode===m.mode&&a.floor===m.last),item=endgameTowerReward(m.mode,m.last);if(!a&&!item)return '';return '<small class="muted">初回報酬：'+((item?endgameLootOwned(p,item):p.records?.[m.key])?esc(a?a.name+'（オーラ）':item.name):'？？？')+'</small>'}
 function endgameBossPreview(m){
  let floors=D[m.id][2],name=floors[floors.length-1][0][0],def=endgameMonster(name);
  return '<div style="max-width:132px;margin:6px auto">'+monsterArt(name)+'</div><strong style="display:block;text-align:center;font-size:13px">'+esc(name)+'</strong><p style="font-size:12px">'+esc(def?.hint||m.hint||'')+'</p>';

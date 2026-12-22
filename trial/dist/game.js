@@ -392,7 +392,7 @@ h+=panel('<h3>個別魔法熟練度</h3>'+table(['魔法','使用回数','倍率
 return h}
 const helpText={
   inbox:['運営からのお知らせを確認できます。','読むと未読件数が減ります。','プレゼント付きのお知らせは、Google連携後に受け取れます。','受取済みの衣装やテーマは対応する設定画面で使用できます。'],
-  shop:['衣装やテーマを商品ごとに直接入手できます。','現在は開発用のテスト購入で、決済は発生しません。','購入にはGoogle連携が必要です。','入手済みの商品は着せ替えやゲームテーマ設定で使用できます。','商品によって戦闘能力は変化しません。'],
+  shop:['試遊版では衣装やテーマを確認できます。購入はできません。','今の衣装に合わせて試着しても、実際の装備は変わりません。','足元は下衣と靴のセットです。耳飾りは眼鏡や首飾りと一緒につけられます。'],
   "home": true,
   "book": [
     "冒険に持ち込む魔法は最大6種類です。",
@@ -435,14 +435,15 @@ const helpText={
     "仲間の加入が解放されている場合は、仲間を選択してください。"
   ],
   "appearance": [
-    "衣装・帽子・装飾・持ち物などを変更できます。",
+    "「足元」で下衣と靴をまとめて変更できます。以前どちらかを入手したシリーズは、足元一式を使えます。",
+    "耳飾りは眼鏡や首飾りなどの装飾と同時に着けられます。",
     "生まれ持った髪型・髪色・顔・肌・目・性別は変更できません。",
     "衣装は男女共通で、能力は変わりません。",
     "セットが揃うと一括装着でき、セット外の衣装は外れます。入手先はシリーズ詳細から確認できます。",
     "オーラは獲得済みのものから選べます。"
   ],
   "companionAppearance": [
-    "仲間の衣装や装飾を変更できます。",
+    "仲間の下衣と靴は「足元」でまとめて変更できます。耳飾りと装飾は同時に着けられます。",
     "変更を確定するまでは元の見た目が維持されます。",
     "仲間の能力や魔法には影響しません。生まれ持った外見・性別は変更できず、衣装は男女共通です。",
     "セットが揃うと一括装着できます。シリーズ詳細から入手先へ移動できます。"
@@ -1041,8 +1042,8 @@ function playerAppearanceRoll(){return}
 function playerGender(g){return}
 function giftalePlayerName(n){return Array.from(String(n??'').trim()).slice(0,6).join('')||'あなた'}
 function playerNameEdit(){if(p.nameChangedOnce){alert('名前は一度だけ変更できます。');return}let n=prompt('主人公の名前（6文字まで）',giftalePlayerName(p.avatarName));if(n===null)return;n=n.trim();if(Array.from(n).length>6){alert('名前は6文字以内にしてください。');return}if(giftalePlayerName(n)===giftalePlayerName(p.avatarName))return;if(!confirm('名前の変更は一度だけです。確定しますか？'))return;p.avatarName=giftalePlayerName(n);p.nameChangedOnce=true;save();render()}
-const wardrobeColors=['#344c78','#45634c','#783c50','#ded9cb','#35313f','#b58b53','#476e77','#755b89'];
-function wardrobeChange(k,v){if(!['hat','outfit','legColor','shoeColor','cape','accessory','held','aura'].includes(k)||!cosmeticAllowed(k,v))return;if(k==='outfit'&&!storeOutfitAllowed(v))return;if(k==='aura'&&!giftaleAuraIds(giftaleWardrobeOwner()).includes(v))return;if(!['hat','outfit','legColor','shoeColor','cape','accessory','held','aura'].includes(k))return;if(screen==='friendWardrobe'&&friendLendDraft){friendLendDraft.appearance={...friendLendDraft.appearance,[k]:v};render();return}if(screen==='companionAppearance'&&companionAppearanceDraft){companionAppearanceDraft.next={...companionAppearanceDraft.next,[k]:v};if(k==='aura')companionAppearanceDraft.auraAuto=false;render();return}if(screen!=='appearance')return;let a={...playerAvatar()};a[k]=v;if(!wardrobeTransfer(a,p))return;p.avatarAppearance=a;if(k==='aura')p.auraAuto=false;save();render()}
+const wardrobeGearKinds=storyWardrobeStarter.map(item=>item.kind);
+function wardrobeChange(k,v){if((k!=='aura'&&!wardrobeGearKinds.includes(k))||!cosmeticAllowed(k,v))return;if(k==='outfit'&&!storeOutfitAllowed(v))return;if(k==='aura'&&!giftaleAuraIds(giftaleWardrobeOwner()).includes(v))return;if(screen==='friendWardrobe'&&friendLendDraft){friendLendDraft.appearance={...friendLendDraft.appearance,[k]:v};render();return}if(screen==='companionAppearance'&&companionAppearanceDraft){companionAppearanceDraft.next={...companionAppearanceDraft.next,[k]:v};if(k==='aura')companionAppearanceDraft.auraAuto=false;render();return}if(screen!=='appearance')return;let a={...playerAvatar()};a[k]=v;if(!wardrobeTransfer(a,p))return;p.avatarAppearance=a;if(k==='aura')p.auraAuto=false;save();render()}
 function randomDecorations(a){return {...a}}
 function wardrobeRow(label,k,values,names){let a=screen==='friendWardrobe'&&friendLendDraft?friendLendDraft.appearance:screen==='companionAppearance'&&companionAppearanceDraft?companionAppearanceDraft.next:playerAvatar(),seen=new Set();
 return '<div class="wardrobe-row"><div class="wardrobe-part-list">'+values.map((v,i)=>{if(seen.has(v))return '';seen.add(v);let chosen=(a[k]??0)===v,other=screen!=='friendWardrobe'&&wardrobeOtherOwner(k,v),name=names?names[i]:String(v);return '<div class="wardrobe-part-card '+(chosen?'equipped':'')+'"><div class="wardrobe-part-art">'+wardrobePartSVG(a,k,v)+'</div><div class="wardrobe-part-name"><strong>'+esc(name)+'</strong>'+storyWardrobeStockLabel(k,v)+(other?'<small>装備中：'+esc(other===p?giftalePlayerName(p.avatarName):other.name)+'</small>':'')+'</div><button '+(chosen?'class="chosen" aria-pressed="true"':'aria-pressed="false"')+' onclick="wardrobeChange('+esc(JSON.stringify(k))+','+esc(JSON.stringify(v))+')">'+(chosen?'装着中':'装着')+'</button></div>'}).join('')+'</div></div>'}
@@ -1054,7 +1055,7 @@ function wardrobeOpenShop(){if(wardrobeMayLeave())storeOpen('shop')}
 async function wardrobeShopSeries(id){if(!wardrobeMayLeave())return;await storeOpen('shop');if(screen!=='shop')return;let i=storeCatalog.findIndex(x=>x.id==='set-'+id&&x.kind==='bundle');if(i>=0)storeDetailOpen(i)}
 function wardrobeAdventureSeries(key){if(!wardrobeMayLeave())return;let mode=key.startsWith('story-')?'story':key==='tower-solo'?'solo':key==='tower-party'?'party':'raid';endgameTab=mode;go('dungeon');if(screen!=='dungeon')return;requestAnimationFrame(()=>{let el;if(mode==='story')el=document.querySelectorAll('.chapter-section')[Number(key.slice(6))];else if(mode==='raid'){let stage=[...endgameStages.values()].find(m=>m.key===key);if(stage)el=[...document.querySelectorAll('button')].find(x=>x.getAttribute('onclick')==='start('+stage.id+')')?.closest('.panel')}else{let set=endgameLootSets.find(x=>x.key===key),part=set?.parts.find(x=>!endgameLootOwned(p,x)),group=document.querySelectorAll('.tower-group')[Math.max(0,Math.ceil((part?.floor||10)/10)-1)];if(group){group.open=true;el=group}}el?.scrollIntoView({block:'start',behavior:'smooth'})})}
 function setWardrobeTab(i){wardrobeTab=i;render()}
-function wardrobeControls(a){let tabs=['','頭','上衣','下衣','靴','背中','装飾','持ち物','オーラ','セット'],i=wardrobeTab||9;let content=[()=>'',()=>storyWardrobeRow('帽子','hat'),()=>storeOutfitChoices(),()=>storyWardrobeRow('下衣','legColor'),()=>storyWardrobeRow('靴','shoeColor'),()=>storyWardrobeRow('マント','cape'),()=>storyWardrobeRow('装飾','accessory'),()=>storyWardrobeRow('持ち物','held'),()=>giftaleAuraWardrobe(),()=>((pioneerEnabled()||pioneerCount()>0)?'<h3>限定・その他</h3>'+wardrobeCollectionRows('limited',a,true):'')+'<h3>冒険で入手</h3>'+wardrobeCollectionRows('adventure',a,true)+'<h3>ショップで入手</h3>'+wardrobeCollectionRows('shop',a,true)];return '<div class="wardrobe-tabs">'+[9,1,2,3,4,5,6,7,8].map(j=>'<button class="'+(i===j?'chosen':'')+'" onclick="setWardrobeTab('+j+')">'+tabs[j]+'</button>').join('')+'<button class="wardrobe-collection-jump" onclick="wardrobeOpenShop()">ショップへ</button></div><div class="wardrobe-items" data-tab="'+i+'" tabindex="0" aria-label="'+tabs[i]+'の選択">'+content[i]()+'</div>'}
+function wardrobeControls(a){let tabs=['','頭','上衣','足元','背中','耳飾り','装飾','持ち物','オーラ','セット'],i=wardrobeTab||9;let content=[()=>'',()=>storyWardrobeRow('帽子','hat'),()=>storeOutfitChoices(),()=>storyWardrobeRow('足元','footwear'),()=>storyWardrobeRow('マント','cape'),()=>storyWardrobeRow('耳飾り','earring'),()=>storyWardrobeRow('装飾','accessory'),()=>storyWardrobeRow('持ち物','held'),()=>giftaleAuraWardrobe(),()=>((pioneerEnabled()||pioneerCount()>0)?'<h3>限定・その他</h3>'+wardrobeCollectionRows('limited',a,true):'')+'<h3>冒険で入手</h3>'+wardrobeCollectionRows('adventure',a,true)+'<h3>ショップで入手</h3>'+wardrobeCollectionRows('shop',a,true)];return '<div class="wardrobe-tabs">'+[9,1,2,3,4,5,6,7,8].map(j=>'<button class="'+(i===j?'chosen':'')+'" onclick="setWardrobeTab('+j+')">'+tabs[j]+'</button>').join('')+'<button class="wardrobe-collection-jump" onclick="wardrobeOpenShop()">ショップへ</button></div><div class="wardrobe-items" data-tab="'+i+'" tabindex="0" aria-label="'+tabs[i]+'の選択">'+content[i]()+'</div>'}
 function appearancePage(){let a=playerAvatar();return panel('<h2>主人公の着せ替え</h2>'+wardrobePreviewHeader(a,giftalePlayerName(p.avatarName))+wardrobeControls(a)+btn('完了',"go('home')"))}
 const chapterTitles=['冒険者への一歩','ふたりの冒険','三人の試練','失われた王国','冒険者の証'];
 const chapterNumbers=['一','二','三','四','五'];
@@ -1553,6 +1554,7 @@ function giftaleCaptureResume(){
  else if(screen==='friendLend'||screen==='friendWardrobe'){Object.assign(c,{friendLendDraft,wardrobeTab,learnBookCore,learnBookQuery,learnBookMode})}
  else if(screen==='friendParty'&&friendParty){c.endgameTab=endgameTab;c.partyId=friendParty.id;if(friendParty.coop)c.guild=friendParty.guild;c.selected=friendParty.resumeSelection??friendParty.selected.map(i=>{const m=friendParty.options[i];return m?.uid||('npc:'+m?.npc)});}
  else if(screen==='shop'){Object.assign(c,{storeFilter,storeSub})}
+ if(c.wardrobeTab!=null)c.wardrobeSlotsV2=true;
  return JSON.parse(JSON.stringify(r));
 }
 function giftalePersistResume(){
@@ -1565,8 +1567,19 @@ function giftaleRestoreResume(){
  if(giftaleRestorePending()){screen='intro';return}
  const r=accountSave.resume;
  if(!r||r.version!==1||r.characterId!==accountSave.activeCharacterId)return;
- const c=r.context||{};
+ const c={...r.context};
  try{
+  // Older snapshots used tabs 3 and 4 for the two halves and 5 for capes.
+  if(c.wardrobeTab!=null&&!c.wardrobeSlotsV2){
+   if(c.wardrobeTab===4)c.wardrobeTab=3;
+   else if(c.wardrobeTab===5)c.wardrobeTab=4;
+  }
+  if(c.companionAppearanceDraft){
+   const d=c.companionAppearanceDraft;
+   c.companionAppearanceDraft={...d,original:wardrobeSlots.upgrade(d.original),next:wardrobeSlots.upgrade(d.next)};
+  }
+  if(c.friendLendDraft?.appearance)c.friendLendDraft={...c.friendLendDraft,appearance:wardrobeSlots.upgrade(c.friendLendDraft.appearance)};
+  if(['legColor','shoeColor'].includes(c.storeSub))c.storeSub='footwear';
   if(['book','companionMagic','companionTune','friendLend','lab'].includes(r.screen)){learnBookCore=c.learnBookCore||'all';learnBookQuery=String(c.learnBookQuery||'');learnBookMode=['deck','unread','affinity'].includes(c.learnBookMode)?c.learnBookMode:c.learnBookMode==='new'&&giftaleSpellWorkshopState(p)&&['book','lab'].includes(r.screen)?'new':'all';if(friendEnabled()&&c.giftaleTuneReturn==='friendLend'&&c.friendLendDraft?.deck&&c.friendLendDraft.appearance){giftaleTuneReturn='friendLend';friendLendDraft=c.friendLendDraft}}
   if(r.screen==='battle'){
    const state=JSON.parse(JSON.stringify(r.battle));
@@ -1609,7 +1622,7 @@ function giftaleRestoreResume(){
   if(screen==='book'){learnBookCore=c.learnBookCore||'all';learnBookQuery=String(c.learnBookQuery||'');learnBookMode=['all','deck','unread','affinity'].includes(c.learnBookMode)||c.learnBookMode==='new'&&giftaleSpellWorkshopState(p)?c.learnBookMode:'all'}
   if(screen==='lab'&&p.learning.spells.some(s=>s.id===c.learnEditId)){learnEditId=c.learnEditId;learnPatch=c.learnPatch||{}}
   if(screen==='story'||screen==='dex'){storyChapter=Number.isInteger(c.storyChapter)&&c.storyChapter>=1&&c.storyChapter<=5?c.storyChapter:1;recruitChapter=c.recruitChapter===pendingRecruit()?c.recruitChapter:0;joinedCompanionIndex=Number.isInteger(c.joinedCompanionIndex)?Math.max(0,c.joinedCompanionIndex):0}
-  if(['appearance','companionAppearance','friendLend','friendWardrobe'].includes(screen))wardrobeTab=c.wardrobeTab;
+  if(['appearance','companionAppearance','friendLend','friendWardrobe'].includes(screen))wardrobeTab=Number.isInteger(c.wardrobeTab)&&c.wardrobeTab>=1&&c.wardrobeTab<=9?c.wardrobeTab:9;
   if(screen==='companionAppearance'){const d=c.companionAppearanceDraft;if(d&&roster()[d.i]?.seed===d.seed)companionAppearanceDraft=d;else screen='dex'}
   if(screen==='friendLend'||screen==='friendWardrobe'){if(partyManagementUnlocked()&&c.friendLendDraft?.deck&&c.friendLendDraft.appearance)friendLendDraft=c.friendLendDraft;else screen='friends'}
   if(screen==='companionMagic'||screen==='companionTune'){if(!giftaleCanEquip(roster()[c.joinedCompanionIndex]))screen='dex';else{joinedCompanionIndex=c.joinedCompanionIndex;companionTuneDraft=c.companionTuneDraft;if(screen==='companionTune'&&(!renewalMagicManagement()||!companionTuneDraft||companionTuneDraft.i!==joinedCompanionIndex||!companionBuild(roster()[joinedCompanionIndex].seed,p.level).learning.spells.some(s=>s.id===companionTuneDraft.id)))screen='companionMagic'}}
@@ -1631,7 +1644,7 @@ function autoCompanionDecorations(){let unlocked=companionWardrobeUnlocked(),cha
 function wardrobeExclusive(k,v){if(pioneerPart(k,v))return true;if(v==null||v===0||storyWardrobeItem(k,v))return false;return !!endgamePart(k,v)||cosmeticParts(k).some(x=>x.v===v)||k==='outfit'&&v>=6}
 function wardrobeTarget(){return screen==='companionAppearance'?roster()[companionAppearanceDraft?.i]:p}
 function wardrobeOtherOwner(k,v,target=wardrobeTarget()){if(!wardrobeExclusive(k,v))return null;return [p,...roster()].find(c=>c!==target&&(c===p?playerAvatar():c.appearance)?.[k]===v)}
-function wardrobeTransfer(a,target){let moves=[];for(let k of ['hat','outfit','legColor','shoeColor','cape','accessory','held']){let v=a[k],ordinary=storyWardrobeItem(k,v);if(ordinary&&ordinary.stage>=0){let count=storyWardrobeCount(ordinary);if(count<1)return false;let users=storyWardrobeUsers(k,v,target);for(let c of users.slice(0,Math.max(0,users.length+1-count)))moves.push({c,k});continue}if(!wardrobeExclusive(k,v))continue;for(let c of [p,...roster()])if(c!==target&&(c===p?playerAvatar():c.appearance)?.[k]===v)moves.push({c,k})}if(!moves.length)return true;if(!confirm('装備を '+[...new Set(moves.map(x=>x.c===p?giftalePlayerName(p.avatarName):x.c.name))].join('・')+' から移しますか？'))return false;for(let {c,k} of moves){let old={...(c===p?playerAvatar():c.appearance)};old[k]=k==='legColor'||k==='shoeColor'?wardrobeColors[0]:0;if(c===p)p.avatarAppearance=old;else c.appearance=old}return true}
+function wardrobeTransfer(a,target){let moves=[];for(let k of wardrobeGearKinds){let v=a[k],ordinary=storyWardrobeItem(k,v);if(ordinary&&ordinary.stage>=0){let count=storyWardrobeCount(ordinary);if(count<1)return false;let users=storyWardrobeUsers(k,v,target);for(let c of users.slice(0,Math.max(0,users.length+1-count)))moves.push({c,k});continue}if(!wardrobeExclusive(k,v))continue;for(let c of [p,...roster()])if(c!==target&&(c===p?playerAvatar():c.appearance)?.[k]===v)moves.push({c,k})}if(!moves.length)return true;if(!confirm('装備を '+[...new Set(moves.map(x=>x.c===p?giftalePlayerName(p.avatarName):x.c.name))].join('・')+' から移しますか？'))return false;for(let {c,k} of moves){let old={...(c===p?playerAvatar():c.appearance)};old[k]=k==='footwear'?wardrobeSlots.starter:0;if(c===p)p.avatarAppearance=old;else c.appearance=old}return true}
 
 function giftalePersonality(c){let t=c.personality||'';return /明るく|好奇心/.test(t)?0:/口数/.test(t)?3:/几帳面/.test(t)?2:1}
 function giftaleRecruitScene(ch,replay=false){
@@ -1738,8 +1751,8 @@ function giftaleAuraAuto(){let c=giftaleWardrobeOwner(),ids=giftaleAuraIds(c).fi
 function giftalePostClearMigration(){
  if(p.postClearManagementVersion===1)return;
  if(!p.learningDeck.length)p.learningDeck=learningAutoDeck(p);
- let owners=[p,...roster()],seen=new Set(),keys=['hat','outfit','legColor','shoeColor','cape','accessory','held'];
- for(let c of owners){let a={...(c===p?playerAvatar():c.appearance)};for(let k of keys){let v=a[k];if(!wardrobeExclusive(k,v))continue;let key=JSON.stringify([k,v]);if(seen.has(key))a[k]=k==='legColor'||k==='shoeColor'?wardrobeColors[0]:0;else seen.add(key)}if(c===p)p.avatarAppearance=a;else c.appearance=a}
+ let owners=[p,...roster()],seen=new Set(),keys=wardrobeGearKinds;
+ for(let c of owners){let a={...(c===p?playerAvatar():c.appearance)};for(let k of keys){let v=a[k];if(!wardrobeExclusive(k,v))continue;let key=JSON.stringify([k,v]);if(seen.has(key))a[k]=k==='footwear'?wardrobeSlots.starter:0;else seen.add(key)}if(c===p)p.avatarAppearance=a;else c.appearance=a}
  // A single account clear plus all three companions' clear flags proves the original four cleared together.
  for(let id of dungeonIds){if(p.records?.[id]?.count!==1||!roster().every(c=>c.clears?.[id]))continue;let i=dungeonIds.indexOf(id),e=endgameStage(i);for(let c of owners){let a=c.bondAchievements??={};if(i===endgameStoryCount-1)a.story=true;if(e?.mode==='party')a.tower=Math.max(a.tower||0,e.last);if(e?.type==='raid'){a.raids??=[];if(!a.raids.includes(id))a.raids.push(id)}}}
  p.postClearManagementVersion=1;save();

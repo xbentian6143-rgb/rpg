@@ -16,7 +16,7 @@
  let wearer=presets.findIndex(p=>p.name[0]===query.get('model'));
  if(wearer<0)wearer=0;
  $('sample').innerHTML=presets.map(({name},i)=>'<option value="'+i+'">'+name+'</option>').join('');
- const labels={hat:'頭',outfit:'上衣',legColor:'下衣',shoeColor:'靴',cape:'背中',accessory:'装飾',held:'持ち物',aura:'オーラ'};
+ const labels={hat:'頭',outfit:'上衣',footwear:'足元',cape:'背中',accessory:'装飾',earring:'耳飾り',held:'持ち物',aura:'オーラ'};
  const groups=[
   ['キャラ',presets],
   ['ショップ',cosmeticSets.map(s=>({...s,source:'ショップ'}))],

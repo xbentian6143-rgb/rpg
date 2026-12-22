@@ -8,7 +8,12 @@ const storyWardrobeSeries=[
  {name:'古王国の賢者',color:'#8c7650',parts:[['outfit',35,'古王国の礼装',2,'#8c7650','#e6d7a7'],['hat',3,'古王国の王冠'],['legColor','#b58b53','古王国の脚衣'],['shoeColor','#8c7650','古王国の靴'],['accessory',1,'古王国の眼鏡'],['held',7,'古い魔導書']]},
  {name:'世界樹の旅人',color:'#40654e',parts:[['outfit',38,'世界樹の旅人服',2,'#40654e','#e8d7a0'],['hat',10,'世界樹の葉冠'],['legColor','#45634c','世界樹の脚衣'],['shoeColor','#45634c','世界樹の靴'],['cape',10,'世界樹の外套'],['held',10,'世界樹の枝杖']]}
 ];
-const storyWardrobeStarter=[{kind:'outfit',v:0,name:'冒険者服',stage:-1},{kind:'legColor',v:'#344c78',name:'旅立ちの脚衣',stage:-1},{kind:'shoeColor',v:'#344c78',name:'旅立ちの靴',stage:-1},...['hat','cape','accessory','held'].map(kind=>({kind,v:0,name:'なし',stage:-1}))];
+for(const set of storyWardrobeSeries)set.parts=wardrobeSlots.parts(set.name,set.parts);
+const storyWardrobeStarter=[
+ {kind:'outfit',v:0,name:'冒険者服',stage:-1},
+ {kind:'footwear',v:wardrobeSlots.starter,name:'旅立ちの足元',stage:-1},
+ ...['hat','cape','earring','accessory','held'].map(kind=>({kind,v:0,name:'なし',stage:-1}))
+];
 const storyWardrobeCatalog=[...storyWardrobeStarter,...storyWardrobeSeries.flatMap((set,chapter)=>set.parts.map(([kind,v,name,style,color,trim],j)=>({id:'story-'+chapter+'-'+kind,kind,v,name,stage:chapter*3+2,chapter,guaranteed:false,style,color,trim,series:set.name})))];
 function storyWardrobeItem(kind,v){return storyWardrobeCatalog.find(a=>a.kind===kind&&a.v===v)}
 function storyWardrobeCount(a,owner=p){return a.stage<0?Infinity:(owner.storyWardrobeLoot||[]).filter(id=>id===a.id).length}
@@ -17,11 +22,84 @@ function storyWardrobeUsers(k,v,target=null){return [p,...roster()].filter(c=>c!
 function storyWardrobeStockLabel(k,v){let a=storyWardrobeItem(k,v);if(!a||a.stage<0)return '';let count=storyWardrobeCount(a),used=storyWardrobeUsers(k,v).length;return '<small style="display:block;opacity:.8">所持 '+count+' / 装備中 '+used+'</small>'}
 function storyWardrobeItems(kind){return storyWardrobeCatalog.filter(a=>a.kind===kind)}
 function storyWardrobeOutfits(items){for(let a of storyWardrobeItems('outfit'))if(a.v>=30)items[a.v]=[a.name,a.style,a.color,a.trim];return items}
-function storyWardrobeDefault(a){return {...a,outfit:0,legColor:'#344c78',shoeColor:'#344c78',hat:0,cape:0,accessory:0,held:0,topColor:undefined}}
-function storyWardrobeNormalize(a,owner=p){if(!a)return a;let next={...a};delete next.topColor;for(let k of ['outfit','legColor','shoeColor','hat','cape','accessory','held']){let fallback=storyWardrobeStarter.find(x=>x.kind===k).v,v=next[k]??fallback,item=storyWardrobeItem(k,v);if(pioneerPart(k,v)){next[k]=pioneerOwned(k,v)?v:fallback;continue}if(item&&!storyWardrobeOwned(item,owner))v=fallback;else if(!item&&!endgamePart(k,v)&&!cosmeticParts(k).some(x=>x.v===v)&&!(k==='outfit'&&[6,7,8].includes(v)))v=fallback;next[k]=v}return next}
-function storyWardrobeMigrate(persist=true){if(p.storyWardrobeVersion===3)return;let old=p.storyWardrobeVersion||0,loot=Array.isArray(p.storyWardrobeLoot)?p.storyWardrobeLoot.filter(id=>storyWardrobeCatalog.some(a=>a.id===id)):[];p.storyWardrobeLoot=loot;for(let chapter=0;chapter<5;chapter++){if(!p.records?.[dungeonIds[chapter*3+2]])continue;let pool=storyWardrobeCatalog.filter(a=>a.chapter===chapter),r=learningRandom((p.learning?.seed||1)^((chapter+1)*0x3d73));let item=old===2?pool.find(a=>a.kind==='outfit'):pool[Math.floor(r()*pool.length)];loot.push(item.id)}// Preserve already equipped copies of previously owned ordinary gear, not all former free choices.
-if(old===2)for(let item of storyWardrobeCatalog.filter(a=>a.stage>=0&&storyWardrobeOwned(a))){let used=storyWardrobeUsers(item.kind,item.v).length;while(storyWardrobeCount(item)<used)loot.push(item.id)}
-for(let c of [p,...roster()]){let a=c===p?playerAvatar():c.appearance||avatarData(c.seed);let next=storyWardrobeNormalize(a);if(c===p)p.avatarAppearance=next;else c.appearance=next}p.storyWardrobeVersion=3;if(persist)save()}
+function storyWardrobeDefault(a){
+ const next={...a,topColor:undefined};
+ delete next.legColor;delete next.shoeColor;
+ for(const {kind,v} of storyWardrobeStarter)next[kind]=v;
+ return next;
+}
+function storyWardrobeNormalize(a,owner=p){
+ if(!a)return a;
+ const next=wardrobeSlots.upgrade(a);
+ delete next.topColor;
+ for(const {kind:k,v:fallback} of storyWardrobeStarter){
+  let v=next[k]??fallback,item=storyWardrobeItem(k,v);
+  if(pioneerPart(k,v)){next[k]=pioneerOwned(k,v)?v:fallback;continue}
+  if(item&&!storyWardrobeOwned(item,owner))v=fallback;
+  else if(!item&&!endgamePart(k,v)&&!cosmeticParts(k).some(x=>x.v===v)&&!(k==='outfit'&&[6,7,8].includes(v)))v=fallback;
+  next[k]=v;
+ }
+ return next;
+}
+// Migration uses the original slot ID, not colour alone. Keep every unmatched
+// copy. Matched pieces from one series make one wearable pair per copy.
+function storyWardrobeMergeLoot(loot){
+ const counts=new Map();
+ for(const id of loot)counts.set(id,(counts.get(id)||0)+1);
+ const merged=[];
+ for(const {chapter,kind,id} of storyWardrobeCatalog){
+  if(!id)continue;
+  let count=counts.get(id)||0;
+  if(kind==='footwear'){
+   const prefix='story-'+chapter+'-';
+   count+=Math.max(counts.get(prefix+'legColor')||0,counts.get(prefix+'shoeColor')||0);
+  }
+  if(kind==='earring')count+=counts.get('story-'+chapter+'-accessory')||0;
+  for(let i=0;i<count;i++)merged.push(id);
+ }
+ return merged;
+}
+function storyWardrobeMigrate(persist=true){
+ const old=p.storyWardrobeVersion||0;
+ if(old>=4)return;
+ const loot=p.storyWardrobeLoot=storyWardrobeMergeLoot(Array.isArray(p.storyWardrobeLoot)?p.storyWardrobeLoot:[]);
+ if(old<3)for(let chapter=0;chapter<storyWardrobeSeries.length;chapter++){
+  if(!p.records?.[dungeonIds[chapter*3+2]])continue;
+  const pool=storyWardrobeCatalog.filter(a=>a.chapter===chapter);
+  const r=learningRandom((p.learning?.seed||1)^((chapter+1)*0x3d73));
+  const item=old===2?pool.find(a=>a.kind==='outfit'):pool[Math.floor(r()*pool.length)];
+  loot.push(item.id);
+ }
+ const occupied=new Set();
+ for(const c of [p,...roster()]){
+  const a=c===p?playerAvatar():c.appearance||avatarData(c.seed);
+  // Prefer the equipped boots, then the trousers. Keep each exclusive pair
+  // on one character, even if its old halves were on two different people.
+  const next=storyWardrobeNormalize(a);
+  next.footwear=wardrobeSlots.choices(a).find(v=>{
+   const item=storyWardrobeItem('footwear',v);
+   if(item)return storyWardrobeOwned(item);
+   if(pioneerPart('footwear',v)&&!pioneerOwned('footwear',v))return false;
+   return !occupied.has(v);
+  })||wardrobeSlots.starter;
+  occupied.add(next.footwear);
+  if(c===p)p.avatarAppearance=next;
+  else c.appearance=next;
+ }
+ // An old leg and shoe could be worn by different party members. Keep both
+ // equipped copies in that case, without granting missing series.
+ for(const item of storyWardrobeCatalog){
+  if(item.stage<0||(old!==2&&item.kind!=='footwear')||!storyWardrobeOwned(item))continue;
+  const used=storyWardrobeUsers(item.kind,item.v).length;
+  while(storyWardrobeCount(item)<used)loot.push(item.id);
+ }
+ for(const k of Object.keys(p).filter(k=>/^companionCandidates\d*$/.test(k))){
+  if(Array.isArray(p[k]))for(const member of p[k])if(member?.appearance)member.appearance=wardrobeSlots.upgrade(member.appearance);
+ }
+ if(p.lendCompanionBuild?.avatarAppearance)p.lendCompanionBuild.avatarAppearance=wardrobeSlots.upgrade(p.lendCompanionBuild.avatarAppearance);
+ p.storyWardrobeVersion=4;
+ if(persist)save();
+}
 function storyWardrobeGrant(owner,id,first,random=Math.random){if(!Number.isInteger(id)||id<0||id>=15)return [];let chapter=Math.floor(id/3),pool=storyWardrobeCatalog.filter(a=>a.chapter===chapter),guaranteed=first&&id===chapter*3+2,pity=owner.storyWardrobePity??={},n=(pity[chapter]||0)+1;if(!guaranteed&&n<storyWardrobePity&&random()>=storyWardrobeDropRate){pity[chapter]=n;return []}let item=pool[Math.min(pool.length-1,Math.floor(random()*pool.length))];(owner.storyWardrobeLoot??=[]).push(item.id);if(!guaranteed)pity[chapter]=0;return [{...item,chapterReward:guaranteed}]}
 function storyWardrobeReward(items,id){if(!items.length)return;let cards=items.map(a=>({kind:'loot',name:a.name,rare:false,color:storyWardrobeSeries[a.chapter].color,sub:a.series+'シリーズ / 所持 '+storyWardrobeCount(a)+'個',description:a.chapterReward?'章の試練を乗り越えた冒険者に贈られる一品。':'探索の中で見つかった一品。仲間と分け合って着飾ろう。',origin:D[id][0],part:a}));giftaleCelebration('衣装獲得！',cards)}
 function storyWardrobePreview(id){if(id<0||id>=15)return '';if(!p.records?.[dungeonIds[id]])return '<small class="story-wardrobe-reward muted">ドロップ報酬：？？？</small>';let chapter=Math.floor(id/3),items=storyWardrobeCatalog.filter(a=>a.chapter===chapter),n=items.filter(a=>storyWardrobeOwned(a)).length;return '<details class="story-wardrobe-reward"><summary>ドロップ報酬：'+esc(storyWardrobeSeries[chapter].name)+'装備 '+n+'/'+items.length+'</summary>'+items.map(a=>'<p style="font-size:12px;margin:4px 0">'+(storyWardrobeOwned(a)?'✓ ':'□ ')+esc(a.name)+'</p>').join('')+'</details>'}

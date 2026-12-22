@@ -1,10 +1,9 @@
 // Stateless avatar art shared by the RPG and the equipment preview.
 const avatarPalettes=[['#344c78','#e1d4b5','#454550','#79543b'],['#45634c','#b6b28a','#594a39','#362d25'],['#783c50','#d4b36c','#35323c','#493237'],['#ded9cb','#7896b3','#a8a5a1','#655749'],['#35313f','#79628e','#24252c','#49434e'],['#b58b53','#e7d5b3','#71624b','#644533'],['#476e77','#d9b47a','#394953','#473b34'],['#755b89','#e4c6a0','#464052','#594438']];
-function avatarData(seed){let r=learningRandom(seed^0x5ab1c9),pick=a=>a[Math.floor(r()*a.length)];let gender=pick(['男','女']);return {gender,hair:pick(gender==='男'?[0,1,2,6,7,8]:[3,4,5,9,10,11]),hairColor:pick(['#382b28','#765039','#bd9250','#c4c5ce','#8d4938','#343747']),skin:pick(['#f2c9a5','#e0ac82','#bc855e','#895b43']),palette:Math.floor(r()*avatarPalettes.length),style:Math.floor(r()*4),eyes:pick(['#393239','#425c66','#67513d']),face:Math.floor(r()*4),eyeShape:Math.floor(r()*4),brow:Math.floor(r()*3),mouth:Math.floor(r()*4),freckles:r()<.18,outfit:0,legColor:'#344c78',shoeColor:'#344c78',hat:0,cape:0,accessory:0,held:0}}
+function avatarData(seed){let r=learningRandom(seed^0x5ab1c9),pick=a=>a[Math.floor(r()*a.length)];let gender=pick(['男','女']);return {gender,hair:pick(gender==='男'?[0,1,2,6,7,8]:[3,4,5,9,10,11]),hairColor:pick(['#382b28','#765039','#bd9250','#c4c5ce','#8d4938','#343747']),skin:pick(['#f2c9a5','#e0ac82','#bc855e','#895b43']),palette:Math.floor(r()*avatarPalettes.length),style:Math.floor(r()*4),eyes:pick(['#393239','#425c66','#67513d']),face:Math.floor(r()*4),eyeShape:Math.floor(r()*4),brow:Math.floor(r()*3),mouth:Math.floor(r()*4),freckles:r()<.18,outfit:0,footwear:'#344c78',hat:0,cape:0,accessory:0,earring:0,held:0}}
 function avatarShade(c,f){return '#'+[1,3,5].map(i=>Math.max(0,Math.min(255,Math.round(parseInt(c.slice(i,i+2),16)*f))).toString(16).padStart(2,'0')).join('')}
 
-// Keep the save schema and the order of the random draws unchanged. Only the
-// last step, turning an appearance into art, depends on the new sprite grid.
+// The random draw order identifies the same character across save versions.
 const giftaleCostume = (() => {
  const box='-9 -9 66 78', parts=new Map(), faces=new Map(), colors=new Map();
  const starter='#344c78';
@@ -128,17 +127,19 @@ const giftaleCostume = (() => {
   return {box,svg:'<g data-gear="aura" transform="translate(-2 1) scale(1.08333 1.09)">'+art+'</g>'}
  }
  function part(a,kind,id){
-  const base=kind==='outfit'?!id:(kind==='legColor'||kind==='shoeColor')&&(!id||id===starter);
+  const base=kind==='outfit'?!id:kind==='footwear'&&(!id||id===starter);
   const key=kind+':'+id+(base?':'+[a.palette,a.topColor].join(':'):'');
   return cached(parts,key,()=>{
    if(kind==='aura')return aura(id);
    const b=pixelBrush();
    if(base){
     const colors=palette(a);
-    applyFrame(b,giftaleSpriteArt[kind],colors);
-    if(kind==='legColor'){
+    if(kind==='footwear'){
+     // The starter palette follows the wearer, including in the offline gallery.
+     applyFrame(b,giftaleSpriteArt.legColor,colors);
      b.r(15,46,18,4,colors.L);b.r(15,50,18,1,colors.M);
-    }
+     applyFrame(b,giftaleSpriteArt.shoeColor,colors);
+    }else applyFrame(b,giftaleSpriteArt.outfit,colors);
     if(kind==='outfit'&&a.palette===3){
      for(const [loc,c] of b.cells){
       const next=[colors.B,colors.C,colors.D,colors.E,colors.F].indexOf(c)
@@ -150,23 +151,36 @@ const giftaleCostume = (() => {
     const set=getSet(kind,id);
     switch(kind){
      case 'outfit':drawPixelTops(b,+id,set);break;
-     case 'legColor':case 'shoeColor':drawPixelFeet(b,kind,id,set);break;
+     case 'footwear':{
+      // Resolve the complete pair by the boot ID, including legacy tower colours.
+      const pair=wardrobeSlots.colors(id);
+      if(pair){
+       drawPixelFeet(b,'legColor',pair.legColor,set);
+       drawPixelFeet(b,'shoeColor',pair.shoeColor,set);
+      }
+      break;
+     }
+     case 'earring':drawPixelHats(b,'accessory',+id,set);break;
      case 'hat':case 'accessory':drawPixelHats(b,kind,+id,set);break;
      case 'cape':case 'held':drawPixelHand(b,kind,+id,set);break;
     }
-    if(!b.cells.size&&['outfit','legColor','shoeColor'].includes(kind))return part(a,kind,kind==='outfit'?0:starter);
+    if(!b.cells.size&&['outfit','footwear'].includes(kind))return part(a,kind,kind==='outfit'?0:starter);
    }
    return pack(b,kind)
   })
  }
  function body(a){
+  // Legacy appearances can still arrive from a friend or an old preview.
+  if(typeof wardrobeSlots!=='undefined'&&(!a.footwear||a.earring==null||a.legColor||a.shoeColor||wardrobeSlots.isEarring(a.accessory))){
+   a=wardrobeSlots.upgrade(a);
+  }
   const hat=+a.hat||0;
   const mode=!hat?'open':([1,2,4,5,11,13,14,208,209,210,9001].includes(hat)||(hat>=240&&hat<=254)?'brim':pixelHatMode(hat));
   const h=head(a,mode),gear=k=>a[k]?part(a,k,a[k]).svg:'';
   const hands=cached(parts,'hands:'+a.skin,()=>{const b=pixelBrush();applyFrame(b,giftaleSpriteArt.hands,palette(a));return pack(b).svg});
   return gear('aura')+'<ellipse cx="24" cy="62" rx="17" ry="2" fill="#10152a" opacity=".36"/>'+
-   gear('cape')+h.rear+part(a,'legColor',a.legColor||starter).svg+part(a,'shoeColor',a.shoeColor||starter).svg+
-   hands+part(a,'outfit',a.outfit||0).svg+h.front+gear('hat')+gear('accessory')+gear('held')
+   gear('cape')+h.rear+part(a,'footwear',a.footwear||starter).svg+
+   hands+part(a,'outfit',a.outfit||0).svg+h.front+gear('hat')+gear('earring')+gear('accessory')+gear('held')
  }
  return {box,body,part};
 })();
