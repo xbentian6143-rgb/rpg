@@ -1,0 +1,51 @@
+/* 星渡りの使者 */
+#app .star-home,.star-scene{
+ background:radial-gradient(ellipse at 10% 0%,#20607170,transparent 60%),linear-gradient(114deg,#172947,#1d314a 64%,#1a243c);
+ border:1px solid #ac945f;color:#fff1ce;border-radius:12px;overflow:hidden
+}
+#app .star-home{display:grid;width:100%;grid-template-columns:42px 1fr 22px;gap:12px;align-items:center;text-align:left;padding:10px 14px;margin:10px 0;line-height:1.4}
+.star-home b{font-size:clamp(15px,4vw,18px);color:#ffe3a2}
+.star-home small,.star-mission small{display:block;font-size:13px;line-height:1.5;font-weight:500;margin-top:2px}
+.star-home small{color:#daf3f6}
+.star-badge svg,.star-piece svg{display:block;width:100%;height:100%;max-height:42px}
+.star-arrow{font-size:28px;color:#ffda8c;text-align:right}
+#app .star-beta{display:block;border:0;background:none;margin:6px auto;color:var(--accent,#f8d78a);min-height:44px;font-size:14px;text-decoration:underline;text-underline-offset:4px}
+body[data-screen=home] #app>.giftale-official-x-home{grid-column:1/-1}
+.star-page{max-width:620px;margin:0 auto 20px}
+.star-heading,.star-status,.star-equip{display:flex;align-items:center;gap:10px;justify-content:space-between}
+.star-heading{margin:6px 0 12px;justify-content:flex-start}
+.star-heading h2{font-size:clamp(15px,4.8vw,21px);margin:0}
+.star-page button,.star-action a{font-size:14px;min-height:44px;padding:7px 11px;line-height:1.35;margin:0;white-space:nowrap;width:auto}
+.star-scene{display:grid;grid-template-columns:42% 1fr;align-items:center;padding:10px 16px 10px 2px;gap:8px}
+.star-scene small{font-weight:bold;letter-spacing:.16em;font-size:12px;color:#8de5d8}
+.star-scene h3{font-size:clamp(18px,5.1vw,26px);color:#ffdb95;line-height:1.4;margin:3px 0 7px}
+.star-scene p{margin:0;font-size:14px;color:#f9f2dc;line-height:1.65}
+.star-hero{background:radial-gradient(ellipse closest-side,#36718b88,transparent)}
+.star-hero svg{height:auto;max-height:184px;overflow:visible}
+.star-status{margin:10px 0;font-size:14px;font-weight:bold}
+.star-page ul{list-style:none;padding:0;margin:0}
+.star-mission{display:grid;grid-template-columns:44px minmax(0,1fr) max-content;gap:10px;align-items:center;padding:12px 4px;border-top:1px solid var(--panel-border,#516179);line-height:1.4}
+.star-mission b{display:block;font-size:15px}
+.star-piece{height:44px;display:grid;place-items:center;padding:4px;border-radius:8px;background:#192639;border:1px solid #566987}
+.star-mission small{opacity:.9}
+.star-action{font-size:13px;text-align:right}
+.star-action a,.star-page .star-gold{display:inline-flex;align-items:center;justify-content:center;border-radius:8px;font-weight:bold;text-decoration:none;border:1px solid #ae945a}
+.star-action a{color:#ffe6ab!important;background:#1c3048;gap:4px}
+.star-page .star-gold{background:#edd398;color:#252019}
+.star-done{font-weight:700;color:var(--accent,#f1d98f)}
+.star-final{border-radius:10px;border:1px solid #ad9464;background:#c3a45e14;padding:12px 6px}
+.star-page .star-fine{margin:12px 2px;font-size:13px;line-height:1.7}
+.star-equip button{flex:1}
+@media(max-width:385px){
+ #app .star-home{grid-template-columns:36px 1fr 15px;padding-inline:10px;gap:9px}
+ .star-mission{grid-template-columns:36px minmax(0,1fr) max-content;gap:6px}
+ .star-mission b{font-size:14px}
+ .star-mission small{font-size:12px}
+ .star-piece{height:36px}
+ .star-action a,.star-page button{font-size:13px;padding-inline:7px}
+ .star-scene p{font-size:13px}
+}
+@media(max-width:340px){
+ .star-mission{grid-template-columns:36px minmax(0,1fr)}
+ .star-action{grid-column:2;justify-self:start}
+}

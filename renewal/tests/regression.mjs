@@ -1,3 +1,4 @@
+import {gearFixture} from './gear-v2.mjs';
 // Add the trial's comparison fixtures only in the disposable test copy.
 import {cpSync,mkdtempSync,readFileSync,rmSync,writeFileSync} from 'node:fs';
 import {join,resolve,dirname} from 'node:path';
@@ -27,9 +28,13 @@ try {
  if(partySource.split(trialKey).length!==2)throw Error('Unexpected trial slot assertion');
  writeFileSync(adapted,partySource.replace(trialKey,
    "assert.equal(ACCOUNT_SAVE_KEY,'giftale-v2-save-v1');otherKeys.push('giftale-'+slot+'-save-v1');bank.set(otherKeys.at(-1),'untouched');"));
+ const gear='trial/tests/gear-light.cjs',gearTest=join(tmp,'tests','gear-light.cjs');
+ cpSync(join(root,'trial/dist/equipment.html'),join(tmp,'dist/equipment.html'),{errorOnExist:true,force:false});
+ cpSync(join(root,gear),gearTest);
+ writeFileSync(gearTest,gearFixture(readFileSync(gearTest,'utf8')));
  for(const file of ['renewal/tests/workshop-v2.cjs', ...checks.map(n=>'trial/tests/'+n+'.cjs')]){
    console.log('Checking '+file);
-   execFileSync(process.execPath,[file===party?adapted:join(root,file)],{cwd:tmp,stdio:'inherit'});
+   execFileSync(process.execPath,[file===party?adapted:file===gear?gearTest:join(root,file)],{cwd:tmp,stdio:'inherit'});
  }
  console.log('Passed '+(checks.length+1)+' regression scripts');
 } finally {rmSync(tmp,{recursive:true,force:true})}

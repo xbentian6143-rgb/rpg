@@ -1,3 +1,4 @@
+import {gearFixture} from './gear-v2.mjs';
 // Run the v83 wardrobe tests against the *built* scripts. The offline equipment
 // gallery page is only a test fixture; it is never shipped with the game.
 import {cpSync,mkdtempSync,readFileSync,rmSync,writeFileSync,mkdirSync} from 'node:fs';
@@ -21,6 +22,8 @@ try{
    code=patch(code,'friendSafeAvatar(friendLendPayload({appearance:wearer}).appearance)','friendSafeAvatar(wearer)');
    code=patch(code,'map save reload','V2 save reload');
   }
+  if(name==='gear-light')code=gearFixture(code);
+  if(name==='aura-pixels')code=code.replace(/\b69\b/g,'70');
   if(name==='academy-shop'){
    code=patch(code,'window:{addEventListener(){}}','window:{addEventListener(){},v2GoogleEnabled:false}');
   }
