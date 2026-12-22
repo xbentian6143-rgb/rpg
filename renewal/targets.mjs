@@ -22,6 +22,10 @@ export function publishFiles({release,url,googleOrigin},put,get,replace) {
    .replace('この検証版では内容とゲームの画面・バージョン・レベルを端末内に保存します。運営への送信は未接続です。','内容とゲームの画面・バージョン・レベルを記録し、セーブの同期時に運営へ送信します。')
    .replaceAll('端末に保存しました。この検証版では送信されません。','端末に保存しました。同期状況をご確認ください。');
  if(release){
+   const analyticsConnect=' https://www.googletagmanager.com https://*.google-analytics.com https://*.analytics.google.com';
+   html=replace(html,"connect-src 'self' "+url,"connect-src 'self' "+url+analyticsConnect);
+   js=replace(js,'function giftaleBetaInfoLink(){return v2BetaLinks()}',
+      `function giftaleBetaInfoLink(){return v2BetaLinks()+'<div class="v2-beta"><a href="./analytics-info.html" target="_blank" rel="noopener">アクセス解析について</a><button type="button" onclick="giftaleGAPreferences()">アクセス解析設定</button></div>'}`);
    js=replace(js,"function giftaleHosted(){ return true }","function giftaleHosted(){ return location.origin==="+JSON.stringify(googleOrigin)+" }");
    js=replace(js,'return giftaleBetaAccepted()&&!giftaleReading','return giftaleHosted()&&giftaleBetaAccepted()&&!giftaleReading');
    js=replace(js,'新版の開発テストです。旧β版と試遊版の冒険はそのまま残ります。ここではレベル1から始めます。','正式版の冒険はレベル1から始まります。β版と同じGoogleアカウントでログインすると、獲得済みのβ特典を確認できます。β版の冒険もそのまま続けられます。');
@@ -56,7 +60,7 @@ if(!valid){
    put('core/pwa.js',replace(get('core/pwa.js'),/const supportedHost=.*?;/,'const supportedHost=location.origin==='+JSON.stringify(canonical)+';'));
    put('_headers',[
     '/*','  X-Content-Type-Options: nosniff','  Referrer-Policy: no-referrer','  X-Frame-Options: DENY',
-    "  Content-Security-Policy: frame-ancestors 'none'; base-uri 'self'; object-src 'none'; connect-src 'self' "+url,
+    "  Content-Security-Policy: frame-ancestors 'none'; base-uri 'self'; object-src 'none'; connect-src 'self' "+url+analyticsConnect,
     '  Permissions-Policy: camera=(), microphone=(), geolocation=()',
     '  Cache-Control: no-cache','/recovery*','  X-Robots-Tag: noindex, nofollow','/beta-rescue/*','  X-Robots-Tag: noindex, nofollow','/sw.js','  Cache-Control: no-store',
     ...['/contact','/contact.html'].flatMap(route=>[route,'  ! Content-Security-Policy',

@@ -86,7 +86,8 @@ edit('ui/awake-journey.js',[[/<div class="aw-compare-links">.*?<\/div>/,'']]);
 // The previous beta and v2 will share the same origin. Keep existing choices intact.
 edit('core/audio.js',[['giftale-audio-v1','giftale-v2-audio-v1']]);
 edit('core/pwa.js',[['giftale-pwa-link-complete','giftale-v2-pwa-link-complete']]);
-edit('core/ga4.js',[["PROD=location.hostname==='giftale.games'","PROD=false"],['giftale-ga4-consent-v1','giftale-v2-ga4-consent-v1']]);
+put('core/ga4.js',replace(web('ga4.js'),'/*PRODUCTION*/false',config.release?"location.origin==='https://giftale.games'":'false'));
+if(config.release)put('analytics-info.html',web('analytics-info.html'));
 const game=[
  [/rpg-battle-speed/g,'giftale-v2-battle-speed'],['giftale-rune-claim-v1','giftale-v2-rune-claim-v1'],
  [/^function giftaleUpgradeMagic\(\).*$/m,'function giftaleUpgradeMagic(){}'],
