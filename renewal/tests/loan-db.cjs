@@ -68,6 +68,14 @@ begin
      offer::text ~ '(seed|memberId|extraCompanions|identity_data|records|account|magicTuning|avatarName)'
     then raise exception 'hidden data or title mismatch'; end if;
   if (select count(*) from giftale_v2.coop_offers where lender=a)<>2 then raise exception 'missing member'; end if;
+  if giftale_v2.coop_attribution(a,false,offer)->>'ownerName' is distinct from '旅人'
+    or giftale_v2.coop_attribution(a,false,'{}')<>'{}' or
+    has_function_privilege('authenticated','giftale_v2.coop_attribution(uuid,boolean,jsonb)','execute')
+    then raise exception 'attribution'; end if;
+  update giftale_v2.coop_offers set visibility='friends' where lender=a and slot=0;
+  if giftale_v2.coop_attribution(a,false,offer)<>'{}' or giftale_v2.coop_attribution(a,true,offer)->>'ownerName' is distinct from '旅人'
+    then raise exception 'friends-only name'; end if;
+  update giftale_v2.coop_offers set visibility='public' where lender=a and slot=0;
   set local role authenticated;
   perform set_config('request.jwt.claims',their::text,true);
   public_list:=public.giftale_v2_coop('list',stage)->'guests';
@@ -87,6 +95,7 @@ begin
   public_list:=public.giftale_v2_coop('list',stage)->'guests';
   select x->>'uid' into strict old_h from jsonb_array_elements(public_list) x where x#>>'{character,titleId}'='v4-intro-guard';
   resp:=public.giftale_v2_coop('borrow',stage||jsonb_build_object('guests',jsonb_build_array(old_h),'run',run_id));
+  if (resp#>'{guests,0}') ? 'ownerName' then raise exception 'hidden owner leaked'; end if;
   if resp#>>'{guests,0,character,companion}' is distinct from 'true' then raise exception 'wrong borrow';end if;
   perform public.giftale_v2_coop('finish',jsonb_build_object('run',run_id,'outcome','clears'));
   if resp#>>'{guests,0,pending}' is distinct from 'unavailable' then raise exception 'guest request displayed';end if;
@@ -130,11 +139,19 @@ begin
      and (count_expected<>2 or hero#>'{learning,tuning}'<>'{}')) then raise exception 'active spell projection';end if;
   end loop;
   set local role authenticated;
+  scoped:='[{"slot":-1,"visibility":"off"},{"slot":0,"visibility":"friends"},{"slot":1,"visibility":"friends"},{"slot":2,"visibility":"friends"}]';
+  resp:=public.giftale_v2_coop('roster_save',req||jsonb_build_object('version',resp->>'version','scopes',scoped));
+  perform set_config('request.jwt.claims',their::text,true);
+  public_list:=public.giftale_v2_coop('list',stage)->'guests';
+  if (select count(*) from jsonb_array_elements(public_list) x where x->>'kind'='friend' and x->>'ownerName'='旅人' and x#>>'{character,companion}'='true')<>2
+    then raise exception 'missing friend attribution';end if;
+  perform set_config('request.jwt.claims',mine::text,true);
   scoped:='[{"slot":-1,"visibility":"off"},{"slot":0,"visibility":"off"},{"slot":1,"visibility":"friends"},{"slot":2,"visibility":"friends"}]';
   resp:=public.giftale_v2_coop('roster_save',req||jsonb_build_object('version',resp->>'version','scopes',scoped));
   first_ver:=resp->>'version';
   perform set_config('request.jwt.claims',their::text,true);
   public_list:=public.giftale_v2_coop('list',stage)->'guests';
+  if exists(select from jsonb_array_elements(public_list) x where x->>'kind'='friend' and x ? 'ownerName') then raise exception 'hidden friend owner';end if;
   select jsonb_agg(x->'uid') into handles from jsonb_array_elements(public_list) x where x->>'kind'='friend';
   if jsonb_array_length(handles) is distinct from 2 then raise exception 'friends do not see party';end if;
   begin

@@ -315,7 +315,7 @@ const deadline=setTimeout(()=>{throw Error('Unfinished cloud integration test')}
     assert.equal(coop.run('friendParty.guide'),'intro');
     assert.equal(coop.run('friendParty.loading'),false);
     assert.match(coop.app.innerHTML,/ほかの冒険者と共闘/);
-    assert.equal(coop.run('friendParty.options.length'),6);
+    assert.equal(coop.run('friendParty.options.length'),5);
     assert.equal(coop.run('friendParty.options[2].kind'),'visitor');
     coop.run('coopIntroDone()');
     assert.match(coop.app.innerHTML,/他のプレイヤーの冒険者[\s\S]*data-kind="visitor"[\s\S]*ギルド冒険者（NPC）[\s\S]*data-kind="guild"/);

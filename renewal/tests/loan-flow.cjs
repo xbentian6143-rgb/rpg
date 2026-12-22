@@ -278,6 +278,36 @@ async function partyResume(){
  assert.equal(first.run("friendParty.options[2].kind"),'visitor');
  assert.equal(first.run("friendParty.selected.length"),2);
  assert(first.run("coopPartyPage(friendParty).includes('候補を更新')"));
+ const grid=()=>first.run('coopPartyPage(friendParty)');
+ async function rosterCase(guests,count){
+  first.server.intercept=op=>op==='list'&&guests?{data:{guests}}:null;
+  first.run('coopRefreshCandidates()');
+  await tick();await tick();
+  assert.equal((grid().match(/data-kind="guild"/g)||[]).length,count);
+  assert.equal(grid().includes('ギルド冒険者（NPC）'),count>0);
+ }
+ await rosterCase([],4);
+ await rosterCase(null,4);
+ const player={...shared,ownerName:'ニルイリ'};
+ await rosterCase([player],2);
+ assert.match(grid(),/ニルイリの仲間/);
+ first.run('coopDetail(2)');
+ assert.match(grid(),/ニルイリの仲間/);
+ first.run('coopDetailClose()');
+ const friend={...player,kind:'friend',uid:'f1',team:'same',ownerName:'<b>'};
+ await rosterCase([friend,{...friend,uid:'f2'}],2);
+ assert.match(grid(),/&lt;b&gt;の仲間/);
+ await rosterCase([player,{...friend,disabled:'貸出を停止中'}],2);
+ await rosterCase([player,friend],0);
+ await rosterCase([player,{...player,uid:'other'}],0);
+ await rosterCase(Array.from({length:6},(_,i)=>({...shared,uid:'v'+i})),0);
+ assert.equal((grid().match(/data-kind="visitor"/g)||[]).length,4);
+ assert(!grid().includes('ニルイリの仲間'));
+ await rosterCase([],4);
+ first.run('coopDetail(2);coopToggle(2)');
+ const selected=first.run('friendParty.selected.map(i=>coopKey(friendParty.options[i])).join()');
+ await rosterCase([player,friend],0);
+ assert.equal(first.run('friendParty.selected.map(i=>coopKey(friendParty.options[i])).join()'),selected);
 }
 const deadline=setTimeout(()=>{throw Error('Loan flow did not complete')},15000);
 (async()=>{

@@ -14,7 +14,10 @@ export function autoLoan(put,get,replace,web){
   ['request,settings,open};','request,settings,open,scheduleLoans,refreshLoans,loanStatus,loanSave,loanSummary};'],
   ['  character.name=base.name;',`  character.name=base.name;
   if(row.kind==='friend'&&typeof row.team==='string')base.team=row.team;
-  if(row.character.companion===true)base.recruit=true;
+  if(row.character.companion===true){
+   base.recruit=true;
+   if(typeof row.ownerName==='string')base.ownerName=Array.from(row.ownerName.trim()).slice(0,6).join('');
+  }
   const tid=row.character.titleId;
   if(typeof tid==='string'&&typeof titleEntry==='function')base.loanTitle=titleEntry(tid)?.name||'';`]
  ]);
@@ -34,8 +37,13 @@ export function autoLoan(put,get,replace,web){
  // A friend may own multiple adventurers, but only one can join a single party.
  patch('core/coop.js',[
   ["m=>m.coopKind==='visitor'", "m=>m.coopKind==='visitor'&&m.coopPending!=='unavailable'"],
-  ["  visitors.splice(4-fixed.length);","  // Keep explicitly selected guild allies without displacing online candidates."],
-  ["[...fixed,...rest].slice(0,4-visitors.length)","[...fixed,...rest.slice(0,Math.max(0,4-visitors.length-fixed.length))]"],
+  ["  visitors.splice(4-fixed.length);",`  // Each visitor is a different account. Friends share a per-list team key.
+  const friends=all.filter(o=>o.kind==='friend');
+  const accounts=visitors.length+new Set(friends.filter(o=>!o.disabled&&o.character).map(o=>o.team||o.uid)).size;
+  const npcCount=accounts===0?4:accounts===1?2:0;
+  // Preserve any already selected NPCs when online players return.
+  d.npcCount=npcCount;`],
+  ["[...fixed,...rest].slice(0,4-visitors.length)","[...fixed,...rest.slice(0,Math.max(0,npcCount-fixed.length))]"],
   ['  &&new Set(list.map(coopKey)).size===list.length','  &&new Set(list.map(o=>o.team||coopKey(o))).size===list.length'],
   ['  d.selected.push(i);',`  if(o.team&&d.selected.some(j=>d.options[j].team===o.team)){
    d.notice='同じフレンドから誘えるのは一人までです。';return coopDraw(false);
@@ -45,6 +53,10 @@ export function autoLoan(put,get,replace,web){
  ]);
  put('core/coop.js',get('core/coop.js')+'\n'+web('coop-refresh.js'));
  patch('ui/coop-party.js',[
+  ["const scene=options.filter(o=>o.kind==='guild'||o.kind==='visitor').slice(0,2);",
+   "const scene=options.filter(o=>coopRemote(o)&&!o.disabled).concat(options.filter(o=>o.kind==='guild'&&d.npcCount!==0)).slice(0,2);"],
+  ["if(!kinds.includes(o.kind))return '';","if(!kinds.includes(o.kind)||o.kind==='guild'&&d.npcCount===0)return '';"],
+  ["   (lines.length?'<div class=\"coop-skills\">","   (o.recruit&&o.ownerName?'<small class=\"coop-owner\">'+esc(o.ownerName)+'の仲間</small>':'')+\n   (lines.length?'<div class=\"coop-skills\">"],
   [`  (d.loading?'<p role="status">冒険者を探しています…</p>':'')+`,
    `  (d.loading?'<p role="status">冒険者を探しています…</p>':'')+
   (coopOnline.enabled()?'<div class="coop-lending-bar"><small id="coop-loan-summary">'+esc(coopOnline.loanSummary())+'</small>'+
@@ -57,7 +69,7 @@ export function autoLoan(put,get,replace,web){
    `  (players?'<h3>他のプレイヤーの冒険者</h3><div class="coop-grid">'+players+'</div>':'')+
   (friends?'<h3>フレンド</h3><div class="coop-grid">'+friends+'</div>':'')+
   (guildCards?'<h3>ギルド冒険者（NPC）</h3><div class="coop-grid">'+guildCards+'</div>':'')+`],
-  ["'+kindName[o.kind]+(ch?.level?","'+kindName[o.kind]+(o.recruit?'の仲間':'')+(ch?.level?"],
+  ["'+kindName[o.kind]+(ch?.level?","'+kindName[o.kind]+(o.recruit&&!o.ownerName?'の仲間':'')+(ch?.level?"],
   ["'<strong>'+esc(o.name)+'</strong><div class=\"coop-attrs\">'","(o.loanTitle?'<small class=\"coop-gold\">'+esc(o.loanTitle)+'</small>':'')+'<strong>'+esc(o.name)+'</strong><div class=\"coop-attrs\">'"]
  ]);
  put('ui/loan-settings.css',web('loan-settings.css'));

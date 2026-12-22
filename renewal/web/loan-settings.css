@@ -37,3 +37,4 @@ body dialog.loan-dialog {
 .coop-party .coop-lending-bar{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:8px 0 12px}
 .coop-party .coop-lending-bar small{flex:1 1 6em;color:var(--muted);line-height:1.45}
 .coop-party .coop-lending-bar button{flex:0 0 auto;width:auto;min-height:44px;padding:7px 10px;font-size:14px;margin:0}
+.coop-party .coop-owner{grid-column:1/-1;display:block;text-align:center;overflow-wrap:anywhere;line-height:1.5;color:var(--gold,#f2d59d);font-size:13px}
