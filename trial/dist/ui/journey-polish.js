@@ -94,13 +94,19 @@ function giftaleGuideContent(title,html){
  const heading=esc(title).replace(/魔法を変更可能に！$/,'<span class="equip-heading-end">$&</span>');
  return '<h2>'+heading+'</h2>'+html.replace(/<h3>[^<]*<\/h3>/,'');
 }
-const giftaleTrialInviteTitle='共闘の試練に挑戦可能に！';
+const giftaleCoopIntroLines=[
+ '冒険者は一人ひとり、属性や才能、得意な魔法が異なります。',
+ 'あなたの苦手なことを補ってくれる冒険者を探してみましょう。',
+ 'フレンドになっていなくても、一緒に冒険できます。'
+];
+const giftaleCoopDetailLine='同じ属性でも、使える魔法やその性能は人それぞれ。どんな魔法を使えるのか確認してみましょう。';
+const giftaleCoopTurnLine='一緒に冒険するほかの冒険者も、あなたが操作できます。自分には使えない魔法を試してみましょう！';
+const giftaleTrialInviteTitle='無限の塔・共闘 解放！';
 function giftaleStoryMilestoneMarkup(id,learning){
  if(id===2)return '<section class="spell-workshop-callout"><h3>無限の塔・ソロ 解放！</h3><p>探索の「塔・ソロ」から、自分の魔法でどこまで登れるか腕試しに挑もう。</p></section>';
  if(id===4)return '<section class="spell-workshop-callout"><h3>'+giftaleTrialInviteTitle+'</h3>'+
-  '<p>港の灯台に灯りを取り戻したおふたりを、共闘の試練にご招待します。</p>'+
-  '<p>探索の「試練」から、ギルドの冒険者を誘って三人で経験値を稼げます。試練に挑まずに物語を進めても大丈夫です。</p></section>';
- if(id===7)return '<section class="spell-workshop-callout"><h3>無限の塔・共闘 解放！</h3><p>探索の「塔・共闘」から、三人の魔法を組み合わせて上層を目指そう。</p></section>';
+  '<p>港の灯台に灯りを取り戻したおふたりに、無限の塔・共闘への参加資格が与えられました。</p>'+
+  '<p>探索の「塔・共闘」から、仲間やギルドの冒険者を誘い、三人で塔に挑戦できます。そのまま物語を進めても大丈夫です。</p></section>';
  const member=giftaleEquipmentMember(id);
  if(!member)return '';
  return giftaleAllyEquipCard(companionBuild(member.seed,p.level),member.name);

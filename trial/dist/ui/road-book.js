@@ -29,8 +29,7 @@ const giftaleRoadBook=(()=>{
   return '<div class="map-station"><small>第'+chapterNumbers[Math.floor(stageId/3)]+'章　'+chapterTitles[Math.floor(stageId/3)]+'</small><h3>'+esc(label(stageId))+'</h3>'+prose(R.before(stageId))+'</div>';
  }
  function journey(){
-  const m=p.returnMap;
-  if(partyManagementUnlocked())return '<section class="map-trail map-guild">'+partyPic(6)+'<div class="map-note"><small>冒険者ギルド</small><h3>三人の名前で</h3><div class="map-pair"><button onclick="giftaleRoadBook.open(\'honors\')">三人の二つ名</button><button onclick="giftaleRoadBook.open(\'inbox\')">指名依頼'+(m?.mailRead?'':'　3通')+'</button></div></div></section>';
+  if(partyManagementUnlocked())return '<section class="map-trail map-guild">'+partyPic(6)+'<div class="map-note"><small>冒険者ギルド</small><h3>三人の名前で</h3><div class="map-pair"><button onclick="giftaleRoadBook.open(\'honors\')">三人の二つ名</button><button onclick="giftaleRoadBook.open(\'inbox\')">終幕を読み返す</button></div></div></section>';
   const recruit=pendingRecruit();
   if(recruit){
    const early=recruit===1;
@@ -84,13 +83,14 @@ const giftaleRoadBook=(()=>{
  }
  function honorList(){
   const h=p.returnMap?.honors||giftaleRoadHonors();
-  return '<div class="map-honors">'+h.map(c=>'<div class="map-honor"><span>'+avatarSVG(c.appearance,true)+'</span><div><small>'+esc(c.name)+'　'+c.cores.map(k=>'<span style="color:'+giftaleIcons.color(k)+'">'+esc(giftaleIcons.name(k))+'</span>').join(' × ')+'</small><h3>'+esc(c.title)+'</h3><p>「'+esc(c.line==='行きと帰り、両方の道を描いてくれるんだ。'?giftaleHarborLine:c.line)+'」</p></div></div>').join('')+'</div>';
+  return '<div class="map-honors">'+h.map(c=>'<div class="map-honor"><span>'+avatarSVG(c.appearance,true)+'</span><div><small>'+esc(c.name)+'　'+c.cores.map(k=>'<span style="color:'+giftaleIcons.color(k)+'">'+esc(giftaleIcons.name(k))+'</span>').join(' × ')+'</small><h3>'+esc(giftaleRoadTitle(c))+'</h3><p>「'+esc(c.line==='行きと帰り、両方の道を描いてくれるんだ。'?giftaleHarborLine:c.line)+'」</p></div></div>').join('')+'</div>';
  }
  function dialog(d,body){
   const m=R.state(),hero=R.who(0),a=R.who(1),g=R.who(2),live=!body.replay;
   const reading=typeof giftaleReading!=='undefined'&&giftaleReading;
-  let active=body.active||body.roadPage,step=m.letterIndex??0,swapping=false,swapped=false,openBook=false;
-  if(active==='letter'&&![0,1,2].includes(step)){step=0;active='inbox'}
+  let active=body.active||body.roadPage,swapping=false,swapped=false,openBook=false;
+  // Old saves may be paused inside a letter. Resume at the new epilogue.
+  if(active==='letter')active='inbox';
   const ending=['summit','relight','caravan','gate','honors','address','inbox','letter'].includes(active);
   guideOpen=true;giftaleAudio.scene(ending?'ending':'story');
   d.className='map-dialog';d.setAttribute('aria-labelledby','map-title');
@@ -109,7 +109,6 @@ const giftaleRoadBook=(()=>{
    save();
    draw();
   }
-  const decision=['返事を保留中','引き受けた','断った'];
   function draw(){
    let top='',title='',html='',actions=[],place=0,focus=-1;
    const button=(title,fn,main=true)=>actions.push({title,fn,main});
@@ -230,21 +229,15 @@ const giftaleRoadBook=(()=>{
      if(live||body.roadPage==='summit')next('三人の名前で','address');else next('探索に戻る');break;
     case 'address':
      top='はじまりの街';title='三人の名前で';place=6;
-     html=prose('掲示板のいちばん下。初めての依頼書があった場所に目をやる。\n「お待ちください。今日の依頼は、こちらに」\n受付が封筒を三通並べた。\n「……誰宛てに？」\n「あなたたち三人宛てに、です」')+
+     html=prose('掲示板のいちばん下。初めての依頼書があった場所に目をやる。\n「お待ちください。今日の依頼は、こちらに」\n受付が封筒を差し出した。\n「……誰宛てに？」\n「あなたたち三人宛てに、です」')+
      '<p class="map-gold">第一部　完</p><small>'+(reading?'三人の物語は、次の依頼へと続きます。':'自由編成・高難度探索が解放されました。')+'</small>';
-     next('三通の手紙を見る','inbox');break;
+     next('封筒を受け取る','inbox');break;
     case 'inbox':
-     top='冒険者ギルド';title='指名依頼';
-     html=prose('「さあ。次は、どこに行こうか」')+
-      '<div class="map-lamps">'+R.letters().map((l,i)=>'<button data-letter="'+i+'"><strong>'+l.title+'</strong><span>'+l.from+'　／　'+(m.answers?.[i]!=null?decision[m.answers[i]]:m.mailRead?.[i]?'開封済み':'未開封')+'</span></button>').join('')+'</div><small>'+(reading?'選んだ返事は、この物語にだけ記録されます。':'試遊版では返事を選ぶところまで。探索からいつでも読み返せます。')+'</small>';
+     top='冒険者ギルド';title='新たな旅の始まり';
+     html='<div class="map-epilogue">'+prose('あなたの活躍は、各地で語られるようになった。\n冒険者ギルドには、あなたを指名する依頼が少しずつ届き始めている。\nこれまでの旅で見つけた、自分だけの才能。\nその才能を何のために使い、どのような人生を歩むのか。')+
+      '<div class="map-epilogue-final"><p>あなたの物語は、まだ始まったばかり。</p><small lang="en">To be continued...</small></div>'+
+      '<div class="map-epilogue-update"><small>新たな物語は今後のアップデートで追加予定です。</small></div></div>';
      next(reading?'旅の記録へ':'探索へ');break;
-    case 'letter':{
-     const l=R.letters()[step];top='差出人　'+l.from;title=l.title;
-     html='<div class="map-paper"><small>'+esc((m.honors||giftaleRoadHonors()).map(x=>x.title).join('、'))+'へ</small>'+prose(l.letter)+'</div>'+(l.note?prose(l.note):'');
-     if(m.answers?.[step]>0)html+='<p class="map-gold">'+decision[m.answers[step]]+'</p>';
-     else html+='<div class="map-reply"><button data-reply="1">引き受ける</button><button data-reply="0">保留する</button><button data-reply="2">断る</button></div>';
-     next('手紙の一覧へ','inbox');break;
-    }
     default:return finish();
    }
    d.innerHTML='<header><small>'+esc(top)+'</small><h2 id="map-title">'+esc(title)+'</h2></header>'+
@@ -255,8 +248,6 @@ const giftaleRoadBook=(()=>{
    if(d.open)d.focus({preventScroll:true});
    d.querySelectorAll('[data-action]').forEach(el=>el.onclick=()=>actions[+el.dataset.action].fn());
    d.querySelectorAll('[data-guess]').forEach(el=>el.onclick=()=>{R.fold(el.dataset.guess);move('folded')});
-   d.querySelectorAll('[data-letter]').forEach(el=>el.onclick=()=>{step=m.letterIndex=+el.dataset.letter;(m.mailRead??={})[step]=true;move('letter')});
-   d.querySelectorAll('[data-reply]').forEach(el=>el.onclick=()=>{(m.answers??={})[step]=+el.dataset.reply;move('inbox')});
   }
   d.addEventListener('cancel',e=>e.preventDefault());
   d.addEventListener('close',()=>{

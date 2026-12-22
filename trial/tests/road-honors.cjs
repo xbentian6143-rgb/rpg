@@ -68,8 +68,20 @@ hero(58);
 p.companion=owner(58,'ルク');p.extraCompanions=[owner(58,'フィン')];
 for(const c of [p,...roster()])c.spellUses[p.learning.spells[0].id]=5;
 assert.equal(new Set(giftaleRoadHonors().map(c=>c.title)).size,3);
+assert(giftaleRoadHonors().every(c=>!/の.*の/.test(c.title)));
 const cores=learningAttributes.map(a=>a.id);
 assert.deepEqual(Object.keys(giftaleRoadNames).sort(),cores.sort());
+for(const [title,expected] of [
+ ['迅雷の千軍を薙ぐ者','迅雷の戦鬼'],['翠泉の一撃の使い手','翠泉の一閃'],
+ ['爆風の命を賭す者','爆風の修羅'],['軍神','軍神'],['星を落とす者','星砕き'],
+ ['蒼海の神匠','蒼海の巨匠'],['蒼海の魔力を統べる者','蒼海の神匠'],
+ ['運命を共にする者','戦友'],['万軍を屠る者','軍神'],['北の先駆け','北の先駆け']
+]){
+ const saved=Object.freeze({title});
+ assert.equal(giftaleRoadTitle(saved),expected);
+ assert.equal(saved.title,title);
+}
+assert.equal(giftaleRoadTitle({title:'蒼海の神匠',titleId:'v5-3-water-efficient'}),'蒼海の神匠');
 function mock(core,shape='point',byCore={},pair=[core]) {
  const s={id:'a',core,shape,form:shape==='point'?'basic':'area',stats:{strength:1,range:1,area:1},budget:8};
  const c={learning:{spells:[s]},spellUses:{a:10},achievementStats:{styleV1:{byCore}}};
@@ -78,7 +90,10 @@ function mock(core,shape='point',byCore={},pair=[core]) {
 for(const core of cores){
  const a=mock(core),b=mock(core,'cross');
  assert.notEqual(a[0],b[0]);
- for(const entry of [a,b])assert(!/undefined|NaN|null/.test(entry.join('')));
+ for(const entry of [a,b]){
+  assert(!/undefined|NaN|null/.test(entry.join('')));
+  assert(!/を|の.*の/.test(entry[0]));
+ }
 }
 assert.equal(mock('crystal','cross',{},['wind','crystal'])[0],'晶嵐の魔導師');
 assert.equal(mock('crystal','cross',{crystal:{buffs:6}},['wind','crystal'])[0],'水晶の盾');

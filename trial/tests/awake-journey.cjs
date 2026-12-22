@@ -85,7 +85,9 @@ for(const id of ids){
  const checkpoint=JSON.stringify({p,resume:giftaleCaptureResume()});
  for(let reload=0;reload<2;reload++){
   guideQueue.length=0;b=null;({p,resume:accountSave.resume}=JSON.parse(checkpoint));
+  if(reload===0)accountSave.resume.battle.enemies[0].range=1; // prior-version floor
   giftaleRestoreResume();assert.equal(screen,'battle');assert.equal(b.awakeMoment,true);
+  assert.equal(b.enemies[0].range,2);
   giftaleResumeCaveMoment();
   assert.equal(guideQueue.length,1);assert.equal(guideQueue[0][1].boss,true);
   assert.deepEqual({p,resume:giftaleCaptureResume()},JSON.parse(checkpoint));

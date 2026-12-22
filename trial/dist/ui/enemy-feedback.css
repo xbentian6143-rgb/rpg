@@ -26,6 +26,11 @@
  background:radial-gradient(circle,transparent 37%,#08132480 85%);border-radius:3px
 }
 .ef-tile b{border-radius:3px;padding:0 2px;font-size:clamp(9px,27cqw,16px);background:#0a1329f7}
+.battle-board .ef-target{
+ position:absolute;top:0;left:0;z-index:6;padding:1px 3px;pointer-events:none;
+ color:#fff6db;background:#8e2029;border:1px solid #ffac8e;border-radius:3px;
+ font-size:clamp(9px,2.6vw,12px);font-weight:800;line-height:1.1;white-space:nowrap
+}
 .ef-tile b+b{color:#ffae9c;font-size:clamp(10px,32cqw,18px)}
 .battle-board .ef-arrow{font-size:clamp(21px,6vw,35px);color:#a2ffee;align-content:center;background:#1024379e}
 .battle-board .ef-loss,.battle-board .ef-hp,.battle-board .ef-armor{

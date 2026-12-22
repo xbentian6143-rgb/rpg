@@ -27,7 +27,7 @@ if(e==='freeze'){for(let t of targets)if(!t.effects?.freeze&&!t.effects?.ccCoold
 if(e==='time'){learningAccelerate(b,c,cells,random);return}
 if(e==='pierce'||e==='erode'){for(let t of targets)status(t,'voidWeak',Math.max(t.effects?.voidWeak?.q||0,c.special.floor),Math.max(t.effects?.voidWeak?.n||0,n));return}
 if(e==='resonance'){for(let t of targets)status(t,'resonance',Math.max(t.effects?.resonance?.q||0,c.special.rate),1);return}
-if(e==='interrupt'){for(let t of targets)if(t.warning&&random()<c.special.chance)delete t.warning;return}
+if(e==='interrupt'){for(let t of targets)if(t.warning&&random()<c.special.chance)clearEnemyCharge(t);return}
 if(e==='field'||e==='wall'){for(let v of cells){if(e==='wall'&&(battleWallOccupied(b,v.x,v.y)||blocked(v.x,v.y)))continue;let old=b.fields.find(f=>f.kind===e&&f.x===v.x&&f.y===v.y);let f={...v,kind:e,n,q,hp:Math.max(1,Math.round(p.hp*.4*q)),origin:{...origin}};if(old)Object.assign(old,f);else b.fields.push(f)}return}
 if(e==='dash'){if(s.form==='basic'){if(!blocked(b.aim.x,b.aim.y)&&!occupied(b.aim.x,b.aim.y))b.pos={...b.aim}}else learningApplyTeleport(b,cells,b.teleportPlan,blocked);delete b.teleportPlan;return}
 if(e==='swap'){let t=targets[0];if(t){let pos={...b.pos};b.pos={x:t.x,y:t.y};Object.assign(t,pos)}return}
@@ -37,7 +37,7 @@ if(e==='mana'||e==='supply'){if(hitSelf)mana(p.mp*.15*q);return}
 if(e==='clean'){if(hitSelf)clean();return}
 let buff={teamboost:'boost',teamguard:'guard'}[e]||e;
 if(['regen','manaregen','boost','guard','evade','shield','reflect','nullify','mpbuff','rangebuff','movebuff','effectbuff'].includes(buff)){if(hitSelf){status(b,buff);if(buff==='regen')b.effects[buff].amount=Math.round(12*p.power/100*q);if(buff==='manaregen')b.effects[buff].amount=Math.round(p.mp*.05*q)}return}
-if(['weak','break','slow','root','blind','seal','block','poison','burn'].includes(e))for(let t of targets){status(t,e,e==='blind'?c.special.rate/.3:e==='poison'||e==='burn'?c.special.rate/.05:q);if(e==='burn')t.effects.burn.rate=c.special.rate;if(e==='seal'){delete t.warning;delete t.warningDelay;delete t.chargeTarget;}}
+if(['weak','break','slow','root','blind','seal','block','poison','burn'].includes(e))for(let t of targets){status(t,e,e==='blind'?c.special.rate/.3:e==='poison'||e==='burn'?c.special.rate/.05:q);if(e==='burn')t.effects.burn.rate=c.special.rate;if(e==='seal')clearEnemyCharge(t);}
 }
 function learningResistance(c,res,enemy){return res<=1?Math.max(res,enemy?.effects?.voidWeak?.q||0,c.effect==='pierce'?c.special.floor:0):res}
 function learningDamage(c,res,enemy){return Math.max(0,Math.round(c.damage*learningResistance(c,res,enemy)))}

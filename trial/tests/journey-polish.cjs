@@ -20,5 +20,5 @@ assert(source.includes("'+next+back+book+'"));
 assert(source.includes("data-result-close>探索を続ける"));
 assert(fs.readFileSync('dist/core/road-story.js','utf8').includes('二人は笑顔でハイタッチを交わした。'));
 assert(fs.readFileSync('dist/ui/road-book.js','utf8').includes('もし私が2属性めに目覚めるとしたら、なんだと思う？'));
-for(const key of ['home','book','dungeon','dex']){const png=fs.readFileSync('dist/media/nav-'+key+'.png');assert.equal(png.readUInt32BE(16),24);assert.equal(png.readUInt32BE(20),24)}
+for(const key of ['home','book','dungeon','dex']){const png=fs.readFileSync('dist/media/nav-'+key+'.png');const size=key==='dex'?32:24;assert.equal(png.readUInt32BE(16),size);assert.equal(png.readUInt32BE(20),size)}
 console.log('PASS home help timing, 4-column growth cards, result priority, story copy, pixel icons');

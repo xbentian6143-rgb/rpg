@@ -4,20 +4,20 @@ const endgameStages=new Map(),endgameMonsters=new Map(),endgameLootSets=[],endga
 // Keep saved color-valued equipment IDs stable; use separate visual colors for tower regalia.
 const endgameTowerModes=[{id:'solo',name:'孤高',label:'ソロ',color:'#b49b76',dark:'#51463d',light:'#e1cfad',legacyColor:'#8bd8f5',legacyDark:'#355779'},{id:'party',name:'共鳴',label:'共闘',color:'#aaa8a2',dark:'#41434a',light:'#e1dbcc',legacyColor:'#e0a0fa',legacyDark:'#604474'}];
 const endgameRaidDefs=[
- {key:'fire',name:'灼熱の竜窟',boss:'灼角の焔竜',legacy:'熔獄の焔竜',art:'raid-fire',hue:8,color:'#d34b32',dark:'#76302a',light:'#ffc27d',weak:1,core:0,abilities:['burn'],range:3,hp:16000,atk:285,pattern:4,adds:['炎兵','火蜥蜴'],set:'焔竜',material:['角冠','鱗鎧','翼膜の外套','牙刃','紅玉の首飾り','爪靴'],hint:'火傷と広範囲の予告攻撃。赤いマスから退避しよう。'},
+ {key:'fire',name:'灼熱の竜窟',boss:'灼角の焔竜',legacy:'熔獄の焔竜',art:'raid-fire',hue:8,color:'#d34b32',dark:'#76302a',light:'#ffc27d',weak:1,core:0,abilities:['burn'],range:3,hp:16000,atk:285,pattern:4,adds:['炎兵','火蜥蜴'],set:'焔竜',material:['角冠','鱗鎧','翼膜の外套','牙刃','紅玉の首飾り','爪靴'],hint:'火傷と広範囲攻撃。竜は移動してから大技を放つ。狙われたら仲間から離れよう。'},
  {key:'water',name:'深淵海晶の海溝',boss:'深淵の海晶竜',legacy:'深淵の海獣竜',art:'raid-water',hue:205,color:'#358ac7',dark:'#244f80',light:'#b1efff',weak:4,core:1,abilities:['regen'],range:3,hp:14000,atk:255,pattern:3,adds:['月光鳥','海蛇'],set:'海晶竜',material:['珊瑚冠','海晶鱗鎧','大鰭の外套','晶牙杖','深海真珠','鱗爪靴'],hint:'毎行動時に自己再生。治癒役の月光鳥を倒し、回復阻害で押し切ろう。'},
  {key:'wind',name:'翠嵐の空界',boss:'翠嵐の翼獣',legacy:'翠嵐の巨鳥',art:'raid-wind',move:3,hue:142,color:'#48a66d',dark:'#295c4b',light:'#c7f2ac',weak:0,core:2,abilities:['push'],range:3,hp:15000,atk:275,pattern:3,adds:['雷鳥','狼'],set:'翠嵐翼獣',material:['羽角冠','翠羽鎧','大翼の外套','風切羽槍','翠羽の耳飾り','鉤爪靴'],hint:'移動3マス・押し出し。距離と立ち位置を意識しよう。'},
  {key:'earth',name:'地晶岩殻の奈落',boss:'岩殻の地晶竜',legacy:'岩殻の巨人',art:'raid-earth',armor:.7,hue:35,color:'#a77d48',dark:'#594638',light:'#f4d092',weak:2,core:3,abilities:['push'],range:1,hp:19000,atk:320,pattern:4,adds:['石像兵','ゴーレム'],set:'地晶竜',material:['晶岩角冠','地晶殻鎧','鉱鱗の外套','地竜の骨槌','琥珀晶の首飾り','岩爪靴'],hint:'HPが半分より多い間、直接ダメージを30%軽減。防御低下・封印で岩殻を崩せる。'},
- {key:'thunder',name:'轟雷の天蓋',boss:'轟雷の天角獣',legacy:'轟雷の雷獣竜',art:'raid-thunder',hue:49,color:'#d6b63c',dark:'#6e5925',light:'#fff1a0',weak:3,core:4,abilities:['paralyze'],range:4,hp:15500,atk:290,pattern:4,adds:['雷鳥','嵐騎士'],set:'天角獣',material:['雷角冠','雷殻鎧','雷鬣の外套','雷牙槍','雷石の首飾り','雷爪靴'],hint:'遠距離攻撃・麻痺・広範囲の予告攻撃。味方を散開させよう。'}
+ {key:'thunder',name:'轟雷の天蓋',boss:'轟雷の天角獣',legacy:'轟雷の雷獣竜',art:'raid-thunder',hue:49,color:'#d6b63c',dark:'#6e5925',light:'#fff1a0',weak:3,core:4,abilities:['paralyze'],range:4,hp:15500,atk:290,pattern:4,adds:['雷鳥','嵐騎士'],set:'天角獣',material:['雷角冠','雷殻鎧','雷鬣の外套','雷牙槍','雷石の首飾り','雷爪靴'],hint:'遠距離攻撃・麻痺・広範囲攻撃。味方を散開させよう。'}
 ];
 // Both towers use the same ten boss identities. Stage IDs and all reward IDs are unchanged.
 const endgameTowerBosses=[
- {floor:10,boss:'炎角の守塔獣',art:'tower-10',core:0,weak:1,hue:12,color:'#c76838',dark:'#713434',light:'#ffcc7c',range:2,pattern:1,abilities:['burn'],warn:1,hint:'火傷を付与する近距離の守護獣。予告範囲から離れよう。'},
+ {floor:10,boss:'炎角の守塔獣',art:'tower-10',core:0,weak:1,hue:12,color:'#c76838',dark:'#713434',light:'#ffcc7c',range:2,pattern:1,abilities:['burn'],warn:1,hint:'火傷を付与する守護獣。大技は移動後に発動。赤いマスが消えるまで離れよう。'},
  {floor:20,boss:'潮鱗の守塔獣',art:'tower-20',core:1,weak:4,hue:204,color:'#438fbd',dark:'#234868',light:'#b0f2fa',range:2,pattern:1,abilities:['regen'],regen:.015,warn:1,hint:'毎行動時に最大HPの1.5%を再生。回復阻害が有効。'},
  {floor:30,boss:'風羽の守塔獣',art:'tower-30',core:2,weak:0,hue:142,color:'#58a476',dark:'#2d6759',light:'#d4f6bd',range:2,pattern:1,abilities:['push'],move:3,warn:1,hint:'3マス移動と押し出し。間合いを取ろう。'},
  {floor:40,boss:'岩殻の守塔獣',art:'tower-40',core:3,weak:2,hue:35,color:'#a37d52',dark:'#594537',light:'#f6d39b',range:2,pattern:1,abilities:[],armor:.8,warn:1,hint:'HP半分超で直接攻撃を20%軽減。防御低下・封印で解除。'},
- {floor:50,boss:'雷牙の守塔獣',art:'tower-50',core:4,weak:3,hue:48,color:'#c5a63c',dark:'#665229',light:'#fff2a0',range:3,pattern:1,abilities:['paralyze'],warn:2,hint:'遠距離攻撃と麻痺。広い予告範囲に注意。'},
- {floor:60,boss:'双極の魔獣',art:'tower-60',core:0,weak:1,resistances:[.2,.2,2,1,2],hue:22,color:'#cf704e',dark:'#523a68',light:'#b5eaff',range:3,pattern:1,abilities:['burn','push'],warn:2,hint:'火・水に強く、風・雷が弱点。火傷と押し出しを使う。'},
+ {floor:50,boss:'雷牙の守塔獣',art:'tower-50',core:4,weak:3,hue:48,color:'#c5a63c',dark:'#665229',light:'#fff2a0',range:3,pattern:1,abilities:['paralyze'],warn:2,hint:'遠距離攻撃と麻痺。広い範囲攻撃に備えよう。'},
+ {floor:60,boss:'双極の魔獣',art:'tower-60',core:0,weak:1,resistances:[.35,.35,2.4,1,1.8],hue:22,color:'#cf704e',dark:'#523a68',light:'#b5eaff',range:3,pattern:1,abilities:['burn','push'],warn:2,hint:'火・水に強く、風・雷が弱点。火傷と押し出しを使う。'},
  {floor:70,boss:'星喰いの魔竜',art:'tower-70',core:2,weak:0,hue:259,color:'#927bd0',dark:'#35345f',light:'#dce9ff',range:3,pattern:1,abilities:['drain'],warn:2,hint:'攻撃命中時、対象の最大MPの5%を吸収。魔力管理が重要。'},
  {floor:80,boss:'虚影の裁竜',art:'tower-80',core:3,weak:2,hue:285,color:'#7960a6',dark:'#30263f',light:'#e2bcff',range:3,pattern:1,abilities:['push'],armor:.75,warn:2,hint:'HP半分超で直接攻撃を25%軽減。防御低下・封印で解除。'},
  {floor:90,boss:'天輪の聖魔獣',art:'tower-90',core:4,weak:3,hue:44,color:'#d0b979',dark:'#756c86',light:'#fff8db',range:3,pattern:1,abilities:['regen','paralyze'],regen:.02,warn:2,hint:'毎行動時に最大HPの2%を再生し、麻痺も付与する。'},
@@ -26,8 +26,27 @@ const endgameTowerBosses=[
 function endgameStage(id){return endgameStages.get(id)}
 function endgameMonster(n){return endgameMonsters.get(n)}
 function endgameBossAbilities(e){return endgameMonster(e.name)?.abilities||[]}
-function endgameWarning(e){let m=endgameMonster(e.name);return m?{radius:m.warn??2,delay:(m.warn??2)===1?1:2,power:m.warningPower??((m.warn??2)===1?1.8:2.5)}:null}
-function endgameResistance(e,k){let m=endgameMonster(e.name);if(!m)return null;let i=['fire','water','wind','earth','thunder'].indexOf(k);if(i<0)i=/^[0-4]$/.test(k)?Number(k):-1;if(i<0)return 1;if(!m.legacy&&m.resistances)return m.resistances[i];return i===m.core ? .2 : i===m.weak ? 2 : 1}
+function endgameWarning(e){let m=endgameMonster(e.name);return m?{radius:m.warn??2,delay:1,power:m.warningPower??((m.warn??2)===1?1.8:2.5)}:null}
+// High-difficulty enemies retain their core/weakness identities, with stronger
+// matchups than most story enemies. Advanced-element profiles follow the theme.
+const endgameElementAffinities=[
+ {ice:2.4,lava:.35,plant:.6,blast:.8,crystal:1.2},
+ {ice:1.8,lava:.6,plant:1.2,poison:.8,sound:1.5},
+ {ice:1.5,plant:.8,magnet:1.2,gravity:2.4,sound:1.5},
+ {blast:1.8,plant:1.5,crystal:.35,magnet:1.5,sound:1.8,gravity:1.5},
+ {ice:1.5,magnet:2.4,crystal:.8,gravity:1.5}
+];
+function endgameResistance(e,k){
+ const m=endgameMonster(e.name);if(!m)return null;
+ const core=resistanceCore(k),i=resistanceBasicCores.indexOf(core);
+ // Retain legacy identities for in-progress battles; also use the v3 scale.
+ if(m.legacy)return i===m.core ? .35 : i===m.weak?2:1;
+ if(i<0)return endgameElementAffinities[m.core]?.[core]??1;
+ if(m.resistances)return m.resistances[i];
+ if(i===m.core)return .35;
+ if(i===m.weak)return 2.4;
+ return [[1,1,1.2,1.5,.8],[.8,1,1.2,1.5,1],[1,1.2,1,1.5,.8],[.8,1.5,1,1,1.2],[1.2,1.5,.8,1,1]][m.core][i];
+}
 function endgameDamageFactor(e){let m=endgameMonster(e.name);return m?.armor&&e.hp>e.max/2&&!e.effects?.break?.q&&!e.effects?.seal?m.armor:1}
 function endgameTowerReward(mode,floor){return endgameLootSets.find(s=>s.key==='tower-'+mode)?.parts.find(a=>a.floor===floor)}
 function endgameAddStage(key,name,floors,xp,meta){let id=D.length;rewards.push(Math.round(xp));D.push([name,rewards.length,floors]);dungeonIds.push(key);endgameStages.set(id,{...meta,id,key,name});return id}
@@ -46,9 +65,10 @@ function endgameRaidFloors(def){
  const scaled=(i,hp,atk)=>{let a=adds[i];return [a[0],Math.round(a[1]*hp),Math.round(a[2]*atk),a[3]]};
  return [[scaled(0,.75,.85),scaled(1,.75,.85)],[scaled(0,1,1),scaled(1,1,1),scaled(0,.9,1)],[[def.boss,def.hp,def.atk,def.pattern],...adds]];
 }
+// Retired v62 trials are retained only to finish an already-saved battle.
 // Six enemies per floor keep the existing encounter filler from changing the
 // line-up. XP is paid by awardBattleKill in the usual 20 / 30 / 50 split.
-const endgameTrials=[
+const endgameRetiredTrials=[
  {key:'guild-trial-swarm',name:'群れを散らせ',rank:'入門',xp:300,
   hint:'小さな魔物が群れで現れる。敵が集まったら、範囲魔法でまとめて狙おう。',
   floors:[
@@ -93,13 +113,16 @@ function endgameInstall(){
       floors.push([[name,Math.round(baseHp*(floor===100?7.5:3.8)*modeFactor),Math.round(baseAtk*(floor===100?1.42:1.13)*(mode.id==='party'?1.1:1)),def.pattern]]);
 
      }else{
+      // The solo tower adds its second elite at 41F. Phase in the
+      // combined ATK over two blocks, leaving standalone boss floors intact.
+      if(mode.id==='solo'&&floor>=41&&floor<61)baseAtk*=.64+.018*(floor-41);
       let pool=['ゴーレム','狼','影蜘蛛','炎兵','雷鳥','海蛇','黒騎士','魔導兵','星狼','虚空竜'];
       let n=mode.id==='solo'?(floor<40?1:2):floor<25?2:floor<65?3:4;
       floors.push(Array.from({length:n},(_,i)=>[pool[(block*2+floor+i*3)%pool.length],Math.round(baseHp*(1+i*.16)*(mode.id==='party'?1.12:1)),Math.round(baseAtk*(1+i*.035)),i%2?3:0]));
      }
     }
     let key='tower-'+mode.id+'-'+String(last).padStart(3,'0'),label='無限の塔・'+mode.label+' '+(boss?last+'階':first+'〜'+last+'階');
-    let id=endgameAddStage(key,label,floors,(boss?1.1:1.4)*(120+last*65)*(mode.id==='party'?1.25:1),{type:'tower',mode:mode.id,first,last,boss,prev,partyMax:mode.id==='solo'?1:3});
+    let id=endgameAddStage(key,label,floors,(boss?1.1:1.4)*(120+last*65)*(mode.id==='party'?1.25:1),{type:'tower',mode:mode.id,first,last,boss,prev,partyMax:mode.id==='solo'?1:3,coop:mode.id==='party'});
     prev=dungeonIds[id];
    }
   }
@@ -107,26 +130,26 @@ function endgameInstall(){
  for(let def of endgameRaidDefs){
   endgameMonsters.set(def.boss,def);endgameMonsters.set(def.legacy,{...def,legacy:true});
   endgameSet('raid-'+def.key,def.set,{color:def.color,dark:def.dark,light:def.light},def.material);
-  endgameAddStage('raid-'+def.key,def.name,endgameRaidFloors(def),8000,{type:'raid',raid:def.key,boss:true,partyMax:3,hint:def.hint,layoutVersion:2});
+  endgameAddStage('raid-'+def.key,def.name,endgameRaidFloors(def),8000,{type:'raid',raid:def.key,boss:true,partyMax:3,coop:true,hint:def.hint,layoutVersion:2});
  }
  // Append only, keeping saved dungeon indices, reward slots and keys intact.
- for(let [i,t] of endgameTrials.entries()){
-  endgameAddStage(t.key,t.name,t.floors,t.xp,{type:'trial',mode:'trial',boss:false,partyMax:3,rank:t.rank,hint:t.hint,prev:endgameTrials[i-1]?.key});
+ for(let [i,t] of endgameRetiredTrials.entries()){
+  endgameAddStage(t.key,t.name,t.floors,t.xp,{type:'trial',mode:'trial',boss:false,partyMax:3,rank:t.rank,hint:t.hint,prev:endgameRetiredTrials[i-1]?.key,retired:true});
  }
 }
 endgameInstall();
 function endgamePartyMin(id){
  let m=endgameStage(id);
  if(!m)return chapterSize(id)-1;
- if(m.type==='trial')return m.partyMax-1;
- return m.partyMax===1?0:1;
+ return m.partyMax-1;
 }
 function endgamePartyValid(id,n){return Number.isInteger(n)&&n>=endgamePartyMin(id)&&n<=chapterSize(id)-1}
 function endgameAvailable(id,owner=p){
  let m=endgameStage(id);if(!m)return false;
  let records=owner.records||{};
- if(m.type==='trial')return !!records['sky-tower']&&(!m.prev||!!records[m.prev]);
- if(m.type==='tower')return !!records[dungeonIds[m.mode==='solo'?2:7]]&&(!m.prev||!!records[m.prev]);
+ if(m.retired)return false;
+ if(m.type==='tower')return !!records[dungeonIds[m.mode==='solo'?2:4]]&&(!m.prev||!!records[m.prev]);
+ if(m.type==='special')return !!records[m.unlockAfter||'sky-tower']&&(!m.prev||!!records[m.prev]);
  return m.type==='raid'&&!!records[dungeonIds[endgameStoryCount-1]];
 }
 function endgameAuraUnlocked(owner){return endgameAuraData.filter(a=>owner.records?.['tower-'+a.mode+'-'+String(a.floor).padStart(3,'0')]).map(a=>a.id)}
@@ -139,7 +162,7 @@ function endgameOwnedParts(kind,owner=p){return endgameLootSets.flatMap(s=>s.par
 function endgameEquipmentColor(kind,v){let part=endgamePart(kind,v),set=part&&endgameLootSets.find(s=>s.key===part.set);return set&&set.key.startsWith('tower-')?(kind==='shoeColor'?set.dark:set.color):v}
 function endgameOutfits(){return endgameLootSets.map(s=>[s.parts.find(a=>a.kind==='outfit').name,2,s.dark,s.light])}
 function endgameReward(owner,id,random=Math.random){
- let m=endgameStage(id);if(!m||m.type==='trial')return [];
+ let m=endgameStage(id);if(!m||!['tower','raid'].includes(m.type))return [];
  let record=owner.records?.[m.key];if(!record)return [];
  if(m.type==='tower'){
   if(record.count!==1||!m.boss)return [];
@@ -183,27 +206,27 @@ function endgameAvatarGear(a,R,P){let o='#292631';for(let kind of ['outfit','hat
  }}
 function endgameRaidCollection(m){let set=endgameLootSets.find(s=>s.key===m.key);if(!set)return '';let a={...playerAvatar(),hat:0,cape:0,accessory:0,held:0,aura:0,...Object.fromEntries(set.parts.map(part=>[part.kind,part.v]))};return '<details><summary>限定装備・全'+set.parts.length+'種を見る</summary><div style="max-width:110px;margin:auto">'+avatarSVG(a)+'</div>'+set.parts.map(part=>'<p style="font-size:12px;margin:4px 0">'+(endgameLootOwned(p,part)?'✓ ':'□ ')+esc(part.name)+'</p>').join('')+'<p class="muted">プレビュー（能力変化なし）</p></details>'}
 var endgameTab='story';
-const endgameTabs=[['story','物語'],['trial','試練'],['solo','塔・ソロ'],['party','塔・共闘'],['raid','高難度']];
-function endgameTabSet(t){if(!endgameTabs.some(([key])=>key===t))return;endgameTab=t;render()}
-function endgameNav(){return '<div class="store-tabs" style="grid-template-columns:repeat('+endgameTabs.length+',minmax(0,1fr))">'+endgameTabs.map(([k,n])=>'<button class="'+(endgameTab===k?'chosen':'')+'" onclick="endgameTabSet(\''+k+'\')">'+n+'</button>').join('')+'</div>'}
-function endgameTrialPage(){
- let top='<h2>共闘の試練</h2><p class="muted">仲間や冒険者から二人を選び、三人で挑みましょう。フレンドがいなくても、ギルドの冒険者と何度でも挑めます。</p>';
- let cards=endgameTrials.map((trial,i)=>{
-  let id=dungeonIds.indexOf(trial.key),r=p.records?.[trial.key],available=endgameAvailable(id);
-  let note=r?'攻略済み '+r.count+'回 / 最短'+r.turn+'ターン':available?'':i?'「'+endgameTrials[i-1].name+'」クリアで解放':'2-2クリアで解放';
-  return giftaleDungeonCard(r,available,'<strong>'+trial.rank+'　'+trial.name+'</strong><p>'+trial.hint+'</p><p class="muted">全'+trial.floors.length+'階 / 全討伐で経験値＋'+trial.xp+'</p>'+(note?'<small>'+esc(note)+'</small>':'')+btn(r?'再挑戦':'メンバーを選ぶ','start('+id+')',!available||!p.learningDeck.length));
- });
- return top+'<div class="dungeon-grid" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,245px),1fr))">'+cards.join('')+'</div>';
-}
+const endgameTabs=[['story','物語'],['solo','塔・ソロ'],['party','塔・共闘'],['raid','高難度']];
+// Special dungeons join the same navigation and co-op editor when content is registered.
+function endgameVisibleTabs(){return [...endgameTabs,...([...endgameStages.values()].some(m=>m.type==='special'&&!m.retired)?[['special','特別']]:[])]}
+function endgameTabSet(t){if(!endgameVisibleTabs().some(([key])=>key===t))return;endgameTab=t;render()}
+function endgameNav(){return '<div class="store-tabs" style="grid-template-columns:repeat('+endgameVisibleTabs().length+',minmax(0,1fr))">'+endgameVisibleTabs().map(([k,n])=>'<button class="'+(endgameTab===k?'chosen':'')+'" onclick="endgameTabSet(\''+k+'\')">'+n+'</button>').join('')+'</div>'}
 function endgameRewardPreview(m){if(m.type==='raid'){if(!p.records?.[m.key])return '<small class="muted">ドロップ報酬：？？？</small>';let s=endgameLootSets.find(s=>s.key===m.key);if(!s)return '';return '<small class="muted">ドロップ報酬：'+esc(s.name)+'装備 '+s.parts.filter(a=>endgameLootOwned(p,a)).length+'/'+s.parts.length+'</small>'+endgameRaidCollection(m)}if(!m.boss)return '';let a=endgameAuraData.find(a=>a.mode===m.mode&&a.floor===m.last),item=endgameTowerReward(m.mode,m.last);if(!a&&!item)return '';return '<small class="muted">初回報酬：'+(p.records?.[m.key]?esc(a?a.name+'（オーラ）':item.name):'？？？')+'</small>'}
 function endgameBossPreview(m){
  let floors=D[m.id][2],name=floors[floors.length-1][0][0],def=endgameMonster(name);
  return '<div style="max-width:132px;margin:6px auto">'+monsterArt(name)+'</div><strong style="display:block;text-align:center;font-size:13px">'+esc(name)+'</strong><p style="font-size:12px">'+esc(def?.hint||m.hint||'')+'</p>';
 }
 function endgameExploration(){
- if(endgameTab==='trial')return endgameTrialPage();
+ if(endgameTab==='trial')endgameTab='party';
+ if(endgameTab==='special'){
+  const cards=[...endgameStages.values()].filter(m=>m.type==='special'&&!m.retired).map(m=>{
+   const r=p.records?.[m.key],available=endgameAvailable(m.id);
+   return giftaleDungeonCard(r,available,'<strong>'+esc(m.name)+'</strong><p>'+esc(m.hint||'')+'</p>'+btn(r?'再挑戦':'挑戦','start('+m.id+')',!available||!p.learningDeck.length));
+  });
+  return '<h2>特別ダンジョン</h2><div class="dungeon-grid">'+(cards.join('')||'<p>現在挑戦できる特別ダンジョンはありません。</p>')+'</div>';
+ }
  let mode=endgameTab,stages=[...endgameStages.values()].filter(m=>mode==='raid'?m.type==='raid':m.type==='tower'&&m.mode===mode);
- let top=mode==='raid'?'<h2>常設・超高難度</h2><p class="muted">ストーリークリアで解放。推奨Lv.45以上・最大3人・全3階層。HP・MPを管理しながら最深部のボスに挑もう。</p>':'<h2>無限の塔・'+(mode==='solo'?'ソロ':'共闘')+'</h2><p class="muted">'+(mode==='solo'?'第1章クリアで解放。1人限定。':'3-2クリアで解放。2〜3人。仲間と協力して上層を目指そう。')+' 到達 '+Math.max(0,...stages.filter(m=>p.records?.[m.key]).map(m=>m.last))+' / '+endgameTowerCap+'階</p>';
+ let top=mode==='raid'?'<h2>常設・超高難度</h2><p class="muted">ストーリークリアで解放。推奨Lv.45以上・主人公を含む3人・全3階層。HP・MPを管理しながら最深部のボスに挑もう。</p>':'<h2>無限の塔・'+(mode==='solo'?'ソロ':'共闘')+'</h2><p class="muted">'+(mode==='solo'?'第1章クリアで解放。1人限定。':'2-2クリアで解放。主人公と仲間・冒険者から選んだ2人で上層を目指そう。')+' 到達 '+Math.max(0,...stages.filter(m=>p.records?.[m.key]).map(m=>m.last))+' / '+endgameTowerCap+'階</p>';
  let card=m=>{let r=p.records?.[m.key],available=endgameAvailable(m.id);let legacy=m.type==='raid'&&r&&!r.raidV2;return giftaleDungeonCard(r,available,'<strong>'+esc(m.type==='raid'?m.name:m.first===m.last?m.last+'階・ボス':m.first+'〜'+m.last+'階')+'</strong><p class="muted">'+(r?legacy?'旧1階層版 攻略済み '+r.count+'回 / 3階層版 未攻略':m.type==='raid'?'攻略済み '+r.count+'回 / 3階層 最低Lv.'+r.raidV2.level+' / 最短'+r.raidV2.turn+'ターン':'攻略済み '+r.count+'回 / 最低Lv.'+r.level+' / 最短'+r.turn+'ターン':available?'未攻略':'未解放')+'</p>'+(m.boss?endgameBossPreview(m):'')+endgameRewardPreview(m)+btn(r?'再挑戦':'挑戦','start('+m.id+')',!available||!p.learningDeck.length),legacy)};
  if(mode==='raid')return top+'<div class="dungeon-grid">'+stages.map(card).join('')+'</div>';
  return top+Array.from({length:endgameTowerCap/10},(_,i)=>{let group=stages.filter(m=>Math.ceil(m.last/10)===i+1),current=group.some(m=>endgameAvailable(m.id)&&!p.records?.[m.key]);let done=group.filter(m=>p.records?.[m.key]).length,state=done===group.length?'complete':current?'current':'locked',status=done===group.length?'踏破済み':current?'挑戦可能':'未解放';return '<details class="tower-group '+state+'" '+(current?'open':'')+'><summary class="tower-summary"><span class="tower-floor-badge">'+String((i+1)*10).padStart(2,'0')+'<small>F</small></span><span class="tower-group-main"><strong>'+((i*10)+1)+'〜'+((i+1)*10)+'階</strong><span class="tower-progress">'+group.map(m=>'<i class="'+(p.records?.[m.key]?'cleared':endgameAvailable(m.id)?'available':'')+'"></i>').join('')+'</span><small>'+done+'/'+group.length+' ステージ攻略</small></span><span class="tower-status">'+status+'</span><span class="tower-chevron" aria-hidden="true"></span></summary><div class="dungeon-grid tower-group-content">'+group.map(card).join('')+'</div></details>'}).join('');

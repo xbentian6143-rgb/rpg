@@ -207,26 +207,6 @@ function renewalOptionName(c,state,spell,ch){
 }
 function renewalValidPatch(state,spell,patch){let k;try{k=renewalPatchKey(spell,patch)}catch{return false}return renewalOptions(state,spell,patch?.artForm).some(c=>renewalPatchKey(spell,c.patch)===k)}
 function renewalApplyTuning(state,spell,patch){if(!renewalValidPatch(state,spell,patch))throw Error('選択肢にない改良です');if(renewalPatchKey(spell,patch)===renewalPatchKey(spell,{})){learningTuneReset(state,spell.id);return spell}return learningTuneSave(state,spell.id,patch)}
-// Observed values in the bestiary use the same rules as the damage calculation.
-function renewalStoryResistance(id,core){
- const basic=['fire','water','wind','earth','thunder'].includes(core)||/^[0-4]$/.test(String(core));
- if(id==='golem')return basic?0:1;
- if(id==='spider')return basic?1.5:.7;
- if(id==='forest_lord')return basic?1:1.35;
- return null;
-}
-function renewalEarlyResistance(e,raw,core){
- // Enemy species have a consistent resistance throughout the game (including the bestiary).
- const fixed=renewalStoryResistance(e.id,core);
- if(fixed!==null)return fixed;
- // The World Tree guardian keeps its original weak and resistant elements.
- if(e.id==='境界の魔王')return raw<1?.75:raw===1?1:raw===2?1.25:1.5;
- if(e.id==='slime')return 1;
- if(['goblin','golem'].includes(e.id))return raw<1?.8:raw>1?1.4:1;
- if(['wolf','spider','forest_lord','fire_lizard','flame_soldier','flame_dragon'].includes(e.id))return raw<1?.55:Math.min(2,raw);
- return Math.max(.35,raw);
-}
-
 // The guild opens after the solo forest. The third traveller joins in chapter 3.
 function renewalStoryPartySize(id){return id<2?1:id<6?2:3}
 function renewalPendingRecruit(progress,count){
@@ -236,25 +216,40 @@ function renewalPendingRecruit(progress,count){
  return 0;
 }
 function renewalStoryCompanions(ch){return renewalStoryPartySize((ch-1)*3)-1}
-// Preserve the previously balanced elite/boss line-up. Additional ordinary
-// monsters are deliberately weaker, so a wide spell can remove several at once.
-function renewalBaseEncounters(id,enemies){
+// [HP, regular ATK, optional boss ATK]. These scale the base encounters,
+// before species range adjustments and before the common adds are generated.
+// The scripted opening and endgame have their own encounter definitions.
+const renewalStoryScale={
+ 'flame-ruins':     [.85,.90],
+ 'deep-sea-temple': [.67,.80],
+ 'sky-tower':       [.67,.80],
+ 'demon-castle':    [.60,.80],     // Two-person challenge after the co-op tower opens
+ 'twin-fort':       [.75,1.12,1.40],
+ 'phantom-maze':    [.75,.88],     // More HP and paralysis than the fort
+ 'union-sanctuary': [.75,.88],     // A regenerating boss and a charging dragon
+ 'silver-city':     [.75,1.18,1.22],
+ 'moon-corridor':   [.75,.86],
+ 'forgotten-palace':[.75,.86],
+ 'star-waste':      [.63,.78],
+ 'void-gate':       [.54,.78],
+ 'world-tree':      [.54,.78]
+};
+function renewalBaseEncounters(id,enemies,floor){
  if(id<2||id>=15)return enemies;
+ const [hp,atk,bossAtk=atk]=renewalStoryScale[dungeonIds[id]];
+ const floors=D[id][2];
+ const last=floor===undefined?enemies===floors.at(-1):floor===floors.length-1;
  if(id>=9&&enemies.length>=4)enemies=enemies.slice(0,-1);
- const [hp,atk]=id===2 ? [.85,.90]
-                :id<5  ? [.67,.80]
-                :id===5? [.60,.80]
-                :id<9  ? [.75,.88]
-                :id<12 ? [.75,.86]
-                :id===12 ? [.63,.78]
-                :[.54,.78];
- return enemies.map(([name,health,power,pattern])=>[name,Math.max(1,Math.round(health*hp)),Math.max(1,Math.round(power*atk)),pattern]);
+ return enemies.map(([name,health,power,pattern],i)=>{
+  const factor=last&&i===0?bossAtk:atk;
+  return [name,Math.max(1,Math.round(health*hp)),Math.max(1,Math.round(power*factor)),pattern];
+ });
 }
 const renewalCommonEnemies=[
  ['スライム',.28,.16],['ゴブリン',.34,.25],['狼',.30,.23],['大蜘蛛',.36,.20]
 ];
 function renewalStoryEncounters(id,floor,enemies){
- const base=renewalBaseEncounters(id,enemies);
+ const base=renewalBaseEncounters(id,enemies,floor);
  // The scripted cave (including the second-attribute awakening) is unchanged.
  if(id===0||!base.length)return base;
  const stage=endgameStage(id),floors=D[id][2];
@@ -265,7 +260,7 @@ function renewalStoryEncounters(id,floor,enemies){
  if(base.length>=count)return base;
  // Reference ordinary enemies, not the boss's much larger HP. Tower bosses
  // are standalone floors: undo their boss/party multipliers for the reference.
- const reference=[...(boss?base.slice(1):base),...floors.slice(0,stageBoss?-1:floors.length).flatMap(f=>renewalBaseEncounters(id,f))];
+ const reference=[...(boss?base.slice(1):base),...floors.slice(0,stageBoss?-1:floors.length).flatMap((f,i)=>renewalBaseEncounters(id,f,i))];
  let hp,atk;
  if(reference.length){
   hp=Math.min(...reference.map(e=>e[1]));

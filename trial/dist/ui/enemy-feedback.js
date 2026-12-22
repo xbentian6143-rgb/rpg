@@ -3,14 +3,27 @@
 const enemyFeedback=(()=>{
  const status={poison:'毒',burn:'火傷',paralyze:'麻痺'};
  const colors={poison:'poison',burn:'burn',paralyze:'stun',rally:'stun',skip:'stun',
-  push:'push',armor:'shell',drain:'mana',charge:'aim',chargedHit:'aim',warning:'danger',bigHit:'danger'};
+  push:'push',armor:'shell',drain:'mana',charge:'aim',chargedHit:'aim',warning:'danger',bigMiss:'aim',bigHit:'danger',areaHit:'danger'};
  const when=n=>n>1?'あと'+n+'行動':'次の行動';
  const numberName=(b,e)=>(1+b.enemies.indexOf(e))+' '+e.name;
  const arrow=(from,to)=>['↖','↑','↗','←','','→','↙','↓','↘'][4+3*(to.y-from.y)+to.x-from.x];
+ // Rebuild once per board render, including movement, actor switches and undo.
+ function warnings(b){
+  const danger=new Set(),targets=new Set();
+  for(const e of b.enemies){
+   if(!e.hp||!e.warning||e.effects?.seal)continue;
+   const {cells,index}=bossWarningState(b,e);
+   for(const cell of cells)danger.add(cell.y*7+cell.x);
+   if(cells.length&&index!=null)targets.add(index);
+  }
+  return {danger,targets};
+ }
  function intent(b,e){
   const text=[];
   if(e.warning?.length&&!e.effects?.seal){
-   text.push('<small class="ef-danger">大技まで あと'+(e.warningDelay||1)+'行動</small>');
+   const w=bossWarningState(b,e);
+   const target=w?.name?'追尾 → '+esc(w.name)+'<br>'+(w.reason||(w.path?.length?'移動して発動':'射程'+e.range))+'・':'大技まで ';
+   text.push('<small class="ef-danger">'+target+'あと'+(e.warningDelay||1)+'行動</small>');
   }else if(e.chargeTarget!=null&&!e.effects?.seal){
    const target=b.party?.[e.chargeTarget];
    const label=b.party?(target?.hp?target.name:'標的を再選択'):combatActor(b);
@@ -81,12 +94,16 @@ const enemyFeedback=(()=>{
    const total=drained.reduce((sum,h)=>sum+h.mpLost,0);
    detail=name+' → '+(drained.length===1?drained[0].victim:drained.length+'人 合計')+' MP−'+total;
   }else if(k==='warning'){
-   label='大技予告';detail=name+'　'+when(f.count)+'で発動。赤いマスから退避';
+   const w=caster?.warning&&bossWarningState(b,caster);
+   label='大技予告';
+   detail=w?.name?w.name+'を追尾。'+when(f.count)+'で発動（移動後の射程で判定）':name+'　'+when(f.count)+'で発動。赤いマスから退避';
+  }else if(k==='bigMiss'){
+   label='回避';detail=f.message;
   }else if(k==='charge'){
    label='溜め';detail=name+' → '+actor+'を狙う';
-  }else if(k==='chargedHit'||k==='bigHit'){
-   label=k==='bigHit'?'予告攻撃':'溜め攻撃';
-   detail=name+'　'+(!hits.length?'対象なし':hits[0].outOfReach?actor+'に届かない':k==='bigHit'?hits.length+'人が対象':actor+'が対象');
+  }else if(k==='chargedHit'||k==='bigHit'||k==='areaHit'){
+   label=k==='bigHit'?'ため範囲攻撃':k==='areaHit'?'範囲攻撃':'溜め攻撃';
+   detail=name+'　'+(k==='areaHit'&&!f.message?'発動！':!hits.length?k==='areaHit'&&f.rangeCells?'発動！':'対象なし':hits[0].outOfReach?actor+'に届かない':k!=='chargedHit'?hits.length+'人が対象':actor+'が対象');
   }else if(k==='armor'){
    const parts=hits.filter(h=>h.armorPct).map(h=>{
     const enemy=b.enemies.find(e=>e.x===h.x&&e.y===h.y);
@@ -146,5 +163,5 @@ const enemyFeedback=(()=>{
   }
   return giftaleCellEffect(f,x,y);
  }
- return {notice,cell,heads,member,intent,shieldStatus,shieldMark};
+ return {notice,cell,heads,member,intent,shieldStatus,shieldMark,warnings};
 })();

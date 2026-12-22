@@ -6,7 +6,7 @@ const learningAttributes=[
 ].map(([id,name,icon,tier,effect])=>({id,name,icon,tier,effect}));
 const learningArts=[
 ['heal','ヒール','basic',2,'self'],['mana','マナチャージ','basic',2,'self'],['guard','防御強化','advanced',4,'ally'],['boost','攻撃強化','advanced',6,'ally'],['weak','攻撃低下','advanced',7,'enemy'],
-['cure','味方HP回復','advanced',5,'ally'],['supply','味方MP回復','advanced',5,'ally'],['regen','HP再生','advanced',5,'ally'],['manaregen','MP再生','advanced',5,'ally'],['clean','浄化','advanced',5,'ally'],['shield','バリア','advanced',5,'ally'],['wall','壁生成','advanced',5,'tile'],['evade','回避強化','advanced',6,'ally'],['movebuff','移動強化','advanced',6,'ally'],['rangebuff','射程強化','advanced',6,'ally'],['effectbuff','効果強化','advanced',6,'ally'],['break','防御低下','advanced',7,'enemy'],['slow','鈍足','advanced',7,'enemy'],['root','拘束','advanced',7,'enemy'],['blind','暗闇','advanced',7,'enemy'],['block','回復阻害','advanced',7,'enemy'],['push','プッシュ','advanced',8,'enemy'],['pull','プル','advanced',8,'enemy'],['dash','転移','advanced',8,'self'],
+['cure','ヒールリンク','advanced',5,'ally'],['supply','マナリンク','advanced',5,'ally'],['regen','HP再生','advanced',5,'ally'],['manaregen','MP再生','advanced',5,'ally'],['clean','浄化','advanced',5,'ally'],['shield','バリア','advanced',5,'ally'],['wall','壁生成','advanced',5,'tile'],['evade','回避強化','advanced',6,'ally'],['movebuff','移動強化','advanced',6,'ally'],['rangebuff','射程強化','advanced',6,'ally'],['effectbuff','効果強化','advanced',6,'ally'],['break','防御低下','advanced',7,'enemy'],['slow','鈍足','advanced',7,'enemy'],['root','拘束','advanced',7,'enemy'],['blind','暗闇','advanced',7,'enemy'],['block','回復阻害','advanced',7,'enemy'],['push','プッシュ','advanced',8,'enemy'],['pull','プル','advanced',8,'enemy'],['dash','転移','advanced',8,'self'],
 ['reflect','反射','rare',5,'ally'],['nullify','ダメージ無効','rare',5,'ally'],['seal','封印','rare',7,'enemy'],['erode','耐性弱体','rare',7,'enemy'],['swap','位置交換','rare',8,'enemy'],['teamboost','戦意強化','rare',6,'ally'],['teamguard','集団防御','rare',6,'ally'],['mpbuff','消費軽減','rare',6,'ally']
 ].map(([id,name,tier,level,target])=>({id:'@'+id,name,tier,level,target,effect:id}));
 const learningLegacyArts=learningArts.map(a=>({...a}));
@@ -35,6 +35,10 @@ function learningNormalizeArts(state){
  state.arts=[...new Set(arts)];
  learningMigrateArts(state);
  return state;
+}
+// Link spell targets for the spellbook and talent cards. Legacy casts may omit the caster.
+function giftaleLinkTarget(form,includeCaster){
+ return {basic:'自分か仲間一人',emission:includeCaster?'自分と前方の仲間':'前方の仲間',aura:'自分と周囲の仲間',area:'範囲内の自分や仲間'}[form]||'自分や仲間';
 }
 const learningForms=['basic','emission','area','aura','placement'];
 function learningPick(pool,weight,random){let r=random()*pool.reduce((s,x)=>s+weight(x),0);for(const x of pool){r-=weight(x);if(r<0)return x}return pool[pool.length-1]}

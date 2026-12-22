@@ -66,7 +66,7 @@ begin
       and jsonb_array_length(deck)=(select count(distinct v) from jsonb_array_elements(deck) v)
       and jsonb_typeof(p->'level')='number' and lv between 1 and 1000 and version between 1 and 4
       and jsonb_array_length(active)=2 and active->>0 in ('fire','wind','water','earth','thunder')
-      and active->>1 in ('blast','ice','lava','plant','light','dark','poison','crystal','magnet','sound','gravity','time','life','void')
+      and active->>1 in ('blast','ice','lava','plant','light','dark','poison','crystal','magnet','sound','gravity','time','space','life','void')
       and jsonb_array_length(l->'spells') between 1 and 2048) is not true
   then raise exception 'invalid_deck'; end if;
   foreach key in array array['hp','mp','power','defense'] loop
@@ -143,11 +143,8 @@ language plpgsql immutable set search_path='' as $fn$
 declare n integer; prev integer;
 begin
   if not coalesce(jsonb_typeof(records->'sky-tower')='object',false) then return false; end if;
-  if stage='guild-trial-swarm' then return true;
-  elsif stage='guild-trial-reach' then return records ? 'guild-trial-swarm';
-  elsif stage='guild-trial-endurance' then return records ?& array['guild-trial-swarm','guild-trial-reach'];
-  elsif stage in ('raid-fire','raid-water','raid-wind','raid-earth','raid-thunder') then return records ? 'world-tree';
-  elsif stage ~ '^tower-party-[0-9]{3}$' and records ? 'phantom-maze' then
+  if stage in ('raid-fire','raid-water','raid-wind','raid-earth','raid-thunder') then return records ? 'world-tree';
+  elsif stage ~ '^tower-party-[0-9]{3}$' then
     n:=right(stage,3)::integer;
     if n<3 or n>100 or n%10 not in (3,6,9,0) then return false; end if;
     prev:=n-case when n%10=0 then 1 else 3 end;
@@ -183,7 +180,7 @@ begin
     return '{"visibility":"off","deck":[]}';
   end if;
   if op in ('publish','list','borrow') then
-    if not giftale_v2.coop_stage(p->'records',case when op='publish' then 'guild-trial-swarm' else stage_key end)
+    if not giftale_v2.coop_stage(p->'records',case when op='publish' then 'tower-party-003' else stage_key end)
       then raise exception 'stage_locked'; end if;
     insert into giftale_v2.friend_profiles(user_id) values(me) on conflict do nothing;
   end if;

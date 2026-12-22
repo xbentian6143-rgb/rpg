@@ -17,7 +17,7 @@ function giftaleAttackDescription(a,key){
  const prefix={melee:'近距離の',ranged:'遠距離の',aura:'周囲を攻撃する',emission:'前方に放つ',area:'広い範囲を攻撃する'};
  return (prefix[key]||'')+a.name+'魔法';
 }
-function giftaleArtDescription(a,key){
+function giftaleArtDescription(a,key,includeCaster){
  const effect=a.effect;
  if(effect==='heal')return '自分自身のHPを回復する魔法';
  if(effect==='mana')return '自分自身のMPを回復する魔法';
@@ -25,6 +25,9 @@ function giftaleArtDescription(a,key){
  const where={aura:'周囲に',emission:'前方に',area:'広い範囲に',placement:'まとめて'}[key]||'';
  if(effect==='wall')return where+'壁を作る魔法';
  if(effect==='dash')return '一瞬で移動する魔法';
+ if(effect==='cure'||effect==='supply'){
+  return giftaleLinkTarget(key,includeCaster)+'の'+(effect==='cure'?'HP':'MP')+'を回復する魔法';
+ }
  const object=enemy?'敵':'仲間';
  const target=self?'自分':({
   aura:'周囲の'+object,emission:'前方の'+object,area:enemy?'広い範囲の敵':'複数の仲間',
@@ -32,7 +35,7 @@ function giftaleArtDescription(a,key){
  }[key]||object);
  const action={
   guard:'の防御力を高める',boost:'の攻撃力を高める',weak:'の攻撃力を下げる',break:'の防御力を下げる',
-  cure:'のHPを回復する',supply:'のMPを回復する',regen:'のHPを少しずつ回復する',
+  regen:'のHPを少しずつ回復する',
   manaregen:'のMPを少しずつ回復する',clean:'の状態異常を取り除く',shield:'にバリアを張る',
   evade:'の回避率を高める',root:'の動きを封じる',blind:'の視界を奪う',block:'の回復を妨げる',
   push:'を押し出す',pull:'を引き寄せる',reflect:'への攻撃を反射する',
@@ -95,7 +98,7 @@ function giftaleTalentOverview(state,{hero=false,only=null}={}){
     const label=giftaleTalentForms[key]+'型の'+a.name;
     const duration=art.metric==='duration';
     add(label+(duration?'の持続延長':''),art.forms?.[key]?.strength,spells.filter(s=>s.artForm===key),
-        {key,bonus:formBonus(key),title:giftaleArtDescription(a,key)});
+        {key,bonus:formBonus(key),title:giftaleArtDescription(a,key,state.talentRules===4)});
    }
   }else{
    const label=({'@heal':'自分のHP回復','@mana':'自分のMP回復'})[id]||(isArt?name:name+'の攻撃');

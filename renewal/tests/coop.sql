@@ -5,7 +5,7 @@ do $test$
 declare
   a uuid:=gen_random_uuid(); b uuid:=gen_random_uuid(); c uuid:=gen_random_uuid();
   who uuid; rid uuid:=gen_random_uuid(); instance uuid:=gen_random_uuid(); offer jsonb; response jsonb; entries jsonb;
-  swarm jsonb:='{"stage":"guild-trial-swarm"}'; hero jsonb; action jsonb;
+  tower jsonb:='{"stage":"tower-party-003"}'; hero jsonb; action jsonb;
   check_uid text; other_uid text; before_save jsonb; friend_code text;
   p jsonb:='{
     "level":11,"hp":130,"mp":130,"power":130,"defense":130,"g":[0.1,0.3,0.3,0.3],
@@ -25,12 +25,17 @@ declare
   }';
 begin
   if exists(select from giftale_v2.coop_offers) then raise exception 'fresh development DB required'; end if;
-  if giftale_v2.coop_stage('{}','guild-trial-swarm') or
-     not giftale_v2.coop_stage('{"sky-tower":{},"phantom-maze":{}}','tower-party-003') or
-     giftale_v2.coop_stage('{"sky-tower":{},"phantom-maze":{}}','tower-party-010') or
-     not giftale_v2.coop_stage('{"sky-tower":{},"phantom-maze":{},"tower-party-009":{}}','tower-party-010') or
+  if giftale_v2.coop_stage('{}','tower-party-003') or
+     giftale_v2.coop_stage('{"sky-tower":{}}','guild-trial-swarm') or
+     giftale_v2.coop_stage('{"sky-tower":{}}','raid-water') or
+     not giftale_v2.coop_stage('{"sky-tower":{}}','tower-party-003') or
+     giftale_v2.coop_stage('{"sky-tower":{}}','tower-party-010') or
+     not giftale_v2.coop_stage('{"sky-tower":{},"tower-party-009":{}}','tower-party-010') or
      not giftale_v2.coop_stage('{"sky-tower":{},"world-tree":{}}','raid-water')
   then raise exception 'stage gate'; end if;
+  -- Space is a supported rare second attribute; no seed or unselected spells are exposed.
+  if giftale_v2.coop_snapshot(jsonb_set(p,'{learning,active}','["wind","space"]'), '["learn-1-0"]')#>>'{learning,active,1}' is distinct from 'space'
+  then raise exception 'space attribute projection'; end if;
   if has_table_privilege('authenticated','giftale_v2.coop_runs','select') or
      has_function_privilege('anon','public.giftale_v2_coop(text,jsonb)','execute') or
      has_function_privilege('authenticated','giftale_v2.coop_snapshot(jsonb,jsonb)','execute')
@@ -63,13 +68,13 @@ begin
     perform public.giftale_v2_coop('publish',offer);
   end loop;
   perform set_config('request.jwt.claims',jsonb_build_object('sub',a,'is_anonymous',false)::text,true);
-  foreach check_uid in array array['grass-cave','tower-solo-003','tower-party-003','raid-fire','guild-trial-reach','guild-trial-endurance'] loop
+  foreach check_uid in array array['grass-cave','tower-solo-003','tower-party-006','raid-fire','guild-trial-swarm','guild-trial-reach','guild-trial-endurance'] loop
     begin
       perform public.giftale_v2_coop('list',jsonb_build_object('stage',check_uid));
       raise exception 'stage not locked';
     exception when raise_exception then if sqlerrm<>'stage_locked' then raise; end if; end;
   end loop;
-  response:=public.giftale_v2_coop('list',swarm);
+  response:=public.giftale_v2_coop('list',tower);
   entries:=response->'guests';
   hero:=entries->0->'character';
   if jsonb_array_length(entries) is distinct from 2 or response::text ~ '(seed|request.jwt|companions|learn-1-1|invite|account|melee|bondKey)' or
@@ -80,7 +85,7 @@ begin
      strpos(response::text,b::text)>0 or strpos(response::text,c::text)>0
   then raise exception 'projection failed'; end if;
   check_uid:=entries->0->>'uid'; other_uid:=entries->1->>'uid';
-  action:=swarm||jsonb_build_object('run',rid,'guests',jsonb_build_array(check_uid,other_uid));
+  action:=tower||jsonb_build_object('run',rid,'guests',jsonb_build_array(check_uid,other_uid));
   begin
     perform public.giftale_v2_coop('borrow',action||jsonb_build_object('guests',jsonb_build_array(check_uid,check_uid)));
     raise exception 'accepted duplicate';
@@ -111,10 +116,10 @@ begin
   perform public.giftale_v2_friend('accept',response#>>'{links,0,code}');
   perform public.giftale_v2_coop('publish',offer||'{"visibility":"friends"}');
   perform set_config('request.jwt.claims',jsonb_build_object('sub',a,'is_anonymous',false)::text,true);
-  entries:=public.giftale_v2_coop('list',swarm)->'guests';
+  entries:=public.giftale_v2_coop('list',tower)->'guests';
   select x->>'uid' into strict check_uid from jsonb_array_elements(entries) x where x->>'kind'='friend';
   if entries::text ~ 'bondKey' then raise exception 'bond key in list'; end if;
-  action:=swarm||jsonb_build_object('guests',jsonb_build_array(check_uid),'run',instance);
+  action:=tower||jsonb_build_object('guests',jsonb_build_array(check_uid),'run',instance);
   response:=public.giftale_v2_coop('borrow',action);
   if friend_code is null or response#>>'{guests,0,bondKey}' is distinct from friend_code then raise exception 'missing friend bond'; end if;
   begin
@@ -126,13 +131,13 @@ begin
     perform public.giftale_v2_coop('finish',jsonb_build_object('run',instance,'outcome','clears'));
     raise exception 'outcome reassigned';
   exception when raise_exception then if sqlerrm<>'invalid_run' then raise; end if; end;
-  entries:=public.giftale_v2_coop('list',swarm)->'guests';
+  entries:=public.giftale_v2_coop('list',tower)->'guests';
   select x->>'uid' into strict check_uid from jsonb_array_elements(entries) x where x->>'kind'='friend';
   perform set_config('request.jwt.claims',jsonb_build_object('sub',who,'is_anonymous',false)::text,true);
   perform public.giftale_v2_coop('publish','{"visibility":"off"}');
   perform set_config('request.jwt.claims',jsonb_build_object('sub',a,'is_anonymous',false)::text,true);
   begin
-    perform public.giftale_v2_coop('borrow',swarm||jsonb_build_object('guests',jsonb_build_array(check_uid),'run',gen_random_uuid()));
+    perform public.giftale_v2_coop('borrow',tower||jsonb_build_object('guests',jsonb_build_array(check_uid),'run',gen_random_uuid()));
     raise exception 'off not respected';
   exception when raise_exception then if sqlerrm<>'candidate_expired_1' then raise; end if; end;
   reset role;

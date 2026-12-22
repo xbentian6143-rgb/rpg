@@ -10,7 +10,7 @@ vm.runInContext(game.split('\n').filter(line=>/^function (awardBattleKill|chapte
 vm.runInContext(`
 const p={records:{},learningDeck:['test'],seen:{},level:1,xp:0,hp:100,mp:100,power:100,defense:100,g:[.25,.25,.25,.25],baseGrowthVersion:3};
 const giftaleAudio={effect(){}},achievementAdd=()=>{},render=()=>{},esc=x=>x;
-const giftaleDungeonCard=(r,available,html)=>html,btn=(label,call,locked)=>locked?'[locked]':call;
+const monsterArt=()=>"",giftaleDungeonCard=(r,available,html)=>html,btn=(label,call,locked)=>locked?'[locked]':call;
 let earned=0,b;
 function xp(n){earned+=n;grantExperience(p,n)}
 const trials=[...endgameStages.values()].filter(m=>m.type==='trial');
@@ -21,24 +21,27 @@ assert.equal(dungeonIds[95],'raid-fire');
 assert.equal(dungeonIds[99],'raid-thunder');
 assert.equal(dungeonIds[14],'world-tree');
 const before=D.length;endgameInstall();assert.equal(D.length,before);
-assert.equal(trials.some(t=>endgameAvailable(t.id)),false);
-endgameTabSet('trial');
-assert.match(endgameNav(),/試練/);
-assert.match(endgameExploration(),/2-2クリアで解放/);
-assert.doesNotMatch(endgameExploration(),/start\s*[(]|ドロップ|無限の塔/);
+assert(trials.every(t=>t.retired&&!endgameAvailable(t.id)));
+assert.doesNotMatch(endgameNav(),/試練/);
+const tower=dungeonIds.indexOf('tower-party-003'),solo=dungeonIds.indexOf('tower-solo-003');
+assert(!endgameAvailable(tower)&&!endgameAvailable(solo));
 for(let i=0;i<5;i++){
  p.records[dungeonIds[i]]={count:1};
  grantExperience(p,rewards[D[i][1]-1]);
+ if(i<4)assert(!endgameAvailable(tower));
 }
 assert.equal(p.level,11);
 assert.equal(experienceNeeded(p)-p.xp,58);
-assert.deepEqual(trials.map(m=>endgameAvailable(m.id)),[true,false,false]);
-assert.match(endgameExploration(),/start[(]100[)]/);
-assert.equal(endgameAvailable(101,{records:{'guild-trial-swarm':{count:1}}}),false);
+assert(endgameAvailable(tower)&&endgameAvailable(solo));
+endgameTabSet('party');
+assert.match(endgameExploration(),/2-2クリアで解放/);
+assert.doesNotMatch(endgameExploration(),/群れを散らせ|間合いの攻防|持久の試練/);
+assert(trials.every(m=>!chapterAvailable(m.id)));
+assert.deepEqual([0,1,2,3].map(n=>endgamePartyValid(tower,n)),[false,false,true,false]);
 const storyBefore=JSON.stringify(Object.entries(p.records)),baseXp=[300,450,650];
 for(let [i,m] of trials.entries()){
  assert.equal(m.mode,'trial');assert.equal(m.partyMax,3);
- assert.equal(chapterAvailable(m.id),true);
+ assert.equal(chapterAvailable(m.id),false);
  assert.equal(endgameRewardPreview(m),'');
  assert.deepEqual([0,1,2,3].map(n=>endgamePartyValid(m.id,n)),[false,false,true,false]);
  assert.equal(rewards[D[m.id][1]-1],baseXp[i]);
@@ -72,10 +75,10 @@ for(let [i,m] of trials.entries()){
  assert.equal(p.records[m.key].count,2);
  assert.equal(p.records[m.key].raidV2,undefined);
  assert.equal(endgameAvailable(95),false);
- assert.equal(endgameAvailable(55),false);
+ assert.equal(endgameAvailable(55),true);
  assert.equal(JSON.stringify(Object.entries(p.records).slice(0,5)),storyBefore);
 }
 assert.equal(Object.keys(p.records).length,8);
-assert.ok(trials.every(m=>endgameAvailable(m.id)));
-console.log('PASS: 3 trials, unlock sequence, party requirements, encounters, XP, repeat clears, partial XP and isolation');
+assert.ok(trials.every(m=>!endgameAvailable(m.id)));
+console.log('PASS: retired trial IDs, legacy rewards, tower unlock, party requirements and isolation');
 `,ctx);

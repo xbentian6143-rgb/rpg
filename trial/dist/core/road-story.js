@@ -62,13 +62,6 @@ const giftaleRoadStory=(()=>{
   const hit=pair.indexOf(core);
   return 'あなたは'+giftaleIcons.name(pair[0])+'、'+who(2)+'は'+giftaleIcons.name(pair[1])+'。\n「'+(hit===0?'当たり！　どうしてわかったの？':hit===1?who(2)+'、大正解！':'ふたりとも、はずれ！')+'」\n'+who(1)+'は笑って、予想の紙を二枚とも、大事そうに魔法書に戻した。';
  }
- function letters(){
-  return [
-   {title:'灯りのその先へ',from:'白銀の都',letter:'皆さんが取り戻してくれた灯りの下で、街の修復が始まりました。まだ閉ざされた地下街もあります。もう一度、力を貸していただけませんか。'},
-   {title:'海からの招待',from:'港の漁師たち',letter:'あんたたちが取り戻してくれた灯台に、毎晩、沖から光が返ってくるんだ。あの辺りに島はないはずなのに。\n一度、確かめに行かないか。船も船乗りも揃ってる。'},
-   {title:'盗まれた薬',from:'差出人不明',letter:'薬商の薬を持ち出したのは私だ。追ってくる前に、川向こうの家へ寄ってくれ。玄関に青い布を結んでおく。',note:'便箋の隅に、子どもの字で「お母さんの熱がさがりません」と書き添えてあった。'}
-  ];
- }
  // Only the first clear creates a checkpoint. Its main reward is already
  // part of the victory save, so reloading the conversation cannot grant it again.
  function forward(id,result){
@@ -119,5 +112,5 @@ const giftaleRoadStory=(()=>{
   queueGuide('門の向こうへ',{roadPage:m.pending});
   return true;
  }
- return {state,party,who,passed,latent,night,before,after,guesses,fold,answer,letters,record,refreshResult,remember};
+ return {state,party,who,passed,latent,night,before,after,guesses,fold,answer,record,refreshResult,remember};
 })();

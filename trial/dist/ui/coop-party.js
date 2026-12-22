@@ -17,9 +17,7 @@ function coopPartyPage(d){
  if(d.guide==='intro'){
   return wrap('<div class="coop-intro"><small>冒険者ギルド</small><h2>ほかの冒険者と共闘しよう！</h2>'+
    '<div class="coop-scene map-land map-hall" aria-hidden="true"><canvas width="320" height="116" data-guild></canvas><div class="map-party">'+[scene[0],options.find(o=>o.kind==='hero'),scene[1]].filter(Boolean).map(portrait).join('')+'</div></div>'+
-   '<p>冒険者は一人ひとり、属性や才能、得意な魔法が異なります。</p>'+
-   '<p>あなたの苦手なことを補ってくれる冒険者を探してみましょう。</p>'+
-   '<p>フレンドになっていなくても、一緒に冒険できます。</p>'+
+   giftaleCoopIntroLines.map(line=>'<p>'+esc(line)+'</p>').join('')+
    '<div class="coop-actions">'+back+'<button type="button" class="primary" onclick="coopIntroDone()"'+disabled()+'>冒険者を選んでみる</button></div></div>');
  }
  function profile(o){
@@ -61,7 +59,7 @@ function coopPartyPage(d){
   const btn='<button type="button" onclick="coopDetailClose()"'+disabled()+'>編成に戻る</button>';
   return wrap('<div class="coop-detail">'+profile(o)+notice+
    '<section class="coop-spells'+(guided?' coop-guided':'')+'">'+
-   (guided?'<h2>得意な魔法を確認しよう</h2><p>同じ属性でも、使える魔法やその性能は人それぞれ。どんな魔法を使えるのか確認してみましょう。</p>':'')+
+   (guided?'<h2>得意な魔法を確認しよう</h2><p>'+esc(giftaleCoopDetailLine)+'</p>':'')+
    '<h3>装備中の魔法 <small>タップで詳細を表示</small></h3>'+spells.map(s=>spellRow(ch,s)).join('')+'</section>'+
    (o.disabled?'<p class="coop-notice">'+esc(o.disabled)+'</p>':full&&!active(i)?'<p>編成がいっぱいです。誘うには、編成に戻って一人外してください。</p>':'')+
    '<div class="coop-actions">'+btn+(fixed?'':'<button type="button" class="primary" onclick="coopToggle('+i+')"'+disabled(!active(i)&&(full||o.disabled||!spells.length))+'>'+label+'</button>')+'</div></div>');

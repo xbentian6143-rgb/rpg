@@ -252,14 +252,14 @@ const deadline=setTimeout(()=>{throw Error('Unfinished cloud integration test')}
       assert.equal(name,'giftale_v2_coop');
       ops.push(op);
       if(op==='list'||op==='borrow'){
-        assert.equal(payload.stage,'guild-trial-swarm');
+        assert.equal(payload.stage,'tower-party-003');
         return {data:{guests:[visitor],run:payload.run}};
       }
       return {data:{ok:true,state:'sent'}};
     };
     coop.run('giftaleCloudClient.rpc=fixtureRPC');
     const result=await coop.run(`(async()=>{
-      const id=dungeonIds.indexOf('guild-trial-swarm');
+      const id=dungeonIds.indexOf('tower-party-003');
       const options=await coopOnline.list(id),loan=await coopOnline.borrow(id,options);
       await coopOnline.finish(loan.run,'clears');
       return coopOnline.request(loan.run,loan.guests[0].uid);
@@ -281,7 +281,7 @@ const deadline=setTimeout(()=>{throw Error('Unfinished cloud integration test')}
       p.tutorialCompleteV2=true;
       p.guideSeen={home:true,battle:true,dungeon:true};
       save();
-      start(dungeonIds.indexOf('guild-trial-swarm'));
+      start(dungeonIds.indexOf('tower-party-003'));
     })()`);
     await settle();
     assert.equal(coop.run('screen'),'friendParty');
@@ -317,14 +317,14 @@ const deadline=setTimeout(()=>{throw Error('Unfinished cloud integration test')}
     restored.run('guideOpen=true;end(true)');
     await settle();
     assert.equal(restored.run('screen'),'dungeon');
-    assert.equal(restored.run('!!p.records["guild-trial-swarm"]'),true);
+    assert.equal(restored.run('!!p.records["tower-party-003"]'),true);
     assert.equal(restored.run('accountSave.coopPending?.length'),0);
     const reply=await restored.run('coopOnline.request(b.coopRun,b.party[2].friendUid)');
     assert.equal(reply.state,'sent');
     assert.deepEqual(ops,['list','borrow','finish','request_from_run']);
     restored.isolated();
     coop.isolated();
-    console.log('PASS V2 visitor selection, first turn, battle resume, trial clear and friend request');
+    console.log('PASS V2 visitor selection, first turn, battle resume, tower clear and friend request');
   }
   const returning=await boot({saved:linked.local.dump(),cloud:linked.remote.row,linked:true});
   assert(returning.calls.includes(PERKS));

@@ -164,8 +164,8 @@ function journey(seed,light,old=false){
    assert.match(R.before(0),/洞窟.*牧場.*ゴーレム/);
    assert.match(result.story,/荷車.*洞窟.*牧場/);
   }
-  for(const [id,m] of endgameStages){if(m.type==='tower'&&!m.prev)assert.equal(endgameAvailable(id),i>=(m.mode==='solo'?2:7))}
-  const copy=R.before(i)+result.story+ui.chapter(result.chapter)+R.letters().map(l=>l.letter+l.note).join('');
+  for(const [id,m] of endgameStages){if(m.type==='tower'&&!m.prev)assert.equal(endgameAvailable(id),i>=(m.mode==='solo'?2:4))}
+  const copy=R.before(i)+result.story+ui.chapter(result.chapter);
   assert.doesNotMatch(copy,/地図|大鏡|印をつけた|峠を描いた|道を描い/);
   if(i===2)assert.match(result.story,/二つの属性を使うところ、初めて見た！/);
   if(i===3){assert.match(result.story,/子ども.*あなた/);assert.match(result.story,/どの魔法を持っていくか/)}
@@ -270,16 +270,32 @@ function journey(seed,light,old=false){
    cart.click('action');reload();readDialog('gate').click('action');reload();
    const d=readDialog('honors');assert(honors.every(h=>d.html.includes(h.title)));
    d.click('action');d.click('action');reload();
-   let inbox=readDialog('inbox');assert(inbox.html.includes(R.letters()[0].title));
-   for(let j=0;j<3;j++){
-    const l=R.letters()[j];inbox.click('letter',j);assert(inbox.html.includes(l.letter.split('\\n')[0]));
-    reload();inbox=readDialog('letter');assert(inbox.html.includes(l.letter.split('\\n')[0]));
-    assert.equal(p.returnMap.answers?.[j],undefined);inbox.click('reply',j);
+   function checkEnding(d){
+    assert.match(d.html,/新たな旅の始まり.*あなたを指名する依頼.*あなたの物語は、まだ始まったばかり。.*To be continued.*今後のアップデート/s);
+    assert.doesNotMatch(d.html,/data-letter|data-reply|三通の手紙|引き受ける|灯りのその先へ|海からの招待|盗まれた薬/);
+    assert.equal(d.html.match(/<button/g).length,1);
    }
-   inbox.click('action');reload();assert.deepEqual(p.returnMap.answers,{0:0,1:1,2:2});
-   assert.deepEqual(p.returnMap.honors,honors);assert(ui.journey().includes('指名依頼'));
+   const inbox=readDialog('inbox');checkEnding(inbox);
+   assert.match(inbox.html,/探索へ/);inbox.click('action');reload();
+   assert.equal(p.returnMap.answers,undefined);
+   assert.deepEqual(p.returnMap.honors,honors);assert(ui.journey().includes('終幕を読み返す'));
+   assert.doesNotMatch(ui.journey(),/指名依頼|3通/);
    ui.open('honors');readDialog('honors').click('action');
-   ui.open('inbox');readDialog('inbox').click('action');
+   ui.open('inbox');const replay=readDialog('inbox');checkEnding(replay);replay.click('action');
+   // Old saves paused in a letter show the epilogue instead. Their saved historical
+   // decisions remain intact, but no further responses are collected.
+   Object.assign(p.returnMap,{pending:'letter',letterIndex:1,answers:{0:1},mailRead:{0:true,1:true}});
+   save();reload();const legacy=readDialog('letter');checkEnding(legacy);
+   legacy.click('action');reload();
+   assert.deepEqual(p.returnMap.answers,{0:1});
+   assert.deepEqual(p.returnMap.mailRead,{0:true,1:true});
+   assert.equal(p.returnMap.letterIndex,undefined);
+   assert.equal(p.returnMap.pending,undefined);
+   // A paused replay from an older version is also safe.
+   p.returnMap.memory={roadPage:'inbox',active:'letter'};save();reload();
+   const oldReplay=readDialog('inbox');checkEnding(oldReplay);oldReplay.click('action');
+   assert.equal(p.returnMap.memory,undefined);
+
   }
   assert.equal(p.returnMap.pending,undefined);
   if([3,6,8,10,11,12,14].includes(i)){
@@ -308,4 +324,4 @@ p.returnMap.pending='promise';p.returnMap.lamp=2;save();reload();
 assert.equal(p.returnMap.lamp,2);assert.equal(JSON.stringify(p.companion.palaceSpell),grant);
 readDialog('crystalQuest').click('action');
 `,ctx,{filename:'road-flow-run'});
-console.log('PASS: all 15 first-clear events, crystal quest, guess, 4-2 awakening, star variant, epithets, letters, replies, interrupted saves, replays and old temple save');
+console.log('PASS: all 15 first-clear events, crystal quest, guess, 4-2 awakening, star variant, epithets, epilogue, retired letter checkpoints, interrupted saves, replays and old temple save');

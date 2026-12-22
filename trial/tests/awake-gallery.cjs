@@ -3,7 +3,7 @@
 const fs=require('node:fs'), vm=require('node:vm'), assert=require('node:assert/strict');
 const load=name=>fs.readFileSync('dist/'+name+'.js','utf8'),game=load('game');
 const rt=vm.createContext({assert});
-for(const name of ['data/monster-assets','ui/monster-art','core/spell-icons','data/learning-catalog','core/learning','core/learning-tuning','core/learning-performance','core/renewal','core/presentation','core/spell-ui','ui/gear-light'])vm.runInContext(load(name),rt);
+for(const name of ['data/monster-assets','ui/monster-art','core/spell-icons','data/learning-catalog','core/learning','core/learning-tuning','core/learning-performance','core/renewal','core/presentation','core/spell-ui','ui/portrait-art','ui/gear-light'])vm.runInContext(load(name),rt);
 vm.runInContext(game.split('\n').filter(line=>/^(const (learnShapeNames|learnForms|learnSpecialPrefixes|singleNames|areaNames)=|function (learnDef|learnIcon|learnMeta|learnName|learnBaseName)\()/.test(line)).join('\n'),rt);
 vm.runInContext(load('ui/avatars')+game.slice(game.indexOf('function monsterArt('),game.indexOf('function enemyNumber(')),rt);
 const out=vm.runInContext(`
