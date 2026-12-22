@@ -15,6 +15,7 @@ export function previewTools({release},out,put,get,replace,web){
   unlinkSync(join(out,'ui/reader.js'));
  }else{
   const helper=web('dev-slot.js');
+  put('journey.html',web('journey.html'));
   put('storage/account.js',helper+'\n'+slotStorage(get('storage/account.js')));
   put('ui/reader.js',slotStorage(get('ui/reader.js')));
   put('core/store.js',slotStorage(get('core/store.js')));

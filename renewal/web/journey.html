@@ -1,0 +1,47 @@
+<!doctype html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Giftale｜新しい旅の引き継ぎ</title>
+<style>body{background:#172433;color:#f4eee2;font:16px/1.8 system-ui;margin:8vh auto;padding:0 20px;max-width:440px}h1,small,a{color:#efcf88}h1{font-size:24px;margin:0}section{background:#2b394b;border:1px solid #66778a;padding:20px;border-radius:16px;margin:18px 0}button,a{display:block;text-align:center;font:inherit;margin:14px 0}button{width:100%;color:#182434;background:#ebcf93;padding:12px 4px;font-weight:bold;border-radius:10px;border:0}button:disabled{opacity:.5}summary{cursor:pointer}input{max-width:100%}</style>
+<small>Giftale　／　開発版</small><h1>新しい旅を引き継ぐ</h1>
+<section id="info">試遊版からのデータを待っています。</section>
+<div id="panel" hidden>現在の冒険とGoogle連携はそのまま残ります。同意すると、別アカウントとして開発サーバーに識別子、セーブ、進行状況、戦闘や魔法の記録、流入元、任意の不具合報告を保存します。正式版には移りません。「開発用リセット」から元の冒険に戻れます。
+<button id="start">同意して冒険を続ける</button></div>
+<label id="manual">自動で届かない場合のみ、試遊版で保存したご自身の Giftale-journey.json を選択してください。<br><input type="file" accept=".json,application/json"></label>
+<a href="./">コピーせずに戻る</a>
+<script src="./storage/account.js"></script><script>
+const source='https://giftale-spellbook-v6.poeticanvil18.chatgpt.site',el=id=>document.getElementById(id);
+function receive(raw){
+ try{
+  if(!v2DevOrigin||typeof raw!=='string'||raw.length>2000000)throw Error();
+  const {format,progress:p}=JSON.parse(raw,(key,v)=>{
+   if(['__proto__','constructor','prototype'].includes(key)||typeof v==='string'&&/[<>]/.test(v))throw Error();
+   return v;
+  });
+  if(format!=='journey-copy-1'||!validCharacter(p)||p.level<27||!Number.isFinite(p.learning.seed)||!p.records['silver-city']||!p.companion?.name||!p.extraCompanions?.[0]?.name)throw Error();
+  const members=[p,p.companion,...p.extraCompanions];
+  for(const m of members)delete m.memberId;
+  const a=newAccount(p);
+  giftaleEnsureMemberIdentities(a);
+  const marker='giftale-journey-import-'+p.learning.seed;
+  el('info').textContent='Lv.'+p.level+'　'+(p.avatarName||'あなた')+' ／ '+[p.companion,...p.extraCompanions].map(m=>m.name).join(' ／ ');
+  el('manual').hidden=true;el('panel').hidden=false;
+  el('start').onclick=()=>{
+   try{
+    const old=localStorage.getItem(marker);
+    const exists=old!=='original'&&v2DevSlotValid(old)&&localStorage.getItem('giftale-v2-dev-slot-'+old+':giftale-v2-save-v1');
+    const slot=exists?old:crypto.randomUUID();
+    if(!exists){
+     const key='giftale-v2-dev-slot-'+slot+':giftale-v2-save-v1';
+     if(localStorage.getItem(key)!==null)throw Error();
+     localStorage.setItem(key,JSON.stringify(a));localStorage.setItem(marker,slot);
+    }
+    localStorage.setItem('giftale-v2-dev-slot-'+slot+':giftale-v2-consent-v1','accepted');
+    if(!v2DevSelectSlot(slot))throw Error();
+    el('start').disabled=true;location.replace('./');
+   }catch{el('info').textContent='保存できませんでした。ブラウザの空き容量を確認してください。'}
+  };
+  if(localStorage.getItem(marker))el('start').textContent='同意してコピー済みの冒険を開く';
+ }catch{el('info').textContent='対象のセーブを確認できませんでした。分析用JSONは使えません。'}
+}
+window.addEventListener('message',e=>{if(window.opener&&e.source===window.opener&&e.origin===source)receive(e.data)});
+if(window.opener)window.opener.postMessage('journey-ready',source);
+document.querySelector('input').onchange=async e=>{const file=e.target.files[0];if(file)receive(file.size>3000000?'':await file.text())};
+</script></html>
