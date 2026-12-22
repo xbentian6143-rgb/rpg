@@ -6,7 +6,8 @@ const v2DevSlotValid=x=>x==='original'||/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[
 const v2DevSlot=(()=>{
  if(!v2DevOrigin)return 'original';
  try{
-  if(location.pathname.endsWith('/recovery.html')){
+  // Static hosting can remove the .html suffix before opening a new tab.
+  if(['/recovery','/recovery/','/recovery.html'].includes(location.pathname)){
    const requested=new URLSearchParams(location.search).get('slot');
    if(v2DevSlotValid(requested))return requested;
   }

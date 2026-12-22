@@ -24,6 +24,7 @@ export function previewTools({release},out,put,get,replace,web){
   html=replace(html,'</head>','<style>.v2-dev-reset{min-height:36px;color:#f9d580;border-color:#ac8d52}.v2-dev-reset-dialog label,.v2-dev-reset-dialog select{display:block;width:100%;margin:10px 0}.v2-dev-reset-dialog button{min-height:44px;margin-block:5px}</style></head>');
   html=replace(html,'giftaleAudio.updateButton()</script>','giftaleAudio.updateButton();document.getElementById("v2-dev-reset-header").innerHTML=v2DevResetButton()</script>');
   game=slotStorage(game);
+  game=replace(game,"link.href='./recovery.html';","link.href=v2DevRecoveryHref();");
   game=replace(game,'href="./recovery.html" target="_blank"', 'href="'+ "'+v2DevRecoveryHref()+'" +'" target="_blank"');
   put('recovery.html',replace(slotStorage(get('recovery.html')),'<script>','<script>'+helper+'\n'));
  }

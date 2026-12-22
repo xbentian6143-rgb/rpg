@@ -29,7 +29,12 @@ for(const k of [key,'giftale-v2-auth-v1','giftale-v2-cloud-marker','giftale-v2-r
 assert.equal(bank.get(key),'old-save');
 assert.equal(bank.get('giftale-v2-auth-v1'),'old-session');
 assert.equal(slot(origin,new Map(),'/?other=1')('v2DevSlot'),id);
-assert.equal(slot(origin,new Map(),'/recovery.html?slot=original')('v2DevSlot'),'original');
+for(const path of ['/recovery.html','/recovery','/recovery/']){
+ assert.equal(slot(origin,new Map(),path+'?slot=original')('v2DevSlot'),'original');
+ assert.equal(slot(origin,new Map(),path+'?slot=invalid')('v2DevSlot'),id);
+}
+assert.equal(slot(origin,new Map(),'/?slot=original')('v2DevSlot'),id);
+assert.equal(read('game.js').split('v2DevRecoveryHref()').length-1,2,'Both recovery links must use the active slot');
 assert.equal(slot('https://giftale.games')('v2DevSlot'),'original');
 assert.equal(slot('https://giftale.games')('v2DevSelectSlot("'+id+'")'),false);
 assert(fresh('v2DevSelectSlot("original")'));
