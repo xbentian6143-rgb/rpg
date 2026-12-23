@@ -22,7 +22,7 @@ async function testSharing(){
  const el=id=>{if(!ids.has(id))ids.set(id,node());return ids.get(id)};
  let supported=true;
  const navigator={canShare({files}){return supported&&files.length===1&&['video/mp4','image/png'].includes(files[0].type)},share({files}){shared.push(files[0]);return Promise.resolve()}};
- const context=vm.createContext({document:{getElementById:el,querySelectorAll:()=>buttons,createElement:node},navigator,File,AbortController,fetch:async file=>({ok:true,json:async()=>JSON.parse(fs.readFileSync('dist/'+file)),blob:async()=>new Blob([fs.readFileSync('dist/'+file)])})});
+ const context=vm.createContext({document:{getElementById:el,querySelectorAll:()=>buttons,createElement:node},navigator,File,AbortController,fetch:async file=>({ok:true,json:async()=>JSON.parse(fs.readFileSync('dist/'+file.split('?')[0])),blob:async()=>new Blob([fs.readFileSync('dist/'+file.split('?')[0])])})});
  vm.runInContext(js,context);
  const settle=()=>new Promise(r=>setImmediate(r));await settle();
  for(const entry of [...clips,...images]){

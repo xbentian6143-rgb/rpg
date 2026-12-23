@@ -1,5 +1,6 @@
 'use strict';
 const el=id=>document.getElementById(id),base='media/promo/';
+const asset=name=>base+name+'?v=20261223';
 let items=[],kind='sets',shareFile=null,shareVersion=0,shareController=null;
 const buttons=Array.from(document.querySelectorAll('[data-kind]'));
 const mediaType=item=>item.kind==='image'?'image/png':'video/mp4';
@@ -17,7 +18,7 @@ function prepareShare(item){
   fallback('このブラウザでは写真への直接共有に対応していません。下の保存方法をご利用ください。');return;
  }
  shareController=new AbortController();
- fetch(base+item.file,{signal:shareController.signal}).then(r=>{if(!r.ok)throw Error('素材を取得できません');return r.blob()}).then(blob=>{
+ fetch(asset(item.file),{signal:shareController.signal}).then(r=>{if(!r.ok)throw Error('素材を取得できません');return r.blob()}).then(blob=>{
   if(version!==shareVersion)return;
   const file=new File([blob],'Giftale_'+item.file,{type:mediaType(item)});
   if(!navigator.canShare({files:[file]})){fallback('このブラウザでは素材の共有に対応していません。下の保存方法をご利用ください。');return}
@@ -29,13 +30,13 @@ function show(){
  if(!item){el('preview').hidden=true;return}
  el('preview').hidden=false;el('title').textContent=item.title;el('media').replaceChildren();
  let node;
- if(item.kind==='image'){node=document.createElement('img');node.alt=item.title;node.src=base+item.file;}
- else{node=document.createElement('video');node.controls=true;node.playsInline=true;node.preload='metadata';node.poster=base+item.poster;node.src=base+item.file;}
+ if(item.kind==='image'){node=document.createElement('img');node.alt=item.title;node.src=asset(item.file);}
+ else{node=document.createElement('video');node.controls=true;node.playsInline=true;node.preload='metadata';node.poster=asset(item.poster);node.src=asset(item.file);}
  el('media').append(node);
- const info=item.kind==='image'?'PNG画像｜旧版と現在の試遊版を比較。':item.kind==='awakening'?'MP4動画・無音｜現在の覚醒演出を投稿用に書き出したもの。':'MP4動画・無音｜現在の魔法・戦闘例・演出素材を投稿用に再構成。プレイ画面の直接録画ではありません。';
+ const info=item.kind==='image'?'PNG画像｜刷新前と正式版のドット絵を比較。':item.kind==='awakening'?'MP4動画・無音｜正式版のドット絵と覚醒演出を使った投稿用動画。':'MP4動画・無音｜現行のキャラクター・魔法の着弾ドット絵・戦闘例を使って投稿用に再構成。実際のプレイ画面の直接録画ではありません。';
  el('note').textContent=(item.set?item.count+'種類・約'+Math.round(item.duration)+'秒｜':'')+info;
- el('download').href=base+item.file;el('download').download='Giftale_'+item.file;el('download').textContent=(item.kind==='image'?'PNG画像':'MP4動画')+'をファイルに保存';
- el('open-media').href=base+item.file;
+ el('download').href=asset(item.file);el('download').download='Giftale_'+item.file;el('download').textContent=(item.kind==='image'?'PNG画像':'MP4動画')+'をファイルに保存';
+ el('open-media').href=asset(item.file);
  el('open-media').textContent=item.kind==='image'?'画像を直接開く（長押し保存）':'動画を直接開く';
  el('save-help').textContent='iPhoneの共有メニューで「'+saveAction(item)+'」を選ぶと写真アプリに保存できます。';
  el('fallback-help').textContent=fallbackText(item);
@@ -61,4 +62,4 @@ function selectKind(next){
 }
 for(const b of buttons)b.onclick=()=>selectKind(b.dataset.kind);
 el('item').onchange=show;
-Promise.all(['clips.json','images.json'].map(f=>fetch(base+f).then(r=>{if(!r.ok)throw Error('素材情報を取得できません');return r.json()}))).then(([clips,images])=>{items=[...clips.filter(x=>x.kind!=='image'),...images];selectKind('sets')}).catch(()=>{el('status').textContent='素材情報を読み込めませんでした。再読み込みしてください。'});
+Promise.all(['clips.json','images.json'].map(f=>fetch(asset(f)).then(r=>{if(!r.ok)throw Error('素材情報を取得できません');return r.json()}))).then(([clips,images])=>{items=[...clips.filter(x=>x.kind!=='image'),...images];selectKind('sets')}).catch(()=>{el('status').textContent='素材情報を読み込めませんでした。再読み込みしてください。'});
