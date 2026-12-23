@@ -31,4 +31,8 @@ export function applyFormalUiPolish(out){
   // The native-share button is primary; use the active theme instead of inline gold.
   release=replace(release,'class="primary" style="color:#35291b!important;-webkit-text-fill-color:#35291b!important;background:#e8d09a!important;border-color:#b99a60!important" data-native','class="primary" data-native');
   put('core/release.js',release);
+  // Label the campaign reward category without changing its inventory name or entitlement.
+  let pioneer=read('core/pioneer.js');
+  pioneer=replace(pioneer,"'</span><div><b>'+name+'</b>'","'</span><div><b>'+(key==='aura'?'オーラ「'+name+'」':name)+'</b>'");
+  put('core/pioneer.js',pioneer);
 }
