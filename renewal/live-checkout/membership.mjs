@@ -84,6 +84,7 @@ export function createMembership({rpc,stripe,ready,salesEnabled=false,priceId,po
    let session=a.session_id?await stripe.checkout.sessions.retrieve(a.session_id):await stripe.checkout.sessions.create({
     mode:'subscription',ui_mode:'hosted_page',integration_identifier:'giftale_membership_live_xqkfjpts',managed_payments:{enabled:false},adaptive_pricing:{enabled:false},
     line_items:[{price:priceId,quantity:1}],
+    custom_text:{submit:{message:'初回500円、以後1か月ごと500円で自動更新。最低継続期間なし。12か月継続の場合6,000円。初回・毎月の決済確認後に交換チケット1枚付与。次回更新前にゲーム内の契約管理から解約でき、支払済み期間の終了まで会員特典を利用可能。日割り返金なし（法令上の権利を除く）。未使用チケットは繰越・解約後も利用可能。詳細：https://giftale.games/tokushoho.html'}},
     client_reference_id:a.id,metadata:{giftale_membership_checkout:a.id},subscription_data:{metadata:{giftale_membership_checkout:a.id}},
     success_url:canonical+'?giftale_membership=return',cancel_url:canonical+'?giftale_membership=cancel'
    },{idempotencyKey:'giftale-member-live-v2-'+a.id});
@@ -103,3 +104,4 @@ export function createMembership({rpc,stripe,ready,salesEnabled=false,priceId,po
  }
  return {request,event};
 }
+
