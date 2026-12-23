@@ -1,0 +1,46 @@
+// Exercise the overlay against the checksummed, archived production source without credentials.
+import assert from 'node:assert/strict';
+import {mkdtempSync,readFileSync,writeFileSync,readdirSync,rmSync} from 'node:fs';
+import {join,dirname} from 'node:path';
+import {tmpdir} from 'node:os';
+import {fileURLToPath} from 'node:url';
+import {execFileSync} from 'node:child_process';
+import {createHash} from 'node:crypto';
+import vm from 'node:vm';
+import {applyFormalUiPolish} from '../formal-ui-polish.mjs';
+const here=dirname(fileURLToPath(import.meta.url)),renewal=join(here,'..');
+const temp=mkdtempSync(join(tmpdir(),'giftale-ui-polish-'));
+try{
+ const archive=Buffer.concat(readdirSync(renewal).filter(n=>/^v48-source\.part-\d{3}$/.test(n)).sort().map(n=>readFileSync(join(renewal,n))));
+ assert.equal(createHash('sha256').update(archive).digest('hex'),'dd9aa17f70fe7839098335d3bdf0bd494f1f45655cdf17d862bc359caba7be95');
+ execFileSync('tar',['-xzf','-','-C',temp],{input:archive});
+ const out=join(temp,'dist'),read=f=>readFileSync(join(out,f),'utf8');
+ const untouched=['core/store.js','core/ga4.js','storage/account.js','recovery.html'];
+ const previous=untouched.map(read);
+ applyFormalUiPolish(out);
+ untouched.forEach((f,i)=>assert.equal(read(f),previous[i],f+' unchanged'));
+ const index=read('index.html'),game=read('game.js'),release=read('core/release.js'),css=read('ui/formal-ui-polish.css');
+ assert(index.indexOf('ui/formal-ui-polish.css')>index.lastIndexOf('ui/shop-membership.css'));
+ assert(!game.includes('renewalPrivateFooter'));
+ assert(game.includes('+v2AnalyticsLinks()'));
+ assert(game.includes('d.append(giftaleRecoveryLink());'));
+ assert(release.includes("d.querySelector('[data-close]').before(giftaleRecoveryLink())"));
+ assert(release.includes('<button class="primary" data-accept>同意して進む</button>'));
+ assert(release.includes('class="primary" data-native disabled'));
+ const linkFn=game.slice(game.indexOf('function giftaleRecoveryLink(){'),game.indexOf('\n}',game.indexOf('function giftaleRecoveryLink(){'))+2);
+ const element={};
+ vm.runInNewContext(linkFn+';giftaleRecoveryLink();',{document:{createElement:t=>{assert.equal(t,'a');return element}},v2DevRecoveryHref:()=> './recovery.html?slot=original'});
+ assert.equal(element.href,'./recovery.html?slot=original');
+ assert.equal(element.target,'_blank');
+ assert.equal(element.rel,'noopener');
+ assert.equal(element.textContent,'セーブデータの保護・復旧について');
+ assert.equal(element.className,'giftale-recovery-link');
+ const intro=css.match(/body:not\(\[data-screen\]\), body\[data-screen=intro\] \{([^}]+)\}/)[1];
+ const rgb=hex=>hex.match(/../g).map(c=>parseInt(c,16)/255).map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4);
+ const lum=hex=>rgb(hex).reduce((s,n,i)=>s+n*[.2126,.7152,.0722][i],0);
+ const token=name=>intro.match(new RegExp('--'+name+':#([a-f0-9]{6})'))[1];
+ const ratio=(a,b)=>{let x=lum(token(a)),y=lum(token(b));return (Math.max(x,y)+.05)/(Math.min(x,y)+.05)};
+ for(const [a,b] of [['page','ink'],['page','accent'],['page','muted'],['surface','ink']]) assert(ratio(a,b)>=4.5,a+' and '+b);
+ for(const f of ['game.js','core/release.js'])new vm.Script(read(f),{filename:f});
+ console.log('FORMAL UI POLISH STATIC CHECKS OK (archive, link, contrast, JS syntax, unchanged payments/GA/storage)');
+}finally{rmSync(temp,{recursive:true,force:true})}
