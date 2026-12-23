@@ -81,7 +81,7 @@ export function createCheckoutHandler({url,key,signing,rpc,getUser,stripe,verify
    let user;try{user=await getUser(token)}catch{return respond(origin,{error:'login required'},401)}
    if(!user||user.is_anonymous||!user.identities?.some(i=>i.provider==='google'))return respond(origin,{error:'Google連携が必要です'},403);
    let body;try{body=await req.json()}catch{return respond(origin,{error:'body'},400)}
-   if(!body||typeof body!=='object')return respond(origin,{error:'body'},400);
+   if(!body||typeof body!=='object'||Array.isArray(body))return respond(origin,{error:'body'},400);
    const uid=user.id;
    try{
      if(typeof body.op==='string'&&body.op.startsWith('membership_')&&membership)return respond(origin,await membership.request(body,uid));
