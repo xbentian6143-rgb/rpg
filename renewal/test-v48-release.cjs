@@ -19,9 +19,22 @@ assert(game.includes('const giftaleReading=false;'));
 assert(!index.includes('ui/reader.js'));
 assert(!release.includes('story=1'));
 assert(!read('ui/awake-journey.js').includes('story=1'));
-assert.equal(vm.runInNewContext(store.match(/^function storeStripeDev\(\).*$/m)[0]+';storeStripeDev()'),false);
-assert(store.includes('月額パスは販売開始までお待ちください'));
-assert(store.includes("join.hidden=true;status.textContent='販売開始までお待ちください。'"));
+assert(fs.existsSync(path.join(root,'tokushoho.html')));
+if(process.env.GIFTALE_RELEASE_PAYMENTS==='live'){
+ const guard=store.match(/^function storeStripeDev\(\).*$/m)[0]+';storeStripeDev()';
+ const check=(origin,linked,available)=>vm.runInNewContext(guard,{location:{origin},window:{v2GoogleEnabled:true},giftaleCloudUser:'qa',giftaleLinkKnownUser:'qa',giftaleLinkKnownState:linked?'linked':'guest',storeAvailable:()=>available});
+ assert.equal(check('https://giftale.games',true,true),true);
+ assert.equal(check('https://giftale.games',false,true),false);
+ assert.equal(check('https://example.org',true,true),false);
+ assert.equal(check('https://giftale.games',true,false),false);
+ assert(!/実際の支払いは発生しません|テスト購入|購入完了演出を確認（開発用）/.test(store));
+ assert(store.includes('tokushoho.html'));
+ assert(read('tokushoho.html').includes('500円です'));
+}else{
+ assert.equal(vm.runInNewContext(store.match(/^function storeStripeDev\(\).*$/m)[0]+';storeStripeDev()'),false);
+ assert(store.includes('月額パスは販売開始までお待ちください'));
+ assert(store.includes("join.hidden=true;status.textContent='販売開始までお待ちください。'"));
+}
 assert(release.includes("function giftaleShareUrl(){return 'https://giftale.games/'}"));
 assert(release.includes('function giftaleBetaProduction(){ return false }')); // Not the legacy beta.
 assert(release.includes('giftaleHosted()&&giftaleBetaAccepted()'));

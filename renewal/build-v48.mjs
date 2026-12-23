@@ -98,6 +98,13 @@ put('sw.js',"self.addEventListener('install',e=>e.waitUntil(self.skipWaiting()))
 put('robots.txt','User-agent: *\nDisallow: /recovery\nDisallow: /beta-rescue/\n');
 put('404.html','<!doctype html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Giftale</title><p>ページが見つかりません。</p><a href="/">Giftale に戻る</a></html>');
 const {applyFormalUiPolish}=await import('./formal-ui-polish.mjs');applyFormalUiPolish(out);
+const paymentsLive=process.env.GIFTALE_RELEASE_PAYMENTS==='live';
+cpSync(join(here,'web/tokushoho.html'),join(out,'tokushoho.html'));
+if(paymentsLive){
+ const {applyLivePaymentUi}=await import('./live-checkout/frontend-overlay.mjs');applyLivePaymentUi(out);
+ let legal=read('tokushoho.html').replace(/<p class="status">.*?<\/p>/,'<p class="status">Giftaleは基本プレイ無料です。有料アイテムおよび月額サービスの販売条件は以下のとおりです。</p>').replaceAll('販売開始時の購入画面','購入画面').replaceAll('500円を予定しています','500円です').replaceAll('決済を予定。','決済。').replaceAll('付与予定です','付与します').replaceAll('対象とする予定です。','対象とします。').replaceAll(' 対応ブラウザー・端末の詳細は、販売開始前に本ページで案内します。','');
+ put('tokushoho.html',legal);
+}
 put('index.html',read('index.html').replace(/((?:src|href)=")((?:[\w-]+\/)*[\w-]+\.(?:css|js))(?:\?[^"]*)?"/g,(_,a,f)=>a+f+'?v='+createHash('sha256').update(read(f)).digest('hex').slice(0,12)+'"'));
 if(preview)put('NOT-FOR-DEPLOYMENT.txt','Frontend-only build: missing legacy rescue and contact assets.\n');
 console.log('Release candidate: '+out+(preview?' (frontend-only, NOT for deployment)':''));

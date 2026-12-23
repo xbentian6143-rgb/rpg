@@ -22,10 +22,10 @@ mode=true;signature=false;assert.equal((await h(hook())).status,400);
 signature=true;h=createCheckoutHandler(cfg);assert.equal((await h(hook())).status,200);assert.equal(records.at(-1).arg.status,'paid');assert.equal(records.at(-1).arg.amount,600);
 const ms={id:'cs_live_subscription',mode:'subscription',livemode:true,metadata:{giftale_membership_checkout:id},client_reference_id:id,status:'open',url:'https://checkout.stripe.com/fixture'};
 const price={id:priceId,livemode:true,active:true,currency:'jpy',unit_amount:500,recurring:{interval:'month',interval_count:1}};
-const sub={id:'sub_fixture',livemode:true,customer:'cus_fixture',metadata:{giftale_membership_checkout:id},items:{data:[{quantity:1,price}]}};
-const invoice={id:'in_fixture',livemode:true,status:'paid',currency:'jpy',amount_paid:500,customer:sub.customer,parent:{subscription_details:{subscription:sub.id}},lines:{data:[{amount:500,currency:'jpy',period:{start:100,end:100+30*86400}}]}};
+const sub={id:'sub_fixture',livemode:true,customer:'cus_fixture',metadata:{giftale_membership_checkout:id},items:{data:[{id:'si_fixture',quantity:1,price}]}};
+const invoice={id:'in_fixture',livemode:true,status:'paid',billing_reason:'subscription_create',currency:'jpy',amount_paid:500,customer:sub.customer,parent:{subscription_details:{subscription:sub.id}},lines:{has_more:false,data:[{amount:500,currency:'jpy',quantity:1,period:{start:100,end:100+30*86400},parent:{type:'subscription_item_details',subscription_item_details:{proration:false,subscription_item:'si_fixture'}},pricing:{price_details:{price:priceId}}}]}};
 let portalBody;
-const mcfg={ready:true,priceId,portalConfiguration,rpc:async(op,who,arg)=>{records.push({op,who,arg});return op==='start'?{id}:op==='portal'?{customer_id:sub.customer}:null},stripe:{prices:{retrieve:async()=>price},checkout:{sessions:{create:async b=>{params=b;return ms}}},subscriptions:{retrieve:async()=>sub},invoices:{retrieve:async()=>invoice},billingPortal:{sessions:{create:async b=>{portalBody=b;return {url:'https://billing.stripe.com/fixture'}}}}}};
+const mcfg={ready:true,priceId,portalConfiguration,rpc:async(op,who,arg)=>{records.push({op,who,arg});return op==='start'?{id,created_at:new Date().toISOString()}:op==='portal'?{customer_id:sub.customer}:null},stripe:{prices:{retrieve:async()=>price},checkout:{sessions:{create:async b=>{params=b;return ms}}},subscriptions:{retrieve:async()=>sub},invoices:{retrieve:async()=>invoice},billingPortal:{sessions:{create:async b=>{portalBody=b;return {url:'https://billing.stripe.com/fixture'}}}}}};
 let m=createMembership(mcfg);
 await assert.rejects(m.request({op:'membership_start'},owner),/sales_paused/);
 m=createMembership({...mcfg,salesEnabled:true});
@@ -43,3 +43,20 @@ const warning={type:'radar.early_fraud_warning.created',id:'evt_warning',livemod
 h=createCheckoutHandler({...cfg,stripe:{...cfg.stripe,charges:{retrieve:async()=>({payment_intent:'pi_fixture'})},paymentIntents:{retrieve:async()=>({livemode:true,metadata:{giftale_v2_order:id}})}},verifyEvent:async()=>warning});
 assert.equal((await h(hook())).status,200);assert.equal(records.at(-1).op,'review');
 console.log('PASS live gate, environment isolation, authenticated checkout, signed events even while sales paused, strict 500 JPY monthly price, renewal, cancellation, portal, redemption');
+
+
+// Hardened live code must reject invalid invoice reasons, lines, and stale checkout attempts.
+let before=records.filter(x=>x.op==='paid').length;
+invoice.billing_reason='manual';
+await m.event({type:'invoice.paid',data:{object:invoice}});
+assert.equal(records.filter(x=>x.op==='paid').length,before);
+invoice.billing_reason='subscription_cycle';
+invoice.lines.data[0].pricing.price_details.price='price_other';
+await assert.rejects(m.event({type:'invoice.paid',data:{object:invoice}}),/invalid_invoice_period/);
+invoice.lines.data[0].pricing.price_details.price=priceId;
+invoice.lines.has_more=true;
+await assert.rejects(m.event({type:'invoice.paid',data:{object:invoice}}),/incomplete_invoice_lines/);
+assert.equal((await h(req([]))).status,400);
+let stale=createMembership({...mcfg,salesEnabled:true,rpc:async()=>({id,created_at:new Date(Date.now()-24*3600_000).toISOString()})});
+await assert.rejects(stale.request({op:'membership_start'},owner),/checkout_review_required/);
+console.log('PASS hardened invoice checks, stale checkout protection, malformed body rejection');
