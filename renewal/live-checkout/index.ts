@@ -8,7 +8,7 @@ const key=Deno.env.get("GIFTALE_V2_STRIPE_LIVE_RESTRICTED_KEY")||"";
 const signing=Deno.env.get("GIFTALE_V2_STRIPE_LIVE_WEBHOOK_SECRET")||"";
 const salesEnabled=false; // Stage 1: explicitly non-selling deployment.
 const priceId=Deno.env.get("GIFTALE_V2_STRIPE_LIVE_MEMBERSHIP_PRICE_ID")||"";
-const portalConfiguration=Deno.env.get("GIFTALE_V2_STRIPE_LIVE_PORTAL_CONFIGURATION_ID")||"";
+const portalConfiguration=Deno.env.get("GIFTALE_V2_STRIPE_LIVE_PORTAL_CONFIGURATION_ID")||"bpc_1UpmBVQmiPIhxOcLfcPgIUNf";
 const ready=url==="https://hyofjttopgcaroabclpt.supabase.co"&&/^rk_live_/.test(key)&&signing.startsWith("whsec_");
 const stripe=ready?new Stripe(key,{apiVersion:"2026-11-18.endive",httpClient:Stripe.createFetchHttpClient(),maxNetworkRetries:2}):null;
 const db=createClient(url,Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,{auth:{persistSession:false,autoRefreshToken:false}});
