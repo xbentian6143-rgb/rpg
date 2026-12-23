@@ -27,6 +27,7 @@ export function createCheckoutHandler({url,key,signing,rpc,getUser,stripe,verify
    const s=await stripe.checkout.sessions.create({
      mode:'payment',ui_mode:'hosted_page',integration_identifier:'giftale_v2_live_fqmdkrpw',
      line_items:[{price_data:{currency:'jpy',unit_amount:o.amount/(o.quantity||1),product_data:{name:o.product_name}},quantity:o.quantity||1}],
+     custom_text:{submit:{message:'ご注文時に決済し、決済確認後にゲーム内でご利用いただけます。正常に付与された商品のお客様都合の返品・返金は原則不可です（法令上の権利を除く）。未付与・二重決済はお問い合わせください。特定商取引法に基づく表記：https://giftale.games/tokushoho.html'}},
      managed_payments:{enabled:false},adaptive_pricing:{enabled:false},client_reference_id:o.id,
      metadata:{giftale_v2_order:o.id},payment_intent_data:{metadata:{giftale_v2_order:o.id}},
      // A stable canonical production return URL keeps retries idempotent.
@@ -116,3 +117,4 @@ export function createCheckoutHandler({url,key,signing,rpc,getUser,stripe,verify
    }catch{return respond(origin,{error:'注文を処理できませんでした。購入履歴をご確認ください。'},409)}
  };
 }
+
