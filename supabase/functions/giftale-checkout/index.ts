@@ -52,9 +52,16 @@ Deno.serve(async(req)=>{
     const obj=ev.data.object as Stripe.Checkout.Session;
     if(!obj.metadata?.giftale_order)return json({received:true});
     await apply(await retrieve(obj.id),ev.id,ev.type==="checkout.session.async_payment_failed");
-   }else if(["charge.refunded","charge.dispute.created","charge.dispute.closed"].includes(ev.type)){
+   }else if(["charge.refunded","charge.dispute.created","charge.dispute.closed","radar.early_fraud_warning.created"].includes(ev.type)){
     const obj=ev.data.object as any;
-    const pi=typeof obj.payment_intent==="string"?obj.payment_intent:obj.payment_intent?.id;
+    let pi=typeof obj.payment_intent==="string"?obj.payment_intent:obj.payment_intent?.id;
+    // Early fraud warnings and disputes can point to a Charge rather than directly to a PaymentIntent.
+    if(!pi && obj.charge){
+     const chargeId=typeof obj.charge==="string"?obj.charge:obj.charge.id;
+     if(!chargeId)throw new Error("invalid risk event charge");
+     const charge=await stripe!.charges.retrieve(chargeId);
+     pi=typeof charge.payment_intent==="string"?charge.payment_intent:charge.payment_intent?.id;
+    }
     if(pi){
      const o=await rpc("by_intent",null,{intent:pi});
      if(o?.session_id)await apply(await retrieve(o.session_id),ev.id,false,true);
@@ -73,6 +80,7 @@ Deno.serve(async(req)=>{
  const {data:{user},error}=await db.auth.getUser(token);
  if(error||!user||user.is_anonymous||!user.identities?.some(i=>i.provider==="google"))return json({error:"Google連携が必要です"},403);
  let body:any;try{body=await req.json()}catch{return json({error:"body"},400)}
+ if(!body || typeof body!=="object" || Array.isArray(body))return json({error:"body"},400);
  if(body.op==="ready")return json({ready});
  if(!ready)return json({error:"Stripeのテスト設定が未完了です"},503);
  try{
