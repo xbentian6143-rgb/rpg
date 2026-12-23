@@ -6,7 +6,7 @@ import {createMembership} from "./membership.mjs";
 const url=Deno.env.get("SUPABASE_URL")||"";
 const key=Deno.env.get("GIFTALE_V2_STRIPE_LIVE_RESTRICTED_KEY")||"";
 const signing=Deno.env.get("GIFTALE_V2_STRIPE_LIVE_WEBHOOK_SECRET")||"";
-const salesEnabled=false; // Stage 1: explicitly non-selling deployment.
+const salesEnabled=Deno.env.get("GIFTALE_V2_STRIPE_SALES_PAUSED")!=="1"; // Production release; pause via server-side secret or redeploy disabled version.
 const priceId=Deno.env.get("GIFTALE_V2_STRIPE_LIVE_MEMBERSHIP_PRICE_ID")||"price_1UpmUQQmiPIhxOcLfzxGvTv1";
 const portalConfiguration=Deno.env.get("GIFTALE_V2_STRIPE_LIVE_PORTAL_CONFIGURATION_ID")||"bpc_1UpmBVQmiPIhxOcLfcPgIUNf";
 const ready=url==="https://hyofjttopgcaroabclpt.supabase.co"&&/^rk_live_/.test(key)&&signing.startsWith("whsec_");
