@@ -29,9 +29,10 @@ html=swap(html,'window.v2GoogleEnabled=location.origin==='+JSON.stringify(devHos
 html=swap(html,'Giftale｜新版 開発テスト','Giftale（ギフテイル）｜個性探求型RPG');
 html=html.replaceAll('新版テスト','正式版');
 const legacyReturn=`(()=>{const result=[location.search,location.hash].some(v=>/(?:^|[?#&])(?:access_token|id_token|refresh_token|code|error|error_description)=/.test(v||''));if(!result)return;let valid=false;try{const flow=JSON.parse(localStorage.getItem('giftale-v2-oauth-pending-v2'));valid=['switch','link'].includes(flow?.mode)&&!!flow.tab&&sessionStorage.getItem('giftale-v2-oauth-restore')===flow.tab;}catch{}if(!valid){history.replaceState(null,'',location.pathname);location.replace('/beta-rescue/?interrupted=1');throw Error('Login needs to be restarted')}})();`;
-html=swap(html,'<meta name="robots" content="noindex,nofollow">','<meta name="referrer" content="no-referrer"><script>'+guard+';'+legacyReturn+'</script><link rel="canonical" href="'+canonical+'/"><meta property="og:url" content="'+canonical+'/"><meta property="og:image" content="'+canonical+'/media/pwa-512.png">');
+html=swap(html,'<meta name="robots" content="noindex,nofollow">','<meta name="referrer" content="no-referrer"><script>'+guard+';'+legacyReturn+'</script><link rel="canonical" href="'+canonical+'/"><meta property="og:url" content="'+canonical+'/"><meta property="og:image" content="'+canonical+'/media/x-card-20261223.jpg"><meta property="og:image:type" content="image/jpeg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="629"><meta property="og:image:alt" content="Giftale 個性探求型RPG"><meta name="twitter:image" content="'+canonical+'/media/x-card-20261223.jpg"><meta name="twitter:image:alt" content="Giftale 個性探求型RPG">');
 html=html.replace(/<script src="ui\/reader\.js(?:\?[^"]*)?"><\/script>/,'');
 put('index.html',html);
+cpSync(join(here,'web/x-card-20261223.jpg'),join(out,'media/x-card-20261223.jpg'));
 let game=read('game.js');
 game=swap(game,'const giftaleProduction=false;','const giftaleProduction=true;');
 game=swap(game,"const giftaleReading=typeof location!=='undefined'&&new URLSearchParams(location.search).get('story')==='1';",'const giftaleReading=false;');
