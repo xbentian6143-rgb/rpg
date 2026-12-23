@@ -30,9 +30,11 @@ html=swap(html,'Giftale｜新版 開発テスト','Giftale（ギフテイル）�
 html=html.replaceAll('新版テスト','正式版');
 const legacyReturn=`(()=>{const result=[location.search,location.hash].some(v=>/(?:^|[?#&])(?:access_token|id_token|refresh_token|code|error|error_description)=/.test(v||''));if(!result)return;let valid=false;try{const flow=JSON.parse(localStorage.getItem('giftale-v2-oauth-pending-v2'));valid=['switch','link'].includes(flow?.mode)&&!!flow.tab&&sessionStorage.getItem('giftale-v2-oauth-restore')===flow.tab;}catch{}if(!valid){history.replaceState(null,'',location.pathname);location.replace('/beta-rescue/?interrupted=1');throw Error('Login needs to be restarted')}})();`;
 html=swap(html,'<meta name="robots" content="noindex,nofollow">','<meta name="referrer" content="no-referrer"><script>'+guard+';'+legacyReturn+'</script><link rel="canonical" href="'+canonical+'/"><meta property="og:url" content="'+canonical+'/"><meta property="og:image" content="'+canonical+'/media/pwa-512.png">');
+html=html.replace(/<script src="ui\/reader\.js(?:\?[^"]*)?"><\/script>/,'');
 put('index.html',html);
 let game=read('game.js');
 game=swap(game,'const giftaleProduction=false;','const giftaleProduction=true;');
+game=swap(game,"const giftaleReading=typeof location!=='undefined'&&new URLSearchParams(location.search).get('story')==='1';",'const giftaleReading=false;');
 game=swap(game,dev,prod).replace(/const giftaleSupabaseKey="[^"]+";/,'const giftaleSupabaseKey='+JSON.stringify(key)+';');
 game=game.replace('開発版の同期を確認','同期を確認');
 put('game.js',guard+';\n'+game);
@@ -51,7 +53,9 @@ const changes=[
  ["function v2AnalyticsLinks(){return ''}",'function v2AnalyticsLinks(){return \'<div class="v2-beta"><a href="./analytics-info.html" target="_blank" rel="noopener">アクセス解析について</a><button type="button" onclick="giftaleGAPreferences()">アクセス解析設定</button></div>\'}']
 ];for(const [a,b] of changes)js=swap(js,a,b);
 js=js.replace('Google連携はこの確認用URLでは準備中です。','Google連携を利用できません。接続をご確認ください。').replace('開発版のセーブ','セーブの確認').replace('開発サーバー','サーバー').replace("'検証版',giftaleShareUrl()","giftaleShareUrl()");
+js=swap(js,'<a class="aw-entry read-link" href="./?story=1">物語を読む（戦闘なし）</a>','');
 put('core/release.js',js);
+edit('ui/awake-journey.js',[['<a class="aw-entry read-link" href="./?story=1">ストーリー＋チュートリアル（戦闘なし）</a>','']]);
 edit('core/ga4.js',[['PROD=false',"PROD=location.origin==='https://giftale.games'"]]);
 let pwa=read('core/pwa.js');put('core/pwa.js',pwa.replace(/const supportedHost=.*?;/,"const supportedHost=location.origin==='https://giftale.games';"));
 // Release with payments explicitly unavailable. No test endpoint or action is reachable.
@@ -62,7 +66,7 @@ shop=swap(shop,'テスト環境のため実際の支払いは発生しません�
 shop=swap(shop,'テスト決済です。実際の支払いは発生しません。','月額パスの販売は準備中です。');
 shop=swap(shop,"if(!storeStripeDev()){join.disabled=false;join.textContent='Google連携へ';status.textContent='登録にはGoogle連携が必要です。';join.onclick=()=>{d.close();giftaleAccountDialog()};return}","if(!storeStripeDev()){join.hidden=true;status.textContent='販売開始までお待ちください。';return}");
 put('core/store.js',shop);
-for(const f of ['google-check.html','perks-check.html'])rmSync(join(out,f),{force:true});
+for(const f of ['google-check.html','perks-check.html','journey.html','postman.html','worldtree.html','ui/reader.js'])rmSync(join(out,f),{force:true});
 rmSync(join(out,'beta-rescue'),{recursive:true,force:true});
 if(!preview){
  const {buildGuide}=await import('./rescue.mjs');buildGuide(out,true);
