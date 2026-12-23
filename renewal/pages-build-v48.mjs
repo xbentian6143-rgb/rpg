@@ -1,0 +1,12 @@
+import {execFileSync} from 'node:child_process';
+import {resolve,dirname} from 'node:path';
+import {fileURLToPath} from 'node:url';
+const here=dirname(fileURLToPath(import.meta.url));
+const sha=process.env.CF_PAGES_COMMIT_SHA;
+if(process.env.CF_PAGES_BRANCH!=='giftale-release-v48-candidate-20261223'||!sha||!(/^[a-f0-9]{40}$/.test(sha))||sha!==process.env.GIFTALE_RELEASE_SHA)throw Error('Release branch or approved SHA mismatch');
+if(process.env.GIFTALE_RELEASE_PHASE!=='live')throw Error('Release explicitly not enabled');
+const out=resolve(here,'../release-v48-dist');
+const env={...process.env,GIFTALE_V48_OUTPUT:out,GIFTALE_RELEASE_PUBLIC_KEY:process.env.GIFTALE_V2_PUBLISHABLE_KEY};
+delete env.GIFTALE_V48_SOURCE;
+execFileSync(process.execPath,[resolve(here,'build-v48.mjs')],{env,stdio:'inherit'});
+execFileSync(process.execPath,[resolve(here,'test-v48-release.cjs'),out],{env:{...env,FULL_RELEASE:'1'},stdio:'inherit'});

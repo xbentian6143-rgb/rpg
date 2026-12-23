@@ -1,0 +1,98 @@
+import {readFileSync,writeFileSync,cpSync,rmSync,mkdirSync,readdirSync,statSync} from 'node:fs';
+import {join,resolve,dirname} from 'node:path';
+import {fileURLToPath} from 'node:url';
+import {createHash} from 'node:crypto';
+import {execFileSync} from 'node:child_process';
+const here=dirname(fileURLToPath(import.meta.url));
+const src=resolve(process.env.GIFTALE_V48_SOURCE||join(here,'v48-source'));
+const out=resolve(process.env.GIFTALE_V48_OUTPUT||join(here,'../release-v48-dist'));
+if(out===src||out.startsWith(src+'/'))throw Error('Output must be isolated');
+const key=process.env.GIFTALE_RELEASE_PUBLIC_KEY;
+if(!key||createHash('sha256').update(key).digest('hex')!=='dad713ab4d9e9f4a2ff247551f0b7dcbf13d6a0474f71978e2fa7697d32e34b2')throw Error('Invalid production public key');
+const canonical='https://giftale.games',prod='https://hyofjttopgcaroabclpt.supabase.co',dev='https://nzwlwmeqlpbqkkadvuua.supabase.co';
+const devHost='https://giftale-v2-check.poeticanvil18.chatgpt.site';
+const preview=process.argv.includes('--frontend-only');
+if(!process.env.GIFTALE_V48_SOURCE){
+ mkdirSync(src,{recursive:true});
+ const archive=Buffer.concat(readdirSync(here).filter(n=>/^v48-source\.part-\d{3}$/.test(n)).sort().map(n=>readFileSync(join(here,n))));
+ if(createHash('sha256').update(archive).digest('hex')!=='dd9aa17f70fe7839098335d3bdf0bd494f1f45655cdf17d862bc359caba7be95')throw Error('Source archive checksum mismatch');
+ execFileSync('tar',['-xzf','-','-C',src],{input:archive});
+}
+rmSync(out,{recursive:true,force:true});cpSync(join(src,'dist'),out,{recursive:true});
+const read=f=>readFileSync(join(out,f),'utf8'),put=(f,v)=>writeFileSync(join(out,f),v);
+const swap=(s,a,b)=>{if(!s.includes(a))throw Error('Missing expected source: '+a.slice(0,70));return s.replace(a,b)};
+const edit=(f,changes)=>{let s=read(f);for(let [a,b] of changes)s=swap(s,a,b);put(f,s)};
+const guard="if(location.origin!=="+JSON.stringify(canonical)+"){location.replace('"+canonical+"/');throw Error('Unexpected host')}";
+let html=read('index.html');
+html=swap(html,dev,prod+' https://www.googletagmanager.com https://*.google-analytics.com https://*.analytics.google.com');
+html=swap(html,'window.v2GoogleEnabled=location.origin==='+JSON.stringify(devHost),'window.v2GoogleEnabled=location.origin==='+JSON.stringify(canonical));
+html=swap(html,'Giftale｜新版 開発テスト','Giftale（ギフテイル）｜個性探求型RPG');
+html=html.replaceAll('新版テスト','正式版');
+const legacyReturn=`(()=>{const result=[location.search,location.hash].some(v=>/(?:^|[?#&])(?:access_token|id_token|refresh_token|code|error|error_description)=/.test(v||''));if(!result)return;let valid=false;try{const flow=JSON.parse(localStorage.getItem('giftale-v2-oauth-pending-v2'));valid=['switch','link'].includes(flow?.mode)&&!!flow.tab&&sessionStorage.getItem('giftale-v2-oauth-restore')===flow.tab;}catch{}if(!valid){history.replaceState(null,'',location.pathname);location.replace('/beta-rescue/?interrupted=1');throw Error('Login needs to be restarted')}})();`;
+html=swap(html,'<meta name="robots" content="noindex,nofollow">','<meta name="referrer" content="no-referrer"><script>'+guard+';'+legacyReturn+'</script><link rel="canonical" href="'+canonical+'/"><meta property="og:url" content="'+canonical+'/"><meta property="og:image" content="'+canonical+'/media/pwa-512.png">');
+put('index.html',html);
+let game=read('game.js');
+game=swap(game,'const giftaleProduction=false;','const giftaleProduction=true;');
+game=swap(game,dev,prod).replace(/const giftaleSupabaseKey="[^"]+";/,'const giftaleSupabaseKey='+JSON.stringify(key)+';');
+game=game.replace('開発版の同期を確認','同期を確認');
+put('game.js',guard+';\n'+game);
+edit('storage/account.js',[[read('storage/account.js').match(/^const v2DevOrigin=.*;$/m)[0],'const v2DevOrigin=false;']]);
+edit('recovery.html',[[read('recovery.html').match(/^const v2DevOrigin=.*;$/m)[0],'const v2DevOrigin=false;'],['<script>','<script>'+guard+';\n']]);
+let js=read('core/release.js');
+const changes=[
+ ['function giftaleHosted(){ return true }','function giftaleHosted(){ return location.origin==='+JSON.stringify(canonical)+' }'],
+ ['return giftaleBetaAccepted()&&!giftaleReading','return giftaleHosted()&&giftaleBetaAccepted()&&!giftaleReading'],
+ ['新版の開発テストです。旧β版と試遊版の冒険はそのまま残ります。ここではレベル1から始めます。','正式版の冒険はレベル1から始まります。β版と同じGoogleアカウントでログインすると、獲得済みのβ特典を確認できます。'],
+ ['開発用のサーバー','正式版のサーバー'],
+ ['テストデータは正式版には移りません。','β版の進行状況は引き継ぎません。'],
+ ['新版テスト専用の冒険です。<br>旧β版・試遊版のセーブは変わりません。','β特典を引き継ぐ方は、冒険を始める前に<br>β版と同じGoogleアカウントでログインしてください。'],
+ ['<a href="./beta-rescue/">未連携のβ版セーブを探す</a>','<a href="https://beta.giftale.games/" rel="noopener noreferrer">β版をプレイ</a><a href="./beta-rescue/">未連携のβ版セーブを探す</a>'],
+ ["function giftaleShareUrl(){return ''}","function giftaleShareUrl(){return 'https://giftale.games/'}"],
+ ["function v2AnalyticsLinks(){return ''}",'function v2AnalyticsLinks(){return \'<div class="v2-beta"><a href="./analytics-info.html" target="_blank" rel="noopener">アクセス解析について</a><button type="button" onclick="giftaleGAPreferences()">アクセス解析設定</button></div>\'}']
+];for(const [a,b] of changes)js=swap(js,a,b);
+js=js.replace('Google連携はこの確認用URLでは準備中です。','Google連携を利用できません。接続をご確認ください。').replace('開発版のセーブ','セーブの確認').replace('開発サーバー','サーバー').replace("'検証版',giftaleShareUrl()","giftaleShareUrl()");
+put('core/release.js',js);
+edit('core/ga4.js',[['PROD=false',"PROD=location.origin==='https://giftale.games'"]]);
+let pwa=read('core/pwa.js');put('core/pwa.js',pwa.replace(/const supportedHost=.*?;/,"const supportedHost=location.origin==='https://giftale.games';"));
+// Release with payments explicitly unavailable. No test endpoint or action is reachable.
+let shop=read('core/store.js');
+shop=shop.replace(/^function storeStripeDev\(\).*$/m,'function storeStripeDev(){return false}');
+shop=swap(shop,"btn('Google連携して登録へ','giftaleAccountDialog()',storeBusy)","'<p class=\"membership-active-note\">月額パスは販売開始までお待ちください</p>'");
+shop=swap(shop,'テスト環境のため実際の支払いは発生しません。','販売開始時にお知らせします。');
+shop=swap(shop,'テスト決済です。実際の支払いは発生しません。','月額パスの販売は準備中です。');
+shop=swap(shop,"if(!storeStripeDev()){join.disabled=false;join.textContent='Google連携へ';status.textContent='登録にはGoogle連携が必要です。';join.onclick=()=>{d.close();giftaleAccountDialog()};return}","if(!storeStripeDev()){join.hidden=true;status.textContent='販売開始までお待ちください。';return}");
+put('core/store.js',shop);
+for(const f of ['google-check.html','perks-check.html'])rmSync(join(out,f),{force:true});
+rmSync(join(out,'beta-rescue'),{recursive:true,force:true});
+if(!preview){
+ const {buildGuide}=await import('./rescue.mjs');buildGuide(out,true);
+ cpSync(join(here,'../beta-origin/contact.html'),join(out,'contact.html'));
+ cpSync(join(here,'web/analytics-info.html'),join(out,'analytics-info.html'));
+}
+put('_headers',`/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: no-referrer
+  X-Frame-Options: DENY
+  Content-Security-Policy: frame-ancestors 'none'; base-uri 'self'; object-src 'none'; connect-src 'self' ${prod} https://www.googletagmanager.com https://*.google-analytics.com https://*.analytics.google.com
+  Permissions-Policy: camera=(), microphone=(), geolocation=()
+  Cache-Control: no-cache
+/recovery*
+  X-Robots-Tag: noindex, nofollow
+/beta-rescue/*
+  X-Robots-Tag: noindex, nofollow
+/sw.js
+  Cache-Control: no-store
+/contact
+  ! Content-Security-Policy
+  Content-Security-Policy: frame-ancestors 'none'; base-uri 'self'; object-src 'none'; connect-src https://giftale-contact.poeticanvil18.chatgpt.site/api/contact
+/contact.html
+  ! Content-Security-Policy
+  Content-Security-Policy: frame-ancestors 'none'; base-uri 'self'; object-src 'none'; connect-src https://giftale-contact.poeticanvil18.chatgpt.site/api/contact
+`);
+put('_redirects','https://giftale-play.pages.dev/* https://giftale.games/:splat 302\n');
+put('sw.js',"self.addEventListener('install',e=>e.waitUntil(self.skipWaiting()));self.addEventListener('activate',e=>e.waitUntil((async()=>{await self.clients.claim();for(const k of await caches.keys())if(/^giftale-shell-v[0-9]+$/.test(k))await caches.delete(k);await self.registration.unregister()})()));");
+put('robots.txt','User-agent: *\nDisallow: /recovery\nDisallow: /beta-rescue/\n');
+put('404.html','<!doctype html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Giftale</title><p>ページが見つかりません。</p><a href="/">Giftale に戻る</a></html>');
+put('index.html',read('index.html').replace(/((?:src|href)=")((?:[\w-]+\/)*[\w-]+\.(?:css|js))(?:\?[^"]*)?"/g,(_,a,f)=>a+f+'?v='+createHash('sha256').update(read(f)).digest('hex').slice(0,12)+'"'));
+if(preview)put('NOT-FOR-DEPLOYMENT.txt','Frontend-only build: missing legacy rescue and contact assets.\n');
+console.log('Release candidate: '+out+(preview?' (frontend-only, NOT for deployment)':''));
