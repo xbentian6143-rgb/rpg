@@ -1,0 +1,5 @@
+.arcane-card{display:flex;align-items:center;gap:12px;justify-content:space-between;padding:12px;border:1px solid #b99a57;border-radius:10px;background:var(--surface);color:var(--ink);margin-bottom:10px}
+.arcane-card p{margin:4px 0 0;font-size:14px}.arcane-card button{min-height:44px;white-space:normal;flex:none}
+.arcane-dialog{background:var(--surface);color:var(--ink);width:min(92vw,400px);max-height:90dvh;overflow:auto;box-sizing:border-box;text-align:center;border:1px solid #b99a57;border-radius:14px;padding:18px}
+.arcane-dialog h2,.arcane-dialog h3{margin:8px 0;color:var(--ink)}.arcane-dialog p{line-height:1.55}.arcane-preview{max-width:180px;height:176px;margin:4px auto;display:flex;align-items:center;justify-content:center}.arcane-preview svg{height:100%;width:100%}
+.arcane-buttons{display:grid;gap:8px;margin-top:12px}.arcane-buttons button{min-height:44px}.arcane-status:empty{display:none}.arcane-buttons button[hidden]{display:none}
