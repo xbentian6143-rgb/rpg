@@ -97,6 +97,7 @@ put('_redirects','https://giftale-play.pages.dev/* https://giftale.games/:splat 
 put('sw.js',"self.addEventListener('install',e=>e.waitUntil(self.skipWaiting()));self.addEventListener('activate',e=>e.waitUntil((async()=>{await self.clients.claim();for(const k of await caches.keys())if(/^giftale-shell-v[0-9]+$/.test(k))await caches.delete(k);await self.registration.unregister()})()));");
 put('robots.txt','User-agent: *\nDisallow: /recovery\nDisallow: /beta-rescue/\n');
 put('404.html','<!doctype html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Giftale</title><p>ページが見つかりません。</p><a href="/">Giftale に戻る</a></html>');
+const {applyFormalUiPolish}=await import('./formal-ui-polish.mjs');applyFormalUiPolish(out);
 put('index.html',read('index.html').replace(/((?:src|href)=")((?:[\w-]+\/)*[\w-]+\.(?:css|js))(?:\?[^"]*)?"/g,(_,a,f)=>a+f+'?v='+createHash('sha256').update(read(f)).digest('hex').slice(0,12)+'"'));
 if(preview)put('NOT-FOR-DEPLOYMENT.txt','Frontend-only build: missing legacy rescue and contact assets.\n');
 console.log('Release candidate: '+out+(preview?' (frontend-only, NOT for deployment)':''));
