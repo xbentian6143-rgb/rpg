@@ -18,3 +18,9 @@
 - 本番決済は上記完了後に明示的に解放する。
 
 公式資料: https://docs.stripe.com/checkout/fulfillment / https://docs.stripe.com/webhooks / https://docs.stripe.com/keys-best-practices / https://support.stripe.com/questions/japan-security-checklist?locale=ja-JP
+
+## 2026-12-23 追記: v2月額サービス
+- 開発環境の実稼働v2決済機能が既に存在することを確認。旧世代の giftale-checkout 変更をそのまま最新版に適用しない。最新版と照合して統合すること。
+- 交換チケットは翌月繰越・解約後も利用可能と確定。開発DBの条件を確認し、特商法草案を更新。
+- `operations/drafts/v2-checkout/` に実稼働の開発用v2を基にした非デプロイ修正草案を保存。オフライン15項目合格。SQL草案は未適用。開発・本番の実稼働環境は一切変更していない。
+- 実際の開発環境に統合する前に README の未完了事項と最新版との差分を確認する。
