@@ -9,6 +9,11 @@
   const knownSuffixes=['ボール','アロー','ランス','ノヴァ','ブラスト','カノン','ウェーブ','ストーム','オーラ','フィールド'];
   const elements=['火','炎','水','風','土','雷','爆発','氷','溶岩','植物','光','闇','毒','結晶','磁力','音','重力','時間','空間','生命','虚無'];
   const patterns=[
+    [/^最大\s*(\d+)\s*マス$/,m=>'Up to '+m[1]+' tiles'],
+    [/^敵\s*(\d+)$/,m=>'Enemy '+m[1]],
+    [/^(.+?)で魔物に遭遇した。$/,m=>'Encountered a monster in '+translate(m[1])+'.'],
+    [/^(.+?)は移動した$/,m=>translate(m[1])+' moved.'],
+    [/^(.+?)\s*は行動不能$/,m=>translate(m[1])+' cannot act.'],
     [/^待機（HP \+(\d+) \/ 残(\d+)回）$/,m=>'Wait (HP +'+m[1]+' / '+m[2]+' left)'],
     [/^魔力生成（MP \+(\d+) \/ 残(\d+)回）$/,m=>'Mana (MP +'+m[1]+' / '+m[2]+' left)'],
     [/^(\d+)列 (\d+)行(.*)$/,m=>'Column '+m[1]+', Row '+m[2]+(m[3].trim()?' · '+translate(m[3].trim()):'')],
@@ -106,8 +111,8 @@
     if(!node)return;
     if(node.nodeType===3)return textNode(node);
     if(node.nodeType!==1&&node.nodeType!==9&&node.nodeType!==11)return;
-    if(node.nodeType===1){if(node.matches(skip))return;attrNode(node)}
-    const walker=document.createTreeWalker(node,NodeFilter.SHOW_ELEMENT|NodeFilter.SHOW_TEXT,{acceptNode(n){return n.nodeType===1&&n.matches(skip)?NodeFilter.FILTER_REJECT:NodeFilter.FILTER_ACCEPT}});
+    if(node.nodeType===1){if(node.matches('svg')){attrNode(node);return}if(node.matches(skip))return;attrNode(node)}
+    const walker=document.createTreeWalker(node,NodeFilter.SHOW_ELEMENT|NodeFilter.SHOW_TEXT,{acceptNode(n){if(n.nodeType===1&&n.matches('svg')){attrNode(n);return NodeFilter.FILTER_REJECT}return n.nodeType===1&&n.matches(skip)?NodeFilter.FILTER_REJECT:NodeFilter.FILTER_ACCEPT}});
     for(let n;n=walker.nextNode();)n.nodeType===3?textNode(n):attrNode(n);
   }
   let observer;
