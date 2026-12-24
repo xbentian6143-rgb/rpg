@@ -1,0 +1,137 @@
+/* Localization presentation layer. Internal game strings & saved data remain canonical Japanese. */
+(function(root){
+  'use strict';
+  const ja=/[\u3040-\u30ff\u3400-\u9fff]/;
+  const dict=root.GiftaleEnglishDictionary||{};
+  const exact=new Map(Object.entries(dict));
+  const key='giftale-display-language-v1';
+  const knownPrefixes=['ブラスト','アイス','マグマ','ヴァイン','ホーリー','シャドウ','ヴェノム','クリスタル','マグネット','ソニック','グラビティ','クロノ','アストラル','ライフ','ヴォイド'];
+  const knownSuffixes=['ボール','アロー','ランス','ノヴァ','ブラスト','カノン','ウェーブ','ストーム','オーラ','フィールド'];
+  const elements=['火','炎','水','風','土','雷','爆発','氷','溶岩','植物','光','闇','毒','結晶','磁力','音','重力','時間','空間','生命','虚無'];
+  const patterns=[
+    [/^待機（HP \+(\d+) \/ 残(\d+)回）$/,m=>'Wait (HP +'+m[1]+' / '+m[2]+' left)'],
+    [/^魔力生成（MP \+(\d+) \/ 残(\d+)回）$/,m=>'Mana (MP +'+m[1]+' / '+m[2]+' left)'],
+    [/^(\d+)列 (\d+)行(.*)$/,m=>'Column '+m[1]+', Row '+m[2]+(m[3].trim()?' · '+translate(m[3].trim()):'')],
+    [/^装備魔法 (\d+)種$/,m=>'Equipped Spells '+m[1]],
+    [/^習得 (\d+) 種$/,m=>m[1]+' Learned'],
+    [/^第([一二三四五0-9]+)章のストーリーが解放されました$/,m=>'Chapter '+chapterNum(m[1])+' Unlocked'],
+    [/^① 移動先を選択（最大\s*(\d+)\s*マス）$/,m=>'① Choose a destination (up to '+m[1]+' tiles)'],
+    [/^② 魔法発動.*$/,()=> '② Choose a spell and target'],
+    [/^(.*?)属性魔法$/,m=>translate(m[1])+' Magic'],
+    [/^(.*?)属性$/,m=>translate(m[1])+' Element'],
+    [/^第([一二三四五六七八九十0-9]+)章(.*)$/,m=>'Chapter '+chapterNum(m[1])+(m[2].trim()?' — '+translate(m[2].trim()):'')],
+    [/^(\d+)\s*種類?$/,m=>m[1]+' types'],
+    [/^(\d+)\s*\/\s*(\d+)種類$/,m=>m[1]+' / '+m[2]+' types'],
+    [/^(\d+)\s*マス$/,m=>m[1]+' tiles'],
+    [/^(\d+)\s*ターン(?:継続)?$/,m=>m[1]+' turns'],
+    [/^(\d+)\s*階$/,m=>'Floor '+m[1]],
+    [/^(\d+)\s*人$/,m=>m[1]+' players'],
+    [/^(\d+)\s*体$/,m=>m[1]+' enemies'],
+    [/^Lv\.(\d+)で習得$/,m=>'Learned at Lv.'+m[1]],
+    [/^名前：\s*(.+)$/,m=>'Name: '+m[1]],
+    [/^(.+?)の魔法書$/,m=>m[1]+"'s Spellbook"],
+    [/^(.+?)の新たな適性$/,m=>m[1]+"'s new affinity"],
+    [/^(.+?)が覚えた魔法$/,m=>m[1]+"'s new spells"],
+    [/^(.+?)に目覚めた[！!]?$/,m=>'Awakened: '+translate(m[1])],
+    [/^(.+?)を獲得[！!]$/,m=>'Earned '+translate(m[1])+'!'],
+    [/^(.+?)（オーラ）を獲得[！!]$/,m=>'Aura earned: '+translate(m[1])+'!'],
+    [/^(.+?)の塔・(.+)$/,m=>translate(m[1])+' Tower · '+translate(m[2])],
+    [/^(.*?)\s*（(.+?)）$/,m=>{const a=translate(m[1]),b=translate(m[2]);return ja.test(a+b)?m[0]:a+' ('+b+')'}],
+    [/^(.+?)\s+(\d+)$/,m=>{const a=translate(m[1]);return a===m[1]?m[0]:a+' '+m[2]}],
+    [/^([⚡🔥💧🌪️🪨🌋🌿☀️🌑☠️🌀⏳🌌🌱🟣✦✓★\s]+)(.+)$/u,m=>m[1]+translate(m[2])],
+    [/^(.+?)は魔力生成でMPを(\d+)回復した$/,m=>translate(m[1])+' generated '+m[2]+' MP.'],
+    [/^(.+?)は休息でHPを(\d+)回復した$/,m=>translate(m[1])+' rested and recovered '+m[2]+' HP.'],
+    [/^(.+?)は魔法を発動せず待機した$/,m=>translate(m[1])+' waited without casting.'],
+    [/^(.+?)の攻撃[！!]$/,m=>translate(m[1])+' attacks!'],
+  ];
+  function chapterNum(s){return ({一:1,二:2,三:3,四:4,五:5,六:6,七:7,八:8,九:9,十:10})[s]||s}
+  const replaceTokens=Array.from(exact.entries()).filter(([k])=>k.length>=2&&!/[。！？、\n]/.test(k)).sort((a,b)=>b[0].length-a[0].length);
+  // Very short tokens only apply when explicitly part of a known numeric label or elemental compound.
+  const numericLabels=['魔力','防御','攻撃力','攻撃','威力','射程','範囲','消費MP','MP消費','熟練度','持続','攻略済み','討伐','耐性','遭遇済み','習得','装備魔法','獲得経験値','最大HP','前回遭遇時HP','HP回復量','MP回復量','敵攻撃力','回避率','被ダメージ','与ダメージ','この階層の魔物','レベルアップ！ Lv.'];
+  for(const l of numericLabels){const a=exact.get(l)||({'習得':'Learned','レベルアップ！ Lv.':'Level Up! Lv.'})[l];if(a)patterns.push([new RegExp('^'+l.replace(/[.*+?^$(){}|[\]\\]/g,'\\$&')+'\\s*([−＋+\\-]?[0-9].*)$'),m=>a+' '+translate(m[1])])}
+  // Explicit structured strings: translate labels without ever changing IDs, names in save or event handlers.
+  function translate(str,depth=0){
+    if(typeof str!=='string'||!ja.test(str)||depth>8)return str;
+    const trimmed=str.trim();
+    if(!trimmed)return str;
+    if(exact.has(trimmed))return str.replace(trimmed,exact.get(trimmed));
+    if(trimmed.startsWith('名前：'))return str.replace(trimmed,'Name: '+(exact.get(trimmed.slice(3).trim())||trimmed.slice(3).trim()));
+    if(trimmed.includes('\n'))return str.split('\n').map(s=>translate(s,depth+1)).join('\n');
+    for(const [re,fn] of patterns){
+      const m=trimmed.match(re);if(m){let t=fn(m);if(t!==trimmed&&!ja.test(t))return str.replace(trimmed,t)}
+    }
+    for(const p of knownPrefixes)if(trimmed.startsWith(p))for(const suffix of knownSuffixes)if(trimmed===p+suffix)return exact.get(p)+' '+exact.get(suffix);
+    for(const e of elements)if(trimmed===e+'属性魔法'||trimmed===e+'属性')return exact.get(e)+(trimmed.endsWith('魔法')?' Magic':' Element');
+    if(trimmed.length<=150&&!/[。！？]/.test(trimmed)){
+      let t=trimmed;
+      // Token substitution is accepted only when it translates the whole string.
+      for(const [a,b] of replaceTokens)if(t.includes(a))t=t.split(a).join(' '+b+' ');
+      t=t.replace(/(\d+)\s*マス/g,'$1 tiles').replace(/(\d+)\s*種類?/g,'$1 types').replace(/(\d+)\s*階/g,'Floor $1').replace(/(\d+)\s*体/g,'$1').replace(/(\d+)\s*人/g,'$1').replace(/\s+/g,' ').replace(/\s*\/\s*/g,' / ').trim();
+      if(!ja.test(t)&&t!==trimmed)return str.replace(trimmed,t);
+    }
+    return str;
+  }
+  const safeRead=()=>{try{return root.localStorage.getItem(key)}catch{return null}};
+  let lang=safeRead();if(!['ja','en'].includes(lang))lang=(root.navigator?.language||'ja').toLowerCase().startsWith('ja')?'ja':'en';
+  const before=new WeakMap(),attrs=new WeakMap(),missing=new Set();
+  const attrNames=['title','aria-label','placeholder','alt'];
+  function rememberMissing(s){if(ja.test(s)&&s.trim()&&missing.size<2500)missing.add(s.trim())}
+  const skip='script,style,noscript,textarea,[data-i18n-ignore],svg:not(svg[role="img"])';
+  function textNode(node){
+    if(!node.parentElement||node.parentElement.closest(skip))return;
+    const current=node.nodeValue,old=before.get(node);
+    const original=old&&old.rendered===current?old.original:current;
+    const rendered=lang==='en'?translate(original):original;
+    if(lang==='en')rememberMissing(rendered);
+    before.set(node,{original,rendered});
+    if(current!==rendered)node.nodeValue=rendered;
+  }
+  function attrNode(el){
+    if(el.closest('script,style,[data-i18n-ignore]'))return;
+    let store=attrs.get(el);if(!store)attrs.set(el,store={});
+    for(const a of attrNames){
+      if(!el.hasAttribute(a))continue;
+      const current=el.getAttribute(a),old=store[a],original=old&&old.rendered===current?old.original:current;
+      const rendered=lang==='en'?translate(original):original;
+      store[a]={original,rendered};
+      if(current!==rendered)el.setAttribute(a,rendered);
+    }
+  }
+  function scan(node){
+    if(!node)return;
+    if(node.nodeType===3)return textNode(node);
+    if(node.nodeType!==1&&node.nodeType!==9&&node.nodeType!==11)return;
+    if(node.nodeType===1){if(node.matches(skip))return;attrNode(node)}
+    const walker=document.createTreeWalker(node,NodeFilter.SHOW_ELEMENT|NodeFilter.SHOW_TEXT,{acceptNode(n){return n.nodeType===1&&n.matches(skip)?NodeFilter.FILTER_REJECT:NodeFilter.FILTER_ACCEPT}});
+    for(let n;n=walker.nextNode();)n.nodeType===3?textNode(n):attrNode(n);
+  }
+  let observer,btn;
+  function setLanguage(next){
+    if(!['ja','en'].includes(next))return;
+    lang=next;
+    try{root.localStorage.setItem(key,next)}catch{}
+    if(!root.document)return;
+    document.documentElement.lang=next;
+    document.documentElement.dataset.giftaleLocale=next;
+    if(btn){
+      btn.textContent=next==='ja'?'EN':'日本語';
+      btn.setAttribute('aria-label',next==='ja'?'Switch to English':'日本語に切り替える');
+      btn.title=next==='ja'?'English':'日本語';
+    }
+    scan(document.querySelector('title'));scan(document.body);
+    root.dispatchEvent(new Event('giftale-language-change'));
+  }
+  function originalText(el){return Array.from(el.childNodes).map(n=>n.nodeType===3?(before.get(n)?.original??n.nodeValue):n.textContent).join('')}
+  root.GiftaleI18n={translate,setLanguage,get language(){return lang},originalText,missing:()=>Array.from(missing),clearMissing:()=>missing.clear()};
+  if(typeof module!=='undefined')module.exports=root.GiftaleI18n;
+  if(!root.document)return;
+  function mount(){
+    const host=document.querySelector('.header-tools')||document.body;
+    btn=document.createElement('button');btn.type='button';btn.id='giftale-language-switch';btn.dataset.i18nIgnore='';btn.className='giftale-language-switch';btn.onclick=()=>setLanguage(lang==='ja'?'en':'ja');
+    host.prepend(btn);
+    setLanguage(lang);
+    observer=new MutationObserver(records=>{for(const r of records){if(r.type==='characterData')textNode(r.target);else if(r.type==='attributes')attrNode(r.target);else for(const n of r.addedNodes)scan(n)}});
+    observer.observe(document.body,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:attrNames});
+  }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',mount,{once:true});else mount();
+})(typeof window!=='undefined'?window:globalThis);

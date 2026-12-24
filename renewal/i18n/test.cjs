@@ -1,0 +1,16 @@
+const assert=require('node:assert/strict');
+const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
+const dist=process.argv[2];if(!dist)throw Error('Provide distribution path');
+const sandbox={window:{navigator:{language:'ja-JP'},localStorage:{getItem:()=>null,setItem(){}}}};
+vm.createContext(sandbox);
+for(const f of ['en.js','runtime.js'])vm.runInContext(fs.readFileSync(path.join(dist,'i18n',f),'utf8'),sandbox);
+const t=sandbox.window.GiftaleI18n;
+assert.equal(t.language,'ja');
+const cases={'ホーム':'Home','ファイアボール':'Fireball','マグマストーム':'Magma Storm','火属性魔法':'Fire Magic','① 移動先を選択（最大 2 マス）':'① Choose a destination (up to 2 tiles)','第七章':'Chapter 7','Lv.2で習得':'Learned at Lv.2','名前：本田':'Name: 本田','魔力 23':'Power 23','スライムの攻撃！':'Slime attacks!','風属性':'Wind Element','エミリア':'Emilia','魔法書':'Spellbook'};
+for(const [a,b] of Object.entries(cases))assert.equal(t.translate(a),b,a);
+assert.equal(t.translate('未知の日本語テキストです。'),'未知の日本語テキストです。');
+t.setLanguage('en');assert.equal(t.language,'en');t.setLanguage('ja');assert.equal(t.language,'ja');
+const html=fs.readFileSync(path.join(dist,'index.html'),'utf8');assert.match(html,/i18n\/runtime.js/);
+const game=fs.readFileSync(path.join(dist,'game.js'),'utf8');assert.match(game,/GiftaleI18n\?\.translate/);
+assert.match(fs.readFileSync(path.join(dist,'core/titles.js'),'utf8'),/GiftaleI18n\?\.originalText/);
+console.log('Localization smoke tests passed ('+Object.keys(cases).length+' translation cases and language toggles).');

@@ -1,0 +1,892 @@
+# Japanese<TAB>English — UI phrases; exact matches take priority.
+ギフテイル	Giftale
+才能発見型・魔法育成RPG	Tactical RPG • Discover your talents
+個性探求型ターン制RPG	A turn-based RPG of self-discovery
+自分の才能を見つける旅に出よう。	Discover your gift. Forge your own adventure.
+はじめから	New Game
+初めから	New Game
+つづきから	Continue
+続きから	Continue
+冒険へ	Begin Adventure
+まだ知らない、	Discover
+自分の可能性へ。	your untapped potential.
+生まれ持った才能も、	The talents you are born with,
+習得する魔法も、人それぞれ。	and the spells you learn, are unique.
+能力の伸び方、	Your growth,
+魔法の属性・射程・範囲・特殊効果。	elements, range, area, and special effects.
+冒険を通して自分の個性を知り、	Discover what makes you different,
+あなただけの戦い方を見つけよう。	and forge your own battle style.
+あなたの分身	Your Avatar
+主人公の性別を選んでください。	Choose your avatar's gender.
+男性	Male
+女性	Female
+男	Male
+女	Female
+性別は「男性」でよろしいですか？	Choose a male avatar?
+性別は「女性」でよろしいですか？	Choose a female avatar?
+冒険開始後は性別を変更できません。	Gender cannot be changed after starting.
+冒険を始める	Start Adventure
+選び直す	Choose Again
+あなたの才能を見出しています…	Discovering your talents…
+そのまま少しお待ちください。	Please wait a moment.
+新しい冒険を始める	Start a New Adventure
+新版の開発テストです。旧β版と試遊版の冒険はそのまま残ります。ここではレベル1から始めます。	This is a development preview. Your beta and demo saves are unaffected. Start here at level 1.
+同意すると、開発用のサーバーにアカウント識別子、セーブ、進行状況、戦闘や魔法の記録、流入元と任意の不具合報告を保存します。テストデータは正式版には移りません。	By continuing, you agree to store your account ID, save, progress, battle and spell records, referral source and optional bug reports on the development server. Test data does not transfer to the live game.
+同意して進む	Agree & Continue
+タイトルに戻る	Back to Title
+未連携のβ版セーブを探す	Recover Unlinked Beta Save
+Googleで始める・つづきから	Sign in with Google
+物語を読む（戦闘なし）	Read Story (No Battles)
+ストーリー＋チュートリアル（戦闘なし）	Story & Tutorial (No Battles)
+新版テスト専用の冒険です。	This adventure is for the development preview only.
+旧β版・試遊版のセーブは変わりません。	Your beta and demo saves are unaffected.
+開発版のセーブ	Development Save
+同期を確認	Check Sync
+はじまりの夜	The First Night
+この世界では、ある日突然、魔法に目覚める。	In this world, magic awakens without warning.
+それがいつか、どんな力が宿るのか。	When it happens, and what power emerges,
+誰にもわからない。	no one can know.
+昨日まで魔法を使えなかったあなたにも、	You could not use magic yesterday,
+今日、その時が訪れた。	but today, your time has come.
+あなたの適性：	Your Affinity:
+名前：	Name:
+名前はあとでホームから1回だけ変更できます。	You can change your name once from Home.
+手をかざす	Raise Your Hand
+「この力、試してみたい」	“I want to try this power.”
+街の外なら、思いきり魔法を使えそうだ。	Outside town, you can use magic freely.
+街の外へ	Leave Town
+演出をもう一度	Replay Awakening
+魔法を共有	Share Magic
+足もとに灯った火が、ふわりと舞い上がった。	Flames kindle at your feet and dance into the air.
+宙に浮いた水の粒が、指先を追いかける。	Drops of water float after your fingertips.
+風もないのに、木の葉が踊りだした。	Leaves begin to dance in the still air.
+足もとの大地が震え、岩が宙に浮かんだ。	The ground trembles, and rocks rise into the air.
+指先がぴりりと痺れ、夜空に稲妻が走った。	Your fingertips tingle as lightning streaks across the sky.
+ホーム	Home
+魔法書	Spellbook
+探索	Explore
+仲間	Party
+ショップ	Shop
+図鑑	Collection
+着せ替え	Wardrobe
+名前を変更	Rename
+称号	Title
+オーラ	Aura
+タイトル	Title
+設定	Settings
+操作・仕組み	Help
+ヘルプ	Help
+探索へ出発	Go Exploring
+探索へ	Explore
+探索一覧へ	Explore
+探索を続ける	Continue Exploring
+魔物・衣装の収集記録	Bestiary & wardrobe records
+フレンド	Friends
+冒険者カード	Adventurer Card
+プロフィールを共有	Share Profile
+不具合報告・要望	Feedback
+運営へのフィードバック	Contact the developer
+アカウント連携	Link Account
+ゲームテーマ設定	Game Theme
+テーマ設定	Theme Settings
+音量設定	Audio Settings
+BGM・効果音	Music & SFX
+お知らせ	News
+運営情報・プレゼント	Updates & Gifts
+開発者メニュー	Developer Menu
+許可されたアカウント限定	Authorized accounts only
+魔物図鑑	Bestiary
+衣装図鑑	Wardrobe Collection
+ストーリー回想	Story Archive
+章クリアで解放	Unlock by clearing the chapter
+物語	Story
+ストーリー	Story
+ホームへ	Home
+魔法書へ	Spellbook
+戻る	Back
+前へ	Previous
+次へ	Next
+閉じる	Close
+キャンセル	Cancel
+確認	Confirm
+決定	Confirm
+了解	Got It
+完了	Done
+はい	Yes
+いいえ	No
+選択	Select
+選択中	Selected
+選び直す	Choose Again
+開始	Start
+挑戦	Challenge
+挑戦する	Challenge
+再挑戦	Retry
+再読み込み	Refresh
+保存	Save
+初期化	Reset
+初期化する	Reset
+検索	Search
+魔法を探す	Search Spells
+並べ替え	Sort
+すべて	All
+表示	Show
+新着	New
+未読	Unread
+新習得	New
+新しく習得した魔法	New Spells Learned
+習得済み魔法	Learned Spells
+冒険で覚えた魔法	Spells learned on your journey
+装備	Equip
+装備する	Equip
+装備中	Equipped
+装備解除	Unequip
+空き枠	Empty Slot
+装備魔法	Equipped Spells
+装備中の魔法	Equipped Spells
+改良	Tune
+魔法改良	Spell Tuning
+魔法の改良	Spell Tuning
+改良なし	No Tuning
+未改良	No Tuning
+改良を保存	Save Tuning
+改良する魔法を選択	Choose a Spell to Tune
+性能の調整	Adjust Stats
+性能	Stats
+適用中	Applied
+改良前	Before
+改良後	After
+追加効果・改良前	Effects Before
+追加効果・改良後	Effects After
+強化する分だけ、別の性能を下げてください。	Trade off other stats to strengthen a stat.
+この魔法の改良を取り消し、習得時の性能に戻します。	Reset this spell to its original stats.
+初期化しますか？	Reset this spell?
+条件に一致する魔法がありません。	No matching spells.
+新しい魔法はすべて確認しました。	All new spells have been reviewed.
+威力は1体あたり。範囲は魔法陣の形状に従います。	Power is per target. Area follows the spell's shape.
+次は魔法書を見てみましょう！	Now take a look at your spellbook!
+「魔法書」をタップすると、習得した魔法を確認・改良できます。	Open the Spellbook to review and tune learned spells.
+レベルアップ	Level Up
+レベル	Level
+レベルアップで解放されます。	Unlocks as you level up.
+能力	Stats
+魔力	Power
+防御	Defense
+攻撃	Attack
+体力	HP
+威力	Power
+射程	Range
+範囲	Area
+効果	Effect
+追加効果	Bonus Effect
+特殊効果	Special Effect
+消費MP	MP Cost
+MP消費	MP Cost
+消費効率	Efficiency
+MP効率	MP Efficiency
+熟練度	Mastery
+属性熟練度	Element Mastery
+属性	Element
+基本属性	Basic Element
+上位属性	Advanced Element
+希少属性	Rare Element
+第一属性	First Element
+第二属性	Second Element
+得意属性	Affinity
+才能	Talent
+適性	Affinity
+資質	Talent
+成長傾向	Growth
+得意	Strength
+魔法	Spell
+攻撃魔法	Attack Spell
+補助魔法	Support Spell
+回復	Heal
+ヒール	Heal
+マナチャージ	Mana Charge
+火	Fire
+炎	Fire
+水	Water
+風	Wind
+土	Earth
+雷	Lightning
+爆発	Blast
+氷	Ice
+溶岩	Lava
+植物	Plant
+光	Light
+闇	Dark
+毒	Poison
+結晶	Crystal
+磁力	Magnetism
+音	Sound
+重力	Gravity
+時間	Time
+空間	Space
+生命	Life
+虚無	Void
+基礎	Basic
+放出	Emission
+範囲	Area
+周囲	Aura
+設置	Placement
+単点	Single Target
+近接単点	Melee
+遠距離単点	Ranged
+指定単点	Targeted
+自分単点	Self
+直線	Line
+扇形	Cone
+四角	Square
+十字	Cross
+ひし形	Diamond
+リング	Ring
+方式	Form
+形状	Shape
+系	Type
+耐性	Resistance
+弱点	Weakness
+通常	Normal
+無効	Immune
+火傷	Burn
+凍結	Freeze
+麻痺	Paralysis
+耐性無効化	Resistance Negation
+共鳴	Resonance
+凍結耐性	Freeze Resistance
+持続ダメージ床	Damage Field
+詠唱妨害	Interrupt
+拘束	Root
+防御強化	Defense Up
+攻撃強化	Attack Up
+攻撃低下	Attack Down
+ヒールリンク	Heal Link
+マナリンク	Mana Link
+HP再生	HP Regen
+MP再生	MP Regen
+浄化	Cleanse
+バリア	Barrier
+壁生成	Create Wall
+反射	Reflect
+ダメージ無効	Damage Immunity
+封印	Seal
+耐性弱体	Resistance Down
+位置交換	Swap
+戦意強化	Battle Focus
+集団防御	Group Guard
+効果強化	Effect Boost
+消費軽減	Cost Reduction
+移動	Move
+移動しない	Stay
+移動力	Movement
+魔法発動	Cast Spell
+発動	Cast
+発動する	Cast
+魔力生成	Generate Mana
+待機	Wait
+戦闘ログ	Battle Log
+戦闘に戻る	Back to Battle
+次の階層へ	Next Floor
+標的	Target
+射程内	In Range
+射程外	Out of Range
+攻撃対象	Attack Target
+効果範囲	Area of Effect
+射程外の指定	Invalid Target
+■ 射程	■ Range
+■ 攻撃対象	■ Attack Target
+■ 射程内	■ In Range
+■ 効果範囲	■ Area
+■ 射程外の指定	■ Out of Range
+未行動の味方をタップして操作切替	Tap an ally who hasn't acted to switch.
+階層クリア！	Floor Cleared!
+攻略成功！	Victory!
+探索終了	Expedition Ended
+経験値と熟練度は保持されます。	Experience and mastery are retained.
+探索を撤退しますか？	Retreat from this expedition?
+今回の探索は終了し、次回は最初の階層から挑戦します。獲得済みの経験値・熟練度は保持されます。	End this expedition and start from the first floor next time. Earned experience and mastery are retained.
+撤退する	Retreat
+撤退	Retreat
+勝利	Victory
+敗北	Defeat
+敵	Enemy
+味方	Ally
+敵の行動	Enemy Turn
+あなたのターン	Your Turn
+ダメージ	Damage
+撃破	Defeated
+クリア	Cleared
+攻略済み	Cleared
+未クリア	Not Cleared
+経験値	EXP
+報酬	Rewards
+ドロップ報酬	Loot
+階層	Floor
+ターン	Turn
+街はずれの草原	Town Outskirts
+草原の洞窟	Grassland Cave
+群れの森	Forest of Packs
+炎の遺跡	Flame Ruins
+深海神殿	Deep Sea Temple
+天空の塔	Sky Tower
+黒鉄の古城	Blackiron Castle
+魔王城	Demon Castle
+双星の砦	Twin Star Fortress
+幻影の迷宮	Mirage Labyrinth
+共闘の聖域	Sanctuary of Fellowship
+白銀の廃都	Silver City Ruins
+月影の回廊	Moonshadow Corridor
+忘却の王宮	Forgotten Palace
+星降る荒野	Starfall Wastes
+古代の封印門	Ancient Sealed Gate
+世界樹の頂	World Tree Summit
+スライム	Slime
+ゴブリン	Goblin
+狼	Wolf
+ゴーレム	Golem
+大蜘蛛	Giant Spider
+森の主	Forest Guardian
+火蜥蜴	Fire Lizard
+炎兵	Flame Soldier
+炎竜	Flame Dragon
+水精	Water Spirit
+海蛇	Sea Serpent
+深海の守護者	Guardian of the Deep
+雷鳥	Thunderbird
+嵐騎士	Storm Knight
+天空竜	Sky Dragon
+魔騎士	Dark Knight
+古代竜	Ancient Dragon
+黒鉄の城主	Lord of Blackiron
+双星の守護竜	Twin Star Guardian
+幻影の番人	Mirage Sentinel
+聖域の試練主	Sanctuary Warden
+骸骨兵	Skeleton Soldier
+魔導兵	Arcane Soldier
+石像兵	Stone Sentinel
+氷狼	Frost Wolf
+白銀の巨人	Silver Giant
+影蜘蛛	Shadow Spider
+月光鳥	Moonlight Bird
+月影の祭司	Moonshadow Priest
+黒騎士	Black Knight
+忘却の王	Forgotten King
+星狼	Star Wolf
+星界兵	Astral Soldier
+虚空竜	Void Dragon
+星界の巨人	Astral Giant
+封印門の守護竜	Sealed Gate Guardian
+世界樹の守護者	World Tree Guardian
+ドラゴン	Dragon
+無限の塔	Endless Tower
+共鳴の塔	Tower of Resonance
+共闘の塔	Co-op Tower
+共闘の試練	Trials of Fellowship
+共闘	Co-op
+ソロ	Solo
+高難易度	Advanced Challenges
+冒険者ギルド	Adventurers' Guild
+パーティー編成	Form a Party
+リーダー	Leader
+切り替え	Switch
+仲間の魔法	Ally Spells
+仲間の魔法を改良できるように！	You can now tune your allies' spells!
+仲間の装備	Ally Equipment
+限定・その他	Limited & Other
+冒険で入手	Earned in Adventure
+ショップで入手	Available in Shop
+ショップへ	Shop
+最初の冒険におすすめ	Recommended for your first adventure
+魔法書で冒険用魔法を装備してください。	Equip spells in the Spellbook before exploring.
+大切な冒険を守ろう	Protect Your Adventure
+ここまで育てた魔法や仲間たち。	Keep all the spells and allies you've earned.
+Googleアカウントと連携	Link Google Account
+今は連携しない	Not Now
+連携しなくても無料で遊び続けられます。	You can keep playing for free without linking.
+Googleアカウントと連携すると、機種変更やブラウザデータの消失時にも、保存済みの冒険を引き継げます。	Link Google to recover your adventure if you switch devices or lose browser data.
+未連携	Not linked
+連携済み	Linked
+冒険の記録を共有	Share Your Adventure
+画像を準備中…	Preparing Image…
+画像を準備しています。	Preparing your image.
+画像を保存	Save Image
+投稿文をコピー	Copy Post
+画像付きでSNS共有（Xなど）	Share Image to Social Media
+公式Xのご案内	Official X Account
+Giftale 公式X	Giftale on X
+アップデートや開発のお知らせ	Updates and development news
+不具合	Bug
+改善要望	Suggestion
+その他	Other
+報告を保存する	Save Report
+今はしない	Not Now
+新コンテンツ解放	New Content Unlocked
+全100階	100 Floors
+10階ごとにボス	Boss every 10 floors
+塔にはあとから挑めます。今は物語を進めましょう。	You can return to the tower later. Continue the story for now.
+一部のボスを初めて倒すと、装備やオーラを獲得できます。	Defeat certain bosses for the first time to earn equipment and auras.
+ホームでは、冒険の準備やキャラクターの管理ができます。	Prepare for adventures and manage your characters from Home.
+魔法を確認する	Review Spells
+これまでに覚えた魔法の威力や効果を確認できます。	Review the power and effects of spells you have learned.
+装備を入れ替える	Change Equipped Spells
+戦いに持っていく魔法を、最大6つまで選べます。	Choose up to six spells to take into battle.
+魔法を改良する	Tune Spells
+威力や射程、消費MPなどを自分の戦い方に合わせて調整できます。	Adjust power, range, MP cost, and other stats to match your playstyle.
+武器	Weapon
+上衣	Top
+下衣	Bottom
+足元	Footwear
+頭	Headwear
+背	Back
+持物	Handheld
+装飾	Accessory
+耳飾り	Earrings
+髪型	Hairstyle
+髪色	Hair Color
+目	Eyes
+肌	Skin
+衣装	Outfit
+衣装セット	Outfit Set
+シリーズ	Set
+試着	Try On
+購入	Purchase
+購入する	Buy
+所持	Owned
+所持済み	Owned
+未所持	Not Owned
+効果音	SFX
+音楽	Music
+音量	Volume
+オン	On
+オフ	Off
+挑戦者	Challenger
+探求者	Seeker
+踏破者	Conqueror
+掃討者	Vanquisher
+黎明の開拓者	Dawn Pioneer
+始まりの星光	First Starlight
+冒険者の輝き	Adventurer's Radiance
+世界樹の木漏れ日	World Tree Sunbeams
+世界樹の到達者	World Tree Voyager
+始まりの3人	The First Three
+王立魔導院	Royal Academy of Magic
+星詠みの大賢者	Archsage of the Stars
+白金の宮廷賢者	Platinum Court Sage
+禁書の守護者	Guardian of Forbidden Tomes
+翠緑の騎士	Verdant Knight
+紅蓮の戦士	Crimson Warrior
+森の精霊使い	Forest Spirit Mage
+黒紫の忍者	Violet Shadow Ninja
+若葉の司書	Verdant Librarian
+ファイアボール	Fireball
+ファイアアロー	Fire Arrow
+フレイムランス	Flame Lance
+ブレイズ	Blaze
+インフェルノ	Inferno
+ウォーターボール	Water Ball
+アクアアロー	Aqua Arrow
+アクアランス	Aqua Lance
+ハイドロブラスト	Hydro Blast
+アビスキャノン	Abyss Cannon
+ウィンドカッター	Wind Cutter
+エアスラッシュ	Air Slash
+ゲイルランス	Gale Lance
+ストームエッジ	Storm Edge
+テンペスト	Tempest
+ストーンバレット	Stone Bullet
+ロックアロー	Rock Arrow
+アースランス	Earth Lance
+グランドクラッシュ	Ground Crush
+ガイアブレイカー	Gaia Breaker
+スパーク	Spark
+サンダーボルト	Thunderbolt
+ライトニング	Lightning
+プラズマレイ	Plasma Ray
+ヴォルテックス	Vortex
+フレイムウェーブ	Flame Wave
+フレイムバースト	Flame Burst
+ファイアストーム	Firestorm
+ブレイズノヴァ	Blaze Nova
+ヘルフレア	Hellflare
+アクアミスト	Aqua Mist
+アクアウェーブ	Aqua Wave
+タイダルウェーブ	Tidal Wave
+メイルシュトローム	Maelstrom
+デリュージュ	Deluge
+ガスト	Gust
+ウィンドバースト	Wind Burst
+サイクロン	Cyclone
+トルネード	Tornado
+ハリケーン	Hurricane
+ロックフォール	Rockfall
+アースウェーブ	Earth Wave
+グランドシェイク	Ground Shake
+アースクエイク	Earthquake
+カタストロフ	Catastrophe
+スタティック	Static
+サンダーバースト	Thunder Burst
+サンダーレイン	Thunder Rain
+ライトニングストーム	Lightning Storm
+ケラウノス	Keraunos
+ブラスト	Blast
+アイス	Ice
+マグマ	Magma
+ヴァイン	Vine
+ホーリー	Holy
+シャドウ	Shadow
+ヴェノム	Venom
+クリスタル	Crystal
+マグネット	Magnet
+ソニック	Sonic
+グラビティ	Gravity
+クロノ	Chrono
+アストラル	Astral
+ライフ	Life
+ヴォイド	Void
+ボール	Ball
+アロー	Arrow
+ランス	Lance
+ノヴァ	Nova
+カノン	Cannon
+ウェーブ	Wave
+ストーム	Storm
+フィールド	Field
+オーラ	Aura
+冒険に持ち込む魔法は最大6種類です。	Bring up to six spells on an adventure.
+装備解除しても習得した魔法は消えません。	Unequipping a spell does not remove it from your spellbook.
+属性・補助魔法・魔法名で絞り込めます。	Filter by element, support spells, or spell name.
+改良から威力・消費効率・射程などの配分を変更できます。	Tune the balance of power, efficiency, and range.
+魔法を使用すると属性・補助魔法と個別魔法の熟練度が上がります。	Casting spells increases element, support, and individual spell mastery.
+威力を下げて射程を伸ばすなど、性能の配分を変えられます。いつでも変更・解除できます。	Trade power for range or adjust another stat. Change or reset tuning at any time.
+候補をタップして性能を比べ、気に入った改良を保存しましょう。	Tap a candidate to compare stats, then save your preferred tuning.
+改良は重ねられません。元に戻すには「改良なし」を選んで保存します。	Tuning cannot stack. Select No Tuning and save to restore the original.
+探索終了後、HP・MPは全回復します。	HP and MP fully recover after an expedition.
+敗北・撤退しても経験値と熟練度は残ります。	Experience and mastery remain after defeat or retreat.
+緑のマスをタップして最大2マス移動します。「移動しない」でも魔法選択に進めます。	Tap a green tile to move up to two spaces. Choose Stay to skip movement.
+魔法を選び、青い射程内のマスを指定して「魔法発動」を押します。同じマスを素早く2回タップしても発動できます。	Select a spell, target a blue tile, and press Cast Spell. Double-tap a tile to cast immediately.
+橙色は魔法の効果範囲、敵の行動時の赤色は攻撃対象です。	Orange marks the spell area. Red marks enemy targets.
+敵の属性倍率は最初は「???」で、攻撃すると判明します。100%が通常、100%超が弱点、100%未満が耐性です。	Enemy elemental modifiers are initially unknown. Attacking reveals them: 100% is normal, above 100% a weakness, below 100% resistance.
+戦闘ログで攻撃結果や効果を確認できます。魔物図鑑には判明済みの属性倍率が記録されます。	The Battle Log records attacks and effects. The Bestiary records revealed elemental modifiers.
+移動前の待機でHP、魔力生成でMPを回復できます。それぞれ1階層につき3回までで、そのターンの行動は終了します。	Before moving, Wait restores HP and Generate Mana restores MP. Each is limited to three uses per floor and ends your turn.
+移動後の待機では回復せず、行動を終了します。	Waiting after moving ends your turn without restoring HP.
+パーティーでは未行動の仲間を選択して、自分で操作します。	Select an ally who has not acted to control them yourself.
+敵を全滅させると次の階層に進めます。	Defeat all enemies to advance to the next floor.
+あなた	You
+自分	Self
+キャラクター	Character
+ホーム画面のご案内	Home Guide
+魔法書のご案内	Spellbook Guide
+衣装や称号を変更し、自分らしい冒険者にカスタマイズできます。	Customize your adventurer with outfits and titles.
+ダンジョンに挑戦し、物語を進めることができます。	Challenge dungeons and advance the story.
+習得した魔法の確認・装備・改良ができます。	Review, equip, and tune your spells.
+冒険を共にする仲間の情報を確認できます。	View the allies who adventure with you.
+出会った魔物や入手した衣装を確認できます。	View monsters you've met and outfits you've earned.
+属性・補助魔法	Elements & Support
+魔法名・属性・形状	Spell name, element or shape
+絞り込み解除	Clear Filters
+すべての魔法を見る	View All Spells
+才能を活かせる	Matches Your Talent
+方式変更・改良	Form & Tuning
+✓ 装備中	✓ Equipped
+攻撃力	Attack
+最大HP	Max HP
+前回遭遇時HP	HP at Last Encounter
+HP回復量	HP Restored
+MP回復量	MP Restored
+HP継続回復	HP Regen
+MP継続回復	MP Regen
+与ダメージ	Damage Dealt
+被ダメージ	Damage Taken
+敵攻撃力	Enemy Attack
+敵の攻撃力	Enemy Attack
+敵の被ダメージ	Enemy Damage Taken
+回避率	Evasion
+行動不能率	Disable Chance
+詠唱妨害率	Interrupt Chance
+敵の攻撃失敗率	Enemy Miss Chance
+持続時間	Duration
+持続	Duration
+壁の耐久値	Wall HP
+最大HP消費	Max HP Cost
+最大HPを消費	Consumes Max HP
+自分のHP＋	Self HP +
+自分のMP＋	Self MP +
+毎ターン	Each Turn
+軽減	Reduction
+障壁	Barrier
+敵の移動を禁止	Prevent enemy movement
+敵の移動を封じる	Prevent enemy movement
+敵の特殊能力を封じる	Seal enemy abilities
+敵の通常攻撃・移動以外の特殊能力を封印	Seal abilities other than normal attacks and movement
+味方の状態異常を消す	Clear ally status effects
+範囲内の味方の状態異常を解除	Cleanse allies within the area
+敵の回復を止める	Prevent enemy healing
+敵の回復を阻止	Prevent enemy healing
+敵や味方を移す	Teleport enemies or allies
+範囲内の敵・味方を個別に範囲内の空き位置へ転移	Teleport each unit to an empty tile within the area
+対象と位置交換	Swap positions with the target
+炎の力で敵を焼く。	Burn enemies with fire.
+水の力で敵を打つ。	Strike enemies with water.
+風の刃で敵を切り裂く。	Slash enemies with blades of wind.
+大地の力を操り敵を打つ。	Strike enemies with the power of earth.
+雷撃を放ち敵を貫く。	Pierce enemies with lightning.
+爆発の力で敵を押し出す。	Knock enemies back with a blast.
+氷の力で敵を凍結させる。	Freeze enemies with ice.
+熔岩の熱で敵に火傷を与える。	Burn enemies with searing lava.
+溶岩の熱で敵に火傷を与える。	Burn enemies with searing lava.
+植物の力で敵の移動を封じる。	Root enemies with plants.
+光で敵を攻撃し、味方を癒す。	Strike enemies and heal allies with light.
+闇で敵の命中を妨げる。	Reduce enemy accuracy with darkness.
+毒で敵の体力を徐々に奪う。	Gradually drain enemy HP with poison.
+範囲内の敵を攻撃し、味方には次の一撃を軽減する障壁を張る。自分も範囲に入れば守れる。	Strike enemies and shield allies in the area against the next hit, including yourself.
+磁力で敵を引き寄せる。	Pull enemies with magnetism.
+共鳴で次の攻撃を強める。	Strengthen the next attack with resonance.
+重力で敵の体力を割合で削る。	Deal proportional HP damage with gravity.
+時間の力で再行動の機会を生む。	Create a chance to act again with time magic.
+空間を操る未知の力。	An unknown power that manipulates space.
+生命の力で回復と状態異常解除を行う。	Heal and cleanse status effects with life magic.
+虚無の力で敵の属性耐性を崩す。	Break elemental resistance with void magic.
+新たな属性の力が目覚めた。	A new elemental power has awakened.
+新たな補助魔法を習得した。	Learned a new support spell.
+自分のHPを回復	Restore your HP
+自分や仲間のHPを回復	Restore your or an ally's HP
+毎ターンHPを回復	Restore HP each turn
+最大HPを消費し、自分のMPを回復	Spend max HP to restore your MP
+最大HPを消費し、自分や仲間のMPを回復	Spend max HP to restore MP for yourself or an ally
+最大HPを消費し、毎ターンMPを回復	Spend max HP to restore MP each turn
+受けるダメージを減らす	Reduce damage taken
+次の一撃を軽減	Reduce the next hit
+マスに壁を作る	Create a wall on a tile
+次の一撃を防ぎ反射	Block and reflect the next hit
+一定の確率で攻撃・毒・火傷のダメージを無効化	Chance to negate attack, poison, and burn damage
+回避率を上げる	Increase evasion
+敵を押し出す	Knock enemies back
+敵を引き寄せる	Pull enemies in
+与えるダメージを増やす	Increase damage dealt
+敵の攻撃力を下げる	Reduce enemy attack
+敵が受けるダメージを増やす	Increase damage taken by enemies
+敵の攻撃を外れやすくする	Make enemy attacks more likely to miss
+新しいオーラ	New Aura
+称号獲得！	Title Earned!
+希少報酬獲得！	Rare Reward!
+攻略報酬	Clear Reward
+獲得経験値	EXP Earned
+クリアターン	Turns to Clear
+戦闘不能者	Fallen Allies
+ダンジョンクリア！	Dungeon Cleared!
+冒険の記念	Adventurer's Keepsake
+最終階の成長	Final Floor Growth
+この階の成長	Floor Growth
+（変化なし）	(No Change)
+敵の行動中	Enemy Turn
+② 魔法発動	② Cast Spell
+魔物図鑑を開いてみよう！ さっきの攻撃で判明した属性倍率を確認できるよ。	Open the Bestiary! Check the elemental modifiers revealed by your attack.
+次は戦闘ログを開こう。与えたダメージや魔法の効果、敵の行動を振り返れるよ。	Open the Battle Log next. Review damage, spell effects, and enemy actions.
+敵の耐性は属性ごとに違います。	Enemy resistance differs by element.
+一度攻撃すると、頭上の「???」がその属性のダメージ倍率に変わります。	Attack once to reveal the elemental damage modifier above the enemy.
+0%は無効、100%が通常、弱点なら最大300%。	0% is immune, 100% normal, weaknesses up to 300%.
+今回だけ「魔法発動」を押しましょう。	For now, press Cast Spell.
+新しく覚えた魔法を改良してみよう！	Try tuning a newly learned spell!
+やってみる	Try It
+冒険を続ける	Continue Adventure
+100%＝通常、100%超＝弱点、100%未満＝耐性あり。???＝未調査。一時的な弱体効果は含みません。	100% normal, above 100% weakness, below 100% resistance. ??? unknown. Temporary debuffs are excluded.
+まだ登録された魔物はいません。	No monsters recorded yet.
+この階層の魔物	Monsters on This Floor
+遭遇済み	Encountered
+討伐	Defeated
+障害物	Obstacle
+第二属性の覚醒	Second Element Awakening
+覚醒の記憶	Awakening Memories
+属性の覚醒	Element Awakening
+新たな適性	New Affinity
+眠っていた才能	Dormant Talent
+演出をスキップ	Skip Animation
+魔法を確かめる	Review Spells
+もう一度	Replay
+新しい魔法を覚えた	Learned a New Spell
+ホームへ戻る	Back to Home
+新しい魔法で道を開く	Open the Way with New Magic
+新しい魔法で戦う	Fight with New Magic
+才能を確認する	Review Talents
+そのとき、胸の奥がかすかに震えた。	At that moment, something stirred deep within you.
+初めて魔法に目覚めたときと同じ感覚だ。	It felt just like the moment your magic first awakened.
+ふたつの属性に目覚める人もいると聞いたことがある。	You've heard that some mages awaken two elements.
+もしかして、自分にも――	Could it be happening to you, too…?
+鼓動に耳を澄ます	Listen to Your Heartbeat
+洞窟の奥で、ゴーレムの障壁が魔法を弾いた。	Deep in the cave, the golem's barrier deflected your magic.
+どうしたら……	What can I do…?
+魔法使いの中には、ふたつの属性に適性を持つ人もいるという。	Some mages are said to have an affinity for two elements.
+力を解き放つ	Unleash Your Power
+塔・ソロ	Solo Tower
+塔・共闘	Co-op Tower
+高難度	Expert
+特別	Special
+未攻略	Not Cleared
+未解放	Locked
+踏破済み	Cleared
+挑戦可能	Available
+入門	Intro
+初級	Beginner
+中級	Intermediate
+上級	Advanced
+孤高	Solitude
+灼熱の竜窟	Scorching Dragon Cave
+深淵海晶の海溝	Abyssal Crystal Trench
+翠嵐の空界	Verdant Storm Realm
+地晶岩殻の奈落	Crystal Shell Abyss
+轟雷の天蓋	Thundering Canopy
+群れを散らせ	Disperse the Pack
+間合いの攻防	Mastering Distance
+持久の試練	Trial of Endurance
+第1章クリアで解放。1人限定。	Unlock after Chapter 1. One character only.
+2-2クリアで解放。リーダーと仲間・冒険者から選んだ2人で上層を目指そう。	Unlock after 2-2. Climb with your leader and two allies or adventurers.
+リーダーを含む三人で挑めます。	Challenge with three characters, including your leader.
+リーダー一人で挑めます。	Challenge with your leader alone.
+探索に戻る	Back to Exploration
+ギルドに立ち寄る	Visit the Guild
+次の依頼を聞く	Ask About the Next Quest
+読み返す	Reread
+案内人を探す	Find a Guide
+最初の印	The First Mark
+挑戦前	Before the Challenge
+攻略後	After Victory
+旅立ち	Departure
+もう一つの才能	Another Talent
+掲示板の前で	At the Notice Board
+三人目を探そう	Find a Third Ally
+砦の見張り台	Fortress Watchtower
+次は、どこへ？	Where to Next?
+峠の分かれ道	Mountain Crossroads
+三人のリーダー	Leader of the Three
+星空の下	Under the Stars
+忘れられた王宮	Forgotten Palace
+新しい魔法	New Spell
+よみがえる灯り	A Light Restored
+白銀の都	Silver City
+帰り道	The Way Home
+夕暮れの門	Gate at Dusk
+三人の二つ名	Titles of the Three
+三人の名前で	In the Names of Three
+はじまりの街	Starting Town
+新たな旅の始まり	A New Journey
+第一部　完	End of Part One
+第一部　物語クリア	Part One Complete
+読み終える	Finish Reading
+声をかける相手を選ぶ	Choose Someone to Invite
+いつか、その日に	Someday, When That Day Comes
+夜が明けるまで休む	Rest Until Dawn
+旅の仲間	Traveling Companions
+これからの戦い方を話す	Discuss Your Strategy
+白銀の都を目指す	Head to Silver City
+世界樹を目指す	Head to the World Tree
+白銀の都へ帰る	Return to Silver City
+都をあとにする	Leave the City
+はじまりの街へ帰る	Return to the Starting Town
+封筒を受け取る	Accept the Envelope
+旅の記録へ	Journey Records
+あなたの物語は、まだ始まったばかり。	Your story has only just begun.
+新たな物語は今後のアップデートで追加予定です。	New stories are planned for future updates.
+自由編成・高難度探索が解放されました。	Free party formation and expert challenges unlocked.
+魔法理論	Magic Theory
+資質鑑定	Talent Assessment
+高威力単体	High Power Single Target
+低燃費単体	Efficient Single Target
+安定範囲	Balanced Area
+安定単体	Balanced Single Target
+高威力範囲	High Power Area
+効果強度	Effect Strength
+範囲拡張	Area Expansion
+ダイヤ	Diamond
+範囲拡張	Area Expansion
+魔法床	Magic Field
+重力崩壊	Gravity Collapse
+耐性貫通	Resistance Pierce
+攻撃強化	Attack Up
+記録なし	No Record
+内訳	Breakdown
+装備枠	Equipment Slots
+記録	Records
+クリア報酬	Clear Rewards
+達成を共有	Share Achievement
+魔法をすぐ装備する	Equip New Spell
+仲間の魔法装備	Ally Spell Loadout
+アカウント	Account
+Googleアカウント連携	Google Account
+冒険データの引き継ぎ	Transfer Adventure
+端末のセーブを保護する	Protect Local Save
+Google連携が完了しました。	Google account linked.
+Googleアカウントを選び直す	Choose Another Google Account
+接続を確認して再試行	Check Connection and Retry
+開発用リセット	Development Reset
+新しい検証セーブで最初から	Start Fresh Test Save
+以前の開発セーブに戻る	Return to Previous Test Save
+選択したセーブを開く	Open Selected Save
+投稿は自動では行われません。画像と公開用テキストを確認してから共有できます。	Nothing is posted automatically. Review the image and text before sharing.
+BGMと効果音を別々に設定できます。設定はこの端末に保存されます。	Adjust music and SFX separately. Settings are saved on this device.
+♪ 音量	♪ Audio
+♪ 再生	♪ Play
+Giftale｜新版 開発テスト	Giftale | Development Preview
+Giftale（ギフテイル）｜個性探求型RPG	Giftale | Discover Your Gift
+足もとの草が、かさりと揺れた。	The grass rustles beneath your feet.
+スライムだ。	A slime!
+「……よし。さっきの魔法、試してみよう」	“Alright… let's try out that spell.”
+スライムに向き合う	Face the Slime
+この手で、本当に魔物を倒した。	You have defeated a monster with your own hands.
+子どもの頃、門の脇の石に座って、何度も冒険者を見送った。今度は、自分の番だ。	As a child, you sat by the gate and watched adventurers set out. Now it's your turn.
+まだ知らない世界がある。まだ知らない自分がいる。どんな冒険になるかは、これからの自分次第だ。	There is a world you haven't seen, and a gift you haven't discovered. Your adventure is yours to shape.
+朝一番の鐘が鳴る。ギルドの掲示板のいちばん下に、依頼書が一枚。	The morning bell rings. At the bottom of the guild's notice board hangs a single request.
+牧場へ続く道は、草原の洞窟を通っています。奥にゴーレムが居座って、荷車が通れません。	The ranch road runs through Grassland Cave. A golem deep inside is blocking the wagons.
+魔物を追い払い、道を開けてください。	Drive off the monsters and open the road.
+草原の洞窟へ	Enter Grassland Cave
+冒険者への一歩	A First Step into Adventure
+ふたりの冒険	An Adventure for Two
+三人の試練	Trials of Three
+失われた王国	The Lost Kingdom
+冒険者の証	Mark of an Adventurer
+草原の洞窟を抜ければ牧場だ。道をふさぐゴーレムを退け、荷車が通れるようにしよう。	The ranch lies beyond the cave. Drive off the golem blocking the road so the wagons can get through.
+木こりたちが森に入れず困っている。	The woodcutters cannot get into the forest.
+「今度は、改良した魔法を試してみよう」	“Let's try your newly tuned spells this time.”
+「奥は任せて。そっちはお願い！」	“I've got the far side. Take care of this one!”
+「神殿に貝を拾いに行った子が、まだ戻らないんです！」	“A child went to the temple to collect shells and still hasn't returned!”
+満ち潮が迫っている。入口が海に沈む前に、助け出そう。	The tide is rising. Rescue the child before the entrance is submerged.
+漁師「天空の塔は、この港の灯台なんだ。魔物が住みついて、火をともしに行けなくてね」	Fisherman: “Sky Tower is our lighthouse. Monsters have moved in, so we can't light the lamp.”
+「暗くなると船が帰れない。魔物を追い払ってくれないか？」	“The boats can't return after dark. Could you drive the monsters away?”
+受付係「天空の塔の件、聞きましたよ。おふたりに、少し難しい依頼があるんです」	Guild clerk: “I heard about Sky Tower. I have a more challenging request for you two.”
+黒鉄の古城から、夜ごと魔騎士が街道を襲いに来る。狙うは、その城主だ。	Dark knights raid the trade road each night from Blackiron Castle. Your target is the lord of the castle.
+谷の両岸と、吊り橋の真ん中。三人は手形に手を重ねた。	On both sides of the valley and the center of the bridge, the three place their hands on the seals.
+同じ形の通路が三本。さっき通った井戸に、また戻ってきた。	Three identical corridors lead you back to the very well you just passed.
+巡礼の道も、残るは聖域の石扉だけ。ここで案内の契約は終わる。	Only the sanctuary's stone doors remain on the pilgrimage. Your guide's contract ends here.
+月明かりの差す回廊に、古い壁画が残っていた。	An ancient mural remains in the moonlit corridor.
+壁画に描かれていた灯りの源を探し、三人は王宮の奥へ向かう。	The three venture deep into the palace in search of the light depicted in the mural.
+都の灯りを取り戻すため、三人は世界樹へ向かう。	To restore the city's lights, the three head toward the World Tree.
+世界樹へ続く門に、三つの手形が刻まれている。	Three handprints are carved into the gate leading to the World Tree.
+雲を抜けた先に、光る結晶が見えた。世界樹の守護者が、三人の前に立ちはだかる。	Beyond the clouds, a glowing crystal comes into view. The World Tree Guardian blocks your path.
+「その結晶を求める者たちよ」	“You who seek the crystal.”
+「お前たちに託してよいか、見せてもらおう」	“Show me whether you are worthy of its power.”
+道が開き、荷車が一台、洞窟を抜けて牧場へ向かった。	The road opens, and a wagon passes through the cave toward the ranch.
+冒険者の記録帳に、初めての印がついた。	The first mark is written in your adventurer's journal.
+「……今の、見た？」	“…Did you see that?”
+「手を伸ばして！」	“Reach out!”
+街道に、久しぶりに荷馬車の列が戻った。	A line of wagons returns to the trade road for the first time in ages.
+重い門が、音を立てて開いた。	The heavy gate creaks open.
+石扉が開き、巡礼者たちの歌声が聖域に響いた。	The stone doors open, and the pilgrims' songs echo through the sanctuary.
+白銀の巨人は門の脇で静かに膝をつき、眠りについた。三人で門を押し開ける。	The Silver Giant kneels silently beside the gate and falls asleep. Together, the three push it open.
+魔法で水をくむ人。パンを焼く人。大きな荷物を軽々と運ぶ人。	People draw water with magic, bake bread, and carry heavy loads with ease.
+壁画の中央には、大きな結晶。人々の手から伸びる色とりどりの光が、そこへ集まっていた。	At the center of the mural is a great crystal, where colorful rays of light from people's hands converge.
+流れ星の消えた先に、古い門が立っていた。三人で顔を見合わせ、一斉に駆けだした。	An ancient gate stands where the shooting star disappeared. The three exchange a glance and run toward it.
+三人は、手形にそっと手を重ねた。	The three gently place their hands on the handprints.
+三つの手形がぴたりと同時に輝いた。封印の門が開き、奥から暖かな光がこぼれた。	All three handprints shine at once. The sealed gate opens, spilling warm light from within.
+世界樹の枝から、黄金色の結晶がそっと落ちてきた。三人は大事に受け止め、白銀の都へ帰ることにした。	A golden crystal gently falls from the World Tree. The three catch it carefully and set off for Silver City.
+「見てたよ！」	“I saw it!”
+「いくよ。いち、にの、さん！」	“Here we go. One, two, three!”
+「合図で魔力を込めて。いち、にの、さん！」	“Channel your magic at my signal. One, two, three!”
+「ここの壁は幻を見せるんだ。目を閉じてみて」	“These walls show illusions. Try closing your eyes.”
+「この壁画、奥までずっと続いてる。行ってみよう」	“This mural goes all the way inside. Let's follow it.”
+「新しい魔法も、役に立つといいな！」	“I hope my new magic comes in handy!”
+「三人で魔力を込める仕掛けだ。あの砦と同じだね」	“It's a mechanism that needs magic from three people. Just like at the fortress.”
+「今度は、きっとうまくいくよ」	“This time, I'm sure it'll work.”
+新版テスト	Dev Preview
+開発サーバーと同期済みです。	Synced with the development server.
+同期を確認できていません。端末のデータは消さずに接続を確認してください。	Sync is not confirmed. Check your connection without deleting local data.
+Google連携はこの確認用URLでは準備中です。	Google linking is not enabled on this preview URL.
+ゲストの冒険は同じブラウザで開いてください。	Open guest adventures in the same browser.
+β版のご案内	Beta Information

@@ -1,0 +1,7 @@
+.giftale-language-switch{font-weight:700;min-width:40px!important;color:#f4daa4!important;border-color:#9c8257!important;white-space:nowrap}
+html[data-giftale-locale="en"] .giftale-panel span[style*="white-space:nowrap"]{white-space:normal!important}
+html[data-giftale-locale="en"] .giftale-panel h2,html[data-giftale-locale="en"] .home-actions strong,html[data-giftale-locale="en"] .spell-book-card-title,html[data-giftale-locale="en"] .guide-dialog h2{overflow-wrap:anywhere}
+html[data-giftale-locale="en"] .nav-item{font-size:clamp(10px,2.8vw,13px);letter-spacing:0;min-width:0}
+html[data-giftale-locale="en"] .nav-item span{white-space:normal;line-height:1.15}
+html[data-giftale-locale="en"] .home-actions button{white-space:normal;overflow-wrap:anywhere}
+html[data-giftale-locale="en"] .battle-actions button{white-space:normal;line-height:1.2}
