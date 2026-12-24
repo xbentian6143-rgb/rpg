@@ -30,9 +30,26 @@ Object.assign(cases,{
  'ゴーレム 撃破！':'Golem defeated!',
  '2マス':'2 tiles'
 });
+Object.assign(cases,{
+ '魔法改良':'Spell Refinement',
+ 'ゴブリン 1は毒で5ダメージを受けた':'Goblin 1 took 5 poison damage.',
+ 'ゴブリン 1が主人公を狙って大技を溜めた（移動後に射程3マス）':'Goblin 1 charges a special attack targeting you (range 3 after moving).',
+ '交換チケットで1セット入手（残り2枚）':'Redeem 1 Set (2 tickets left)',
+ 'ルナが正式に旅の仲間になった。':'Luna officially joined your party.',
+ '初めて使えたのは、火の魔法。草原でスライムを退けた。':'Your first gift was Fire magic. You drove off a slime in the grasslands.',
+ 'ルナの得意な魔法':"Luna's Spell Specialties",
+ '月の回廊を抜けた夜。たき火を囲んでいたルナが、ふいに胸に手を当てた。':'That night, after leaving the Moonlit Corridor, Luna suddenly places a hand over their heart by the campfire.',
+ 'すべて消音':'Mute All',
+ '冒険者プロフィール':'Adventurer Profile',
+ 'ソロ塔2F・共闘塔3F':'Solo Tower 2F · Co-op Tower 3F',
+ '外殻：直接ダメージ30%軽減（HP50%超）':'Shell: 30% direct damage reduction while above 50% HP',
+ '第3章クリア':'Chapter 3 Cleared',
+ 'ルナは二枚の紙を魔法書に挟んだ。':'Luna tucked both pieces of paper into the spellbook.',
+ 'デザインを選ぶ（3種）':'Choose Design (3)'
+});
 for(const [a,b] of Object.entries(cases))assert.equal(t.translate(a),b,a);
 assert.equal(t.translate('未知の日本語テキストです。'),'未知の日本語テキストです。');
-t.setLanguage('en');assert.equal(t.language,'en');t.setLanguage('ja');assert.equal(t.language,'ja');
+t.setLanguage('en');assert.equal(t.language,'en');assert.equal(t.display('ホーム'),'Home');t.setLanguage('ja');assert.equal(t.language,'ja');assert.equal(t.display('ホーム'),'ホーム');
 const html=fs.readFileSync(path.join(dist,'index.html'),'utf8');assert.match(html,/i18n\/runtime.js/);
 const game=fs.readFileSync(path.join(dist,'game.js'),'utf8');assert.match(game,/GiftaleI18n\?\.translate/);
 assert.match(fs.readFileSync(path.join(dist,'core/titles.js'),'utf8'),/GiftaleI18n\?\.originalText/);

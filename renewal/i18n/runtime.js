@@ -10,6 +10,106 @@
   const elements=['火','炎','水','風','土','雷','爆発','氷','溶岩','植物','光','闇','毒','結晶','磁力','音','重力','時間','空間','生命','虚無'];
   const actor=s=>s==='主人公'?'You':translate(s);
   const count=(n,s)=>n+' '+s+(Number(n)===1?'':'s');
+  // Full sentences generated from names, values, and story choices need grammar,
+  // not independent word replacements. These rules run before generic token fallback.
+  const structured=[
+    [/^(.+?)の魔法使い$/,m=>translate(m[1].replace(/×/g,' / '))+' Mage'],
+    [/^(.+?)の共有カード$/,m=>translate(m[1])+"'s Share Card"],
+    [/^(.+?)「(.+?)」$/,m=>translate(m[1])+': '+translate('「'+m[2]+'」')],
+    [/^(.+?)が指さす先に、折れた石柱が並んでいる。$/,m=>translate(m[1])+' points toward a row of broken stone pillars.'],
+    [/^(.+?)が、古びた絵葉書をそっとしまった。$/,m=>translate(m[1])+' quietly puts away the old postcard.'],
+    [/^(.+?)が、そっと絵葉書を取り出した。$/,m=>translate(m[1])+' gently takes out the postcard.'],
+    [/^吹き抜けた風に、(.+?)の手帳から古い絵葉書が一枚、舞い落ちた。$/,m=>'A gust of wind sends an old postcard fluttering from '+translate(m[1])+"'s notebook."],
+    [/^(.+?)が子どもを抱き上げ、あなたが石段の上からふたりを引き上げた。最後の一段が波に沈んだ。$/,m=>translate(m[1])+' lifts the child, and you pull them both up the stone steps. The last step disappears beneath the waves.'],
+    [/^月の回廊を抜けた夜。たき火を囲んでいた(.+?)が、ふいに胸に手を当てた。$/,m=>'That night, after leaving the Moonlit Corridor, '+translate(m[1])+' suddenly places a hand over their heart by the campfire.'],
+    [/^私が使うのは(.+?)と(.+?)の魔法だよ。$/,m=>'I use '+translate(m[1])+' and '+translate(m[2])+' magic.'],
+    [/^(.+?)と(.+?)が使えるよ！\s*初めて(.+?)に目覚めた日、(.+?)んだ！$/,m=>'I can use '+translate(m[1])+' and '+translate(m[2])+' magic! When my '+translate(m[3])+' gift first awakened, '+translate(m[4]).replace(/^I /,'I ')+'!'],
+    [/^最初は(.+?)だけだったよ。ある日、(.+?)の。それが初めての(.+?)の魔法。$/,m=>'At first, I only knew '+translate(m[1])+' magic. Then one day, '+translate(m[2])+'. That was my first taste of '+translate(m[3])+' magic.'],
+    [/^得意な属性は(.+?)と(.+?)です。(.+?)のが、(.+?)に目覚めたきっかけでした。$/,m=>'My gifts are '+translate(m[1])+' and '+translate(m[2])+'. '+translate(m[3])+'. That was when my '+translate(m[4])+' gift awakened.'],
+    [/^……(.+?)と(.+?)が使える。ある日、(.+?)。あの時が最初だった。$/,m=>'...I can use '+translate(m[1])+' and '+translate(m[2])+' magic. One day, '+translate(m[3])+'. That was the first time.'],
+    [/^(.+?)が(.+?)を狙って大技を溜めた（移動後に射程(\d+)マス）$/,m=>translate(m[1])+' charges a special attack targeting '+(m[2]==='主人公'?'you':actor(m[2]))+' (range '+m[3]+' after moving).'],
+    [/^(.+?)の大技は不発（(.+?)）$/,m=>translate(m[1])+"'s special attack failed ("+translate(m[2])+').'],
+    [/^(.+?)：攻撃を無効化し(\d+)ダメージ反射$/,m=>actor(m[1])+' negated the attack and reflected '+m[2]+' damage.'],
+    [/^(.+?)：攻撃を無効化$/,m=>actor(m[1])+' negated the attack.'],
+    [/^(.+?)：(.+?)ダメージを無効化$/,m=>actor(m[1])+' negated '+translate(m[2]).toLowerCase()+' damage.'],
+    [/^(.+?)の(.+?)：(.+?)に(\d+)ダメージ（障壁で(\d+)軽減・障壁消費）$/,m=>translate(m[1])+' used '+translate(m[2])+' on '+actor(m[3])+' for '+m[4]+' damage (barrier absorbed '+m[5]+').'],
+    [/^(.+?)の魔力吸収：(.+?)のMP −(\d+)$/,m=>translate(m[1])+' drained '+m[3]+' MP from '+actor(m[2])+'.'],
+    [/^(.+?)は(.+?)で(\d+)ダメージを受けた$/,m=>actor(m[1])+' took '+m[3]+' '+translate(m[2]).toLowerCase()+' damage.'],
+    [/^(.+?)の自己再生\s*[+＋]?(\d+)$/,m=>translate(m[1])+' regenerated '+m[2]+' HP.'],
+    [/^(.+?)は大技を準備中$/,m=>translate(m[1])+' is charging a special attack.'],
+    [/^(.+?)が移動$/,m=>translate(m[1])+' moved.'],
+    [/^(.+?)を1マス押し出した$/,m=>'Pushed '+actor(m[1])+' back 1 tile.'],
+    [/^外殻：直接ダメージ(\d+)%軽減（HP50%超）$/,m=>'Shell: '+m[1]+'% direct damage reduction while above 50% HP'],
+    [/^(.+?)がダメージを無効化$/,m=>translate(m[1])+' negated the damage.'],
+    [/^(.+?)の装備している魔法を変更可能に！$/,m=>'You can now change '+translate(m[1])+"'s equipped spells!"],
+    [/^(.+?)(?:が|の)得意な魔法$/,m=>translate(m[1])+"'s Spell Specialties"],
+    [/^近距離の(.+?)魔法$/,m=>'Melee '+translate(m[1])+' Magic'],
+    [/^遠距離の(.+?)魔法$/,m=>'Ranged '+translate(m[1])+' Magic'],
+    [/^(.+?)の魔法$/,m=>translate(m[1])+' Magic'],
+    [/^(.+?)の攻撃魔法$/,m=>translate(m[1])+' Attack Spells'],
+    [/^(.+?)の範囲拡大$/,m=>translate(m[1])+' — Wider Area'],
+    [/^(.+?)の射程延長$/,m=>translate(m[1])+' — Longer Range'],
+    [/^(.+?)の消費効率$/,m=>translate(m[1])+' — MP Efficiency'],
+    [/^(.+?)の持続延長$/,m=>translate(m[1])+' — Longer Duration'],
+    [/^累計(\d+)日\s*・\s*受取済み(\d+).*$/,m=>m[1]+' days played · '+m[2]+' claimed'],
+    [/^ソロ塔\s*(\d+)F・共闘塔\s*(\d+)F$/,m=>'Solo Tower '+m[1]+'F · Co-op Tower '+m[2]+'F'],
+    [/^(\d+)F踏破$/,m=>'Floor '+m[1]+' Cleared'],
+    [/^第([一二三四五0-9]+)章クリア$/,m=>'Chapter '+chapterNum(m[1])+' Cleared'],
+    [/^(.+?)（自分なら最大(\d+)）$/,m=>translate(m[1])+' (up to '+m[2]+' on self)'],
+    [/^(.+?)が「(.+?)」を習得$/,m=>translate(m[1])+' learned '+translate(m[2])+'!'],
+    [/^レベルアップ！ Lv\.(\d+)$/,m=>'Level Up! Lv. '+m[1]],
+    [/^次の解放 Lv\.(\d+)$/,m=>'Next Unlock: Lv. '+m[1]],
+    [/^(.+?)は未開放です$/,m=>translate(m[1])+' is not unlocked yet.'],
+    [/^「(.+?)」を装備解除して、空き枠を作ってみよう。$/,m=>'Unequip '+translate(m[1])+' to free up a spell slot.'],
+    [/^空いた枠に「(.+?)」を装備してみよう。$/,m=>'Equip '+translate(m[1])+' in the empty slot.'],
+    [/^「(.+?)」の「改良」を押してみよう。$/,m=>'Select Refine on '+translate(m[1])+'.'],
+    [/^(.+?)の着せ替え$/,m=>translate(m[1])+"'s Wardrobe"],
+    [/^(.+?)の才能$/,m=>translate(m[1])+"'s Gifts"],
+    [/^(.+?)で解放$/,m=>'Unlocks at '+translate(m[1])],
+    [/^(.+?)が授けられました！$/,m=>'Awarded: '+translate(m[1])+'!'],
+    [/^(.+?)が付与されました！$/,m=>'Granted: '+translate(m[1])+'!'],
+    [/^(.+?)に「(.+?)」が宿りました。$/,m=>translate(m[1])+' gained '+translate(m[2])+'.'],
+    [/^交換チケットで1セット入手（残り(\d+)枚）$/,m=>'Redeem 1 Set ('+m[1]+' tickets left)'],
+    [/^(.+?)を交換チケット1枚で1セット永久入手しますか？$/,m=>'Redeem 1 ticket to permanently own the '+translate(m[1])+' set?'],
+    [/^毎月1枚獲得。対象の衣装シリーズを永久に入手できます。現在(\d+)枚所持。$/,m=>'Earn one ticket each month to permanently unlock an eligible outfit set. You have '+count(m[1],'ticket')+'.'],
+    [/^未所持の(\d+)点だけ追加購入。¥\s*(\d+)$/,m=>'Buy only the '+m[1]+' missing items: ¥'+m[2]],
+    [/^デザインを選ぶ（(\d+)種）$/,m=>'Choose Design ('+m[1]+')'],
+    [/^色を選ぶ（(\d+)色）$/,m=>'Choose Color ('+m[1]+')'],
+    [/^(.+?)を受け取りました！$/,m=>'Received '+translate(m[1])+'!'],
+    [/^(.+?)が装備中$/,m=>'Equipped by '+translate(m[1])],
+    [/^(.+?)に装備する$/,m=>'Equip on '+translate(m[1])],
+    [/^初めて使えたのは、(.+?)の魔法。草原でスライムを退けた。$/,m=>'Your first gift was '+translate(m[1])+' magic. You drove off a slime in the grasslands.'],
+    [/^ゴーレムの障壁に行く手を阻まれたとき、あなたの中で(.+?)の魔法が目を覚ました。$/,m=>'When the golem’s barrier blocked your path, '+translate(m[1])+' magic awakened within you.'],
+    [/^「(.+?)」が、障壁を突き破った。$/,m=>translate(m[1])+' shattered the barrier.'],
+    [/^あなたは「(.+?)」と書いた。$/,m=>'You wrote “'+translate(m[1])+'.”'],
+    [/^(.+?)は二枚の紙を魔法書に挟んだ。$/,m=>translate(m[1])+' tucked both pieces of paper into the spellbook.'],
+    [/^(.+?)は荷物をまとめ、帰り支度を始めた。$/,m=>translate(m[1])+' packed up and prepared to head home.'],
+    [/^(.+?)が、?正式に旅の仲間になった。$/,m=>translate(m[1])+' officially joined your party.'],
+    [/^(.+?)の手から、初めて(.+?)の魔法が放たれた。$/,m=>translate(m[1])+' cast '+translate(m[2])+' magic for the first time.'],
+    [/^(.+?)は、(.+?)の力を別の形で使えるようになった。$/,m=>translate(m[1])+' learned to wield '+translate(m[2])+' in a new way.'],
+    [/^(.+?)は絵葉書を取り出し、目の前の景色と見比べた。$/,m=>translate(m[1])+' took out the postcard and compared it with the landscape.'],
+    [/^あなたが肩を貸し、(.+?)が靴を預かる。$/,m=>'You offered a shoulder while '+translate(m[1])+' held the shoes.'],
+    [/^(.+?)が片足で跳ねるたびに、三人で笑った。$/,m=>'The three of you laughed whenever '+translate(m[1])+' hopped on one foot.'],
+    [/^そう言って、(.+?)は紙を二枚ちぎり、ふたりに差し出した。$/,m=>'With that, '+translate(m[1])+' tore off two pieces of paper and handed them to you both.'],
+    [/^「(.+?)」は、あとから魔法書でも装備できます。$/,m=>'You can equip '+translate(m[1])+' later in the Spellbook.'],
+    [/^(.+?)の癒し手$/,m=>translate(m[1])+' Healer'],
+    [/^(.+?)の策士$/,m=>translate(m[1])+' Tactician'],
+    [/^(.+?)の守り手$/,m=>translate(m[1])+' Guardian'],
+    [/^(.+?)の灯守$/,m=>translate(m[1])+' Lightkeeper'],
+    [/^(.+?)の術師$/,m=>translate(m[1])+' Mage'],
+    [/^(.+?)のHPを少しずつ回復する$/,m=>'Gradually restore HP to '+translate(m[1])],
+    [/^(.+?)のMPを少しずつ回復する$/,m=>'Gradually restore MP to '+translate(m[1])],
+    [/^(.+?)の(防御力|攻撃力)を(高める|下げる)$/,m=>(m[3]==='高める'?'Boost ':'Reduce ')+translate(m[1])+"'s "+(m[2]==='防御力'?'defense':'attack')],
+    [/^(.+?)の状態異常を取り除く$/,m=>'Remove status ailments from '+translate(m[1])],
+    [/^(.+?)にバリアを張る$/,m=>'Shield '+translate(m[1])],
+    [/^(.+?)の動きを封じる$/,m=>'Immobilize '+translate(m[1])],
+    [/^(.+?)の視界を奪う$/,m=>'Blind '+translate(m[1])],
+    [/^(.+?)の回復を妨げる$/,m=>'Block healing for '+translate(m[1])],
+    [/^(.+?)を押し出す$/,m=>'Push back '+translate(m[1])],
+    [/^(.+?)を引き寄せる$/,m=>'Pull '+translate(m[1])+' closer'],
+    [/^(.+?)の魔法を封じる$/,m=>'Seal '+translate(m[1])+"'s magic"],
+    [/^ほか(\d+)つの魔法$/,m=>'And '+count(m[1],'more spell')],
+  ];
   const patterns=[
     [/^(.+?)の攻撃準備$/,m=>translate(m[1])+' prepares an attack.'],
     [/^(.+?)の行動$/,m=>translate(m[1])+' takes a turn.'],
@@ -101,6 +201,7 @@
     if(exact.has(trimmed))return str.replace(trimmed,exact.get(trimmed));
     if(trimmed.startsWith('名前：'))return str.replace(trimmed,'Name: '+(exact.get(trimmed.slice(3).trim())||trimmed.slice(3).trim()));
     if(trimmed.endsWith('セット')){const t=translate(trimmed.slice(0,-3),depth+1);if(!ja.test(t))return str.replace(trimmed,t+' Set')}
+    for(const [re,fn] of structured){const m=trimmed.match(re);if(m){const t=fn(m);if(t!==trimmed&&!ja.test(t))return str.replace(trimmed,t)}}
     // These strings are built at runtime; translate complete labels before splitting.
     for(const [re,fn] of patterns.slice(0,37)){const m=trimmed.match(re);if(m){const t=fn(m);if(t!==trimmed&&!ja.test(t))return str.replace(trimmed,t)}}
     if(trimmed.includes('・')){const parts=trimmed.split('・').map(x=>translate(x,depth+1));if(parts.every(x=>!ja.test(x)))return str.replace(trimmed,parts.join(' · '))}
@@ -182,9 +283,14 @@
     root.dispatchEvent(new Event('giftale-language-change'));
   }
   function originalText(el){return Array.from(el.childNodes).map(n=>n.nodeType===3?(before.get(n)?.original??n.nodeValue):n.textContent).join('')}
-  root.GiftaleI18n={translate,setLanguage,get language(){return lang},originalText,missing:()=>Array.from(missing),clearMissing:()=>missing.clear()};
+  const display=s=>lang==='en'?translate(s):s;
+  root.GiftaleI18n={translate,display,setLanguage,get language(){return lang},originalText,missing:()=>Array.from(missing),clearMissing:()=>missing.clear()};
   if(typeof module!=='undefined')module.exports=root.GiftaleI18n;
   if(!root.document)return;
+  // Native prompts bypass the DOM. Preserve defaults and return values.
+  for(const name of ['alert','confirm','prompt']){
+    const original=root[name];if(typeof original==='function')root[name]=function(message,...args){return original.call(root,display(message),...args)};
+  }
   function mount(){
     const host=document.querySelector('.header-tools')||document.body;
     host.prepend(makeToggle('giftale-language-switch'));battleToggle();

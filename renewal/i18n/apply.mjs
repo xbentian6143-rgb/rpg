@@ -27,10 +27,10 @@ export function applyI18n(out){
  for(const f of ['runtime.js','locale.css'])copyFileSync(join(here,f),join(out,'i18n',f));
  const version=createHash('sha256').update(read('i18n/en.js')+read('i18n/runtime.js')+read('i18n/locale.css')).digest('hex').slice(0,12);
  let html=read('index.html');
- if(!html.includes('i18n/runtime.js')){
-  if(!html.includes('</head>')||!html.includes('</body>'))throw Error('No injection anchors');
-  html=html.replace('</head>','<link rel="stylesheet" href="i18n/locale.css?v='+version+'"></head>').replace('</body>','<script src="i18n/en.js?v='+version+'"></script><script src="i18n/runtime.js?v='+version+'"></script></body>');
- }else html=html.replace(/(i18n\/(?:en\.js|runtime\.js|locale\.css)\?v=)[a-f0-9]+/g,'$1'+version);
+ // Install early so native dialogs are translated before game initialization.
+ html=html.replace(/<script src="i18n\/(?:en\.js|runtime\.js)(?:\?[^"]*)?"><\/script>/g,'').replace(/<link rel="stylesheet" href="i18n\/locale\.css(?:\?[^"]*)?">/g,'');
+ if(!html.includes('</head>')||!html.includes('</body>'))throw Error('No injection anchors');
+ html=html.replace('</head>','<link rel="stylesheet" href="i18n/locale.css?v='+version+'"><script src="i18n/en.js?v='+version+'"></script><script src="i18n/runtime.js?v='+version+'"></script></head>');
  // Keep game logic independent from displayed labels; allow English spell search as well as Japanese.
  let game=read('game.js'),needle="[learnName(s,n.learning),learnDef(s).name,learnMeta(learningEffectiveSpell(n.learning,s.id))].join(' ').toLowerCase().includes(q)";
  const replacement="(function(){const source=[learnName(s,n.learning),learnDef(s).name,learnMeta(learningEffectiveSpell(n.learning,s.id))];return source.concat(source.map(v=>window.GiftaleI18n?.translate(v)||v)).join(' ').toLowerCase().includes(q)})()";
@@ -40,8 +40,30 @@ export function applyI18n(out){
  const guard="(window.GiftaleI18n?.originalText(next)||next.textContent)==='閉じる'";
  if(!titles.includes(guard)){if(!titles.includes("next.textContent==='閉じる'"))throw Error('Title action guard missing');titles=titles.replace("next.textContent==='閉じる'",guard)}
  put('core/titles.js',titles);
+ // Canvas labels are not DOM text; localize at draw time, not in saved objects.
+ function patch(f,edits){
+  let src=read(f);
+  for(const [before,after] of edits){if(src.includes(after))continue;if(!src.includes(before))throw Error('Missing localization anchor in '+f+': '+before);src=src.replace(before,after)}
+  put(f,src)
+ }
+ const tr=expression=>"(window.GiftaleI18n?.display("+expression+")??"+expression+")";
+ patch('ui/mage-card.js',[
+  ["[[a.name,96,a.color],[' × ',74,gold],[b.name,96,b.color],['の魔法使い',74,white]]","[["+tr("a.name")+",96,a.color],[' × ',74,gold],["+tr("b.name")+",96,b.color],[window.GiftaleI18n?.language==='en'?' Mage':'の魔法使い',74,white]]"],
+  ["c.fillText('はじまりの魔法',","c.fillText("+tr("'はじまりの魔法'")+","],
+  ["c.fillText(e.spell,","c.fillText("+tr("e.spell")+","]
+ ]);
+ patch('core/release.js',[
+  ...['title','name','sub','owner'].map(k=>["c.fillText(data."+k+",","c.fillText("+tr("data."+k)+","]),
+  ["Array.from(data.description).slice(0,100)","Array.from("+tr("data.description")+").slice(0,150)"],
+  ["c.fillText('自分の才能を見つける旅。',","c.fillText("+tr("'自分の才能を見つける旅。'")+","],
+  ["c.fillText('Giftale  /  #ギフテイル',","c.fillText(window.GiftaleI18n?.language==='en'?'Giftale  /  #Giftale':'Giftale  /  #ギフテイル',"],
+  ["encodeURIComponent(data.text)","encodeURIComponent("+tr("data.text")+")"],
+  ["navigator.clipboard.writeText(data.text)","navigator.clipboard.writeText("+tr("data.text")+")"],
+  ["prompt('投稿文をコピーしてください',data.text)","prompt('投稿文をコピーしてください',"+tr("data.text")+")"],
+  ["{files:[file],text:data.text}","{files:[file],text:"+tr("data.text")+"}"]
+ ]);
  // Cache-bust changed source scripts for a later release.
- for(const f of ['game.js','core/titles.js']){
+ for(const f of ['game.js','core/titles.js','core/release.js','ui/mage-card.js']){
   const hash=createHash('sha256').update(read(f)).digest('hex').slice(0,12);
   const esc=f.replace(/[.*+?^$(){}|[\]\\]/g,'\\$&');
   html=html.replace(new RegExp('(src="'+esc+')(?:\\?[^"]*)?"','g'),'$1?v='+hash+'"');

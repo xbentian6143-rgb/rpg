@@ -143,13 +143,13 @@ BGM・効果音	Music & SFX
 空き枠	Empty Slot
 装備魔法	Equipped Spells
 装備中の魔法	Equipped Spells
-改良	Tune
-魔法改良	Spell Tuning
-魔法の改良	Spell Tuning
-改良なし	No Tuning
-未改良	No Tuning
-改良を保存	Save Tuning
-改良する魔法を選択	Choose a Spell to Tune
+改良	Refine
+魔法改良	Spell Refinement
+魔法の改良	Spell Refinement
+改良なし	No Refinement
+未改良	No Refinement
+改良を保存	Save Refinement
+改良する魔法を選択	Choose a Spell to Refine
 性能の調整	Adjust Stats
 性能	Stats
 適用中	Applied
@@ -164,7 +164,7 @@ BGM・効果音	Music & SFX
 新しい魔法はすべて確認しました。	All new spells have been reviewed.
 威力は1体あたり。範囲は魔法陣の形状に従います。	Power is per target. Area follows the spell's shape.
 次は魔法書を見てみましょう！	Now take a look at your spellbook!
-「魔法書」をタップすると、習得した魔法を確認・改良できます。	Open the Spellbook to review and tune learned spells.
+「魔法書」をタップすると、習得した魔法を確認・改良できます。	Open the Spellbook to review and refine learned spells.
 レベルアップ	Level Up
 レベル	Level
 レベルアップで解放されます。	Unlocks as you level up.
@@ -324,7 +324,7 @@ MP再生	MP Regen
 ターン	Turn
 街はずれの草原	Outside Town
 草原の洞窟	Grassland Cave
-群れの森	Forest of Packs
+群れの森	Packwood Forest
 炎の遺跡	Flame Ruins
 深海神殿	Deep Sea Temple
 天空の塔	Sky Tower
@@ -389,7 +389,7 @@ MP再生	MP Regen
 リーダー	Leader
 切り替え	Switch
 仲間の魔法	Ally Spells
-仲間の魔法を改良できるように！	You can now tune your allies' spells!
+仲間の魔法を改良できるように！	You can now refine your allies' spells!
 仲間の装備	Ally Equipment
 限定・その他	Limited & Other
 冒険で入手	Earned in Adventure
@@ -429,7 +429,7 @@ Giftale 公式X	Giftale on X
 これまでに覚えた魔法の威力や効果を確認できます。	Review the power and effects of spells you have learned.
 装備を入れ替える	Change Equipped Spells
 戦いに持っていく魔法を、最大6つまで選べます。	Choose up to six spells to take into battle.
-魔法を改良する	Tune Spells
+魔法を改良する	Refine Spells
 威力や射程、消費MPなどを自分の戦い方に合わせて調整できます。	Adjust power, range, MP cost, and other stats to match your playstyle.
 武器	Weapon
 上衣	Top
@@ -554,11 +554,11 @@ Giftale 公式X	Giftale on X
 冒険に持ち込む魔法は最大6種類です。	Bring up to six spells on an adventure.
 装備解除しても習得した魔法は消えません。	Unequipping a spell does not remove it from your spellbook.
 属性・補助魔法・魔法名で絞り込めます。	Filter by element, support spells, or spell name.
-改良から威力・消費効率・射程などの配分を変更できます。	Tune the balance of power, efficiency, and range.
+改良から威力・消費効率・射程などの配分を変更できます。	Refine the balance of power, efficiency, and range.
 魔法を使用すると属性・補助魔法と個別魔法の熟練度が上がります。	Casting spells increases element, support, and individual spell mastery.
-威力を下げて射程を伸ばすなど、性能の配分を変えられます。いつでも変更・解除できます。	Trade power for range or adjust another stat. Change or reset tuning at any time.
-候補をタップして性能を比べ、気に入った改良を保存しましょう。	Tap a candidate to compare stats, then save your preferred tuning.
-改良は重ねられません。元に戻すには「改良なし」を選んで保存します。	Tuning cannot stack. Select No Tuning and save to restore the original.
+威力を下げて射程を伸ばすなど、性能の配分を変えられます。いつでも変更・解除できます。	Trade power for range or adjust another stat. Change or reset refinement at any time.
+候補をタップして性能を比べ、気に入った改良を保存しましょう。	Tap a candidate to compare stats, then save your preferred refinement.
+改良は重ねられません。元に戻すには「改良なし」を選んで保存します。	Refinement cannot stack. Select No Refinement and save to restore the original.
 探索終了後、HP・MPは全回復します。	HP and MP fully recover after an expedition.
 敗北・撤退しても経験値と熟練度は残ります。	Experience and mastery remain after defeat or retreat.
 緑のマスをタップして最大2マス移動します。「移動しない」でも魔法選択に進めます。	Tap a green tile to move up to two spaces. Choose Stay to skip movement.
@@ -577,7 +577,7 @@ Giftale 公式X	Giftale on X
 魔法書のご案内	Spellbook Guide
 衣装や称号を変更し、自分らしい冒険者にカスタマイズできます。	Customize your adventurer with outfits and titles.
 ダンジョンに挑戦し、物語を進めることができます。	Challenge dungeons and advance the story.
-習得した魔法の確認・装備・改良ができます。	Review, equip, and tune your spells.
+習得した魔法の確認・装備・改良ができます。	Review, equip, and refine your spells.
 冒険を共にする仲間の情報を確認できます。	View the allies who adventure with you.
 出会った魔物や入手した衣装を確認できます。	View monsters you've met and outfits you've earned.
 属性・補助魔法	Elements & Support
@@ -585,7 +585,7 @@ Giftale 公式X	Giftale on X
 絞り込み解除	Clear Filters
 すべての魔法を見る	View All Spells
 才能を活かせる	Matches Your Talent
-方式変更・改良	Form & Tuning
+方式変更・改良	Form & Refinement
 ✓ 装備中	✓ Equipped
 攻撃力	Attack
 最大HP	Max HP
@@ -685,7 +685,7 @@ MP継続回復	MP Regen
 一度攻撃すると、頭上の「???」がその属性のダメージ倍率に変わります。	Hit an enemy to reveal how much damage that element deals.
 0%は無効、100%が通常、弱点なら最大300%。	0% = immune. 100% = normal. Weaknesses can reach 300%.
 今回だけ「魔法発動」を押しましょう。	Tap Cast Spell to attack.
-新しく覚えた魔法を改良してみよう！	Try tuning a newly learned spell!
+新しく覚えた魔法を改良してみよう！	Try refinement a newly learned spell!
 やってみる	Try It
 冒険を続ける	Continue Adventure
 100%＝通常、100%超＝弱点、100%未満＝耐性あり。???＝未調査。一時的な弱体効果は含みません。	100% = normal damage. Above 100% = weakness. Below 100% = resistance. ??? = unknown. Temporary debuffs are not included.
@@ -844,7 +844,7 @@ Giftale（ギフテイル）｜個性探求型RPG	Giftale | Discover Your Gift
 冒険者の証	Mark of an Adventurer
 草原の洞窟を抜ければ牧場だ。道をふさぐゴーレムを退け、荷車が通れるようにしよう。	The ranch lies beyond the cave. Drive off the golem blocking the road so the wagons can get through.
 木こりたちが森に入れず困っている。	The woodcutters cannot get into the forest.
-「今度は、改良した魔法を試してみよう」	“Let's try your newly tuned spells this time.”
+「今度は、改良した魔法を試してみよう」	“Let's try your newly refined spells this time.”
 「奥は任せて。そっちはお願い！」	“I've got the far side. Take care of this one!”
 「神殿に貝を拾いに行った子が、まだ戻らないんです！」	“A child went to the temple to collect shells and still hasn't returned!”
 満ち潮が迫っている。入口が海に沈む前に、助け出そう。	The tide is rising. Rescue the child before the entrance is submerged.
@@ -1264,3 +1264,1856 @@ Google連携はこの確認用URLでは準備中です。	Google linking is not 
 共鳴した敵には次の一撃が強く響く。仲間の大技につなげよう。	Resonance amplifies the next hit. Set up a powerful follow-up attack.
 敵の残りHPに応じた一撃を先に加える。開幕に狙おう。	Deal extra damage based on the enemy’s remaining HP first. Use it early in battle.
 攻撃後、もう一度行動できることがある。次の魔法のMPも残そう。	You may get an extra action after attacking. Save enough MP for a follow-up spell.
+坂を上ると、白銀の都が見えた。長く閉ざされた門の脇に、古びた花瓶が置かれていた。挿してある花は、まだみずみずしい。	At the top of the hill, the Silver City came into view. Beside its long-shut gates stood an old vase, its flowers still fresh.
+門を守る白銀の巨人が、両腕を広げて行く手をふさいだ。	The silver giant guarding the gate spread its arms to block your way.
+「おばあちゃんが帰ってくるたびに、門を開けてくれたんだって。でも、胸の灯りが消えてる……」	“Grandma said it opened the gates every time she came home. But the light in its chest has gone out…”
+「壊さずに、動きだけ止めよう」	“Let's stop it without destroying it.”
+魔法がうまくいき、思わず振り返ったが、そこには誰もいない。	Your spell worked. You turned to celebrate, but no one was there.
+ふと、あの門をくぐる冒険者たちを思い出す。仲間の肩を借りて笑い合っていた。	You remembered the adventurers passing through the gate, leaning on one another and laughing.
+「……誰かと、一緒に行きたいな」	“I wish I had someone to travel with…”
+あなたは仲間を求めてギルドに足を運ぶ。	You head to the guild in search of a companion.
+「今の、見た？」	“Did you see that?”
+「見てたよ！　すごい！　二つの属性を使うところ、初めて見た！」	“I did! That was amazing! I've never seen someone use two elements before!”
+二人は笑顔でハイタッチを交わした。	You exchange a triumphant high five.
+「こういうことがしたくて、冒険者になったんだ。もっと人の役に立つ魔法を覚えたいな」	“This is why I became an adventurer. I want to learn magic that helps people.”
+「そういえば、私たちも随分いろんな魔法を覚えたよね」	“Come to think of it, we've learned quite a few spells.”
+「ねえ、今度の冒険でどの魔法を持っていくか、一緒に考えてくれない？」	“Hey, will you help me decide which spells to bring next time?”
+ふたりで灯台に火をともすと、沖から一隻、また一隻と船が帰ってきた。	Together, you light the lighthouse. One by one, boats come sailing home.
+「見て。みんな、こっちに手を振ってる」	“Look! They're waving at us.”
+「あの灯りがあるから、みんな帰ってこられるんだね」	“That light is how they find their way home.”
+受付係「黒鉄の城主まで倒すなんて！　おふたりの腕を見込んで、もう一つお願いがあるんです」	Guild clerk: “You even defeated the Lord of Blackiron! I have another request for adventurers of your skill.”
+「はぁ、はぁ……なんとか勝てたね！」	“Huff… We actually won!”
+「うん。でも、三人だと戦い方を合わせるのが難しいね」	“Yeah. But coordinating three people in battle is harder than I thought.”
+「次は、私が持っていく魔法も一緒に考えてくれない？」	“Will you help me choose my spells next time, too?”
+「右からだけ、風の音がする！」	“I can only hear the wind on the right!”
+「じゃあ、右の壁だ。三人で一緒に進もう」	“Then it's the wall on the right. Let's go together.”
+手を伸ばすと、指先がすり抜けた。幻の向こうに、聖域の石扉が見える。	Your fingertips pass straight through the wall. Behind the illusion lies the sanctuary's stone door.
+「さっきの戦いも、今のも、息が合ってきたね！」	“That battle, and now this… we're really getting the hang of working together!”
+「きれい……。ここ、どこ？」	“It's beautiful… Where is it?”
+「白銀の都。おばあちゃんが昔、暮らしてた街だよ。夜になると、坂の下までずっと灯りが続くんだって。いつか、自分の目で見たいんだ」	“The Silver City. My grandmother used to live there. She said the lights stretched all the way down the hill at night. I've always wanted to see it myself.”
+「これで案内の依頼はおしまい。ここで解散だね。ふたりとも、ありがとう」	“That's the end of our journey as agreed. Thank you, both of you.”
+屋根も、石段も、絵葉書のままだった。ただ、灯りだけがなかった。	The rooftops and stone steps were just like the postcard. Only the lights were missing.
+「……おばあちゃんが見ていた景色、もう見られないのかな」	“Will I ever get to see the city the way Grandma did?”
+王宮の中央で、光を失った魔法灯を見つけた。台座に古い記録が刻まれている。	In the heart of the palace, you find a darkened magical lantern. Ancient words are carved into its pedestal.
+「世界樹の結晶は、都の灯りと、人々の暮らしを支える魔法の源だった。	“The World Tree's crystal once powered the city's lights and the magic that sustained its people.
+長い年月を経て結晶が力を失うと、灯りは消え、人々は少しずつ都を離れていった。	As the ages passed and the crystal faded, the lights went out and the people gradually left.
+新たな結晶に、異なる魔力を重ねよ。さすれば、都は再び光を取り戻す」	Bring different magic together within a new crystal, and the city shall shine again.”
+「こんな魔法が、ずっと私の中にあったんだ」	“So this magic was inside me all along.”
+当たり！　どうしてわかったの？	“You guessed it! How did you know?”
+、大正解！	, exactly right!
+ふたりとも、はずれ！	Neither of you guessed it!
+夜の見張りへ	Take the Night Watch
+峠の分かれ道へ	Head to the Mountain Pass
+仲間の目覚めへ	Witness Your Companion's Awakening
+世界樹へ向かう	Journey to the World Tree
+結晶を都へ届ける	Return the Crystal to the City
+門の向こうへ	Beyond the Gate
+終幕を読み返す	Reread the Epilogue
+ひとりの帰り道	The Lonely Road Home
+ふたりへの依頼	A Request for Two
+最後の一段	The Last Step
+帰りを照らす灯り	A Light to Guide Them Home
+街道をゆく荷馬車	Wagons on the Road
+三人の力	The Strength of Three
+風に舞う絵葉書	A Postcard on the Wind
+巡礼の歌声	The Pilgrims' Song
+灯りのない街	The City Without Lights
+壁画に残る暮らし	A Life Remembered in Murals
+消えた魔法灯	The Darkened Lantern
+流れ星の先へ	Beyond the Falling Stars
+いち、にの、さん！	One, Two, Three!
+世界樹の結晶	The World Tree Crystal
+旅の記憶	Memories of the Journey
+ふたりの旅	A Journey for Two
+聖域までの約束	A Promise to Reach the Sanctuary
+街の門をくぐって	Through the Town Gate
+「炎の遺跡　調査員２名募集」	“Flame Ruins — Two Explorers Wanted”
+掲示板の前で、三人の旅人が同じ紙をのぞき込んでいた。	Three travelers stood at the notice board, peering at the same request.
+「誰かに声をかけて誘ってみるか」	“Maybe I should ask someone to join me.”
+受付係「魔物のせいで、巡礼の人たちが聖域へ行けずにいます」	Guild clerk: “Monsters have blocked the pilgrims' route to the Sanctuary.”
+「この依頼は三人以上で。途中の双星の砦は、三人で同時に魔力を込めないと門が開かないんです」	“You'll need at least three adventurers. The gate at Twin Star Fortress only opens when three people channel magic at the same time.”
+「それなら、聖域までの道を知ってる人に案内を頼もうよ！」	“Then let's find someone who knows the way!”
+二つ折りの紙	Folded Notes
+その夜、三人は砦の見張り台で魔法書を広げていた。	That night, the three of you sat in the fortress watchtower with your spellbooks open.
+「ふたりとも、二つの属性を使えるんだよね。私もいつか、もう一つ……」	“You both use two elements. Maybe someday I'll awaken another one, too…”
+「もし私が二つ目の属性に目覚めるとしたら、なんだと思う？」	“What do you think my second element will be?”
+「何が出ても、いちばんに、ふたりに見せるね」	“Whatever it is, you two will be the first to see it.”
+「……行きたいところがあるって言ってたよね？」	“You said there was somewhere you wanted to go, right?”
+「あの絵葉書の街？　白銀の都のこと？」	“The place on the postcard? The Silver City?”
+「うん。次は、三人でそこへ行こうよ」	“Yeah. Let's go there together.”
+「賛成！　せっかく息も合ってきたんだし、これからも一緒に冒険しようよ！」	“Absolutely! We've become such a good team. Let's keep adventuring together!”
+「……私も、ふたりともっと旅をしたかったんだ。これからも、よろしくね」	“I was hoping we could travel together a little longer, too. Let's do it.”
+「パーティのリーダーも決めておこうか」	“We should decide who's leading the party.”
+「それなら、もう決まってるよね？」	“I think we already know, don't we?”
+二人は自然とあなたの方を向いた。	Both of them naturally turn to you.
+「道案内なら私に任せて。でも、三人の力をどう合わせるかは、あなたに任せたいな」	“Leave the navigation to me. But I'd like you to decide how we combine our magic.”
+「魔法の改良も、一緒に考えてくれる？」	“Will you help me refine my spells, too?”
+見てたよ	I saw it!
+「ねえ、今の見た！？」	“Hey! Did you see that?!”
+「うん、いちばん近くで」	“Of course. I was right beside you.”
+都にもう一度、灯りを	Light the City Once More
+「……港の灯台、覚えてる？」	“Remember the lighthouse at the harbor?”
+「あのとき、灯りを見つけて、たくさんの船が帰ってきたよね」	“When we lit it, all those boats found their way home.”
+「この街にも、帰ってきたい人がいるかもしれない」	“Maybe there are people who want to come home to this city, too.”
+「だったら、もう一度灯そう。三人で」	“Then let's bring back its light. All three of us.”
+「すごい……。こんなに暖かい光なんだ」	“Wow… It's such a warm light.”
+「これで、あの街に灯りをともせる。早く帰ろう！」	“We can light up the city now. Let's hurry back!”
+三人は世界樹の結晶を魔法灯に納め、そっと手をかざした。色とりどりの光が結晶の中で重なる。	The three of you place the World Tree crystal inside the lantern and reach out. Colors mingle within the crystal.
+一軒、また一軒。窓に灯りがともり、夕暮れの坂が黄金色に輝いていく。	One by one, windows light up, bathing the hillside in golden evening light.
+「……おばあちゃんが見ていた景色だ」	“This is what Grandma saw…”
+「ふたりと冒険できて、本当によかった」	“I'm so glad I got to adventure with you two.”
+数日後。白銀の都へ続く坂道を、一台の荷車が上っていた。その後ろから、もう一台。	A few days later, a wagon climbed the road to the Silver City. Another followed behind it.
+胸に灯りを取り戻した白銀の巨人が、ゆっくりと立ち上がり、門を開けた。	With light restored to its chest, the silver giant slowly rose and opened the gate.
+「……ねえ、見て」	“Hey… look.”
+「人が、白銀の都に帰ってきたよ」	“People are coming home to the Silver City.”
+あの日の石	The Stone from Long Ago
+「待って、靴に石が入った！」	“Wait! There's a stone in my shoe!”
+門の脇の石に、子どもがふたり。	Two children sat on a stone beside the gate.
+「いいなあ。ぼくも、あんな仲間と冒険したいな」	“I wish I could go on adventures with friends like that.”
+何度もあの石の上から見た景色を、今日は、こっち側から見ている。	You watched adventurers pass from that stone so many times. Today, you're on the other side.
+門番「おかえり、冒険者さん」	Gatekeeper: “Welcome home, adventurers.”
+「ただいま」	“We're home.”
+「今日から三人とも、一人前の冒険者です。皆さんの噂、届いていますよ」	“From today, all three of you are full-fledged adventurers. Word of your deeds has reached us.”
+掲示板のいちばん下。初めての依頼書があった場所に目をやる。	You glance at the bottom of the notice board, where your very first request once hung.
+「お待ちください。今日の依頼は、こちらに」	“One moment. Today's request is right here.”
+受付が封筒を差し出した。	The guild clerk offers you an envelope.
+「……誰宛てに？」	“Who's it for…?”
+「あなたたち三人宛てに、です」	“All three of you.”
+あなたの活躍は、各地で語られるようになった。	Tales of your adventures begin to spread across the land.
+冒険者ギルドには、あなたを指名する依頼が少しずつ届き始めている。	Requests addressed to you by name begin arriving at the Adventurers' Guild.
+これまでの旅で見つけた、自分だけの才能。	Along the way, you've discovered gifts that are uniquely yours.
+その才能を何のために使い、どのような人生を歩むのか。	How will you use them? What kind of life will you lead?
+場面を選ぶ	Choose a Scene
+星空の下で	Beneath the Stars
+行きと帰り、両方の道を描いてくれるんだ。	They can map the way there and back.
+「共闘の聖域　巡礼路の魔物退治」	“Sanctuary of Fellowship — Clear Monsters from the Pilgrim Road”
+「もし私が2属性めに目覚めるとしたら、なんだと思う？　ふたりとも、紙に書いて。答え合わせはその日にしよう！」	“What do you think my second element will be? Write down your guesses, both of you. We'll find out when it happens!”
+予想で属性は変わりません。	Your guesses won't affect the element you get.
+うん。次は、三人でそこへ行こうよ	Yeah. Let's go there together.
+「うん。私たちの得意なことも、よく分かってくれてるしね！　魔法の改良も、一緒に考えてくれる？」	“You know what each of us does best! Will you help us refine our spells, too?”
+冒険では、魔法書の「改良」から仲間の魔法の威力や射程、消費MPなどを調整できます。	In the Spellbook, choose Refine to adjust a companion's spell power, range, MP cost, and more.
+物語と案内では、装備中の魔法を確認できます。	In Story Mode, you can view the spells currently equipped.
+装備枠がいっぱいです。	All spell slots are full.
+三人で朝を迎える	A New Morning Together
+三人は世界樹の結晶を魔法灯に納め、そっと手をかざした。	The three of you place the World Tree crystal inside the lantern and reach out.
+色とりどりの光が結晶の中で重なる。	Colors mingle within the crystal.
+数日後。	A few days later.
+白銀の都へ続く坂道を、一台の荷車が上っていた。その後ろから、もう一台。	A wagon climbed the road to the Silver City. Another followed close behind.
+終幕　夕暮れの門	Epilogue — The Gate at Dusk
+ただいま	We're home.
+三人の属性に合わせた称号と目撃談の一例です。	Here is one example of the titles and tales your party can earn based on its elements.
+三人の物語は、次の依頼へと続きます。	Your story continues with the next request.
+この画面でのみ有効	Applies to this screen only
+最初の仲間	Your First Companion
+聖域までの案内人	A Guide to the Sanctuary
+炎の遺跡の調査に、誰を誘おう？	Who will you invite to explore the Flame Ruins?
+聖域への道を知る三人が名乗り出た。どの人も、二つの属性を使えるそうだ。	Three travelers volunteer to guide you to the Sanctuary. Each can wield two elements.
+成長と新しい魔法	Growth & New Spells
+戦いのあと	After the Battle
+探索を終了する	End Exploration
+戦闘のない物語では、三人の属性に合わせた称号と目撃談の一例を紹介しています。	Story Mode shows an example of the titles and tales earned by your party based on its elements.
+目次から読み返す	Reread from the Story Index
+ゲームのタイトルへ	Back to Title
+物語と案内　／	Story & Guide /
+序章	Prologue
+終幕	Epilogue
+スライムを退ける	Defeat the Slime
+戦闘の基本操作	Battle Basics
+属性倍率の案内	Elemental Damage Guide
+主人公の覚醒	Your Awakening
+1-1後	After 1-1
+初めての魔法の改良	Your First Spell Refinement
+魔法使いカードと得意な魔法	Mage Card & Spell Specialties
+初めての共闘とソロの塔	First Co-op & Solo Tower
+深海神殿と仲間の魔法選び	Deepsea Shrine & Choosing Companion Spells
+港の灯台	The Harbor Lighthouse
+2-2後	After 2-2
+無限の塔・共闘 解放	Co-op Tower Unlocked
+初回共闘	First Co-op
+冒険者との共闘（任意）	Co-op with Adventurers (Optional)
+案内人の魔法選び	Choosing the Guide's Spells
+迷宮の絵葉書	A Postcard in the Labyrinth
+正式な仲間とリーダー	A New Companion & Party Leader
+白銀の都と冒険者の輝き	Silver City & Adventurer's Radiance
+仲間の覚醒と答え合わせ	A Companion Awakens
+星降る荒野と派生魔法	Starfall Wilds & Spell Variants
+三人の合図	The Signal of Three
+帰還と三人の二つ名	Homecoming & Titles
+後日談	What Happened Next
+目次	Story Index
+物語に戻る	Back to Story
+物語とチュートリアルを戦闘なしで読めます。成長の例は各ダンジョンの途中で開けます。しおりと選択は、通常の冒険と別に保存します。	Read the story and tutorials without battles. View example growth at each dungeon. Your bookmark and choices are saved separately from your adventure.
+先の章を開くと、まだ選んでいない仲間は仮に決まります。戻って選び直せます。	If you skip ahead, companions you haven't chosen will be selected temporarily. You can go back and choose again.
+門の向こうへ｜Giftale ストーリー＋チュートリアル	Beyond the Gate | Giftale Story & Guide
+物語の目次	Story Index
+チュートリアル完了！	Tutorial Complete!
+無限の塔・ソロ 解放！	Solo Tower Unlocked!
+案内人	Guide
+ほかの冒険者と共闘しよう！	Adventure with Other Players!
+共闘可能なダンジョンに初めて挑戦する際の案内です。ここでは共闘を始める必要はありません。	This guide appears when you first enter a co-op dungeon. You don't need to start co-op here.
+得意な魔法を確認しよう	Discover Your Spell Specialties
+主人公と、仲間や冒険者から二人を選んで出発します。	Choose two companions or other adventurers to join your hero.
+共闘相手を操作しよう！	Control Your Co-op Allies!
+他のユーザーと共闘した後は、フレンド申請もできます。	After adventuring with another player's character, you can send them a friend request.
+装備魔法を選び、青い射程内のマスを指定します。オレンジ色は効果範囲です。	Choose an equipped spell and target a blue tile within range. Orange tiles show the area of effect.
+魔法発動を押すか、指定した同じマスを素早く2回タップすると発動します。	Tap Cast Spell or quickly double-tap the target tile to cast.
+敵の属性倍率	Elemental Damage Multipliers
+魔物図鑑で判明した属性倍率を確認できます。	The Bestiary records each elemental damage multiplier you've discovered.
+戦闘ログで与えたダメージや魔法の効果を振り返れます。	Review damage and spell effects in the Battle Log.
+地図を描くことが得意	Skilled at mapmaking
+木彫りが得意	Skilled at woodcarving
+最初の仲間を選ぶ	Choose Your First Companion
+聖域までの案内人を選ぶ	Choose a Guide to the Sanctuary
+魔法は選んだ後に分かります。選び直しはできません。	Your companion's spells will be revealed after you choose. You can't change your choice later.
+冒険者ギルドで、炎の遺跡へ向かう仲間が待っています。	Companions for the Flame Ruins are waiting at the Adventurers' Guild.
+第三章で、聖域までの案内人を選べます。	In Chapter 3, you'll choose a guide to the Sanctuary.
+1-2「群れの森」をクリアすると、最初の仲間に出会えます。	Clear 1-2 to meet your first companion.
+仲間と案内人	Companions & Guide
+ダンジョン開始時にあなたと同じレベルで参加します。	Joins at your level when you enter a dungeon.
+一度に出発できるのは主人公を含めて三人までです。	Up to three adventurers, including your hero, can set out together.
+ホームで仲間を見る	View Companions from Home
+冒険者は一人ひとり、属性や才能、得意な魔法が異なります。	Every adventurer has different elements, talents, and spell specialties.
+あなたの苦手なことを補ってくれる冒険者を探してみましょう。	Look for someone whose strengths complement your own.
+フレンドになっていなくても、一緒に冒険できます。	You don't need to be friends to adventure together.
+同じ属性でも、使える魔法やその性能は人それぞれ。どんな魔法を使えるのか確認してみましょう。	Even mages with the same elements learn different spells. Check what each adventurer can cast.
+一緒に冒険するほかの冒険者も、あなたが操作できます。自分には使えない魔法を試してみましょう！	You control the other adventurers in your party, too. Try magic you can't use yourself!
+無限の塔・共闘 解放！	Co-op Tower Unlocked!
+あなたと仲間全員に、星のようにきらめくオーラが宿りました。	You and your companions have gained a shimmering, starlike aura.
+「着せ替え」の「オーラ」で輝きを選べます。	Choose your aura in the Wardrobe.
+あり	Yes
+なし	No
+港の灯台を背に、三人の冒険者が塔を見上げる。	With the harbor lighthouse behind them, three adventurers gaze up at the tower.
+夕暮れの街を抜け、一人の冒険者が塔を見上げる。	An adventurer walks through the town at dusk and looks up at the tower.
+いつもの仲間やギルドの冒険者（NPC）に加え、	Besides your usual companions and guild adventurers (NPCs),
+ほかのプレイヤーが育てた冒険者	characters trained by other players
+も誘えます。	can join you as well.
+属性や得意な魔法の違いを活かして、新しい戦い方を見つけましょう！	Combine different elements and spell specialties to discover new tactics!
+Google連携やフレンド登録をしなくても、ほかのプレイヤーの冒険者を誘えます。相手がログインしていなくても遊べます。あなたと仲間も、自動貸出で誰かの冒険を手伝えます。	You can invite other players' characters without linking Google or adding friends. They don't need to be online. Your characters can also help other adventurers through automatic lending.
+頼りになるのは、自分の才能と魔法。どこまで登れるか、腕を試してみましょう！	Rely on your own gifts and magic. How far can you climb?
+近距離単点	Melee
+攻撃方式の使い分け	Versatile Attacks
+味方の強化・MP回復	Buffs & Mana Recovery
+妨害	Disruption
+位置操作	Position Control
+全快の敵を一撃で撃破	One-shot Kills
+同時に複数撃破	Multi-kills
+消費MP15以下で命中	Hits Costing 15 MP or Less
+HPを使ってMP回復	Spend HP to Restore MP
+瀕死からの勝利	Near-death Victories
+魔法の使用	Spells Cast
+一歩踏み込んだと思ったら、もう目の前の魔物に魔法が届いていたよ。	One step forward, and their spell had already struck the monster right in front of them.
+ずっと向こうから、狙った一匹にぴたりと魔法を当てるんだ。	From way across the battlefield, they hit exactly the monster they were aiming for.
+手をかざした先へ、魔法が一気に駆け抜けていったんだ。	Magic surged straight ahead the moment they reached out.
+あの人を中心に、魔法がぐるりと広がったんだ。まるで踊ってるみたいに。	Magic spiraled all around them, as if they were dancing.
+あの人が指さした場所に、魔法の花がぱっと咲いたよ。	A blossom of magic burst into life wherever they pointed.
+次はどんな魔法が飛び出すか、見ていて目が離せなかったよ。	I couldn't look away. I never knew what spell would come next.
+傷も疲れも、あの人の手にかかるとすっと軽くなるんだ。	Even the worst wounds and weariness melt away at their touch.
+あの人がいると、どんな魔物の前でも一歩踏み出せるんだって。	With that mage around, you can face any monster.
+あの人が手をかざすと、仲間にもうひと踏ん張りする力が湧くんだ。	When they raised their hand, their companions found the strength to keep going.
+魔物のほうが困ってたよ。ちっとも思いどおりに戦わせてもらえなくてね。	The monsters looked utterly lost. Nothing went the way they'd planned.
+さっきまでと立ち位置がまるで違うんだ。あれには目を疑ったよ。	In an instant, everyone was standing somewhere else. I could hardly believe my eyes.
+派手な一撃の陰で、何度も仲間を支えてきたんだって。	Behind the spectacular spells, they kept supporting their friends.
+元気だった魔物が、たった一撃だよ。信じられるかい？	A monster at full strength, defeated in a single blow. Can you believe it?
+ひとつの魔法で、何匹もの魔物がいっぺんに倒れたんだ。	A single spell felled a whole group of monsters.
+ほんの少しの魔力で、あんなに何度も魔法を当てられるんだね。	They could land so many spells with barely any mana.
+自分の命を魔力に変えてまで、魔法を唱え続けたんだって。	They even turned their own life force into mana to keep casting.
+もうだめだと思っても、あの人は必ず立ち上がるんだ。	Just when you think it's over, they always rise again.
+門を出た日の魔法が、今じゃこんなに頼もしくなったんだね。	The magic they had when they first left town has become something truly formidable.
+蒼炎	Azure Flame
+焔嵐	Firestorm
+焦土	Scorched Earth
+雷焔	Thunderflame
+蒼嵐	Azure Tempest
+水脈	Wellspring
+蒼雷	Azure Lightning
+砂嵐	Sandstorm
+雷嵐	Thunderstorm
+鳴動	Tremor
+黎明	Dawn
+聖樹	Sacred Grove
+生命樹	Tree of Life
+毒華	Venom Bloom
+晶華	Crystal Bloom
+星引	Starpull
+時空	Spacetime
+時重	Timegravity
+虚空	Abyss
+生滅	Life and Ruin
+氷熔	Frostfire
+晶響	Crystal Echo
+討伐者	Slayer
+魔道士	Mage
+不屈の魔道士	Indomitable Mage
+魔力の循環者	Mana Conduit
+命の導き手	Life Guide
+万術の賢者	Sage of All Arts
+必殺者	Finisher
+戦術師	Tactician
+戦略家	Strategist
+戦士	Warrior
+策謀者	Schemer
+聖騎士	Paladin
+城塞	Bastion
+精巧師	Artisan
+処刑者	Executioner
+死神	Reaper
+操縦者	Controller
+彩	Prismatic
+術理	Arcane Mastery
+魔法使用	Spells Cast
+魔法使用数	Spells Cast
+βテスト限定	Beta Exclusive
+冒険の第一歩を踏み出した、最初の旅人たちに贈られる称号。	A title for the first adventurers who took their first steps into this world.
+3人に称号が授けられました！	Three companions earned titles!
+正式加入の記念	The Party United
+冒険の証	Adventure Titles
+敵の懐へ踏み込み、間近から魔法を叩き込む者。	A mage who steps into striking distance and unleashes magic up close.
+恐れず間合いを詰め、眼前の敵を打ち据えてきた者。	Fearlessly closes the gap and strikes enemies face to face.
+敵の一瞬の隙を見抜き、懐から鋭い一撃を放つ者。	Seizes the slightest opening to deliver a precise close-range strike.
+刃の届く間合いで強敵と渡り合い、最前線を切り開いた者。	Faces mighty foes within reach of their blades and opens a path through the front line.
+いかなる強敵を前にしても退かず、至近の一撃で勝機をつかむ者。	Never retreats from even the fiercest foe, finding victory in a final close-range strike.
+遠くの敵に狙いを定め、魔法をまっすぐに放つ者。	Takes aim and sends magic straight toward distant enemies.
+遠方の敵を次々と射抜いてきた者。	Has struck down enemy after enemy from afar.
+遥か先のわずかな隙も見逃さず、狙った獲物を射止める者。	Finds the smallest opening, even in the most distant target.
+空を渡る矢のごとく、遠く離れた敵へ一撃を届ける者。	Sends spells across the battlefield like arrows through the sky.
+戦場の果てまで見通し、遠き獲物を射抜く技を極めた者。	Commands the farthest reaches of the battlefield with unmatched precision.
+前方へ魔力を放ち、仲間の進む道を切り開く者。	Unleashes magic ahead, clearing a path for allies.
+押し寄せる敵に向かって、魔力の奔流を解き放つ者。	Sends torrents of magic into advancing foes.
+放たれた魔力の波で幾度も敵陣を切り崩した者。	Has broken enemy lines time and again with waves of magic.
+行く手を覆う敵の大軍に、魔力の波で風穴を開ける者。	Breaks through overwhelming enemy ranks with surges of power.
+解き放つ魔力で敵陣を貫き、戦の流れを変えてきた者。	Cuts through formations with released magic and turns the tide of battle.
+身をひるがえし、周囲に魔法の輪を広げる者。	Turns gracefully, spreading rings of magic around them.
+舞うように魔力を巡らせ、迫る敵をなぎ払う者。	Whirls through battle, sweeping aside approaching foes.
+敵に囲まれてなお、華麗な舞で魔法を八方へ放つ者。	Surrounded by enemies, casts in every direction with a graceful flourish.
+舞うたびに魔力の輪を広げ、幾多の包囲を破った者。	Has broken countless encirclements by spreading rings of magic.
+渦巻く魔力の中心で舞い、寄せ来る敵をことごとく退ける者。	Dances at the heart of swirling magic, repelling every approaching foe.
+敵の集う場所を見定め、広く魔法を展開する者。	Targets enemy gatherings with wide-reaching magic.
+敵の群れをひと息に包み込むほど広く術を展開する者。	Casts spells broad enough to engulf entire groups of foes.
+戦場に広く魔法を展開し、群れなす魔物を追い詰める者。	Covers the battlefield in magic, cornering hordes of monsters.
+敵の布陣を読み、広範に及ぶ魔力で退路を断つ者。	Reads enemy formations and cuts off their retreat with expansive spells.
+見渡す限りの戦場を魔力で覆い、大軍をも圧倒する者。	Blankets the battlefield in magic, overwhelming even vast armies.
+敵の動きに応じて、魔法の放ち方を巧みに変える者。	Adapts spell forms to every enemy's movements.
+間合いと敵の布陣を読み、攻めの手を自在に変える者。	Reads the distance and enemy formations, switching attack styles at will.
+戦況を見通し、変幻自在の攻めで仲間を勝利へ導く者。	Evaluates the battle and leads allies to victory with flexible tactics.
+刻々と変わる戦局に応じて術を使い分け、敵の裏をかく者。	Shifts spells with the changing tide, outmaneuvering foes.
+あらゆる間合いで攻めの手を繰り出し、戦場を掌握する者。	Commands every range of battle through mastery of diverse attacks.
+癒やしの術を紡ぎ、傷ついた命を支える者。	Weaves healing magic to sustain the wounded.
+傷や災いを取り除き、再び立ち上がる力を授ける者。	Removes wounds and afflictions, granting the strength to rise again.
+幾度となく癒やしを届け、幾多の苦境を乗り越えた者。	Has led countless allies through hardship with healing magic.
+激戦のさなかにも癒やしの灯を絶やさず、命をつないだ者。	Keeps the light of healing alive even amid fierce battles.
+深い傷に苦しむ者に手を差し伸べ、消えかけた希望を救った者。	Reaches out to the gravely wounded and restores fading hope.
+守りの術を織り、迫る脅威を防ぐ者。	Weaves protective spells to repel incoming threats.
+堅き守りで仲間を包み、幾多の攻撃を退けた者。	Has sheltered companions from countless attacks.
+猛攻を前にしても揺るがず、仲間の盾となった者。	Stands firm against relentless assaults, a shield for companions.
+守りを幾重にも固め、仲間の立つ地を砦に変える者。	Layers protection upon allies, turning their ground into a fortress.
+いかなる脅威の前でも、仲間の背を守り抜いてきた者。	Has guarded companions' backs against every threat.
+仲間に力を分け与え、次の一手を支える者。	Shares power with allies, preparing their next move.
+ここぞという時に力を授け、仲間の背を押してきた者。	Gives allies strength at the moment they need it most.
+仲間に眠る力を呼び覚まし、戦いの道を拓く者。	Awakens hidden strength in allies and opens new paths in battle.
+尽きかけた力を奮い立たせ、仲間とともに逆境を覆す者。	Restores fading power and turns adversity into victory alongside allies.
+仲間の才を余すところなく引き出し、劣勢をも好機に変える者。	Draws out every ounce of allies' talents, transforming defeat into opportunity.
+敵の出鼻をくじき、思い通りには戦わせぬ者。	Thwarts foes before they can execute their plans.
+巧みに敵の力を削ぎ、仲間が攻め込む隙を作る者。	Weakens enemies and creates openings for allies.
+脅威の芽を見抜き、敵の得意とする戦いを封じる者。	Recognizes threats and shuts down the enemy's strongest tactics.
+敵の動きを先読みし、見えぬ糸で操るように翻弄する者。	Anticipates enemy movement, manipulating it as if by invisible threads.
+敵のあらゆる策を封じ、戦いの主導権を握り続ける者。	Foils every enemy strategy and holds control of the battle.
+立ち位置を巧みに操り、有利な間合いを作り出す者。	Manipulates positions to create favorable distances.
+距離を自在に操り、戦場に思いがけない道を開く者。	Controls distance and opens unexpected routes across the battlefield.
+敵との間合いを一瞬で変え、陣形の乱れを逃さず好機をつかむ者。	Changes the distance in an instant, exploiting gaps in enemy formations.
+戦場を広く見渡し、布陣を変える術で活路を切り開く者。	Surveys the battlefield and reshapes formations to open a path to victory.
+戦場の隔たりを意のままに操り、戦局を一変させる者。	Commands the spaces between combatants, transforming the course of battle.
+補助の術を駆使して、攻めと守りの隙を埋める者。	Uses support spells to bridge the gaps between offense and defense.
+戦いの陰で巧みに術を紡ぎ、仲間の奮戦を支える者。	Weaves spells behind the scenes, empowering companions' efforts.
+戦況に応じた補助魔法で、仲間に幾度も勝機をもたらした者。	Has created countless opportunities for victory through timely support magic.
+卓越した補助の術で、苦境にある仲間を導いてきた者。	Guides struggling companions with exceptional support magic.
+補助魔法の奥義に通じ、仲間とともに幾多の難局を覆した者。	Masters the deepest arts of support, overcoming adversity alongside allies.
+力を一瞬に凝らし、立ちはだかる敵を一撃で仕留める者。	Focuses power into a single instant to fell an enemy in one blow.
+研ぎ澄ました一撃で、無傷の敵を次々と打ち倒した者。	Has struck down uninjured enemies with exquisitely honed blows.
+ひとたび力を解き放てば、眼前の強敵をも一撃で屠る者。	Unleashes power that fells even formidable foes in a single strike.
+研ぎ澄ました魔力を一撃に込め、幾多の戦いに決着をつけてきた者。	Has ended countless battles with a single, perfected magical strike.
+敵の集う瞬間を捉え、まとめて討ち取る者。	Seizes the moment foes gather to defeat them together.
+魔物の群れに渾身の魔法を放ち、一挙に討ち払う者。	Unleashes mighty magic upon a horde, sweeping it away at once.
+ひとたび魔法を放てば、群れなす敵を一息になぎ倒す者。	Sweeps away entire crowds of enemies with a single spell.
+押し寄せる大軍をも一掃し、仲間に勝利への道を開いた者。	Clears even advancing armies, opening the road to victory.
+わずかな魔力を巧みに練り上げ、敵に確かな一撃を与える者。	Shapes a small amount of mana into a decisive strike.
+無駄を削ぎ落とした術で、幾度も敵を捉えてきた者。	Has struck countless foes with spells stripped of every inefficiency.
+ひとしずくの魔力さえも無駄にせず、鋭い攻めを重ねる者。	Wastes not a drop of mana while unleashing precise attacks.
+わずかな魔力で幾多の敵を撃ち抜く技を極めた者。	Masters the art of defeating countless enemies with minimal mana.
+己の命を魔力に変え、危険を顧みず戦い続ける者。	Converts life force into mana and fights on despite the danger.
+身を削って魔力を呼び戻し、なおも戦場を駆ける者。	Sacrifices vitality to restore mana and continues across the battlefield.
+命を代償に術を紡ぎ、幾度も死地を切り抜けた者。	Weaves magic at the cost of life force, surviving countless desperate battles.
+命の火を魔力に変え、力尽きる寸前まで戦い抜く者。	Turns the flame of life into mana, fighting until the very last breath.
+窮地に追い込まれても踏みとどまり、勝利をつかんだ者。	Stands firm in desperate moments and seizes victory.
+満身創痍でも諦めず、絶体絶命の戦いを制した者。	Refuses to surrender even when badly wounded, overcoming impossible odds.
+幾度も死線を越え、誰もが諦めた戦いに勝利をもたらした者。	Has crossed the brink of defeat countless times and brought victory when all seemed lost.
+命の灯が消えかけるたびに舞い戻り、勝利を手にしてきた者。	Rises again whenever the light of life nearly fades, returning with victory.
+授かった魔法を手に、自らの戦い方を探し始めた者。	Begins discovering a personal fighting style with their newly awakened magic.
+旅の中で自らの才を知り、魔法の腕を磨いてきた者。	Has discovered their gifts and honed their magic along the journey.
+数々の試練を経て、持てる魔法を己の技とした者。	Has made their magic their own through countless trials.
+魔法の深奥を究め、独自の戦い方を築き上げた者。	Delves deep into magic, forging a fighting style uniquely theirs.
+授かった才を極限まで磨き、その魔法を伝説に刻んだ者。	Refines their gift to its pinnacle, etching their magic into legend.
+仲間とともに世界樹の頂へ至り、白銀の都に灯りを取り戻した者。	Reached the World Tree's summit with companions and restored the Silver City's lights.
+使い込んだ鞄に手紙を託され、町の人々の思いを届ける者。	Carries the townspeople's hopes in a well-worn satchel of letters.
+まだ道しるべもない頃に、誰よりも早く冒険へと旅立った者。	Set out before anyone had marked a path.
+夜明けの世界樹を登りきり、後に続く旅人の道を拓いた者。	Climbed the World Tree at dawn, opening the way for future adventurers.
+正式に旅の仲間となり、三人で歩む新たな旅を始めた者。	Became a true companion and began a new journey as a party of three.
+旅立ちの仲間と背を預け合い、果てしない塔を登り続けた者。	Has climbed the endless tower side by side with the companions they set out with.
+旅立ちの仲間と最後の試練を越え、ついに塔の頂に立った者。	Overcame the final trial alongside their companions and stood atop the tower.
+ともに旅立った仲間と、各地で待ち受ける強敵を打ち破った者。	Defeated powerful foes across the land with the companions they set out with.
+旅先で出会った多くの冒険者と肩を並べ、勝利を分かち合った者。	Has fought alongside many adventurers and shared their victories.
+幾度も同じ友と戦場に立ち、揺るぎない絆を結んだ者。	Built an unbreakable bond through countless battles with the same friend.
+己の命を魔力に変え、激しい戦いの渦中で術を放ち続けた者。	Turned life force into mana, casting amid the fiercest battles.
+幾度窮地に立たされても、不屈の心で勝利をつかんだ者。	Seized victory time and again through an indomitable spirit.
+魔力の流れを読み、尽きかけた力を幾度も呼び戻した者。	Reads the flow of mana, restoring fading strength countless times.
+仲間の傷に癒やしを届け、命の灯を守り抜いてきた者。	Brings healing to companions and safeguards their lives.
+さまざまな補助の術を極め、戦いの陰で仲間を支え続けた者。	Masters a wealth of support magic, sustaining companions throughout their battles.
+多彩な属性を使い分け、	Wields a wide variety of elements,
+術の理を読み解き、	Understands the laws of magic,
+狙い定めた敵に力を集中し、鋭い一撃を放つ者。	Focuses magic on a chosen foe and delivers a sharp strike.
+敵の隙を見逃さず、戦いに決着をつけてきた者。	Never misses an enemy's opening, bringing battles to an end.
+旅の中で自らの才を見いだした者。	Discovered their own gift along the journey.
+全員が装備中	Equipped by All
+3人全員に称号を装備する	Equip Title on All Three
+装備しました	Equipped
+称号を装備する	Equip Title
+称号を選ぶ	Choose a Title
+これまでの戦い方や旅の思い出にちなんで、称号が授けられます。	Earn titles based on your battle style and memorable moments along your journey.
+最高ランクを自動装備	Auto-equip Highest Rank
+戦い方の証	Battle Style Titles
+まだ戦い方の称号はありません。	No battle style titles yet.
+冒険の証・記念称号	Adventure & Commemorative Titles
+紅蓮の矢	Crimson Arrow
+野火の舞い手	Wildfire Dancer
+火の粉がまるで、夕焼けのかけらだった。	The sparks looked like fragments of a sunset.
+清流の射手	Clearwater Archer
+潮騒の奏者	Tidesong
+頬にしぶきが当たって、海を思い出したよ。	The spray on my cheeks reminded me of the sea.
+風切り	Windcutter
+嵐の笛吹き	Storm Piper
+あの風の音、今でも耳に残ってる。	I can still hear the sound of that wind.
+大地の槍	Earthspear
+大地の太鼓	Earthdrummer
+足の裏まで、どんと響いたんだ。	I felt the impact all the way through my feet.
+雷光の射手	Lightning Archer
+雷雲の奏者	Thundercloud Herald
+目を閉じても、稲妻の跡が焼きついてた。	Even with my eyes closed, the lightning was burned into my vision.
+爆ぜ星	Starburst
+轟きの主	Thunderous One
+空気がびりっと震えて、胸の奥まで鳴った。	The air shook, and I felt it deep in my chest.
+氷の穂先	Frostspear
+霜の織り手	Frostweaver
+息をのむほど、氷の青がきれいだった。	The blue of that ice was breathtaking.
+溶岩の牙	Lavafang
+あの赤い光、炉の火よりも熱そうだったよ。	That red glow looked hotter than any forge.
+若枝の使い手	Branchcaller
+深緑の織り手	Verdant Weaver
+一瞬で、木々の間に迷い込んだ気がした。	For an instant, I felt as though I stood among towering trees.
+明けの星	Morning Star
+暁の灯	Dawnlight
+夜明けをひと足先に連れてきたみたいだ。	It was as though they brought the dawn a little early.
+夜の棘	Nightthorn
+宵闇の織り手	Twilight Weaver
+地面から、夜が伸びてくるようだった。	It looked as if night itself grew from the ground.
+紫の牙	Violet Fang
+毒霧の主	Venommist
+あんなにきれいな紫なのに、毒なんだね。	Such a beautiful shade of purple, yet it's poison.
+水晶の矢	Crystal Arrow
+結晶の嵐	Crystal Tempest
+一枚一枚、違う色の光を返してたんだ。	Each crystal reflected a different color.
+磁針の導き手	Compass Guide
+磁場の織り手	Fieldweaver
+赤と青の糸が、空に模様を描いていたよ。	Red and blue threads drew patterns across the sky.
+一音の射手	Sonic Archer
+響きの指揮者	Resonance Conductor
+音が消えたあとも、まだ胸が震えてた。	Long after the sound faded, my chest was still vibrating.
+星砕き	Starbreaker
+重力の主	Gravity Lord
+空まで地面に引き寄せられるかと思った。	I thought the sky itself might fall to the ground.
+時の針	Clockhand
+時の織り手	Timeweaver
+ひと呼吸が、妙に長く感じられたよ。	A single breath seemed to last forever.
+星の渡し守	Star Ferryman
+天空の旅人	Sky Traveler
+空の向こうに、もうひとつ空が見えた。	Beyond the sky, I saw another sky.
+魂の灯	Soul Lantern
+命の灯守	Lifekeeper
+あの光、ひとつずつ息をしてたみたいだ。	Each light seemed to breathe on its own.
+虚空の矢	Void Arrow
+深淵の窓	Window to the Abyss
+覗き込んだら、こっちまで吸われそうだ。	I felt as if I might be pulled in just by looking.
+あの子が灯台に火をともした夜、父さんの船が帰ってきたんだ。	The night that child lit the lighthouse, my father's boat came home.
+北の先駆け	Northern Pioneer
+あの門を出た子が、北への道を見つけたんだね。	The child who left through that gate found a path north.
+帰り道の星	Homeward Star
+峠の道しるべ	Mountain Guide
+あの人が案内した峠の先へ、私も行ってみたい。	I'd love to see what lies beyond the pass that guide showed them.
+仲間に魔力が戻るのを見たよ。	I saw mana returning to their companions.
+命の泉	Wellspring of Life
+仲間の傷を癒すあの子は、歩いてくる泉みたいだ。	That healer was like a walking spring.
+水晶の盾	Crystal Shield
+結晶が立ち上がって、透き通った盾になったんだ。	Crystals rose into a transparent shield.
+茨の番人	Briar Warden
+あの根にからまって、魔物の足が止まったよ。	Those roots tangled around the monster's feet and stopped it cold.
+刹那の雷光	Fleeting Lightning
+あの一瞬のきらめき、まばたきするのも惜しいよ。	That flash was so beautiful I didn't want to blink.
+晶嵐の魔導師	Crystalstorm Mage
+あのきらきらした嵐、目に焼きついてるよ。	That shimmering storm is still etched in my memory.
+風が渦を巻くたびに、谷じゅうが歌うんだ。	Every time the wind swirled, the whole valley sang.
+潮を呼ぶ人	Tidecaller
+岩を穿つ者	Rockpiercer
+森を呼ぶ人	Forestcaller
+星を落とす者	Starfall
+空を渡る者	Skyfarer
+運命を共にする者	Companion of Fate
+万軍を裂く者	Armybreaker
+命を繋ぐ者	Lifebinder
+戦場を操る者	Battlefield Controller
+空間を操る者	Spaceweaver
+万術を修めし者	Master of All Arts
+千軍を薙ぐ者	Legion Cleaver
+万軍を屠る者	Army Slayer
+魔力を統べる者	Mana Master
+命を削る者	Lifeburner
+命を賭す者	Lifewager
+命を燃やす者	Lifeflame
+魔法を極めし者	Arcane Master
+一撃の使い手	One-strike Adept
+捨身の術師	Reckless Mage
+不屈の勇者	Indomitable Hero
+あの門から旅立った日のこと、今でも覚えているよ。	I still remember the day they set out through that gate.
+白銀の都の灯りを取り戻したのは、あなたたちだったんだね。	So you're the ones who restored the Silver City's lights.
+みんなが知らない頃から、あの道を歩いていたんだ。	They walked that path before anyone else knew it existed.
+あの三人、聖域で出会ってからずっと旅を続けているんだって。	Those three have traveled together ever since meeting at the Sanctuary.
+灼角の焔竜	Scorchhorn Dragon
+熔獄の焔竜	Infernal Flame Dragon
+焔竜	Flame Dragon
+角冠	Horn Crown
+鱗鎧	Scale Armor
+翼膜の外套	Wingmembrane Cloak
+牙刃	Fangblade
+紅玉の首飾り	Ruby Necklace
+爪靴	Claw Boots
+火傷と広範囲攻撃。竜は移動してから大技を放つ。狙われたら仲間から離れよう。	Burns and wide-area attacks. The dragon moves before unleashing its powerful attack. Spread out if you're targeted.
+深淵の海晶竜	Abyssal Crystal Dragon
+深淵の海獣竜	Abyssal Sea Dragon
+海晶竜	Sea Crystal Dragon
+珊瑚冠	Coral Crown
+海晶鱗鎧	Sea Crystal Scale Armor
+大鰭の外套	Greatfin Cloak
+晶牙杖	Crystalfang Staff
+深海真珠	Deepsea Pearl
+鱗爪靴	Scaleclaw Boots
+毎行動時に自己再生。治癒役の月光鳥を倒し、回復阻害で押し切ろう。	Regenerates every action. Defeat the healing Moonlight Bird and prevent regeneration to gain the upper hand.
+翠嵐の翼獣	Verdant Tempest Beast
+翠嵐の巨鳥	Verdant Tempest Roc
+翠嵐翼獣	Tempest Beast
+羽角冠	Featherhorn Crown
+翠羽鎧	Jade Feather Armor
+大翼の外套	Greatwing Cloak
+風切羽槍	Windfeather Spear
+翠羽の耳飾り	Jade Feather Earrings
+鉤爪靴	Talon Boots
+移動3マス・押し出し。距離と立ち位置を意識しよう。	Moves 3 tiles and knocks enemies back. Watch your spacing and positioning.
+岩殻の地晶竜	Stoneshell Crystal Dragon
+岩殻の巨人	Stoneshell Giant
+地晶竜	Earth Crystal Dragon
+晶岩角冠	Crystalrock Crown
+地晶殻鎧	Earth Crystal Shell Armor
+鉱鱗の外套	Mineralscale Cloak
+地竜の骨槌	Earth Dragon Bonehammer
+琥珀晶の首飾り	Amber Crystal Necklace
+岩爪靴	Rockclaw Boots
+HPが半分より多い間、直接ダメージを30%軽減。防御低下・封印で岩殻を崩せる。	Reduces direct damage by 30% while above half HP. Defense reduction or sealing can disable its rocky shell.
+轟雷の天角獣	Thunderhorn Beast
+轟雷の雷獣竜	Thunder Beast Dragon
+天角獣	Skyhorn Beast
+雷角冠	Thunderhorn Crown
+雷殻鎧	Thunder Shell Armor
+雷鬣の外套	Thunder Mane Cloak
+雷牙槍	Thunderfang Spear
+雷石の首飾り	Thunderstone Necklace
+雷爪靴	Thunderclaw Boots
+遠距離攻撃・麻痺・広範囲攻撃。味方を散開させよう。	Ranged attacks, paralysis, and wide-area attacks. Keep your allies spread out.
+炎角の守塔獣	Flamehorn Tower Guardian
+火傷を付与する守護獣。大技は移動後に発動。赤いマスが消えるまで離れよう。	Inflicts burn. Its special attack comes after moving. Stay clear until the red tiles disappear.
+潮鱗の守塔獣	Tidescale Tower Guardian
+毎行動時に最大HPの1.5%を再生。回復阻害が有効。	Regenerates 1.5% of max HP each action. Prevent healing to counter it.
+風羽の守塔獣	Windwing Tower Guardian
+3マス移動と押し出し。間合いを取ろう。	Moves 3 tiles and knocks enemies back. Keep your distance.
+岩殻の守塔獣	Stoneshell Tower Guardian
+HP半分超で直接攻撃を20%軽減。防御低下・封印で解除。	Reduces direct damage by 20% above half HP. Defense reduction or sealing disables it.
+雷牙の守塔獣	Thunderfang Tower Guardian
+遠距離攻撃と麻痺。広い範囲攻撃に備えよう。	Ranged attacks and paralysis. Prepare for wide-area attacks.
+双極の魔獣	Twin Polarity Beast
+火・水に強く、風・雷が弱点。火傷と押し出しを使う。	Strong against Fire and Water; weak to Wind and Lightning. Uses burn and knockback.
+星喰いの魔竜	Star-Eater Dragon
+攻撃命中時、対象の最大MPの5%を吸収。魔力管理が重要。	Absorbs 5% of a target's max MP on hit. Manage your mana carefully.
+虚影の裁竜	Voidshade Judge Dragon
+HP半分超で直接攻撃を25%軽減。防御低下・封印で解除。	Reduces direct damage by 25% above half HP. Defense reduction or sealing disables it.
+天輪の聖魔獣	Celestial Halo Beast
+毎行動時に最大HPの2%を再生し、麻痺も付与する。	Regenerates 2% of max HP each action and inflicts paralysis.
+塔覇竜アストラル	Astral, Dragon of the Tower
+最大HP半分超で直接攻撃30%軽減、魔力吸収、押し出し、広範囲の大技。	Reduces direct damage by 30% above half HP. Drains mana, knocks back foes, and uses powerful wide-area attacks.
+小さな魔物が群れで現れる。敵が集まったら、範囲魔法でまとめて狙おう。	Small monsters appear in groups. Use area spells when they gather.
+狼が迫る間に、遠くの敵が狙ってくる。足止めや防御強化で味方を守ろう。	Wolves close in while distant enemies attack. Use movement restraints and defensive buffs to protect allies.
+階ごとに敵の弱点が変わる。三人で属性を使い分け、MPを温存しよう。	Weaknesses change on each floor. Switch elements between your three adventurers and conserve MP.
+兜	Helm
+戦衣	Battle Garb
+勲章	Medal
+塔杖	Tower Staff
+頂天	Zenith
+岩	Stone
+天帝竜	Celestial Emperor Dragon
+守護竜	Guardian Dragon
+限定装備は全種類入手済みです。	All exclusive gear already collected.
+今回は限定装備のドロップなし。	No exclusive gear dropped this time.
+シリーズコンプリート！	Set Complete!
+プレビュー（能力変化なし）	Preview (Cosmetic Only)
+（未開放）	(Locked)
+ドロップ報酬：？？？	Drop Reward: ???
+初回報酬：	First Clear Reward:
+特別ダンジョン	Special Dungeons
+現在挑戦できる特別ダンジョンはありません。	No special dungeons are available right now.
+常設・超高難度	Permanent Expert Challenges
+ストーリークリアで解放。推奨Lv.45以上・リーダーを含む3人・全3階層。HP・MPを管理しながら最深部のボスに挑もう。	Unlocked after clearing the story. Recommended Lv. 45+, three adventurers including the leader, three floors. Manage HP and MP to reach the final boss.
+到達	Reached
+旧1階層版 攻略済み	Legacy Single-floor Clear
+ステージ攻略	Stages Cleared
+外見専用の衣装。能力には影響しません。	Cosmetic outfit. Does not affect stats.
+6点の衣装セット。能力には影響しません。	Six-piece cosmetic outfit. Does not affect stats.
+5点のコーディネート	Five-piece outfit
+月影の旅人の全5点。能力は変わりません。	Full five-piece Moonshadow Traveler set. Cosmetic only.
+5点の衣装セット。能力には影響しません。	Five-piece cosmetic outfit. Does not affect stats.
+薔薇の魔道士の全5点。能力は変わりません。	Full five-piece Rose Mage set. Cosmetic only.
+星詠みの魔道士の全5点。能力は変わりません。	Full five-piece Stargazer Mage set. Cosmetic only.
+紅蓮の騎士シリーズ	Crimson Knight Set
+月影の旅人シリーズの装備。能力は変わりません。	Moonshadow Traveler gear. Cosmetic only.
+薔薇の魔道士シリーズの装備。能力は変わりません。	Rose Mage gear. Cosmetic only.
+星詠みの魔道士シリーズの装備。能力は変わりません。	Stargazer Mage gear. Cosmetic only.
+銀色の装飾をあしらった旅装。	Traveler's outfit accented with silver.
+深紅と淡い金色の魔道士服。	Mage's attire in deep crimson and pale gold.
+夜空を思わせる藍色と金色の衣装。	Indigo and gold attire inspired by the night sky.
+夜空とオーロラをイメージした世界テーマ。	A world theme inspired by the night sky and aurora.
+世界の外見を「機巧都市」に変更します。能力は変わりません。	Transform the world into a Clockwork City. Cosmetic only.
+世界の外見を「夢幻の庭」に変更します。能力は変わりません。	Transform the world into a Dream Garden. Cosmetic only.
+世界の外見を「紅蓮の帝国」に変更します。能力は変わりません。	Transform the world into a Crimson Empire. Cosmetic only.
+世界の外見を「精霊の森」に変更します。能力は変わりません。	Transform the world into a Spirit Forest. Cosmetic only.
+世界の外見を「氷雪の城」に変更します。能力は変わりません。	Transform the world into an Ice Castle. Cosmetic only.
+世界の外見を「白銀の神殿」に変更します。能力は変わりません。	Transform the world into a Silver Temple. Cosmetic only.
+世界の外見を「蒼海の王国」に変更します。能力は変わりません。	Transform the world into an Azure Kingdom. Cosmetic only.
+世界の外見を「古代魔導書」に変更します。能力は変わりません。	Transform the world into an Ancient Grimoire. Cosmetic only.
+世界の外見を「東方幻想」に変更します。能力は変わりません。	Transform the world with Eastern Fantasy. Cosmetic only.
+星詠み	Stargazer
+世界の外見を「星詠み」に変更します。能力は変わりません。	Transform the world with the Stargazer theme. Cosmetic only.
+見習い魔道士の衣	Apprentice Mage Tunic
+見習い魔道士の脚衣	Apprentice Mage Leggings
+見習い魔道士の革靴	Apprentice Mage Leather Boots
+白魔道士のローブ	White Mage Robe
+白の巡礼帽	White Pilgrim Hat
+白の巡礼脚衣	White Pilgrim Leggings
+白の巡礼靴	White Pilgrim Boots
+白の巡礼耳飾り	White Pilgrim Earrings
+祈りの数珠	Prayer Beads
+双星の軽鎧	Twin Star Light Armor
+双星の兜	Twin Star Helm
+双星の脚衣	Twin Star Leggings
+双星の靴	Twin Star Boots
+双星の赤外套	Twin Star Red Cloak
+双星の剣	Twin Star Sword
+古王国の礼装	Old Kingdom Formal Attire
+古王国の額飾り	Old Kingdom Circlet
+古王国の脚衣	Old Kingdom Leggings
+古王国の靴	Old Kingdom Boots
+古王国の眼鏡	Old Kingdom Glasses
+古い魔導書	Ancient Grimoire
+世界樹の旅人服	World Tree Traveler Garb
+世界樹の葉冠	World Tree Leaf Crown
+世界樹の脚衣	World Tree Leggings
+世界樹の靴	World Tree Boots
+世界樹の外套	World Tree Cloak
+世界樹の枝杖	World Tree Branch Staff
+探索中に見つけた装備です。「着せ替え」で身につけられます。	Gear found during exploration. Equip it in the Wardrobe.
+未入手	Not Collected
+一括装着	Equip Full Set
+探索中は編成を変更できません。	You can't change your party during exploration.
+外す	Remove
+端末の保存容量が不足しています。冒険データを保護するため、探索開始を中断しました。	Your device is low on storage. Exploration was canceled to protect your save.
+編成できません。	Cannot form this party.
+フレンド登録にはGoogle連携が必要です。	Link your Google account to add friends.
+クラウド保存が完了してから再度お試しください。	Try again after cloud saving finishes.
+相手のフレンドIDを確認してください。	Check the other player's Friend ID.
+申請中を含め、登録できるのはお互いに50人までです。	You and the other player can each have up to 50 friends, including pending requests.
+申請が取り消されたか、すでに承認されています。	This request was canceled or already accepted.
+すでに登録済み、または申請中です。	Already friends or request pending.
+フレンド機能開放のためにGoogle連携する	Link Google to Unlock Friends
+あなたのフレンドID	Your Friend ID
+IDをコピー	Copy ID
+相手のIDを入力して申請します。承認後にフレンドになります。相手にもあなたの名前とIDが表示されます。	Enter the other player's ID to send a request. You'll become friends once they accept. They will see your name and ID.
+相手のフレンドID	Their Friend ID
+申請	Send Request
+届いた申請	Incoming Requests
+申請中	Pending
+承認	Accept
+拒否	Decline
+申請取消	Cancel Request
+解除	Remove
+フレンドや申請はまだありません。	No friends or requests yet.
+読み込み中…	Loading…
+申請を送りました。	Friend request sent.
+フレンドになりました。	You're now friends!
+更新しました。	Updated.
+通信状況を確認して、再読み込みしてください。	Check your connection and refresh.
+IDをコピーしました。	ID copied.
+IDを長押ししてコピーしてください。	Press and hold the ID to copy it.
+リナ	Lina
+遠くの敵一体を狙う	Targets a single distant enemy
+トア	Toa
+直線上の敵をまとめて攻撃	Attacks enemies in a line
+近くの強敵を集中攻撃	Focuses attacks on nearby powerful foes
+ミナ	Mina
+仲間のHPを回復	Restores allies' HP
+ロック	Locke
+仲間の防御力を高める	Raises allies' defense
+セナ	Sena
+少ないMPで連戦	Conserves MP across battles
+密集した敵をまとめて攻撃	Attacks tightly grouped enemies
+凍結で敵の接近を防ぐ	Freezes enemies to keep them away
+イグナ	Igna
+近距離で重い一撃を放つ	Delivers heavy close-range strikes
+フィル	Phil
+つるで敵の動きを封じる	Roots enemies with vines
+ルーチェ	Luce
+仲間の状態異常を浄化	Cleanses allies' status ailments
+ノクス	Nox
+暗闇で敵の攻撃を妨げる	Blinds enemies to disrupt attacks
+ヴィオ	Vio
+毒でじわじわと削る	Wears enemies down with poison
+ベル	Bell
+攻撃と同時に仲間に障壁を張る	Attacks while shielding allies
+ジル	Jill
+敵をまとめて引き寄せる	Pulls enemies together
+仲間のMPを補う	Restores allies' MP
+ギルドの冒険者が見つかりません	No guild adventurers found
+貸出用の魔法や冒険者の情報を確認できません。	Couldn't load the adventurer's lending information or spells.
+参加条件を確認してください。	Check the participation requirements.
+この共闘からはもう申請できません。	You can no longer send a request from this co-op adventure.
+この共闘からの申請は終了しました。	Requests from this co-op adventure have closed.
+貸し出す魔法を選び直してください。	Choose the spells to lend again.
+貸し出せない魔法が含まれています。	Some selected spells cannot be lent.
+候補の期限が切れました。もう一度、仲間を選んでください。	The candidate list has expired. Choose your companions again.
+貸出内容が変わりました。もう一度、仲間を選んでください。	The lending settings have changed. Choose your companions again.
+フレンドと申請は合わせて50人までです。	You can have up to 50 friends and pending requests combined.
+アカウントの連携が必要です。	Link your account first.
+アカウントと通信状況を確認してください。	Check your account and internet connection.
+通信状況を確認して、もう一度お試しください。	Check your internet connection and try again.
+アカウントが変わりました。	Your account has changed.
+貸出内容が変わりました。別の冒険者を選んでください。	The lending settings have changed. Choose a different adventurer.
+共闘の情報を取得できませんでした。もう一度お試しください。	Couldn't load co-op information. Try again.
+通信状況を確認してください。	Check your connection.
+クラウドへの保存完了後に、もう一度お試しください。	Try again when cloud saving finishes.
+冒険者	Adventurer
+探索先を確認してください。	Check the dungeon you selected.
+通信とセーブの同期を確認してください。	Check your connection and save sync.
+貸出状況を確認できません。設定から再確認できます。	Couldn't check lending status. You can check again in Settings.
+貸出状況を確認しています…	Checking lending status…
+自動貸出はまだ始まっていません。	Automatic lending hasn't started yet.
+貸出中：	Available to Lend:
+全員非公開	All Private
+貸出中の冒険者はいません。	No adventurers available to lend.
+全体公開	Public
+フレンドのみ	Friends Only
+非公開	Private
+共闘の貸出設定	Co-op Lending Settings
+これからの仲間	Future Companions
+魔法を装備すると貸し出せます。	Equip spells to make this character available.
+次の同期まで貸出を休止中です。	Lending is paused until your next sync.
+今後加わる仲間	Future Companions
+共闘の自動貸出	Automatic Co-op Lending
+あなたも、誰かの冒険の仲間に	Be Part of Someone Else's Adventure
+2-2クリアで、あなたと仲間の分身が、留守の間もほかの冒険者を手伝えます。	After clearing 2-2, your hero and companions can help other adventurers even while you're away.
+名前・外見・称号・属性・能力と、装備中の魔法やその改良内容・熟練度を共有します。セーブ時に自動で更新され、HPやMP、持ち物は減りません。	Shares names, appearances, titles, elements, stats, equipped spells, refinements, and mastery. Updated automatically when you save. HP, MP, and items are not consumed.
+今後の仲間も含めて全員を非公開にする	Make All Characters Private, Including Future Companions
+公開範囲を変更・非公開にする	Change Visibility or Make Private
+公開範囲はホームの「フレンド」からいつでも変更できます。	You can change visibility at any time from Friends on the Home screen.
+非公開にすると新たな貸出が止まります。出発済みの冒険はそのまま続きます。	Making a character private prevents new lending. Adventures already underway can continue.
+設定を保存	Save Settings
+今後の仲間も含めて全員を非公開に選択中	All characters (including future companions) set to private
+全員の非公開を選択中	All characters set to private
+公開範囲を確認しています…	Checking visibility…
+保存中…	Saving…
+保存結果	Save Result
+貸出設定	Lending Settings
+ギルド冒険者	Guild Adventurer
+編成から外す	Remove from Party
+編成に加える	Add to Party
+この冒険者を誘う	Invite This Adventurer
+タップで詳細を表示	Tap for Details
+編成がいっぱいです。誘うには、編成に戻って一人外してください。	Your party is full. Remove someone before inviting another adventurer.
+編成中	In Party
+入れ替えるときは、先に一人外してください。	Remove someone before replacing them.
+「装備を見る」から冒険者を誘えます。	Select View Equipment to invite an adventurer.
+準備中…	Preparing…
+出発する	Set Out
+冒険者を探しています…	Finding Adventurers…
+他のプレイヤーの冒険者	Other Players' Adventurers
+ギルド冒険者（NPC）	Guild Adventurers (NPCs)
+あなたと仲間	You & Your Companions
+塔の攻略報酬	Tower Clear Reward
+町の配達員	Town Courier
+リリースキャンペーン	Launch Event
+βテスター限定・引き継ぎのみ	Beta Exclusive — Carryover Only
+特典を確認	View Rewards
+ショップで見る	View in Shop
+入手できる探索へ	Go to Dungeon
+完成	Complete
+詳細	Details
+セット未完成	Incomplete Set
+衣装を入手すると、ここにシリーズが登録されます。	Outfit sets appear here as you collect them.
+ショップ衣装を入手すると、ここに登録されます。	Shop outfits appear here once collected.
+入手元で絞り込む	Filter by Source
+冒険	Adventure
+発見	Discovered
+シリーズ・単品	Sets & Individual Items
+1点以上入手したシリーズだけ登録されます。見本は全装備を着用した姿です。	Sets appear after you collect at least one piece. Previews show all pieces equipped.
+蒸気	Steam
+霧	Mist
+砂	Sand
+嵐	Tempest
+熱波	Heatwave
+プラズマ	Plasma
+太陽	Sun
+金属	Metal
+この認証の連携は解除されています	This sign-in method is no longer linked.
+メールアドレス不明	Unknown email address
+Google認証後の冒険データを確認しています。	Checking adventure data after Google sign-in.
+Google連携先の変更	Change Linked Google Account
+セーブデータを読み込めません。直前のバックアップから復旧しますか？	Couldn't load your save. Restore from the most recent backup?
+旧試遊データの追加バックアップを作成できませんでした	Couldn't create an additional backup of your old demo save.
+魔法再習得前のバックアップに失敗	Couldn't back up your save before relearning spells.
+別のタブで冒険が更新されました。古い状態での保存を停止しました。	Your adventure was updated in another tab. Saving from this outdated tab has been paused.
+最新の状態を読み込む	Load Latest Save
+ログインの有効期限が切れました。端末の冒険を保護するため保存を停止しています。	Your session expired. Saving is paused to protect your adventure.
+別のタブでGoogle連携を確認中です。連携を始めたタブに戻ってください。認証が時間切れになった場合は「確認を中断」してからやり直せます。	Google linking is being checked in another tab. Return to the tab where you started. If it timed out, select Cancel Check and try again.
+確認を中断	Cancel Check
+別のタブで進行中の認証を中断しますか？	Cancel the sign-in check running in another tab?
+冒険を復元する前に保存内容をご確認ください。	Review your saved data before restoring your adventure.
+保存内容を確認	Review Saved Data
+認証サービスに接続できません。通信を確認してから再読み込みしてください。	Couldn't connect to the authentication service. Check your connection and reload.
+Googleでの確認が中断されました。もう一度お試しください。	Google sign-in was interrupted. Please try again.
+新たな魔法の才能が開花！	A New Magical Talent Awakens!
+飛び石	Stepping Stones
+放射	Radial
+横列	Horizontal Row
+二重属性・直線・四角	Dual Elements, Line, Square
+回復・防御系補助魔法	Healing & Defensive Support Spells
+支援系補助魔法	Buff Spells
+妨害系補助魔法・横列・持続時間	Disruption Spells, Horizontal Row & Duration
+移動系補助魔法・十字・飛び石	Movement Spells, Cross & Stepping Stones
+放射・リング	Radial & Ring
+三重属性	Triple Elements
+旧効果強化	Legacy Effect Boost
+属性・攻撃・補助魔法・強化を組み合わせる。複雑すぎる魔法陣は発動しない。レベルが上がると構築力が増す。	Combine elements, attacks, support spells, and boosts. Overly complex runes won't cast. Your construction capacity grows with your level.
+フレンドと編成（主人公参加）	Form Party with Friends (Hero Included)
+再開後	After Resuming
+：経験値・熟練度は保持されます。探索一覧から再挑戦できます。	XP and mastery are retained. Try again from Explore.
+行動不能 1回	Unable to act once
+攻撃失敗率30%	30% chance to miss
+一部の固有能力を封じる	Seals certain special abilities
+敵攻撃−	Enemy Attack −
+通常威力の50%を最低保証	Guarantees at least 50% of normal power
+自身の効果を解除	Removes own effects
+耐性倍率を最低70%に	Raises damage multiplier to at least 70%
+敵の現在HPの最大30%ダメージ	Damage up to 30% of the enemy's current HP
+次の攻撃を無効化	Negates the next attack
+移動距離＋1マス	Movement +1 tile
+移動距離−1マス	Movement −1 tile
+指定マスへ転移	Teleport to target tile
+持続火傷床	Persistent Burning Field
+敵を1マス押す	Push enemy 1 tile
+敵を1マス引く	Pull enemy 1 tile
+スチーム	Steam
+ルミナス	Luminous
+フロスト	Frost
+ミスト	Mist
+サンド	Sand
+マグネト	Magneto
+ヒート	Heat
+ソーラー	Solar
+メタル	Metal
+ブリザード	Blizzard
+バースト	Burst
+カタクリズム	Cataclysm
+研究	Research
+魔法の名前	Spell Name
+発動成功	Cast Successful
+発動失敗	Cast Failed
+魔法書に追加済み	Already in Spellbook
+魔法書に追加	Add to Spellbook
+効果量の記録なし（再研究で記録）	No effect data recorded. Research again to record it.
+研究履歴	Research History
+ページ	Page
+再研究	Research Again
+最近の失敗記録	Recent Failed Attempts
+登録	Register
+登録魔法	Registered Spells
+発見済み	Discovered
+冒険用デッキ	Adventure Loadout
+発動不可	Cannot Cast
+魔法名・属性・効果	Spell name, element, effect
+新しい順	Newest First
+威力順	Highest Power
+消費MPが少ない順	Lowest MP Cost
+ダメージ/MP順	Damage per MP
+使用回数順	Most Used
+射程順	Longest Range
+お気に入りのみ	Favorites Only
+魔法書から外す	Remove from Spellbook
+魔法書に登録	Add to Spellbook
+名前変更	Rename
+発動履歴	Cast History
+旧研究	Legacy Research
+魔法核	Spell Core
+追加属性	Additional Element
+最大HP消費効率	Max HP Cost Efficiency
+強化・調整	Boost & Adjust
+発動実験	Cast Experiment
+実験結果	Experiment Results
+Lv.3で鑑定	Revealed at Lv. 3
+Lv.10で鑑定	Revealed at Lv. 10
+Lv.5で鑑定	Revealed at Lv. 5
+防御力	Defense
+開発者情報（MVP専用）	Developer Information (MVP Only)
+本番では非公開となる内部数値です。閲覧専用。	Internal values, hidden in the live game. Read-only.
+初期化すると現在のセーブデータは復元できません。	Resetting permanently deletes the current save.
+データ削除＆新規抽選	Delete Save & Reroll
+配分確率	Distribution Probability
+Lv毎の期待増加	Expected Gain per Level
+毎レベル9ポイントを確率に従って配分。	Nine points are distributed per level based on probability.
+二重属性	Dual Elements
+空間展開	Area Deployment
+個別補助魔法適性	Support Spell Aptitudes
+※MP回復・魔力再生は最大HP消費効率	MP recovery and mana regeneration use max HP cost efficiency.
+使用回数	Times Used
+倍率	Multiplier
+個別魔法熟練度	Individual Spell Mastery
+運営からのお知らせを確認できます。	Read announcements from the developer.
+読むと未読件数が減ります。	Reading an announcement reduces the unread count.
+プレゼント付きのお知らせは、Google連携後に受け取れます。	Link Google to claim gifts attached to announcements.
+受取済みの衣装やテーマは対応する設定画面で使用できます。	Claimed outfits and themes are available in their respective settings.
+商品の閲覧と試着ができます。購入の可否はショップの表示をご確認ください。	Browse and try on items. Check each shop listing for availability.
+今の衣装に合わせて試着しても、実際の装備は変わりません。	Trying items with your current outfit does not change your equipped gear.
+足元は下衣と靴のセットです。耳飾りは眼鏡や首飾りと一緒につけられます。	Legwear combines trousers and boots. Earrings can be worn with glasses or necklaces.
+探索の上部で次の依頼を確認できます。章をクリアすると「ストーリー回想」が開きます。	Find your next quest at the top of Explore. Clear a chapter to unlock it in the Story Archive.
+物語のダンジョンは各3階層です。HP・MPは階層間で引き継がれます。	Story dungeons have three floors. HP and MP carry over between floors.
+群れの森のクリア後に一人、第三章のはじめにもう一人、仲間を迎えます。	Your first companion joins after the forest, and another at the start of Chapter 3.
+章の進行に応じて仲間が増えます。	Companions join as you progress through the chapters.
+3人の候補から選んだ仲間は、後から選び直せません。	Choose one of three candidates. Your choice cannot be changed later.
+仲間の能力値は主人公のレベルに合わせて変化します。	Companion stats scale with your hero's level.
+戦闘と着せ替えは加入時からできます。魔法の装備、改良は旅が進むと順に解放されます。	Fight and change outfits from the moment they join. Equipping and refining spells unlocks as you progress.
+探索の上部に、次の冒険の物語が表示されます。	Your next story scene appears at the top of Explore.
+各章のダンジョンをすべてクリアすると「ストーリー回想」で読み返せます。	Clear every dungeon in a chapter to reread its story in the Story Archive.
+「足元」で下衣と靴をまとめて変更できます。以前どちらかを入手したシリーズは、足元一式を使えます。	Legwear changes trousers and boots together. If you obtained either piece of an older set, the full legwear item is available.
+耳飾りは眼鏡や首飾りなどの装飾と同時に着けられます。	Earrings can be worn with accessories such as glasses or necklaces.
+生まれ持った髪型・髪色・顔・肌・目・性別は変更できません。	Your original hair, hair color, face, skin, eyes, and gender cannot be changed.
+衣装は男女共通で、能力は変わりません。	Outfits are unisex and do not affect stats.
+セットが揃うと一括装着でき、セット外の衣装は外れます。入手先はシリーズ詳細から確認できます。	Once you complete a set, equip it all at once. Other pieces are removed. See set details to find where to obtain each piece.
+オーラは獲得済みのものから選べます。	Choose from the auras you have earned.
+仲間の下衣と靴は「足元」でまとめて変更できます。耳飾りと装飾は同時に着けられます。	Change a companion's trousers and boots together under Legwear. Earrings and accessories can be worn together.
+変更を確定するまでは元の見た目が維持されます。	Your original appearance remains until you confirm the changes.
+仲間の能力や魔法には影響しません。生まれ持った外見・性別は変更できず、衣装は男女共通です。	Does not affect companion stats or spells. Natural appearance and gender are fixed. Outfits are unisex.
+セットが揃うと一括装着できます。シリーズ詳細から入手先へ移動できます。	Complete a set to equip it all at once. Set details show where to obtain it.
+世界テーマを選ぶと画面の色彩や雰囲気が変わります。	Choose a world theme to change the game's colors and atmosphere.
+テーマによって能力や魔法の性能は変化しません。	Themes do not affect stats or spell performance.
+Google連携済みのアカウントで利用できます。	Available with a linked Google account.
+自分のフレンドIDをコピーして相手に伝えてください。相手もフレンド画面を一度開くとIDが発行されます。	Copy your Friend ID and share it. Your friend gets an ID when they first open Friends.
+相手のIDを入力して「検索」を押すと名前・レベル・外見を確認できます。検索だけでは申請されません。	Enter their ID and select Search to view their name, level, and appearance. Searching does not send a request.
+相手を確認して「フレンド申請」を押します。相手が承認すると登録完了です。	Verify their profile and select Send Friend Request. You'll become friends once they accept.
+届いた申請は一覧の「承認」から登録できます。「取消・拒否」で申請を取り消せます。	Accept incoming requests from the list. Cancel or decline requests to remove them.
+登録済みフレンドは最大50人です。「解除」で関係を解除できます。	You can register up to 50 friends. Select Remove to unfriend someone.
+2-2クリア後はGoogle連携なしで、主人公と仲間を自動で貸し出せます。「共闘の貸出設定」で一人ずつ公開範囲を変更できます。	After clearing 2-2, your hero and companions can be lent automatically without linking Google. Adjust visibility per character in Co-op Lending Settings.
+貸出用の魔法を最大6種類選択してください。	Choose up to six spells to lend.
+貸出用着せ替えで、通常の冒険とは別の衣装やオーラを設定できます。	Set an outfit and aura for lending, separate from your usual adventure.
+「現在の装備・外見をコピー」で冒険用の設定を取り込めます。	Select Copy Current Spells & Appearance to import your adventure settings.
+装備中の魔法がセーブ時に自動で反映されます。	Equipped spells update automatically when you save.
+レベル・熟練度・魔法の改良は同期された最新のデータを参照します。	Level, mastery, and spell refinements use the latest synced data.
+貸出中に経験値や熟練度は増えません。貸出・クリア実績は記録されます。	Lending does not earn XP or mastery for the lender. Lending and clear records are tracked.
+貸出時の見た目だけを変更できます。	Changes appearance for co-op lending only.
+通常の冒険用衣装は変更されません。衣装は男女共通で、生まれ持った外見・性別は変更できません。	Your usual adventure outfit is unaffected. Outfits are unisex; natural appearance and gender cannot be changed.
+貸出設定に戻り「貸出設定を保存」を押すと反映されます。	Return to Lending Settings and select Save to apply your changes.
+NPCの仲間と登録済みフレンドを自由に組み合わせられます。	Combine NPC companions and registered friends freely.
+主人公と仲間から自由にパーティーを編成できます。	Form your party from your hero and companions.
+1-1と1-2は一人、1-3から第二章までは二人、第三章以降は三人で挑みます。	Fight solo in 1-1 and 1-2, with two adventurers from 1-3 through Chapter 2, and three from Chapter 3 onward.
+選択済みの仲間を外してから別の仲間を選んでください。	Remove a selected companion before choosing another.
+「貸出魔法を見る」で召喚時の能力と魔法を確認できます。	Select View Lent Spells to see their stats and spells when summoned.
+フレンドのレベル・能力値は主人公に合わせます。高レベルの魔法は構築コストを圧縮し、低レベルの魔法は強化しません。熟練度は維持されます。	Friend levels and stats scale to your hero. Higher-level spell construction costs are reduced; lower-level spells are not boosted. Mastery is retained.
+召喚回数に制限はなく、同じフレンドを繰り返し利用できます。	Summon friends as often as you like.
+探索開始後は編成を変更できません。戦闘では自分ですべてのメンバーを操作します。	Your party is fixed once exploration starts. You control every character in battle.
+開発環境限定のテストメニューです。	Test menu available only in development.
+初期化は開発用のキャラクター・抽選結果を削除します。Google連携とフレンド関係は残ります。	Resetting deletes the development character and seed. Google linking and friends remain.
+レベル変更・章の解放・模擬フレンド生成を行えます。	Change level, unlock chapters, or generate mock friends.
+属性や補助魔法ごとに才能が異なります。	Each element and support spell has different talent aptitudes.
+レベルアップで魔法の構築余力が増えます。	Leveling up increases spell construction capacity.
+改良した魔法を、次の冒険で試してみましょう。	Try your refined spell on your next adventure.
+Googleアカウントとの連携が完了しました。冒険データを引き継げるようになりました。	Google account linked. You can now recover your adventure on another device.
+魔法の改良とは？	What Is Spell Refinement?
+緑色のマスをタップすると最大2マス移動できます。	Tap a green tile to move up to two spaces.
+魔法発動を押すか、指定した同じマスを素早く2回タップすると発動します。移動取消や待機もできます。	Tap Cast Spell or quickly double-tap the selected tile. You can also undo your move or wait.
+習得	Learned
+申請・一覧・貸出設定	Requests, Friends & Lending
+申請・フレンド一覧	Requests & Friends
+開発者権限を再確認	Recheck Developer Access
+近接単点（射程固定1）	Melee (Fixed Range: 1)
+装備中の魔法を1つ解除して、空き枠を作ろう。	Unequip one spell to free up a slot.
+一番上の魔法をタップしてみよう	Tap the first spell.
+左上の魔法を選んでみよう	Select the first spell.
+素早く2回タップ	Double-tap
+ダブルクリック	Double-click
+ここでは、戦闘で使用する魔法を確認できます。	Review the spells you'll use in battle.
+魔法の検索・絞り込み	Search & Filter Spells
+習得したすべての魔法を、条件を指定して検索できます。	Filter all the spells you've learned.
+習得魔法の一覧	Learned Spells
+絞り込んだ魔法の中から、装備や改良したい魔法を選べます。	Select spells to equip or refine from the filtered list.
+それでは、先ほど習得した魔法を改良してみましょう！	Let's refine the spell you just learned!
+装備を確認	Review Equipment
+先に前の階層をクリアすると開放されます。	Clear the previous floor to unlock this one.
+ストーリーが一定進むと開放されます。	Unlocked as you progress through the story.
+魔法の改良は貸出専用ではなく、本人の魔法性能にも反映されます。改良しますか？	Refining a lent spell also changes the original character's spell. Refine it?
+自身＋範囲内の味方 HP回復量	HP restored to self and allies in area
+自身＋範囲内の味方の状態異常解除	Removes status ailments from self and allies in area
+攻撃・毒・火傷ダメージの無効化率	Chance to negate attack, poison, or burn damage
+転移効果は未実装	Teleport effect not implemented
+消費軽減効果は未実装	Cost reduction not implemented
+効果強化は未実装	Effect boost not implemented
+自動編成	Auto Party
+Google連携が完了しました！	Google Account Linked!
+改良を保存できませんでした。	Couldn't save spell refinement.
+方式と改良候補を選び直してください。	Choose the form and refinement option again.
+改良を保存しました。	Refinement saved.
+戦闘外なら後からいつでも変更できます。	Change it anytime outside battle.
+初期化しました。	Reset complete.
+習得時の性能に戻しました。	Restored original stats.
+これ以上調整できません。	Can't adjust this any further.
+強化するには、同じ分だけ別の性能ポイントを下げてください。	To improve a stat, lower another by the same number of points.
+変化量が多すぎます。	Adjustment exceeds the allowed limit.
+同じ展開方式の形状だけに変更できます。	Change to a shape within the same deployment form.
+この組み合わせでは改良できません。	This combination cannot be used.
+障壁の軽減量	Shield Damage Absorption
+性能比較	Stat Comparison
+範囲（マス）	Area (Tiles)
+魔法書に戻る	Back to Spellbook
+初期性能に戻す	Restore Original Stats
+強化するためのポイントを作ろう。	Free up points for an improvement.
+空いたポイントで別の性能を強化しよう。	Spend the points on another stat.
+初めての改良	First Refinement
+初めての改良 3 / 3	First Refinement 3 / 3
+改良前と比べてみよう。確認できたら保存しよう！	Compare the new stats with the original. Select Save when you're ready!
+「おまかせ」では新しく覚えた魔法も含めて、出発時に装備を選びます。「手動」に戻すと、以前に選んだ装備を使えます。	Auto chooses spells when you set out, including newly learned spells. Manual restores your previously selected loadout.
+習得魔法から最大6種類を装備します。	Equip up to six learned spells.
+現在のリーダー	Current Leader
+リーダー切り替え（月額会員限定）	Change Leader (Pass Members Only)
+表示するキャラクター	Display Character
+選んだ魔法を使い続けます。	Keep using your chosen spells.
+出発時に魔法を自動で選びます。装備を変えると手動に切り替わります。	Spells are selected automatically when setting out. Changing a spell switches to Manual.
+魔法の装備方法	Spell Loadout Mode
+おまかせ	Auto
+手動	Manual
+今は仲間が自分で魔法を選びます。装備の変更は冒険を進めると解放されます。	Companions choose their own spells for now. Loadout editing unlocks as you progress.
+改良を初期化しました。	Refinement reset.
+仲間の魔法の性能に反映されました。	Your companion's spell stats have been updated.
+この魔法の改良を取り消し、習得時の性能に戻しますか？	Remove this spell's refinements and restore its original stats?
+穏やかで思慮深く、困っている人を放っておけない	Calm and thoughtful, always willing to help someone in need.
+明るく行動的で、初対面の相手にも気軽に話しかける	Cheerful and outgoing, happy to strike up a conversation with anyone.
+口数は少ないが、周囲の小さな変化によく気づく	Quiet, but quick to notice small changes in their surroundings.
+几帳面で責任感が強く、約束を大切にする	Meticulous and dependable, always keeping their promises.
+おおらかで、失敗しても気持ちを切り替えるのが早い	Easygoing and quick to bounce back from mistakes.
+好奇心旺盛で、知らないことには夢中になる	Curious about everything, engrossed by new discoveries.
+鍛冶屋の家で育ち、幼い頃から道具の手入れを任されていた	Grew up in a blacksmith's family, caring for tools from an early age.
+神殿で古い記録を整理する仕事をしていた	Worked cataloging ancient records at a temple.
+旅商人の一行と各地を巡りながら育った	Grew up traveling with a merchant caravan.
+山間の農村で季節ごとの収穫を手伝っていた	Helped with seasonal harvests in a mountain village.
+港町の図書館で見習いとして働いていた	Worked as an apprentice in a harbor town library.
+街道沿いの宿屋で旅人を迎える仕事をしていた	Welcomed travelers at an inn along the trade road.
+星空を眺めるのが好き	Loves watching the stars.
+珍しい石を集めるのが趣味	Collects unusual stones.
+料理の工夫を楽しんでいる	Enjoys experimenting with recipes.
+古い歌を覚えるのが得意	Good at remembering old songs.
+小さな動物の世話が好き	Loves caring for small animals.
+失われた魔法の秘密を解き明かしたいと思っている	Hopes to uncover the secrets of lost magic.
+故郷に新しい知識を持ち帰ることを目指している	Wants to bring new knowledge home.
+まだ誰も見たことのない景色を探している	Seeks sights no one has ever seen.
+自分の力で誰かを守れるようになりたいと願っている	Dreams of becoming strong enough to protect someone.
+遠い土地に残る伝承の真相を確かめたいと考えている	Wants to discover the truth behind legends in distant lands.
+新しい仲間と忘れられない旅をしたいと思っている	Hopes for an unforgettable journey with new friends.
+名前は一度だけ変更できます。	You can rename your character once.
+主人公の名前（6文字まで）	Hero Name (Up to 6 Characters)
+名前を入力してください。	Enter a name.
+名前は6文字以内にしてください。	Names must be six characters or fewer.
+名前の変更は一度だけです。確定しますか？	You can rename your character only once. Confirm?
+装着中	Equipped
+装着	Equip
+背中	Back
+持ち物	Held Item
+着せ替えるキャラクター	Choose Character
+まとめて保存	Save All Changes
+幼い頃、街の門で冒険者たちを見送った。魔法が使えるようになった今度は、自分が門をくぐる番だ。	As a child, you watched adventurers leave through the town gate. Now that your magic has awakened, it's your turn to pass through.
+ふたりで初めての遠征に出た。港町に着くなり、ひとりの漁師が駆け寄ってきた。	On your first expedition as a pair, a fisherman rushes toward you as you reach the harbor.
+次の依頼は、共闘の聖域までの巡礼路の魔物退治。双星の砦を抜けるには三人の力がいる。	The next request is to clear monsters along the pilgrimage road to the Sanctuary. You'll need three adventurers to pass Twin Star Fortress.
+新しい仲間が祖母から聞いた、白銀の都。古い絵葉書には、夕暮れの坂にともる無数の灯り。	Your new companion's grandmother once told stories of the Silver City. An old postcard shows countless lights on a hillside at dusk.
+白銀の都に再び灯りをともすため、三人は世界樹の結晶を求めて旅立つ。	To restore the Silver City's lights, the three of you seek the World Tree crystal.
+✓ 旧版クリア	✓ Cleared (Legacy)
+✓ クリア済み	✓ Cleared
+終章	Final Chapter
+案内人を選んで解放	Unlock by Choosing a Guide
+仲間加入後に解放	Unlock after Companion Joins
+初回攻略に挑戦	Attempt First Clear
+三人目として旅に加わります。	Joins as your third traveler.
+これからの旅を共にします。	Joins you on your journey.
+選び直しはできません。	You can't change your choice later.
+案内を頼む	Ask for Guidance
+誘う	Invite
+全員の未保存の着せ替えを破棄しますか？	Discard unsaved outfit changes for all characters?
+所持していない装備です。	You don't own this item.
+仲間の情報が変わりました。着せ替えを開き直してください。	Your party has changed. Reopen the Wardrobe.
+所持数を超えている衣装があります。装備を見直してください。	Some outfits exceed the number you own. Review your equipment.
+利用できないオーラがあります。	Some auras are unavailable.
+外見を再生成	Regenerate Appearance
+仲間にする	Recruit
+（ギルド）	(Guild)
+（助っ人）	(Guest)
+端末保存失敗	Local Save Failed
+同期停止	Sync Paused
+オフライン	Offline
+認証先と端末の冒険が異なります。安全のため保存を停止しました。セーブの控えを保存してから、アカウントを確認してください。	Your sign-in and local adventure don't match. Saving is paused for safety. Back up your save and check your account.
+端末とクラウドのキャラクターが一致しません。端末のデータを保護してから運営にご連絡ください。	Local and cloud characters don't match. Protect your local data and contact support.
+別の端末の最新データがあります。	A newer save is available from another device.
+現在の認証先に対応するクラウドデータが見つかりません。端末の冒険は保持しています。	No cloud save was found for this account. Your local adventure has been kept.
+認証先が変わったため保存を停止しました。Googleアカウントを選び直してください。	Saving was paused because the linked account changed. Choose your Google account again.
+キャラクターとアカウントの一致を確認できません。端末のセーブを保護してください。	Couldn't verify the character's account. Protect your local save.
+別の端末でプレイが開始されました。	Play Started on Another Device
+この端末のプレイを停止しました。再開するとクラウドの最新データを読み込みます。未同期の進捗は反映されない場合があります。	Play on this device has been paused. Resuming loads the latest cloud save. Unsynced progress may be lost.
+この端末でプレイを再開	Resume Play on This Device
+再開できません。通信を確認してください。	Couldn't resume. Check your internet connection.
+開発版の同期を確認	Check Development Sync
+端末保存・クラウド未接続	Local Save — Cloud Disconnected
+未連携・冒険データを守る	Guest — Protect Your Save
+連携状況を確認	Check Account Linking
+認証先が一致しません	Account Mismatch
+同期を確認してください	Check Sync
+保存できません	Couldn't Save
+元の冒険を確認できません	Couldn't Verify Original Adventure
+連携状況が変わりました	Linking Status Changed
+現在の冒険を維持したまま、未使用のGoogleアカウントに連携先を変更します。新しい連携の確認ができるまで古い連携は解除しません。続けますか？	Switch your Google link to an unused account while keeping this adventure. Your old account stays linked until the new one is verified. Continue?
+連携を開始できませんでした。既に別の冒険に使われているGoogleアカウントは連携できません。	Couldn't start linking. An account already used by another adventure cannot be linked this way.
+連携を開始できません。同期状況を確認してください。	Couldn't start linking. Check sync.
+未連携のゲストアカウントです。	You're playing as an unlinked guest.
+連携中のGoogleアカウント	Linked Google Account
+メールアドレスを取得できませんでした	Couldn't Retrieve Email Address
+新しいGoogleアカウントに連携	Link a New Google Account
+未使用のGoogleアカウントを選んでください。	Choose an unused Google account.
+使用済みのGoogleアカウントを付け替える	Reassign an Existing Google Account
+以前の冒険との連携を解除し、今の冒険に連携します。	Unlink this Google account from its old adventure and link it to this one.
+別の冒険データに切り替え	Switch to Another Adventure
+別のGoogleアカウントに保存されている冒険を読み込みます。元のクラウドデータは残ります。	Load the adventure saved to another Google account. Your original cloud data remains.
+アカウント情報を取得できません。同期状況を確認してください。	Couldn't retrieve account information. Check sync.
+付け替えの準備ができませんでした。	Couldn't prepare the reassignment.
+付け替えを開始できません。同期状況を確認してください。	Couldn't start the reassignment. Check sync.
+連携の確認は完了しましたが、端末への反映ができませんでした。再試行してください。以前の冒険データは保持されています。	Linking was verified but couldn't be applied locally. Try again. Your previous adventure is kept.
+連携を再確認	Recheck Linking
+Google連携の付け替えが完了しました。今の冒険を再開します。	Google account reassigned. Resuming your current adventure.
+冒険を再開	Resume Adventure
+連携先を変更する	Change Linked Account
+現在の冒険に連携する	Link Current Adventure
+連携先の変更を確認できません。もう一度状態を確認してください。	Couldn't verify the account change. Check the status again.
+中止して元の冒険に戻る	Cancel and Return to Original Adventure
+別のGoogleアカウントの冒険を読み込みます。現在のゲスト冒険はサーバーに残りますが、Google未連携のまま切り替えると後から戻れなくなる場合があります。先に連携することをおすすめします。続けますか？	Load another Google account's adventure. Your current guest adventure will remain on the server, but may be unrecoverable if you switch without linking it first. We recommend linking it first. Continue?
+別のGoogleアカウントの冒険を読み込みます。現在の冒険はサーバーに保持されます。続けますか？	Load another Google account's adventure? Your current adventure stays saved on the server.
+ログイン準備	Preparing Sign-in
+切り替えを開始できません。同期状況と端末の保存容量を確認してください。	Couldn't start switching. Check sync and local storage.
+保存済みの冒険がありません	No Saved Adventure
+元の冒険を安全に確認できません。端末のデータを保護して運営にご連絡ください。	Couldn't safely verify your original adventure. Protect local data and contact support.
+別のGoogleアカウントを選ぶ	Choose Another Google Account
+元の冒険に戻る	Return to Original Adventure
+サーバーの冒険データは変更していません。	Your adventure data on the server has not been changed.
+認証先と端末の冒険が一致しないため、現在の端末データを保護した上で、Googleに保存された冒険を選び直します。クラウドには書き込みません。続けますか？	Your signed-in account and local adventure don't match. Protect the local save, then choose the Google-saved adventure again. No cloud data will be overwritten. Continue?
+Googleログインを開始できませんでした。	Couldn't start Google sign-in.
+端末への保存	Save to Device
+この冒険に切り替える	Switch to This Adventure
+認証・切り替え確認	Verify Sign-in & Switch
+認証失敗	Sign-in Failed
+キャラクター所有者不一致	Character Ownership Mismatch
+この冒険を読み込む	Load This Adventure
+端末への読み込みを完了できませんでした。	Couldn't finish loading the save onto this device.
+切り替え先の保存済み冒険を確認できませんでした。未登録のGoogleアカウントには移行しません。	Couldn't verify a saved adventure for the new account. No data will be moved to an unregistered Google account.
+新しい連携を確認できませんでした。使用済みのGoogleアカウントの場合は、アカウント連携の「使用済みのGoogleアカウントを付け替える」を選んでください。	Couldn't verify the new account link. If the Google account is already in use, select Reassign an Existing Google Account in Link Account.
+冒険データを安全に復元できませんでした。	Couldn't safely restore the adventure.
+魔法システムが更新されました	Magic System Updated
+レベル・才能・攻略実績は維持しています。習得魔法と装備は新仕様に合わせて再構成され、個別の魔法熟練度・改良は初期化されます。	Your level, talents, and clear records are preserved. Learned and equipped spells have been rebuilt for the new rules. Individual spell mastery and refinements have been reset.
+本番では非公開の内部数値です。	Internal values hidden in the live game.
+初期化すると現在の環境のキャラクターと抽選結果が削除されます。Google連携・フレンド関係は維持されます。	Reset deletes this environment's character and roll. Google linking and friends remain.
+クラウド含む初期化・新規抽選	Reset Cloud Save & Reroll
+βテスト募集・広報	Beta Recruitment & Promo
+スクリーンショットを選んで、X向けの募集投稿を作成します。投稿は手動です。	Select screenshots to prepare an X recruitment post. Posts are shared manually.
+β募集投稿を作る	Draft Beta Recruitment Post
+第1章クリア・フォロー案内プレビュー	Chapter 1 Clear & Follow Prompt Preview
+β限定クリア報酬	Beta-exclusive Clear Rewards
+報酬や装備を変更せずに演出を確認できます。	Preview the presentation without changing rewards or equipment.
+黎明の開拓者・演出プレビュー	Dawn Pioneer Presentation Preview
+魔法習得予定	Spell Learning Schedule
+魔法名	Spell Name
+属性・展開方式	Element & Casting Form
+予算	Budget
+状態	Status
+習得済み	Learned
+予定	Scheduled
+バランス型	Balanced
+個性型	Distinctive
+特化型	Specialist
+極端型	Extreme Specialist
+/ 最も高い適性：	/ Highest Aptitude:
+毎レベル合計12ポイントを配分。期待増加は平均値です。	Twelve total stat points distributed per level. Expected gain is an average.
+現在値	Current Value
+成長適性	Growth Aptitude
+範囲展開	Area Casting
+未習得	Not Learned
+解放済み	Unlocked
+希少	Rare
+上位	Advanced
+基本	Basic
+名称	Name
+強度	Strength
+効率	Efficiency
+個別魔法熟練度・構築予算	Spell Mastery & Construction Budget
+キャラクター生成テスト	Character Generation Test
+再抽選	Reroll
+使用中	In Use
+無料	Free
+入手済み	Owned
+会員特典	Pass Benefit
+テーマは見た目だけを変更します。魔法の性能や戦闘の識別色は変わりません。	Themes change appearance only. Spell performance and battle colors remain the same.
+魔法書を開く	Open Spellbook
+今は仲間が自分で魔法を選びます。	Companions currently choose their own spells.
+世界樹に到達した冒険者たち	Adventurers Who Reached the World Tree
+を装備する	Equip
+仲間と世界樹の頂にたどり着いた冒険者の証。	Proof of reaching the World Tree's summit with your companions.
+白銀の廃都をクリアすると、主人公も仲間もオーラ「冒険者の輝き」を使えます。	Clear Silver City Ruins to equip the Adventurer's Radiance aura on your hero and companions.
+再開データを読み込めませんでした	Couldn't Load Resume Data
+保存済みの成長・魔法・攻略記録は保持されています。探索一覧から再挑戦してください。	Your saved growth, spells, and clear records are preserved. Retry from Explore.
+転移先を指定	Choose Teleport Destination
+取消	Cancel
+転移を発動	Cast Teleport
+あの、炎の遺跡の調査、一緒に行きませんか？	“Excuse me, would you like to explore the Flame Ruins together?”
+うん、行こう！	“Yeah, let's go!”
+もちろん！	“Of course!”
+ええ、ぜひ！	“Certainly!”
+……うん。一緒に行こう。	“…Yeah. Let's go together.”
+いつか、魔法で困っている人を助けられる冒険者になりたいんだ。	“Someday, I want to be an adventurer who helps people with magic.”
+双星の砦を抜けて、共闘の聖域まで行きたいんです。案内をお願いできますか？	“We need to travel through Twin Star Fortress to the Sanctuary. Could you guide us?”
+じゃあ、聖域までの案内を引き受けるね。そこまでの約束だよ。	“Then I'll guide you to the Sanctuary. That's our agreement.”
+これから力を合わせていこう。	“Let's work together from here on.”
+これからよろしく。一緒に旅をしよう。	“Nice to meet you. Let's travel together.”
+演出プレビュー	Animation Preview
+βテスト限定・物語クリア	Beta Exclusive — Story Clear
+まだ誰も知らない世界へ、	Into a world yet to be discovered,
+あなたは最初の一歩を刻んだ。	you took the first step.
+限定称号	Exclusive Title
+限定オーラ	Exclusive Aura
+この世界の始まりに立ち会い、	You were there at the beginning of this world.
+共に冒険してくれてありがとう。	Thank you for joining us on the adventure.
+称号とオーラを装備する	Equip Title & Aura
+達成をSNSで共有	Share Your Achievement
+公式Xで今後の冒険情報を見る	Follow Giftale on X for Adventure Updates
+プレビューを閉じる	Close Preview
+限定オーラ「始まりの星光」獲得	Exclusive Aura: First Starlight Earned
+この世界の始まりに立ち会った冒険者の証。	Proof of an adventurer who witnessed this world's beginning.
+旅人	Traveler
+経験値とレベルは仲間全員で共有します。	XP and level are shared by all companions.
+旅を続ける	Continue Your Journey
+案内人との出会い	Meeting the Guide
+出会いを見返す	Replay First Meeting
+クリア時の会話を見返す	Replay Post-clear Conversation
+広報・素材撮影スタジオ	Promo & Capture Studio
+演出をその場で再生。プレビューで才能・習得・称号・攻略実績は変更されません。撮影・共有は手動です。	Replay animations without changing talents, spell learning, titles, or records. Capture and sharing are manual.
+魔法習得ポップアップ	New Spell Popup
+エフェクト再生	Play Effect
+称号獲得ポップアップ	Title Earned Popup
+クリア記念	Clear Commemoration
+クリア演出	Clear Animation
+章のストーリー	Chapter Story
+仲間加入	Companion Joins
+終章の会話	Final Chapter Conversation
+実際のゲーム画面	Actual Game Screens
+画面を開く	Open Screen
+PCでゲーム画面を録画	Record Game on PC
+戦闘撮影（解放済みのストーリー探索）	Battle Capture (Unlocked Story Dungeons)
+戦闘を開始（開発環境）	Start Battle (Development)
+プレビューを表示できませんでした。	Couldn't display preview.
+もう一度再生	Replay
+連続再生：OFF	Auto Replay: OFF
+通常の開発用戦闘を開始します。プレイ状況は開発用セーブに反映されます。	Starts a normal development battle. Progress is saved to the development save.
+録画した動画	Recorded Video
+動画は端末内で生成されました。アップロードは行っていません。	Video created locally on your device. Nothing was uploaded.
+動画を保存	Save Video
+録画中にエラーが発生しました。OS標準の画面収録をご利用ください。	Recording failed. Use your device's built-in screen recorder.
+録画を開始できませんでした。OS標準の画面収録をご利用ください。	Couldn't start recording. Use your device's built-in screen recorder.
+消費	Cost
+相性の良い仲間を生成できませんでした	Couldn't generate a compatible companion.
+仲間に誘う	Invite Companion
+自分だけにかけます。	Casts on yourself only.
+自分か味方1人を選びます。	Choose yourself or one ally.
+敵1体を選びます。	Choose one enemy.
+空きマスを1つ選びます。	Choose one empty tile.
+自分と周囲の味方にかけます。	Casts on yourself and nearby allies.
+自分を中心に展開します。	Casts centered on yourself.
+自分と前方の味方にかけます。	Casts on yourself and allies ahead.
+選んだ方向へ放ちます。	Casts in the selected direction.
+指定した地点を中心に展開します。	Casts around the selected point.
+指定した場所に設置します。	Places the effect at the selected location.
+消費−15%	Cost −15%
+展開方式	Casting Form
+方式補正	Form Modifier
+解放予定	Coming Unlocks
+改良候補	Refinement Options
+この魔法には交換可能な性能がありません。	This spell has no stats available to trade off.
+現在は対応していません	Not available right now
+入手済みの衣装のみ表示しています。	Showing owned outfits only.
+標準	Default
+クラウド同期を確認してください	Check cloud sync
+アカウントが切り替わりました	Your account changed
+Stripeのテスト設定・通信状況を確認してください	Check Stripe test configuration and connection
+決済待ち	Awaiting Payment
+取消・期限切れ	Canceled or Expired
+決済失敗	Payment Failed
+返金・異議申立て（確認中）	Refund or Dispute (Under Review)
+確認中	Checking
+テスト購入履歴	Test Purchase History
+購入履歴はありません。	No purchases yet.
+決済待ちの注文があります。	You have an order awaiting payment.
+決済を再開	Resume Checkout
+未完了注文を取り消す	Cancel Incomplete Order
+決済結果を確認中です。	Checking payment status…
+未完了のテスト注文を取り消しますか？	Cancel this incomplete test order?
+決済URLが不正です	Invalid checkout URL
+テスト決済 ¥	Test Checkout ¥
+入手	Get
+テーマ設定へ	Theme Settings
+着せ替えへ	Wardrobe
+買い物を続ける	Keep Shopping
+決済画面から戻りました。購入履歴から再確認できます。	Back from checkout. Check the result in your purchase history.
+決済状況：	Payment Status:
+着せ替え・ゲームテーマ設定から使用できます。	Available in the Wardrobe or Theme Settings.
+運営情報	Developer Updates
+ダンジョン	Dungeon
+イベント	Event
+運営からのお知らせ・プレゼント	Developer Announcements & Gifts
+更新	Updated
+プレゼント	Gift
+受取済み	Claimed
+受け取る	Claim
+読む	Read
+冒険の記録	Adventure Log
+自分の才能を見つける旅	Discover Your Gift
+魔法を育て、世界を巡ろう。	Hone your magic and explore the world.
+冒険へ出発 ›	Begin Adventure ›
+現在のテーマ	Current Theme
+選択したテーマ	Selected Theme
+実際のテーマの背景・文字色・ボタン・枠線を使用した画面見本です。購入前に設定や装備が変わることはありません。	Preview of the actual theme's background, text, buttons, and borders. Your settings and equipment won't change before purchase.
+テーマ詳細・プレビュー	Theme Details & Preview
+商品詳細・試着	Item Details & Try On
+現在の姿	Current Appearance
+試着後	Try-on Preview
+セットの一括装着後の姿です。セット外の帽子・マント・耳飾り・装飾・持ち物は外れます。	Preview of the full set. Hats, capes, earrings, accessories, and held items outside the set are removed.
+" onclick="storeDetailMode(true)">今の衣装に合わせる	Match Current Outfit
+" onclick="storeDetailMode(false)">商品だけ確認	View Item Only
+試着はプレビューです。実際の装備は変わりません。	This is a preview. Your equipped gear won't change.
+予定価格 ¥	Planned Price ¥
+Stripeテスト購入	Stripe Test Purchase
+試着のみ・購入準備中	Try-on Only — Purchases Coming Soon
+会員特典で使用する	Use Pass Benefit
+購入数	Quantity
+購入数を減らす	Decrease Quantity
+購入数を増やす	Increase Quantity
+合計 ¥	Total ¥
+1回の決済は10万円までです	Each transaction is limited to ¥100,000.
+シリーズを完成させる	Complete the Set
+不足分を購入	Buy Missing Pieces
+1以上の整数を入力してください	Enter a whole number of at least 1.
+衣装をまとった3人の冒険者	Three adventurers wearing outfits
+主人公を外して、仲間をリーダーにフレンド2人と共闘する編成例	A companion leads a co-op party with two friends, without the hero.
+交換チケット	Exchange Ticket
+1枚で1シリーズ	One Ticket = One Set
+毎月1枚の衣装シリーズ交換チケットと交換できる衣装の例	Examples of outfits available with your monthly set exchange ticket.
+ゲームテーマの実際の画面見本	Actual game theme preview
+育てた仲間をリーダーに設定し、主人公を外した編成でも探索できます。	Set a trained companion as leader and explore without the hero.
+仲間1人でソロ探索(無限の塔・ソロなど)に挑戦	Solo exploration with one companion (including Solo Tower)
+仲間とフレンドのみで共闘	Co-op with companions and friends only
+超高難度探索でも編成の幅が広がる	More party options in expert challenges
+契約内容・解約を確認	Manage or Cancel Membership
+会員特典が有効です	Your pass benefits are active.
+月額500円で登録（テスト）	Join for ¥500/month (Test)
+Google連携して登録へ	Link Google to Join
+サブスクリプションパス	Adventure Pass
+月額	Monthly
+加入すると解放される3つの特典	Three Benefits Included
+毎月1枚の衣装シリーズ交換チケット	One Outfit Set Exchange Ticket Each Month
+対象のゲームテーマを自由に利用	Access to Eligible Game Themes
+会員期限：	Membership Until:
+テスト環境のため実際の支払いは発生しません。	No actual payment is processed in this test environment.
+決済準備中です。	Checkout is coming soon.
+特典の詳細	Benefit Details
+衣装シリーズ交換チケット	Outfit Set Exchange Ticket
+登録時と毎月の更新時に1枚獲得。対象の衣装シリーズから、お好きな1シリーズを選んで1セット永久に入手できます。	Get one ticket when you join and at each monthly renewal. Redeem it for one permanent outfit set of your choice from eligible sets.
+未使用のチケットは翌月に繰り越せます。退会後も利用でき、交換した衣装もそのまま残ります。同じシリーズも繰り返し交換できます。	Unused tickets carry over and remain usable after cancellation. Redeemed outfits are yours to keep. You can redeem the same set again.
+ゲームテーマ	Game Themes
+対象のゲームテーマを、会員期間中は自由に切り替えられます。冒険の世界をお気に入りの色や雰囲気に変えましょう。	Switch between eligible themes freely while subscribed. Give your adventure your favorite look and atmosphere.
+会員期間終了後は対象テーマの利用権が終了します。個別購入済みのテーマは引き続き利用できます。	Access to eligible themes ends when your membership expires. Themes you bought separately remain available.
+500円	¥500
+対象の衣装シリーズと交換して永久に入手。未使用分は退会後も繰越・利用できます。	Redeem for an eligible outfit set to keep permanently. Unused tickets carry over and can be used after cancellation.
+会員期間中、対象のゲームテーマを利用できます。	Access eligible game themes while subscribed.
+テスト決済です。実際の支払いは発生しません。	Test checkout only. No actual payment.
+確認中…	Checking…
+Google連携へ	Link Google
+登録にはGoogle連携が必要です。	Link Google to join.
+決済準備中	Checkout Coming Soon
+同期と決済設定を確認してください。	Check sync and payment settings.
+契約内容を確認	Review Membership
+月額500円で登録する（テスト）	Join for ¥500/month (Test)
+Stripeに接続中…	Connecting to Stripe…
+URLが不正です	Invalid URL
+月額500円のStripeテスト登録を開始します。実際の支払いは発生しません。	Start a Stripe test subscription for ¥500/month? No actual payment will be processed.
+衣装シリーズを入手しました。	Outfit Set Obtained
+Giftale サブスクリプションパス	Giftale Adventure Pass
+会員特典 解放！	Pass Benefits Unlocked!
+ご登録ありがとうございます！	Thank you for joining!
+こんなことができるようになりました！	Here's what you can do now!
+仲間をリーダーにして、ソロ・共闘・超高難度の探索へ！	Lead with a companion in solo, co-op, and expert exploration!
+会員期間中、対象のゲームテーマを自由に使えます！	Use eligible game themes freely while subscribed!
+衣装シリーズを選ぶ	Choose an Outfit Set
+会員特典の反映を確認しています。しばらくお待ちください。	Checking your pass benefits. Please wait.
+登録を中断しました。	Membership registration canceled.
+1枚で、対象の衣装シリーズから好きな1シリーズを1セット永久に入手できます。同じシリーズを繰り返し交換することもできます。	Redeem one ticket for one permanent outfit set from eligible sets. You can redeem the same set repeatedly.
+チケットを所持していれば、月額パスに加入していなくても使えます。未使用のチケットは繰り越せます。	Tickets can be used even without an active pass. Unused tickets carry over.
+テーマ	Theme
+月額パス	Adventure Pass
+ショップのカテゴリ	Shop Category
+衣装の種類	Outfit Type
+テスト環境：衣装とテーマ「星詠み」を購入できます。実際の支払いは発生しません。	Test environment: outfits and the Stargazer theme are available. No actual payments.
+衣装の試着・テーマのプレビューができます。	Try on outfits and preview themes.
+購入完了演出を確認（開発用）	Preview Purchase Celebration (Dev)
+テスト購入履歴・決済確認	Test Purchase History & Payment Status
+購入にはGoogle連携が必要です	Link Google to purchase
+1回の決済金額は50円〜10万円です	Transaction amount must be ¥50–¥100,000.
+（不足分のみ）	(Missing Pieces Only)
+。実際の支払いは発生しません。	. No actual payment will be processed.
+白銀	Silver
+漆黒	Jet Black
+蒼銀	Azure Silver
+紫銀	Violet Silver
+戦士の装束	Warrior's Garb
+蒼天	Azure Sky
+黒鉄	Blackiron
+森林	Woodland
+精霊使い	Spirit Caller
+紅葉	Autumn Leaves
+雪原	Snowfield
+花園	Flower Garden
+紺青	Navy Blue
+紅薔薇	Crimson Rose
+灰青	Slate Blue
+銀青	Silver Blue
+騎士団の装束	Knight Order Garb
+紅	Crimson
+翠緑	Emerald
+忍者	Ninja
+藍	Indigo
+深緑	Forest Green
+紫苑	Violet
+司書	Librarian
+若葉	Spring Green
+葡萄色	Plum
+白紅	White & Crimson
+祭司	Priest
+白藍	White & Indigo
+神官	Cleric
+紺金	Navy & Gold
+翠金	Emerald & Gold
+紅帯	Crimson Belt
+武道家	Martial Artist
+藍帯	Indigo Belt
+白帯	White Belt
+星詠みの法衣	Stargazer Robe
+月星の髪飾り	Moon & Star Hair Ornament
+紫紺のブーツ	Indigo Boots
+星の耳飾り	Star Earrings
+夜空の魔導書	Night Sky Grimoire
+白金の礼装	Platinum Formal Garb
+白羽のティアラ	White Feather Tiara
+白金のブーツ	Platinum Boots
+紫水晶の耳飾り	Amethyst Earrings
+白金の魔導書	Platinum Grimoire
+禁書	Forbidden Tome
+守護者の長衣	Guardian's Longcoat
+封印の額当て	Sealing Circlet
+黒と深碧のブーツ	Black & Deep Jade Boots
+深碧のモノクル	Deep Jade Monocle
+深碧の魔導書	Deep Jade Grimoire
+詳細・プレビュー	Details & Preview
+詳細・試着	Details & Try On
+詳細・購入	Details & Purchase
+デザインを選ぶ・試着する	Choose Design & Try On
+色を選ぶ・試着する	Choose Color & Try On
+全パーツを入手したセットがここに表示されます。	Completed outfit sets appear here.
+既読にできませんでした。端末の保存容量をご確認ください。	Couldn't mark as read. Check local storage.
+最初のお知らせ	First Announcement
+βテストに参加してくださった皆さまへ	To Our Beta Testers
+Giftaleのβテストにご参加いただき、ありがとうございました。	Thank you for taking part in the Giftale beta.
+初めて遊ぶ方は、このまま冒険をお楽しみください。	If you're new to Giftale, enjoy your adventure!
+β特典の引き継ぎ方	Carrying Over Beta Rewards
+β版でGoogle連携を済ませてから、正式版のタイトルで「Googleで始める・つづきから」を選び、同じGoogleアカウントでログインしてください。	Link Google in the beta, then select Sign in with Google on the live title screen and use the same Google account.
+βテストで獲得した限定の称号・衣装・オーラだけが自動で引き継がれます。レベルや物語の進行状況は引き継がれません。	Only exclusive beta titles, outfits, and auras carry over automatically. Levels and story progress don't carry over.
+引き継ぎ状況を確認	Check Carryover Status
+β版でGoogle連携をしていない方へ	For Beta Players Without Google Linking
+β版を遊んだブラウザで、下の「未連携のβ版セーブを探す」から「この冒険を開く」を選びます。β版ホームの「アカウント連携」で「今の冒険をGoogleに連携」を選びます。連携が終わったら、正式版のタイトルから同じGoogleアカウントでログインしてください。	On the browser you used for the beta, choose Recover Unlinked Beta Save, then Open This Adventure. On the beta Home screen, choose Link Account and link your current adventure to Google. Then sign in with the same account from the live title screen.
+正式版でGoogle連携をせずに冒険を始めた方は、今のセーブを消さず、別のブラウザでログインしてください。2つの冒険は統合できません。	If you've already started a live adventure without linking Google, keep your current save and sign in from another browser. The two adventures cannot be merged.
+魔法陣研究所	Rune Research Lab
+旅のはじまり	The Journey Begins
+帰る場所	A Place to Return To
+未知なる道	Uncharted Paths
+魔法の戦い	Battle of Spells
+立ちはだかる者	A Formidable Foe
+出会い	An Encounter
+新たな旅立ち	A New Beginning
+すべて消音	Mute All
+BGMを再開	Resume Music
+効果音を試聴	Preview Sound Effects
+初期設定に戻す	Reset to Defaults
+現在のBGM：	Now Playing:
+（画面をタップすると再生）	(Tap the screen to play)
+＋ ホーム画面に追加	＋ Add to Home Screen
+冒険を、いつでも。	Adventure, Anywhere
+冒険データを引き継げるようになりました。ホーム画面に追加すれば、次回からすぐに冒険を再開できます。	Your progress can now be restored. Add Giftale to your home screen to jump straight back into your adventure.
+ホーム画面からすぐにGiftaleを開けます。	Open Giftale straight from your home screen.
+冒険データについて	About Your Save Data
+ホーム画面版でデータが引き継がれない場合は、開始画面の「Googleでデータ引き継ぎ」から、連携済みの同じアカウントで復元してください。	If your progress is missing in the installed app, select Restore with Google on the start screen and sign in with your linked account.
+ブラウザとホーム画面版では、冒険データが別になることがあります。プレイ済みの方は、先にホームの「アカウント連携」でGoogleと連携しておくことをおすすめします。連携後、必要なら同じアカウントで引き継げます。	Your browser and installed app may use separate saves. Before installing, link your Google account from Account Linking on the Home screen. You can then restore your progress using that account.
+元のブラウザのデータは、復元を確認するまで消さないでください。	Keep your original browser data until you have confirmed your save was restored.
+インストール	Install
+今は追加しない	Not Now
+Safariなどの共有メニュー →「ホーム画面に追加」→「ウェブアプリとして開く」をオン（表示される場合）→「追加」。アプリ内ブラウザの場合はSafariで開いてください。	Open the Share menu in Safari, choose Add to Home Screen, enable Open as Web App if offered, then tap Add. If you are using an in-app browser, open Giftale in Safari first.
+ブラウザのメニューから「アプリをインストール」または「ホーム画面に追加」を選んでください。項目が見つからない場合はChromeやEdgeなどの対応ブラウザで開いてください。	Choose Install App or Add to Home Screen from your browser menu. If neither option appears, try a supported browser such as Chrome or Edge.
+下のボタンからインストールできます。	Install using the button below.
+原初の旅人の旅装	First Traveler's Coat
+原初の旅人の脚衣	First Traveler's Trousers
+原初の旅人の革靴	First Traveler's Boots
+原初の旅人のランタン	First Traveler's Lantern
+原初の灯火	First Flame
+配達服と革の鞄	Courier's Uniform and Satchel
+町の配達帽	Town Courier's Cap
+革の編み上げ靴	Lace-up Leather Boots
+預かった手紙	Letters to Deliver
+レンガ色の首巻き	Brick-red Scarf
+風の便り	Whispers of the Wind
+受け取れる特典	Rewards Available
+すべて受け取り済み	All rewards claimed
+フリーゲーム夢現	Free Game Mugen
+Giftaleの感想を読む・書く	Read or write a Giftale review
+公式Xを開く	Open official X account
+夢現の作品ページを開く	Open Giftale's Mugen page
+1-1 をクリア	Clear 1-1
+累計3日プレイ	Play on 3 different days
+2-2 をクリア、または累計7日プレイ	Clear 2-2 or play on 7 different days
+上の5点を受け取る	Claim the five items above
+配布終了	Event Ended
+/3日	/ 3 days
+/7日	/ 7 days
+/5点	/ 5 items
+配布は終了しました。受け取った特典は引き続き使えます。	This event has ended. You can continue using any rewards you claimed.
+確認できませんでした。再確認して、未達成のリンクはもう一度開いてください。	We couldn't verify your progress. Check again and reopen any unfinished links.
+クラウド接続後に参加できます。	Connect to the cloud to participate.
+限定衣装	Limited Edition Outfit
+今日も鞄に手紙を詰めて、いつもの道を歩いていく。	With a satchel full of letters, the courier sets off along a familiar road.
+再確認	Check Again
+再接続	Reconnect
+公式Xと夢現はページを開くだけで達成です。フォローやレビュー投稿は任意で、評価内容は問いません。プレイ日数は日本時間の午前0時に切り替わります。	Simply visit our official X and Mugen pages to complete these tasks. Following or reviewing is optional; all opinions are welcome. Play days reset at midnight Japan time.
+主人公限定のオーラ	Main Character Exclusive Aura
+引き継ぎ済み	Transferred
+ゲストでプレイ中	Playing as a Guest
+引き継ぎ対象なし	No Eligible Rewards
+βテスター特典	Beta Tester Rewards
+特典を見る	View Rewards
+特典を確認中…	Checking rewards…
+セーブの同期が止まっています。先にアカウントの状態をご確認ください。	Save sync is paused. Check your account status first.
+ゲストでプレイ中です。	You're playing as a guest.
+β版でGoogle連携を済ませ、タイトルから同じGoogleアカウントでログインしてください。ゲストの冒険を残すには、別のブラウザでログインしてください。	Link your Google account in the beta, then sign in with that same account on the title screen. Use a separate browser if you want to keep your guest adventure.
+この確認用URLではGoogleログインが使えません。	Google sign-in is unavailable on this preview URL.
+特典を確認できませんでした。通信状況を確認してから再度お試しください。	We couldn't check your rewards. Check your connection and try again.
+前回確認できた特典を表示しています。	Showing your last verified rewards.
+クラウドに接続すると特典を確認できます。	Connect to the cloud to check your rewards.
+このアカウントに引き継げる特典はありません。β版で使ったGoogleアカウントをご確認ください。	No rewards can be transferred to this account. Check which Google account you used in the beta.
+β版で獲得済みの特典を同じGoogleアカウントで引き継げます。新版では新たに入手できません。冒険の進み具合は別々に保存されます。	Previously earned beta rewards can be transferred using the same Google account. They cannot be earned in the new version. Your adventures are saved separately.
+もう一度確認する	Try Again
+クラウドに再接続	Reconnect to Cloud
+βテスター限定	Beta Tester Exclusive
+端末の保存設定を確認してください。	Check your device's storage settings.
+認証サービスに接続できません。通信を確認してください。	Couldn't connect to the sign-in service. Check your connection.
+このGoogleアカウントでレベル1から新版の冒険を始めます。β版の冒険はそのまま残ります。獲得済みのβ特典はホームの「お知らせ」から確認できます。	Start the new adventure at level 1 with this Google account. Your beta adventure will remain intact. You can view any earned beta rewards in Notices on the Home screen.
+新版を始める	Start New Adventure
+アカウントを確認できませんでした。	Couldn't verify your account.
+公式Xを見る	Visit Our X Account
+冒険を楽しんでいただけていますか？	Enjoying your adventure?
+Giftaleは現在、個人で開発を続けています。	Giftale is an independently developed game.
+公式Xでは、新コンテンツやアップデート情報をお届けしています。フォローして応援いただけると、開発の励みになります！	Follow our official X account for new content and updates. Your support means a lot!
+共闘塔	Co-op Tower
+仲間と並んだ記念の姿	A moment with your companions
+検証版	Preview Build
+自分の才能を見つける旅。	A journey to discover your own gifts.
+Xで投稿文を開く（画像は手動添付）	Open Post on X (attach image manually)
+コピーしました	Copied!
+投稿文をコピーしてください	Copy the post text.
+このブラウザでは画像共有に非対応です。画像を保存し、Xの投稿画面で添付してください。	This browser doesn't support image sharing. Save the image and attach it to your post on X.
+共有先の一覧でXを選択してください。Xが投稿文を受け取らない場合は、投稿文をコピーして貼り付けてください。	Select X from the share menu. If the text doesn't carry over, copy and paste it into your post.
+Xの投稿画面で、保存した画像を添付してください。	Attach the saved image to your post on X.
+共有先に投稿文が渡らないときは、コピーして貼り付けてください。	If the text doesn't carry over, copy and paste it.
+写真に保存	Save to Photos
+画像を長押しして写真に保存してください。	Press and hold the image to save it.
+上の画像を長押しして「写真に保存」または「画像を保存」を選択してください。	Press and hold the image above and choose Save Image or Save to Photos.
+画像共有ができませんでした。画像保存とXの投稿文を開く機能をご利用ください。	Couldn't share the image. Save it and open your post on X instead.
+画像を生成できませんでした。投稿文は共有できます。	Couldn't generate the image. You can still share the text.
+投稿文コピーまたはXの投稿画面をご利用ください。	Copy the post text or open the X composer.
+最初に目覚めた魔法	Your First Spells
+自分の才能を見つける旅が始まる。	Your journey to discover your own gifts begins.
+冒険者プロフィール	Adventurer Profile
+ソロ塔	Solo Tower
+初回クリア	First Clear
+新たな階層への挑戦を乗り越えた。	You conquered another floor of the tower.
+高難度探索 初回クリア	Elite Expedition: First Clear
+強敵への挑戦	A Formidable Challenge
+仲間とともに試練を乗り越えた。	You and your companions overcame the trial.
+初回踏破	First Clear
+自分の才能を見つける旅は続く。	Your journey to discover your own gifts continues.
+内容とゲームの画面・バージョン・レベルを記録し、セーブの同期時に運営へ送信します。個人情報や認証情報は入力しないでください。	Your report, game screen, version and level will be sent when your save syncs. Do not include personal information or sign-in credentials.
+種類	Category
+何が起きたか、どのような改善を希望するか	Describe what happened or what you'd like us to improve.
+戦闘終了・同期再開後に送信してください。	Submit after battle or once syncing resumes.
+内容を入力してください（保存上限30件）。	Enter your feedback (up to 30 saved reports).
+報告を送信しました。	Report sent.
+端末に保存しました。同期状況をご確認ください。	Saved on this device. Check your sync status.
+保存できませんでした。端末容量や通信状態を確認してください。	Couldn't save. Check device storage and your connection.
+別端末との競合	Save Conflict with Another Device
+オフライン・端末保存	Offline · Saved Locally
+端末保存・同期待ち	Saved Locally · Waiting to Sync
+【βテスター募集】	Beta Testers Wanted!
+自分だけの才能・魔法で冒険する無料ブラウザRPG「Giftale（ギフテイル）」を個人開発中！	Giftale is a free browser RPG where you discover your own magical gifts, developed independently.
+魔法を使い分け、仲間と探索するターン制RPGです。	Experiment with spells and explore with companions in this turn-based RPG.
+参加希望の方はリプ・DMでお知らせください！	Interested? Reply or send a DM!
+#Giftale #個人開発 #ゲーム制作	#Giftale #IndieDev #GameDev
+βテスター募集投稿	Beta Recruitment Post
+スクリーンショットを写真から最大4枚選択。個人情報や開発者情報が写っていないか確認してください。	Select up to four screenshots from Photos. Check that they contain no personal or developer information.
+スクリーンショット	Screenshots
+投稿文	Post Text
+Xで投稿文を開く（手動で画像添付）	Open Post on X (attach images manually)
+画像を選択してください。	Select an image first.
+画像を共有できない環境です。投稿文を開き、Xで写真を添付してください。	This device can't share images. Open the post on X and attach the photos manually.
+共有できませんでした。Xで画像を手動添付してください。	Sharing failed. Attach the images manually on X.
+投稿文をコピーしました。	Post text copied.
+選択した投稿文をコピーしてください。	Copy the selected post text.
+Google連携・セーブの復元を完了してからリセットしてください。	Finish linking Google or restoring your save before resetting.
+別の検証用セーブを作り、レベル1から物語とチュートリアルをやり直します。今の冒険、Google連携、旧β版・正式版のセーブは削除しません。	Create a separate test save and replay the story and tutorial from level 1. Your current adventure, linked account, beta and live saves will remain untouched.
+現在：	Current:
+元の開発セーブ	Original Development Save
+検証用セーブ	Test Save
+保存領域を確保できませんでした。今の冒険はそのままです。	Couldn't allocate storage. Your current adventure is unchanged.
+検証用セーブを開始できませんでした。	Couldn't start the test save.
+自分の覚醒を再生	Replay Your Awakening
+魔法使いカードを共有	Share Your Mage Card
+「そっかあ。私の中に、こんな力があったんだ」	"Oh! So that power was inside me all along."
+習得時の魔法・現在の能力で試す	Try your original spells with your current stats
+第四章の記録へ	Chapter 4 Journal
+そばへ駆け寄る	Run to Their Side
+「……あれ。これ、もしかして」	"Wait... could this be it?"
+「あの日の予想、答え合わせできそう」	"I think we're about to find out who guessed right."
+「胸の奥が、どくん、って。あの話と同じだ」	"My heart just leapt. It's exactly like that story."
+「待って。ふたりとも、ちゃんと見えるところにいて」	"Wait. Both of you, stay where I can see you."
+ふたりで見守る	Watch Together
+川に足を入れたら、足跡の形に氷が張った	I stepped into a river and ice formed in the shape of my footprints
+水を飲もうとしたら、コップの中で氷が鳴った	I went to take a drink, and heard ice clink inside my cup
+転んだ子をかばったら、手のひらに透き通った盾ができた	I shielded a fallen child, and a transparent shield appeared in my palm
+落石が頭の上で砕けて、紫の結晶が降ってきた	A falling rock shattered above me and rained purple crystals
+なくした針を探していたら、針のほうが飛んできた	I was looking for a missing needle when it flew straight toward me
+手を伸ばしたら、鍋も包丁もついてきた	I reached out and the pots and knives followed my hand
+枯れかけた鉢に触れたら、一晩で天井まで蔓が伸びた	I touched a wilting plant and its vines reached the ceiling overnight
+転びかけたとき、道端の草が腕を支えてくれた	I nearly fell, but grass by the roadside caught my arm
+くしゃみの拍子に、庭の落ち葉が一斉に吹き飛んだ	I sneezed and every leaf in the garden flew away
+小さな焚き火を起こすつもりが、薪が空まで飛んでいった	I tried to light a little campfire and sent the logs flying into the sky
+指先から紫の霧が出て、庭の虫が逃げていった	Purple mist spilled from my fingertips and the garden insects scattered
+花瓶に水を差したら、花が一瞬でしおれた	I watered some flowers and they wilted instantly
+かくれんぼのとき、自分の影にすっぽり包まれた	During hide-and-seek, my own shadow wrapped around me
+明かりを消そうとしたら、隣の部屋まで真っ暗になった	I tried to turn off a light and the room next door went dark too
+泣いていた子の膝に手を当てたら、光が傷をふさいだ	I touched a crying child's knee and light closed the wound
+夜道で迷ったとき、両手の間に小さな朝日が昇った	I got lost at night and a tiny sunrise appeared between my palms
+冷めたかまどに触れたら、石が赤く溶け出した	I touched a cold hearth and the stones glowed red and melted
+凍えた手で握った小石が、真っ赤にとろけた	I held a pebble in my freezing hand and it melted into glowing red liquid
+鼻歌を歌ったら、村じゅうの鐘が一緒に鳴った	I hummed a refine and all the village bells began to ring
+笛を吹くのをやめても、谷が続きを奏でてくれた	I stopped playing my flute, but the valley carried on the melody
+落とした皿が割れる直前、世界がぴたりと止まった	I dropped a plate and the world froze just before it shattered
+散った花びらが、いっせいに枝に戻っていった	Fallen petals flew back onto their branches
+重い荷物を持ち上げたら、荷車ごと宙に浮いた	I lifted a heavy bag and the whole cart floated into the air
+石を投げたら、空に向かって落ちていった	I threw a rock and it fell upwards
+ぐったりしていた小鳥を両手で包んだら、元気に飛んでいった	I held an injured bird in my hands and it flew away, full of life
+病気の苗木に触れたら、葉がまっすぐに開いた	I touched a sick seedling and its leaves opened up
+目の前に迫った火の玉が、音もなく消えた	A fireball hurtling toward me vanished without a sound
+魔法で閉ざされた門が、手をかざしただけで開いた	I held out my hand and a magically sealed gate opened
+あなたはどんな魔法使い？	What kind of mage are you?
+あなたの得意な魔法	Your Spell Specialties
+魔法使いカードを保存・共有	Save or Share Mage Card
+わたしの魔法使いカード	My Mage Card
+カードを描いています…	Creating your card…
+画像付きでSNS共有	Share Image
+Xで投稿文を開く	Open Post on X
+投稿文を確認・コピー	Preview or Copy Post
+はじまりの魔法	First Spells
+極めて高い	Exceptional
+高い	High
+近接攻撃	Melee Attack
+遠距離攻撃	Ranged Attack
+周囲への攻撃	Area Attack
+近接	Melee
+遠距離	Ranged
+暗闇	Blind
+時間加速	Haste
+吹き飛ばし	Knockback
+引き寄せ	Pull
+障壁を張る	Create a barrier
+敵の視界を奪う	Blind enemies
+敵を凍らせる	Freeze enemies
+敵を燃やす	Burn enemies
+回復もできる	Also heals
+敵を毒にする	Poison enemies
+共鳴を起こす	Trigger resonance
+重力を操る	Manipulate gravity
+時間を早める	Accelerate time
+耐性を弱める	Weaken resistance
+敵を吹き飛ばす	Knock enemies back
+自分自身のHPを回復する魔法	Spells that restore your own HP
+自分自身のMPを回復する魔法	Spells that restore your own MP
+壁を作る魔法	Wall-creating spells
+一瞬で移動する魔法	Teleportation spells
+広い範囲の敵	Enemies across a wide area
+複数の仲間	Multiple allies
+敵一体	One enemy
+仲間一人	One ally
+自分のHP回復	Self Healing
+自分のMP回復	Self Mana Recovery
+広い範囲に届く	Covers a wide area
+遠くまで届く	Reaches farther
+少ないMPで使える	Uses less MP
+該当魔法：	Matching Spells:
+このタイプの魔法を覚えたら、試してみよう。	Try this kind of spell once you learn one.
+これから楽しみな才能	Emerging Talents
+得意な魔法	Spell Specialties
+魔法書で「おまかせ」と「手動」を切り替えられます。	Switch between Auto and Manual in the Spellbook.
+魔法の使い方を工夫して、得意な戦い方を見つけよう。	Experiment with your magic to find a fighting style that suits you.
+標的が戦闘不能	Target is knocked out
+障害物で遮断	Blocked by terrain
+ため範囲攻撃	Charged Area Attack
+溜め攻撃	Charged Attack
+回避	Dodge
+無効化	Negated
+溜め封印	Charge Sealed
+幻影の魔王	Demon Lord of Illusions
+終焉の魔王	Demon Lord of Ruin
+境界の魔王	Demon Lord of the Rift
+再生封印	Regeneration Sealed
+回復阻害	Healing Blocked
+封印で再生を阻止	Regeneration prevented by seal
+回復阻害で再生を阻止	Regeneration prevented by healing block
+治癒封印	Healing Sealed
+封印で治癒を阻止	Healing prevented by seal
+回復阻害で治癒を阻止	Healing prevented by healing block
+拘束で移動できない	Rooted: can't move
+壁で防御	Blocked by wall
+壁破壊	Wall Destroyed
+吸収封印	Drain Sealed
+押出封印	Knockback Sealed
+ダメージを無効化	Damage Negated
+行動	Action
+次の行動	Next Action
+追尾 →	Pursuit →
+移動して発動	Move and Cast
+大技まで	Special Attack In
+標的を再選択	Retargeting
+溜め →	Charging →
+外殻解除（HP50%以下）	Shell inactive (HP at or below 50%)
+外殻無効化（防御低下・封印）	Shell disabled (Defense Down or Seal)
+戦闘不能	Knocked Out
+麻痺で行動不能	Cannot act: Paralyzed
+行動済み	Acted
+未行動	Ready
+状態変化	Status Effects
+障壁を更新	Barrier Refreshed
+障壁の対象	Barrier Target
+障壁付与	Barrier Applied
+行動可能	Can Act
+押し出し	Knockback
+魔力吸収	Mana Drain
+大技予告	Special Attack Warning
+溜め	Charging
+発動！	Cast!
+対象なし	No Targets
+外殻	Shell
+大技	Special Attack
+範囲内の敵や味方を、1体ずつ範囲内の空きマスへ移す	Move any enemy or ally in the area to an empty tile within it, one at a time.
+攻撃・毒・火傷のダメージを無効化	Negates attack, poison and burn damage
+（通常攻撃と移動は可能）	(Normal attacks and movement remain available)
+指定したマス	Selected tile
+範囲内の味方に障壁	Shields allies in the area
+効果範囲内の味方に障壁。射程内のマスを指定	Shields allies in the area. Select a tile in range.
+放出は範囲内の仲間だけが対象	Projected spells affect only allies in the area.
+自分か味方を狙うと付与	Applies when targeting yourself or an ally.
+自分か味方を範囲に入れると付与	Applies to yourself or allies within the area.
+障壁の付与なし	No barrier applied
+壁はキャラのいない空きマスに設置	Place walls on empty tiles only.
+範囲内の敵や味方を選んで、空きマスへ移す	Select enemies or allies in the area and move them to empty tiles.
+対象は攻撃・毒・火傷のダメージ	Affects damage from attacks, poison and burns
+自分中心	Centered on Caster
+（自分は対象外）	(Excludes caster)
+灼熱の炎を宿す	Imbued with the heat of a blazing flame
+深海の静かな力を宿す	Imbued with the quiet power of the deep sea
+自由な風をまとう	Wreathed in the free-flowing wind
+揺るがぬ大地の力を宿す	Imbued with the strength of the earth
+天を駆ける雷光を宿す	Imbued with lightning that streaks across the sky
+塔の試練を乗り越えた証となる	A mark of having overcome the tower's trials
+頭装備	Headwear
+強敵を打ち破った冒険者だけが手にできる。	Complete
+階の試練を乗り越えた冒険者に宿る輝き。	Spell Specialties
+に授けられた称号。	Source:
+入手元：	Share
+再行動	Extra Action
+再行動済	Extra Action Used
+再行動なし	No Extra Action
+移動不可	Cannot Move
+転移	Teleport
+プッシュ	Push
+プル	Pull
+異常	Status
+異常なし	No Status Effects
+HP満タン	HP Full
+凍結中	Frozen
+凍結失敗	Freeze Failed
+割合ダメージ	Proportional Damage
+割合ダメージ（耐性無視）	Proportional Damage (Ignores Resistance)
+防御低下	Defense Down
+状態異常	Status Effects
+#Giftale #ギフテイル	#Giftale #IndieRPG
+近距離	Melee
+広い範囲を攻撃する	Attack a wide area
+周囲を攻撃する	Attack nearby targets
+前方に放つ	Cast forward
+消費を抑えた	Lower Cost
+勝利数	Wins
+通行を遮断・耐久	Blocks movement · Durability
+最低Lv.	Minimum Lv.
+現在HPの	Current HP
+移動距離＋	Movement +
+敵の移動距離−	Enemy Movement −
+次の解放 Lv.	Next Unlock: Lv.
+次の直接攻撃ダメージ＋	Next Direct Attack Damage +
