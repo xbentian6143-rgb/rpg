@@ -27,7 +27,9 @@ The overlay is opt-in; it does **not** change the production build pipeline. Whe
 - Prefer natural, concise game English; use Bestiary, Spellbook, Gift, Spell Refinement, Co-op, consistent element/area names and readable damage logs.
 - Audit extracted Japanese strings from source literals, template fragments, and visible HTML attributes and tested them through the translation runtime. There were 2,474 distinct unresolved candidates before this pass, 596 after it. This is **not** a count of visible untranslated lines: residuals include concatenation fragments, internal logic, and rare generated messages. The audit intentionally preserves unknown text rather than deleting it.
 - Added variable-aware combat, story journal, awakening dialog, talent, title and store patterns. The raw save and game rules remain unchanged.
-- Includes 52 automated translation cases and language switching assertions. Browser testing should cover later chapter playthroughs, unusual enemy effects, all spell configurations, payment/authentication and external localized notices before production release.
+- Includes 57 automated translation cases and language switching assertions. Browser testing should cover later chapter playthroughs, unusual enemy effects, all spell configurations, payment/authentication and external localized notices before production release.
 - Keep separate from production; the private preview is a snapshot and not the live service.
 
 Audit command (Node with bundled Acorn): `node renewal/i18n/audit.cjs /absolute/path/to/dev/dist /tmp/giftale-audit.json`.
+
+Browser QA found isolated spell-stat text nodes (HP cost and poison duration). Added explicit translation rules and regression cases; verified language toggling on a live spellbook.

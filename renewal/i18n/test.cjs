@@ -32,6 +32,11 @@ Object.assign(cases,{
 });
 Object.assign(cases,{
  '魔法改良':'Spell Refinement',
+ '最大HPを11消費':'Costs 11 Max HP',
+ '最大HP 11 消費':'Costs 11 Max HP',
+ '毒：最大HPの 5.9%':'Poison: 5.9% of max HP',
+ '毒：最大HPの 5.9% / ターン / 持続 2ターン':'Poison: 5.9% of max HP per turn · Lasts 2 turns',
+ '魔法書の案内 1/4':'Spellbook Guide 1/4',
  'ゴブリン 1は毒で5ダメージを受けた':'Goblin 1 took 5 poison damage.',
  'ゴブリン 1が主人公を狙って大技を溜めた（移動後に射程3マス）':'Goblin 1 charges a special attack targeting you (range 3 after moving).',
  '交換チケットで1セット入手（残り2枚）':'Redeem 1 Set (2 tickets left)',

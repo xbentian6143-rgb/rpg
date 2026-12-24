@@ -13,6 +13,12 @@
   // Full sentences generated from names, values, and story choices need grammar,
   // not independent word replacements. These rules run before generic token fallback.
   const structured=[
+    [/^最大HPを\s*(\d+)消費$/,m=>'Costs '+m[1]+' Max HP'],
+    [/^最大HP\s*(\d+)\s*消費$/,m=>'Costs '+m[1]+' Max HP'],
+    [/^(毒|火傷)：最大HPの\s*([\d.]+)%$/,m=>translate(m[1])+': '+m[2]+'% of max HP'],
+    [/^(毒|火傷)：最大HPの\s*([\d.]+)%\s*\/\s*ターン\s*\/\s*持続\s*(\d+)ターン$/,m=>translate(m[1])+': '+m[2]+'% of max HP per turn · Lasts '+count(m[3],'turn')],
+    [/^魔法書の案内\s*(\d+\/\d+)$/,m=>'Spellbook Guide '+m[1]],
+
     [/^(.+?)の魔法使い$/,m=>translate(m[1].replace(/×/g,' / '))+' Mage'],
     [/^(.+?)の共有カード$/,m=>translate(m[1])+"'s Share Card"],
     [/^(.+?)「(.+?)」$/,m=>translate(m[1])+': '+translate('「'+m[2]+'」')],
