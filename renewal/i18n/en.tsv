@@ -890,3 +890,350 @@ Giftale（ギフテイル）｜個性探求型RPG	Giftale | Discover Your Gift
 Google連携はこの確認用URLでは準備中です。	Google linking is not enabled on this preview URL.
 ゲストの冒険は同じブラウザで開いてください。	Open guest adventures in the same browser.
 β版のご案内	Beta Information
+……とくん。	…Thump.
+未同期	Not Synced
+同期中	Syncing
+同期済み	Synced
+端末保存済み	Saved Locally
+● 未同期	● Not Synced
+● 同期中	● Syncing
+● 同期済み	● Synced
+● 端末保存済み	● Saved Locally
+戦闘速度	Battle Speed
+操作中	Active
+行動中	Acting
+移動可能	Move Available
+移動後に選択	Select After Moving
+補助	Support
+移動取消	Undo Move
+主人公	Protagonist
+主人公は移動した	You moved.
+草むらからスライムが飛び出した。	A slime sprang out of the grass.
+基礎系	Basic
+放出系	Emission
+範囲系	Area
+周囲系	Aura
+設置系	Placement
+緑色のマスを選んで敵に近づこう。最大2マス移動できるよ。	Move toward the enemy by selecting a green tile. You can move up to two tiles.
+移動できるマスがない時は「移動しない」を押そう。	If you can't move, press Stay.
+まずは左上の魔法を選んでみよう。	Choose the highlighted spell first.
+まずは一番上の魔法をタップしてみよう。	Choose the highlighted spell first.
+青い射程内のマスを選ぼう。オレンジ色が効果範囲だよ。	Choose a blue tile within range. Orange marks the area of effect.
+効果範囲を確認して「魔法発動」を押そう。同じマスをダブルクリックしても発動できるよ。	Check the area of effect and press Cast Spell. Double-click the same tile to cast as well.
+効果範囲を確認して「魔法発動」を押そう。同じマスを素早く2回タップしても発動できるよ。	Check the area of effect and press Cast Spell. Double-tap the same tile to cast as well.
+この魔法は今発動できないよ。別の魔法を選んでみよう。	This spell cannot be cast right now. Choose another.
+敵まで届かないよ。移動取消で近づくか、別の魔法を選んでみよう。	The enemy is out of range. Undo your move to get closer, or choose another spell.
+「探索へ出発」から最初の冒険に出よう。	Press Go Exploring to start your first adventure.
+草原の洞窟で最初の依頼に挑戦しよう。	Take on your first quest in Grassland Cave.
+最初のダンジョン「草原の洞窟」に挑戦してみよう。	Challenge your first dungeon, Grassland Cave.
+紅の騎士	Crimson Knight
+黒金の騎士	Blackgold Knight
+銀青の騎士	Silverblue Knight
+翠金の神官	Jadegold Cleric
+白金の神官	Platinum Cleric
+紺金の神官	Navygold Cleric
+紫苑の司書	Aster Librarian
+葡萄色の司書	Amethyst Librarian
+藍帯の武道家	Indigo Belt Martial Artist
+紅帯の武道家	Crimson Belt Martial Artist
+白帯の武道家	White Belt Martial Artist
+藍の忍者	Indigo Ninja
+深緑の忍者	Forest Green Ninja
+紅の忍者	Crimson Ninja
+白藍の祭司	White and Indigo Priest
+白紅の祭司	White and Crimson Priest
+月影の旅人	Moonshadow Traveler
+紅葉の精霊使い	Autumn Spirit Mage
+花園の精霊使い	Flower Garden Spirit Mage
+雪原の精霊使い	Snowfield Spirit Mage
+黒鉄の戦士	Blackiron Warrior
+蒼天の戦士	Azure Sky Warrior
+白金の戦士	Platinum Warrior
+薔薇の魔道士	Rose Mage
+漆黒の賢者	Obsidian Sage
+蒼銀の賢者	Azure Silver Sage
+紫銀の賢者	Violet Silver Sage
+星詠みの魔道士	Stargazer Mage
+白銀の賢者	Silver Sage
+見習い魔道士	Apprentice Mage
+白の巡礼者	White Pilgrim
+双星の騎士	Twin Star Knight
+古王国の賢者	Ancient Kingdom Sage
+世界樹の旅人	World Tree Traveler
+冒険者服	Adventurer's Attire
+旅立ちの足元	Traveler's Footwear
+丸眼鏡	Round Glasses
+武道の手甲	Martial Arts Gauntlets
+翡翠の耳飾り	Jade Earrings
+騎士の外套	Knight's Cloak
+羽飾りの兜	Plumed Helm
+騎士剣	Knight's Sword
+脚甲	Leg Armor
+胸甲	Breastplate
+鉄靴	Iron Boots
+神官の聖外套	Cleric's Holy Mantle
+神官の冠	Cleric's Crown
+聖印の杖	Holy Seal Staff
+神官の下衣	Cleric's Trousers
+神官の法衣	Cleric's Vestments
+神官の靴	Cleric's Shoes
+司書のベレー	Librarian's Beret
+綴じ本	Bound Tome
+司書の下衣	Librarian's Trousers
+司書の長衣	Librarian's Coat
+司書の靴	Librarian's Shoes
+武道の鉢巻	Martial Arts Headband
+稽古棍	Training Staff
+武道の袴	Martial Arts Hakama
+武闘着	Martial Arts Uniform
+武道の足袋	Martial Arts Tabi
+忍の長布	Ninja Scarf
+忍の鉢金	Ninja Head Guard
+忍の短刀	Ninja Dagger
+忍の脚衣	Ninja Trousers
+忍装束	Ninja Garb
+忍足袋	Ninja Tabi
+祭礼の肩掛け	Ceremonial Mantle
+祭礼の頭巾	Ceremonial Hood
+祭礼の御幣	Ceremonial Wand
+祭礼の脚衣	Ceremonial Trousers
+祭礼の衣	Ceremonial Robe
+祭礼の靴	Ceremonial Shoes
+精霊の帽子	Spirit Hat
+精霊の下衣	Spirit Trousers
+精霊の旅装	Spirit Traveler's Garb
+精霊の靴	Spirit Boots
+紅蓮のマント	Crimson Cloak
+紅蓮の剣	Crimson Sword
+紅蓮の下衣	Crimson Trousers
+紅蓮の鎧	Crimson Armor
+紅蓮の靴	Crimson Boots
+月影の頭巾	Moonshadow Hood
+月影の杖	Moonshadow Staff
+月影の下衣	Moonshadow Trousers
+月影の旅装	Moonshadow Garb
+月影の靴	Moonshadow Boots
+薔薇の帽子	Rose Hat
+薔薇の杖	Rose Staff
+薔薇の下衣	Rose Trousers
+薔薇の魔道士服	Rose Mage Robes
+薔薇の靴	Rose Shoes
+白銀の魔道帽	Silver Mage Hat
+月晶の杖	Mooncrystal Staff
+白銀の下衣	Silver Trousers
+白銀の法衣	Silver Robe
+白銀の靴	Silver Shoes
+星詠みの帽子	Stargazer Hat
+星辰の杖	Celestial Staff
+星詠みの下衣	Stargazer Trousers
+星詠みのローブ	Stargazer Robe
+星詠みの靴	Stargazer Shoes
+帽子	Hat
+杖	Staff
+剣	Sword
+靴	Boots
+外套	Cloak
+マント	Mantle
+黒紫	Black Violet
+砂金	Golden Sand
+月白	Moon White
+黒薔薇	Black Rose
+青薔薇	Blue Rose
+白薔薇	White Rose
+黒金	Blackgold
+白金	Platinum
+紫紺	Indigo Violet
+セット	Set
+極光の夜	Aurora Night
+機巧都市	Clockwork City
+夢幻の庭	Dream Garden
+紅蓮の帝国	Crimson Empire
+精霊の森	Spirit Forest
+氷雪の城	Frozen Castle
+白銀の神殿	Silver Temple
+蒼海の王国	Azure Sea Kingdom
+古代魔導書	Ancient Grimoire
+東方幻想	Eastern Fantasy
+はじまりの三人	The First Three
+変わらぬ絆	Unbroken Bond
+伝説の一行	Legendary Fellowship
+戦友	Comrade
+遍歴の冒険者	Wandering Adventurer
+百戦の盟友	Seasoned Ally
+配達人	Courier
+原初の旅人	First Traveler
+初級	Novice
+特級	Master
+伝説級	Legendary
+紅蓮	Crimson Flame
+蒼海	Azure Sea
+疾風	Swift Wind
+大地	Earth
+迅雷	Thunderstrike
+氷晶	Frost Crystal
+曙光	Dawnlight
+常闇	Everdark
+爆裂	Blast
+熔岩	Magma
+翠葉	Verdant Leaf
+紫毒	Violet Venom
+晶輝	Crystal Light
+磁界	Magnetic Field
+響鳴	Resonance
+重界	Gravity Realm
+刻限	Chronal
+星界	Astral
+爆炎	Explosive Flame
+沸海	Boiling Sea
+爆風	Blastwind
+地鳴り	Earthrumble
+雷轟	Thunderclap
+氷焔	Frostfire
+氷海	Frozen Sea
+吹雪	Blizzard
+凍土	Frozen Earth
+氷雷	Frostbolt
+灼熱	Scorching
+沸泉	Boiling Spring
+熱風	Heatwind
+火山	Volcanic
+火山雷	Volcanic Lightning
+燎原	Wildfire
+翠泉	Verdant Spring
+翠風	Verdant Wind
+豊穣	Bountiful
+翠雷	Verdant Thunder
+陽炎	Heat Haze
+光潮	Light Tide
+朝凪	Morning Calm
+暁山	Dawn Mountain
+天光雷	Heavenly Thunder
+冥焔	Netherflame
+冥海	Nethersea
+夜嵐	Nightstorm
+宵山	Twilight Mountain
+黒雷	Dark Thunder
+毒焔	Venomflame
+毒霧	Poison Mist
+瘴風	Miasma Wind
+毒沼	Venom Marsh
+紫電	Violet Lightning
+紅玉	Ruby
+水鏡	Water Mirror
+晶嵐	Crystal Storm
+晶岩	Crystal Rock
+雷晶	Thunder Crystal
+赤鉄	Red Iron
+羅針	Compass
+磁嵐	Magnetic Storm
+磁鉄	Magnetic Iron
+雷磁	Electromagnet
+爆音	Sonic Boom
+潮騒	Sea Roar
+風鳴	Whistling Wind
+地響き	Earth Echo
+鳴雷	Thunder Echo
+墜星	Fallen Star
+深淵	Abyss
+星巡り	Star Orbit
+地軸	Earth Axis
+星震	Starquake
+残火	Ember
+水時計	Water Clock
+刹那	Instant
+砂時計	Hourglass
+瞬雷	Flashbolt
+命火	Lifeflame
+生命泉	Life Spring
+息吹	Breath of Life
+芽吹き	New Bloom
+鼓動	Heartbeat
+灰燼	Ash
+虚海	Void Sea
+真空	Vacuum
+奈落	Abyss
+虚雷	Void Lightning
+闘士	Fighter
+魔闘士	Spellfighter
+拳聖	Fist Saint
+拳王	Fist King
+闘神	War God
+狩人	Hunter
+射手	Marksman
+狙撃手	Sniper
+天弓	Skybow
+神射手	Divine Marksman
+先鋒	Vanguard
+突破者	Breacher
+破陣者	Formation Breaker
+破陣将	Breaker General
+破軍	Armybreaker
+踊り手	Dancer
+舞闘士	Battle Dancer
+舞踏家	Spell Dancer
+舞聖	Dance Saint
+舞神	Dance Deity
+術師	Caster
+魔導士	Mage
+殲滅者	Annihilator
+征服者	Conqueror
+覇者	Overlord
+策士	Tactician
+戦術家	Strategist
+軍師	War Strategist
+智将	Master Strategist
+大軍師	Grand Strategist
+癒し手	Healer
+治癒師	Mender
+聖者	Saint
+大聖者	High Saint
+救世主	Savior
+守り手	Protector
+守護者	Guardian
+鉄壁	Ironwall
+不落城	Unfallen Fortress
+守護神	Divine Guardian
+助け手	Helper
+導き手	Guide
+導師	Mentor
+大導師	Grand Mentor
+大賢者	Archsage
+呪い手	Hexer
+呪術師	Curseweaver
+封術師	Sealweaver
+傀儡師	Puppeteer
+支配者	Dominator
+操り手	Manipulator
+操術師	Manipulator Mage
+調律者	Tuner
+指揮官	Commander
+総帥	Grand Commander
+助力者	Supporter
+支援術師	Support Mage
+賢者	Sage
+賢王	Sage King
+賢神	Divine Sage
+一閃	Flashblade
+破壊者	Destroyer
+破壊王	Destroyer King
+破壊神	Destroyer God
+殲滅将	Annihilator General
+戦鬼	Battle Demon
+軍神	God of War
+魔巧師	Spell Artisan
+名匠	Master Artisan
+巨匠	Grandmaster
+神匠	Divine Artisan
+命知らず	Daredevil
+狂戦士	Berserker
+修羅	Asura
+鬼神	Demon God
+生還者	Survivor
+勇者	Champion
+英雄	Hero
+不死鳥	Phoenix
+魔法使い	Mage
+魔術師	Magician
+大魔道士	Archmage
+魔道王	Spell King
+魔神	Arcane Deity

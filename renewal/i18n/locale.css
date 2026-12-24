@@ -5,3 +5,5 @@ html[data-giftale-locale="en"] .nav-item{font-size:clamp(10px,2.8vw,13px);letter
 html[data-giftale-locale="en"] .nav-item span{white-space:normal;line-height:1.15}
 html[data-giftale-locale="en"] .home-actions button{white-space:normal;overflow-wrap:anywhere}
 html[data-giftale-locale="en"] .battle-actions button{white-space:normal;line-height:1.2}
+html[data-giftale-locale="en"] .giftale-kana,html[data-giftale-locale="en"] .giftale-header h1>small.muted:not(#giftale-version){display:none!important}
+#giftale-battle-language-switch{font-size:11px;min-height:29px;padding:4px 7px;margin-left:4px;flex-shrink:0}

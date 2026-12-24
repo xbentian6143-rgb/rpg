@@ -56,7 +56,12 @@
     if(!trimmed)return str;
     if(exact.has(trimmed))return str.replace(trimmed,exact.get(trimmed));
     if(trimmed.startsWith('名前：'))return str.replace(trimmed,'Name: '+(exact.get(trimmed.slice(3).trim())||trimmed.slice(3).trim()));
+    if(trimmed.endsWith('セット')){const t=translate(trimmed.slice(0,-3),depth+1);if(!ja.test(t))return str.replace(trimmed,t+' Set')}
+    if(trimmed.includes('・')){const parts=trimmed.split('・').map(x=>translate(x,depth+1));if(parts.every(x=>!ja.test(x)))return str.replace(trimmed,parts.join(' · '))}
+    if(trimmed.includes('の')&&trimmed.length<24){const i=trimmed.lastIndexOf('の'),a=trimmed.slice(0,i),b=trimmed.slice(i+1);if(exact.has(a)&&exact.has(b))return str.replace(trimmed,exact.get(a)+' '+exact.get(b))}
     if(trimmed.includes('\n'))return str.split('\n').map(s=>translate(s,depth+1)).join('\n');
+    if(/\s[\/·]\s/.test(trimmed)){const chunks=trimmed.split(/(\s[\/·]\s)/);const value=chunks.map(x=>translate(x,depth+1)).join('');if(value!==trimmed)return str.replace(trimmed,value)}
+    if(/^残\s*\d+回$/.test(trimmed))return str.replace(trimmed,trimmed.match(/\d+/)[0]+' left');
     for(const [re,fn] of patterns){
       const m=trimmed.match(re);if(m){let t=fn(m);if(t!==trimmed&&!ja.test(t))return str.replace(trimmed,t)}
     }
@@ -105,7 +110,16 @@
     const walker=document.createTreeWalker(node,NodeFilter.SHOW_ELEMENT|NodeFilter.SHOW_TEXT,{acceptNode(n){return n.nodeType===1&&n.matches(skip)?NodeFilter.FILTER_REJECT:NodeFilter.FILTER_ACCEPT}});
     for(let n;n=walker.nextNode();)n.nodeType===3?textNode(n):attrNode(n);
   }
-  let observer,btn;
+  let observer;
+  function updateButton(btn){
+      btn.textContent=lang==='ja'?'EN':'日本語';
+      btn.setAttribute('aria-label',lang==='ja'?'Switch to English':'日本語に切り替える');
+      btn.title=lang==='ja'?'English':'日本語';
+  }
+  function makeToggle(id){
+    const btn=document.createElement('button');btn.type='button';btn.id=id;btn.dataset.i18nIgnore='';btn.dataset.giftaleLangToggle='';btn.className='giftale-language-switch';btn.onclick=()=>setLanguage(lang==='ja'?'en':'ja');updateButton(btn);return btn;
+  }
+  function battleToggle(){const title=document.querySelector('.gt-battle-title');if(title&&!title.querySelector('#giftale-battle-language-switch'))title.append(makeToggle('giftale-battle-language-switch'))}
   function setLanguage(next){
     if(!['ja','en'].includes(next))return;
     lang=next;
@@ -113,11 +127,7 @@
     if(!root.document)return;
     document.documentElement.lang=next;
     document.documentElement.dataset.giftaleLocale=next;
-    if(btn){
-      btn.textContent=next==='ja'?'EN':'日本語';
-      btn.setAttribute('aria-label',next==='ja'?'Switch to English':'日本語に切り替える');
-      btn.title=next==='ja'?'English':'日本語';
-    }
+    document.querySelectorAll('[data-giftale-lang-toggle]').forEach(updateButton);
     scan(document.querySelector('title'));scan(document.body);
     root.dispatchEvent(new Event('giftale-language-change'));
   }
@@ -127,10 +137,9 @@
   if(!root.document)return;
   function mount(){
     const host=document.querySelector('.header-tools')||document.body;
-    btn=document.createElement('button');btn.type='button';btn.id='giftale-language-switch';btn.dataset.i18nIgnore='';btn.className='giftale-language-switch';btn.onclick=()=>setLanguage(lang==='ja'?'en':'ja');
-    host.prepend(btn);
+    host.prepend(makeToggle('giftale-language-switch'));battleToggle();
     setLanguage(lang);
-    observer=new MutationObserver(records=>{for(const r of records){if(r.type==='characterData')textNode(r.target);else if(r.type==='attributes')attrNode(r.target);else for(const n of r.addedNodes)scan(n)}});
+    observer=new MutationObserver(records=>{for(const r of records){if(r.type==='characterData')textNode(r.target);else if(r.type==='attributes')attrNode(r.target);else for(const n of r.addedNodes)scan(n)}battleToggle()});
     observer.observe(document.body,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:attrNames});
   }
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',mount,{once:true});else mount();

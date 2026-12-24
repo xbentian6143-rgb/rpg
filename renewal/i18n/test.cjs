@@ -6,7 +6,7 @@ vm.createContext(sandbox);
 for(const f of ['en.js','runtime.js'])vm.runInContext(fs.readFileSync(path.join(dist,'i18n',f),'utf8'),sandbox);
 const t=sandbox.window.GiftaleI18n;
 assert.equal(t.language,'ja');
-const cases={'ホーム':'Home','ファイアボール':'Fireball','マグマストーム':'Magma Storm','火属性魔法':'Fire Magic','① 移動先を選択（最大 2 マス）':'① Choose a destination (up to 2 tiles)','第七章':'Chapter 7','Lv.2で習得':'Learned at Lv.2','名前：本田':'Name: 本田','魔力 23':'Power 23','スライムの攻撃！':'Slime attacks!','風属性':'Wind Element','エミリア':'Emilia','魔法書':'Spellbook'};
+const cases={'ホーム':'Home','ファイアボール':'Fireball','マグマストーム':'Magma Storm','火属性魔法':'Fire Magic','① 移動先を選択（最大 2 マス）':'① Choose a destination (up to 2 tiles)','第七章':'Chapter 7','Lv.2で習得':'Learned at Lv.2','名前：本田':'Name: 本田','魔力 23':'Power 23','スライムの攻撃！':'Slime attacks!','風属性':'Wind Element','エミリア':'Emilia','魔法書':'Spellbook','土属性 / 放出系 / 直線':'Earth Element / Emission / Line','紅蓮の闘士':'Crimson Flame Fighter','翠緑の騎士セット':'Verdant Knight Set','4列 4行 移動可能':'Column 4, Row 4 · Move Available','HP +0 / 残3回':'HP +0 / 3 left'};
 for(const [a,b] of Object.entries(cases))assert.equal(t.translate(a),b,a);
 assert.equal(t.translate('未知の日本語テキストです。'),'未知の日本語テキストです。');
 t.setLanguage('en');assert.equal(t.language,'en');t.setLanguage('ja');assert.equal(t.language,'ja');
