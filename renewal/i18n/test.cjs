@@ -18,6 +18,13 @@ Object.assign(cases,{
  '階層クリア！次の階層へ進めます。\n主人公の「フレイムランス」：ゴブリン 1に42ダメージ（属性倍率×1.2）\n主人公は移動した':'Floor cleared! You can move on to the next floor.\nYou cast Flame Lance on Goblin 1 for 42 damage (×1.2).\nYou moved.',
  'ゴーレムの障壁に弾かれた！　火属性 0%':'The golem’s barrier blocked your fire magic! (0% damage)',
  '1マス':'1 tile',
+ 'ゴブリン 2の攻撃準備':'Goblin 2 prepares an attack.',
+ 'ゴブリン 2の行動':'Goblin 2 takes a turn.',
+ '毒属性の覚醒':'Poison Awakening',
+ '2マス先の敵を狙う':'Target an enemy 2 tiles away.',
+ '毒が2ターン続く。敵の体力を削りながら距離をとろう。':'Poison lasts 2 turns. Keep your distance while it wears the enemy down.',
+ '毒：最大HPの 5.8% / ターン':'Poison: 5.8% of max HP per turn',
+
  '単点1マス':'Single Target',
  '自分のHP＋45':'Restore 45 HP to self',
  'ゴーレム 撃破！':'Golem defeated!',

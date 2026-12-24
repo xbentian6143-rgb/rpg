@@ -11,6 +11,22 @@
   const actor=s=>s==='主人公'?'You':translate(s);
   const count=(n,s)=>n+' '+s+(Number(n)===1?'':'s');
   const patterns=[
+    [/^(.+?)の攻撃準備$/,m=>translate(m[1])+' prepares an attack.'],
+    [/^(.+?)の行動$/,m=>translate(m[1])+' takes a turn.'],
+    [/^(.+?)の範囲攻撃[！!]$/,m=>translate(m[1])+' uses an area attack!'],
+    [/^(.+?)属性の覚醒$/,m=>translate(m[1])+' Awakening'],
+    [/^(\d+)マス先の敵を狙う$/,m=>'Target an enemy '+count(m[1],'tile')+' away.'],
+    [/^毒が(\d+)ターン続く。敵の体力を削りながら距離をとろう。$/,m=>'Poison lasts '+count(m[1],'turn')+'. Keep your distance while it wears the enemy down.'],
+    [/^凍結が決まれば、(\d+)ターンのあいだ敵の動きを止められる。$/,m=>'A successful freeze immobilizes the enemy for '+count(m[1],'turn')+'.'],
+    [/^火傷で(\d+)ターンにわたり追加のダメージを与える。$/,m=>'Burn the enemy for extra damage over '+count(m[1],'turn')+'.'],
+    [/^(\d+)ターンのあいだ敵の移動を封じる。(離れた位置から狙おう。|足止めしている間に距離をとろう。)$/,m=>'Root the enemy for '+count(m[1],'turn')+'. '+(m[2].startsWith('離れ')?'Attack from a safe distance.':'Use the time to back away.')],
+    [/^敵を攻撃しながら自分のHPを(\d+)回復。(範囲内の仲間も癒せる。)?$/,m=>'Damage enemies and restore '+m[1]+' of your HP.'+(m[2]?' Allies in the area are healed too.':'')],
+    [/^敵の視界を奪い、(\d+)ターンのあいだ攻撃を外しやすくする。$/,m=>'Blind enemies, making their attacks more likely to miss for '+count(m[1],'turn')+'.'],
+    [/^敵を攻撃して自分に障壁。次の一撃を最大(\d+)軽減する。$/,m=>'Attack an enemy and shield yourself, absorbing up to '+m[1]+' damage from the next hit.'],
+    [/^敵を狙えば攻撃。自分を狙えば次の一撃を最大(\d+)軽減する。$/,m=>'Target an enemy to attack, or yourself to absorb up to '+m[1]+' damage from the next hit.'],
+    [/^敵を攻撃し、自分(と範囲内の仲間)?のHPを(\d+)回復。状態異常も取り除く。$/,m=>'Damage enemies and restore '+m[2]+' HP to yourself'+(m[1]?' and nearby allies':'')+'. Also removes status ailments.'],
+    [/^敵の耐性を崩す。(\d+)ターンのあいだ、効きにくい属性でも攻められる。$/,m=>'Weaken enemy resistances for '+count(m[1],'turn')+', allowing normally resisted elements to deal damage.'],
+    [/^(毒|火傷)：最大HPの\s*([\d.]+)%\s*\/\s*ターン$/,m=>translate(m[1])+': '+m[2]+'% of max HP per turn'],
     [/^単点\s*1\s*マス$/,()=> 'Single Target'],
     [/^自分のHP＋(\d+)$/,m=>'Restore '+m[1]+' HP to self'],
     [/^自分のMP＋(\d+)$/,m=>'Restore '+m[1]+' MP to self'],
@@ -22,7 +38,7 @@
     [/^ゴーレムの障壁に弾かれた！\s*(.+?)属性\s*0%$/,m=>'The golem’s barrier blocked your '+translate(m[1]).toLowerCase()+' magic! (0% damage)'],
     [/^第二属性が目覚めた。MPが全回復し、「(.+?)」を習得！$/,m=>'Your second gift awakened! MP fully restored. Learned '+translate(m[1])+'!'],
     [/^(.+?)の「(.+?)」で(.+?)に障壁（(\d+)ターン）$/,m=>actor(m[1])+' cast '+translate(m[2])+', shielding '+translate(m[3])+' for '+count(m[4],'turn')+'.'],
-    [/^(.+?)の(.+?)：(.+?)に(\d+)ダメージ$/,m=>translate(m[1])+' used '+translate(m[2])+' on '+actor(m[3])+' for '+m[4]+' damage.'],
+    [/^(.+?)の(.+?)：(.+?)に(\d+)ダメージ$/,m=>translate(m[1])+' used '+translate(m[2])+' on '+(m[3]==='主人公'?'you':actor(m[3]))+' for '+m[4]+' damage.'],
     [/^(.+?)：(.+?)に(\d+)\s*割合ダメージ（耐性無視）$/,m=>actor(m[1])+' dealt '+m[3]+' proportional damage to '+translate(m[2])+' (ignores resistance).'],
     [/^(.+?)の障壁が消えた（持続ターン終了）$/,m=>translate(m[1])+'’s barrier expired.'],
     [/^(.+?)は戦闘不能になった$/,m=>actor(m[1])+(m[1]==='主人公'?' were':' was')+' knocked out.'],
@@ -86,7 +102,7 @@
     if(trimmed.startsWith('名前：'))return str.replace(trimmed,'Name: '+(exact.get(trimmed.slice(3).trim())||trimmed.slice(3).trim()));
     if(trimmed.endsWith('セット')){const t=translate(trimmed.slice(0,-3),depth+1);if(!ja.test(t))return str.replace(trimmed,t+' Set')}
     // These strings are built at runtime; translate complete labels before splitting.
-    for(const [re,fn] of patterns.slice(0,21)){const m=trimmed.match(re);if(m){const t=fn(m);if(t!==trimmed&&!ja.test(t))return str.replace(trimmed,t)}}
+    for(const [re,fn] of patterns.slice(0,37)){const m=trimmed.match(re);if(m){const t=fn(m);if(t!==trimmed&&!ja.test(t))return str.replace(trimmed,t)}}
     if(trimmed.includes('・')){const parts=trimmed.split('・').map(x=>translate(x,depth+1));if(parts.every(x=>!ja.test(x)))return str.replace(trimmed,parts.join(' · '))}
     if(trimmed.includes('の')&&trimmed.length<24){const i=trimmed.lastIndexOf('の'),a=trimmed.slice(0,i),b=trimmed.slice(i+1);if(exact.has(a)&&exact.has(b))return str.replace(trimmed,exact.get(a)+' '+exact.get(b))}
     if(trimmed.includes('\n'))return str.split('\n').map(s=>translate(s,depth+1)).join('\n');
