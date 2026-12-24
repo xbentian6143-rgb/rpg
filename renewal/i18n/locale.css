@@ -7,3 +7,7 @@ html[data-giftale-locale="en"] .home-actions button{white-space:normal;overflow-
 html[data-giftale-locale="en"] .battle-actions button{white-space:normal;line-height:1.2}
 html[data-giftale-locale="en"] .giftale-kana,html[data-giftale-locale="en"] .giftale-header h1>small.muted:not(#giftale-version){display:none!important}
 #giftale-battle-language-switch{font-size:11px;min-height:29px;padding:4px 7px;margin-left:4px;flex-shrink:0}
+html[data-giftale-locale="en"] .fl-aptitude{line-height:1.25;overflow-wrap:normal}
+html[data-giftale-locale="en"] .fl-aptitude>span{margin-inline-start:.25em}
+html[data-giftale-locale="en"] .gt-battle-title{flex-wrap:wrap;gap:4px}
+html[data-giftale-locale="en"] .gt-battle-title>span:first-child{flex:1 1 125px;min-width:0;overflow-wrap:normal}

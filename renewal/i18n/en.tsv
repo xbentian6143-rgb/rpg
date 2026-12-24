@@ -42,21 +42,21 @@ Googleで始める・つづきから	Sign in with Google
 旧β版・試遊版のセーブは変わりません。	Your beta and demo saves are unaffected.
 開発版のセーブ	Development Save
 同期を確認	Check Sync
-はじまりの夜	The First Night
-この世界では、ある日突然、魔法に目覚める。	In this world, magic awakens without warning.
-それがいつか、どんな力が宿るのか。	When it happens, and what power emerges,
-誰にもわからない。	no one can know.
-昨日まで魔法を使えなかったあなたにも、	You could not use magic yesterday,
-今日、その時が訪れた。	but today, your time has come.
-あなたの適性：	Your Affinity:
+はじまりの夜	The Night It Began
+この世界では、ある日突然、魔法に目覚める。	In this world, magical gifts awaken without warning.
+それがいつか、どんな力が宿るのか。	No one knows when it will happen
+誰にもわからない。	or what power they will discover.
+昨日まで魔法を使えなかったあなたにも、	Until yesterday, you had no magic of your own.
+今日、その時が訪れた。	Tonight, that changes.
+あなたの適性：	Your Gift:
 名前：	Name:
-名前はあとでホームから1回だけ変更できます。	You can change your name once from Home.
-手をかざす	Raise Your Hand
-「この力、試してみたい」	“I want to try this power.”
-街の外なら、思いきり魔法を使えそうだ。	Outside town, you can use magic freely.
-街の外へ	Leave Town
+名前はあとでホームから1回だけ変更できます。	You can rename your character once from the Home screen.
+手をかざす	Reach Out
+「この力、試してみたい」	“I wonder what I can do with this magic.”
+街の外なら、思いきり魔法を使えそうだ。	Just outside town is the perfect place to find out.
+街の外へ	Head Outside Town
 演出をもう一度	Replay Awakening
-魔法を共有	Share Magic
+魔法を共有	Share Your Gift
 足もとに灯った火が、ふわりと舞い上がった。	Flames kindle at your feet and dance into the air.
 宙に浮いた水の粒が、指先を追いかける。	Drops of water float after your fingertips.
 風もないのに、木の葉が踊りだした。	Leaves begin to dance in the still air.
@@ -227,7 +227,7 @@ MP効率	MP Efficiency
 基礎	Basic
 放出	Emission
 範囲	Area
-周囲	Aura
+周囲	Around Caster
 設置	Placement
 単点	Single Target
 近接単点	Melee
@@ -322,7 +322,7 @@ MP再生	MP Regen
 ドロップ報酬	Loot
 階層	Floor
 ターン	Turn
-街はずれの草原	Town Outskirts
+街はずれの草原	Outside Town
 草原の洞窟	Grassland Cave
 群れの森	Forest of Packs
 炎の遺跡	Flame Ruins
@@ -679,25 +679,25 @@ MP継続回復	MP Regen
 （変化なし）	(No Change)
 敵の行動中	Enemy Turn
 ② 魔法発動	② Cast Spell
-魔物図鑑を開いてみよう！ さっきの攻撃で判明した属性倍率を確認できるよ。	Open the Bestiary! Check the elemental modifiers revealed by your attack.
-次は戦闘ログを開こう。与えたダメージや魔法の効果、敵の行動を振り返れるよ。	Open the Battle Log next. Review damage, spell effects, and enemy actions.
-敵の耐性は属性ごとに違います。	Enemy resistance differs by element.
-一度攻撃すると、頭上の「???」がその属性のダメージ倍率に変わります。	Attack once to reveal the elemental damage modifier above the enemy.
-0%は無効、100%が通常、弱点なら最大300%。	0% is immune, 100% normal, weaknesses up to 300%.
-今回だけ「魔法発動」を押しましょう。	For now, press Cast Spell.
+魔物図鑑を開いてみよう！ さっきの攻撃で判明した属性倍率を確認できるよ。	Open the Bestiary to see what you learned about the enemy’s elemental weaknesses.
+次は戦闘ログを開こう。与えたダメージや魔法の効果、敵の行動を振り返れるよ。	Next, open the Battle Log to review damage, spell effects, and enemy actions.
+敵の耐性は属性ごとに違います。	Every enemy reacts differently to each element.
+一度攻撃すると、頭上の「???」がその属性のダメージ倍率に変わります。	Hit an enemy to reveal how much damage that element deals.
+0%は無効、100%が通常、弱点なら最大300%。	0% = immune. 100% = normal. Weaknesses can reach 300%.
+今回だけ「魔法発動」を押しましょう。	Tap Cast Spell to attack.
 新しく覚えた魔法を改良してみよう！	Try tuning a newly learned spell!
 やってみる	Try It
 冒険を続ける	Continue Adventure
-100%＝通常、100%超＝弱点、100%未満＝耐性あり。???＝未調査。一時的な弱体効果は含みません。	100% normal, above 100% weakness, below 100% resistance. ??? unknown. Temporary debuffs are excluded.
+100%＝通常、100%超＝弱点、100%未満＝耐性あり。???＝未調査。一時的な弱体効果は含みません。	100% = normal damage. Above 100% = weakness. Below 100% = resistance. ??? = unknown. Temporary debuffs are not included.
 まだ登録された魔物はいません。	No monsters recorded yet.
 この階層の魔物	Monsters on This Floor
 遭遇済み	Encountered
 討伐	Defeated
 障害物	Obstacle
-第二属性の覚醒	Second Element Awakening
+第二属性の覚醒	A Second Gift Awakens
 覚醒の記憶	Awakening Memories
 属性の覚醒	Element Awakening
-新たな適性	New Affinity
+新たな適性	New Gift
 眠っていた才能	Dormant Talent
 演出をスキップ	Skip Animation
 魔法を確かめる	Review Spells
@@ -712,10 +712,10 @@ MP継続回復	MP Regen
 ふたつの属性に目覚める人もいると聞いたことがある。	You've heard that some mages awaken two elements.
 もしかして、自分にも――	Could it be happening to you, too…?
 鼓動に耳を澄ます	Listen to Your Heartbeat
-洞窟の奥で、ゴーレムの障壁が魔法を弾いた。	Deep in the cave, the golem's barrier deflected your magic.
-どうしたら……	What can I do…?
-魔法使いの中には、ふたつの属性に適性を持つ人もいるという。	Some mages are said to have an affinity for two elements.
-力を解き放つ	Unleash Your Power
+洞窟の奥で、ゴーレムの障壁が魔法を弾いた。	Deep in the cave, the golem’s barrier repels your magic.
+どうしたら……	What am I supposed to do now?
+魔法使いの中には、ふたつの属性に適性を持つ人もいるという。	Some mages discover a second elemental gift.
+力を解き放つ	Unleash Your Magic
 塔・ソロ	Solo Tower
 塔・共闘	Co-op Tower
 高難度	Expert
@@ -826,10 +826,10 @@ BGMと効果音を別々に設定できます。設定はこの端末に保存�
 ♪ 再生	♪ Play
 Giftale｜新版 開発テスト	Giftale | Development Preview
 Giftale（ギフテイル）｜個性探求型RPG	Giftale | Discover Your Gift
-足もとの草が、かさりと揺れた。	The grass rustles beneath your feet.
-スライムだ。	A slime!
-「……よし。さっきの魔法、試してみよう」	“Alright… let's try out that spell.”
-スライムに向き合う	Face the Slime
+足もとの草が、かさりと揺れた。	Something rustles in the grass.
+スライムだ。	A slime appears!
+「……よし。さっきの魔法、試してみよう」	“Well, now’s my chance to try out my magic.”
+スライムに向き合う	Fight the Slime
 この手で、本当に魔物を倒した。	You have defeated a monster with your own hands.
 子どもの頃、門の脇の石に座って、何度も冒険者を見送った。今度は、自分の番だ。	As a child, you sat by the gate and watched adventurers set out. Now it's your turn.
 まだ知らない世界がある。まだ知らない自分がいる。どんな冒険になるかは、これからの自分次第だ。	There is a world you haven't seen, and a gift you haven't discovered. Your adventure is yours to shape.
@@ -910,9 +910,9 @@ Google連携はこの確認用URLでは準備中です。	Google linking is not 
 主人公は移動した	You moved.
 草むらからスライムが飛び出した。	A slime sprang out of the grass.
 基礎系	Basic
-放出系	Emission
+放出系	Projected Area
 範囲系	Area
-周囲系	Aura
+周囲系	Around Caster
 設置系	Placement
 緑色のマスを選んで敵に近づこう。最大2マス移動できるよ。	Move toward the enemy by selecting a green tile. You can move up to two tiles.
 移動できるマスがない時は「移動しない」を押そう。	If you can't move, press Stay.
@@ -1242,3 +1242,14 @@ Google連携はこの確認用URLでは準備中です。	Google linking is not 
 味方を選ぶと操作を切り替えられます。	Select an ally to switch control.
 緑のマスに移動すると、魔法を選べます。味方を選ぶと操作を切り替えられます。	Move to a green tile to choose a spell. Select an ally to switch control.
 草原の洞窟で魔物に遭遇した。	Encountered a monster in Grassland Cave.
+ボス撃破	BOSS DEFEATED
+階層クリア！次の階層へ進めます。	Floor cleared! You can move on to the next floor.
+次の階層へ進んだ	You moved to the next floor.
+ボス出現	BOSS ENCOUNTER
+洞窟の奥から流れ込む魔力で、MPが回復した。	Magic flowing from deep within the cave restores your MP.
+
+ゴーレムの周りで、五色の光が揺れている。	Five colors of light shimmer around the golem.
+ゴーレムに近づこう。	Move closer to the golem.
+新しい魔法を選ぼう。	Select your newly awakened spell.
+狙いは合った。「魔法発動」を押そう。	Target locked. Tap Cast Spell.
+ゴーレムを範囲に入れよう。	Aim so the golem is inside the spell’s area.

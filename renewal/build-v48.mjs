@@ -108,6 +108,7 @@ if(paymentsLive){
 }
 const {applyArcaneReward}=await import('./arcane-reward/apply-arcane-reward.mjs');applyArcaneReward(out);
 const {applyTowerRewards}=await import('./tower-rewards.mjs');applyTowerRewards(out);
+const {applySoundRelease}=await import('./sound-release.mjs');applySoundRelease(out);
 put('index.html',read('index.html').replace(/((?:src|href)=")((?:[\w-]+\/)*[\w-]+\.(?:css|js))(?:\?[^"]*)?"/g,(_,a,f)=>a+f+'?v='+createHash('sha256').update(read(f)).digest('hex').slice(0,12)+'"'));
 if(preview)put('NOT-FOR-DEPLOYMENT.txt','Frontend-only build: missing legacy rescue and contact assets.\n');
 console.log('Release candidate: '+out+(preview?' (frontend-only, NOT for deployment)':''));
