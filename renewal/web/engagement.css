@@ -1,0 +1,36 @@
+/* Shared by real game and isolated development studio; no page-level overrides. */
+dialog.engagement-dialog{box-sizing:border-box;width:min(92vw,420px);max-height:88dvh;overflow:auto;margin:auto;padding:23px 20px 18px;border:1px solid #7f91ab;border-top:2px solid #e4c780;border-radius:17px;color:#f5ead4;background:radial-gradient(ellipse at 50% 0,#455a73 0,#273649 48%,#1b2636 100%);box-shadow:0 15px 75px #080e19b8;text-align:center;font:16px/1.65 system-ui,-apple-system,sans-serif;overscroll-behavior:contain}
+dialog.engagement-dialog::backdrop{background:#101622c9;backdrop-filter:blur(3px)}
+dialog.engagement-dialog .engagement-icon{display:block;width:68px;height:68px;object-fit:contain;margin:0 auto 13px;image-rendering:pixelated;filter:drop-shadow(0 5px 10px #0005)}
+dialog.engagement-dialog h2{font-size:clamp(20px,5vw,25px);line-height:1.42;letter-spacing:.01em;color:#ffe2a0;margin:0 0 10px;font-weight:750}
+dialog.engagement-dialog p{margin:9px 0;line-height:1.65;font-size:14px}
+dialog.engagement-dialog .engagement-copy{max-width:330px;margin:0 auto 15px}
+dialog.engagement-dialog .engagement-next{display:grid;gap:3px;padding:13px;margin:12px 0;background:#101e2c88;border:1px solid #657c98;border-radius:10px}
+.engagement-next small,.engagement-next span{font-size:13px;color:#c5d0df}.engagement-next strong{font-size:18px;color:#f4d999}
+dialog.engagement-dialog .engagement-price{font-size:15px;color:#ead7af;display:flex;justify-content:center;align-items:baseline;gap:5px}.engagement-price strong{font-size:29px;color:#ffe2a0}
+dialog.engagement-dialog .engagement-perks{margin:10px 0 12px;list-style:none;padding:0;display:grid;gap:5px;text-align:left}
+.engagement-perks li{padding:9px 11px;border:1px solid #657c98;border-radius:8px;background:#192939;font-size:14px;font-weight:650}
+.engagement-perks li::before{content:'✦';color:#e9c879;margin-right:8px}
+dialog.engagement-dialog .engagement-note{display:block;font-size:12px;color:#c5d0df;margin:9px 0}
+.engagement-help{text-align:left}.engagement-help strong{color:#ffe2a0}
+dialog.engagement-dialog .engagement-actions{display:grid;gap:8px;margin:18px 0 0}
+dialog.engagement-dialog .engagement-actions button{width:100%;min-height:46px;margin:0;border-radius:9px;padding:9px 10px;font:700 15px/1.4 system-ui,sans-serif}
+dialog.engagement-dialog .engagement-primary{background:linear-gradient(180deg,#f1dca5,#cfac65);color:#2a2630;border:1px solid #fae1a4;box-shadow:0 3px 12px #0003}
+dialog.engagement-dialog .engagement-dismiss{color:#e9e7df;background:#31445b;border:1px solid #72839a;font-weight:500}
+.engagement-home-target{margin-top:2px;font-weight:650}
+.engagement-studio-entry{display:block;width:fit-content;margin:14px auto;padding:8px 14px;color:var(--accent,#f2d99b);font-size:13px;border:1px solid var(--panel-border,#8591a8);border-radius:8px;text-decoration:none}
+
+/* Release campaign: visible only while a reward is available. */
+.engagement-campaign-icon{display:grid;place-items:center;width:42px;height:42px;border-radius:9px;border:1px solid #b99350;background:#2b2621;color:#ffdd92;font-size:27px;line-height:1}.engagement-campaign-icon svg{width:100%;height:100%}
+#app .star-home.engagement-campaign-home,.engagement-campaign-home{display:grid;width:100%;grid-template-columns:42px minmax(0,1fr) 16px;gap:10px;align-items:center;text-align:left;padding:10px 14px;margin:10px 0;line-height:1.4;border:2px solid #f9d586;border-radius:12px;background:linear-gradient(115deg,#755423,#3a3936 80%);color:#fff0ce;box-shadow:0 0 12px #e7ae4c55;cursor:pointer}
+.engagement-campaign-home b{color:#fff1c9;font-size:16px}
+.engagement-campaign-home small{display:block;color:#ffe6b4;font-size:13px;margin-top:2px}
+.engagement-campaign-count{display:inline-block;margin-left:6px;padding:2px 6px;background:#f6da92;color:#34271c;border-radius:20px;font-size:11px;font-weight:750}
+.engagement-campaign-home .star-arrow{color:#ffdb8d;font-size:24px}
+
+.engagement-shop-guide{position:fixed;z-index:10020;width:min(280px,calc(100vw - 16px));padding:12px 14px;border:1px solid #f5d08a;border-radius:13px;background:#27394f;color:#fff1d1;box-shadow:0 10px 28px #111a2ab0;line-height:1.5;font-size:15px;text-align:left}
+.engagement-shop-guide strong{color:#ffe19d;font-size:16px}.engagement-shop-guide p{margin:4px 0 8px}
+.engagement-shop-guide button{width:auto;min-height:34px;padding:4px 14px;background:#3d4e61;color:#fff0ce;border:1px solid #98a5b4;border-radius:7px;cursor:pointer}
+.engagement-shop-highlight{outline:3px solid #ffdc86!important;outline-offset:-3px!important;background:#80602d!important;color:#fff5d7!important;box-shadow:0 0 14px #ffd47eaa!important}
+#app .engagement-next-stage,.engagement-next-stage{border:2px solid #eec87a!important;box-shadow:0 0 12px #eac06b55;background:linear-gradient(125deg,#51452c,#263749 70%)}
+.engagement-workshop-hint{color:#ffe6a8;font-weight:700;margin:4px 0 7px;font-size:15px}
