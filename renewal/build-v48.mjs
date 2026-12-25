@@ -174,8 +174,9 @@ function storeStoryMailBody(n,i){
  return paragraph(body.slice(0,end))+image+paragraph(body.slice(end).trimStart());
 }
 function storeStoryIllustration(n,i){let src=storeStoryImage(n);if(!src)return '';return '<div style="display:grid;gap:10px;margin:12px 0"><img src="'+src+'" alt="ストーリークリア記念イラスト" style="display:block;width:100%;height:auto;border-radius:8px"><div>'+btn('記念イラストを保存する','storeStorySave('+i+')',false)+'</div><div>'+btn('Xで投稿する','storeStoryShare('+i+')',false)+'</div><p class="muted" style="margin:0">Xの投稿画面で保存した画像を添付してください。投稿確認のため、ハッシュタグは消さずにご投稿ください。</p></div>'}
-function storeStorySave(i){let src=storeStoryImage(storeInbox[i]);if(!src)return;let a=document.createElement('a');a.href=src;a.download='Giftale_story_clear.jpg';document.body.appendChild(a);a.click();a.remove()}
-function storeStoryShare(i){if(!storeStoryImage(storeInbox[i]))return;window.open('https://twitter.com/intent/tweet?hashtags='+encodeURIComponent('Giftale,ギフテイル,Giftaleクリア記念企画'),'_blank','noopener,noreferrer')}
+function storeStoryAction(i,action){const n=storeInbox[i];if(!storeStoryImage(n)||!n?.id)return;void storePersonalCall('personal_action',{id:n.id,action}).catch(e=>console.warn('notice action',e))}
+function storeStorySave(i){let src=storeStoryImage(storeInbox[i]);if(!src)return;let a=document.createElement('a');a.href=src;a.download='Giftale_story_clear.jpg';document.body.appendChild(a);storeStoryAction(i,'image_save');a.click();a.remove()}
+function storeStoryShare(i){if(!storeStoryImage(storeInbox[i]))return;storeStoryAction(i,'x_share');window.open('https://twitter.com/intent/tweet?hashtags='+encodeURIComponent('Giftale,ギフテイル,Giftaleクリア記念企画'),'_blank','noopener,noreferrer')}
 `;
 
 put('core/store.js',personalMail);
@@ -183,11 +184,11 @@ put('core/store.js',personalMail);
 put('index.html',read('index.html').replace(/((?:src|href)=")((?:[\w-]+\/)*[\w-]+\.(?:css|js))(?:\?[^"]*)?"/g,(_,a,f)=>a+f+'?v='+createHash('sha256').update(read(f)).digest('hex').slice(0,12)+'"'));
 
 // Use distinct asset paths to bypass mobile caches that retained previous JS.
-put('core/store-notice-20261225-v4.js',read('core/store.js'));
-put('game-notice-20261225-v4.js',read('game.js'));
+put('core/store-notice-20261225-v5.js',read('core/store.js'));
+put('game-notice-20261225-v5.js',read('game.js'));
 let noticeIndex=read('index.html');
-noticeIndex=swap(noticeIndex,'src="core/store.js?','src="core/store-notice-20261225-v4.js?');
-noticeIndex=swap(noticeIndex,'src="game.js?','src="game-notice-20261225-v4.js?');
+noticeIndex=swap(noticeIndex,'src="core/store.js?','src="core/store-notice-20261225-v5.js?');
+noticeIndex=swap(noticeIndex,'src="game.js?','src="game-notice-20261225-v5.js?');
 put('index.html',noticeIndex);
 put('notice-check-20261225-v3.html',swap(noticeIndex,'document.getElementById("giftale-version").textContent="正式版"','document.getElementById("giftale-version").textContent="正式版・お知らせ確認用"'));
 put('_headers',read('_headers')+'\n'+['/','/index.html','/notice-check-20261225-v3','/notice-check-20261225-v3.html'].map(path=>path+'\n  ! Cache-Control\n  Cache-Control: no-store, max-age=0, must-revalidate\n').join(''));
