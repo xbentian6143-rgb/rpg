@@ -117,10 +117,54 @@ const {applySyncLoadRelease}=await import('./sync-load-release.mjs');applySyncLo
 
 // Personal notices: attachments are supplied only by the authenticated inbox RPC.
 let personalMail=read('core/store.js');
+
+personalMail=swap(personalMail,'async function storeRPC(op){','async function storeCommerceRPC(op){');
+personalMail=swap(personalMail,"function storePaintBadges(){","function storePaintBadges(){storePersonalBadge();");
+personalMail=swap(personalMail,"screen=kind;storeOpened=null;storeMessage='読み込み中…'","screen=kind;storeOpened=null;if(kind==='inbox'){storeInbox=[];storeInboxOwner=null}storeMessage='読み込み中…'");
+personalMail=swap(personalMail,"(storeInbox.length?storeInbox.map","(storeInboxOwner===giftaleCloudUser&&storeAvailable()&&storeInbox.length?storeInbox.map");
+personalMail=swap(personalMail,"if(storeBusy||screen!=='inbox'||!storeInbox[i])return;","if(storeBusy||screen!=='inbox'||storeInboxOwner!==giftaleCloudUser||!storeAvailable()||!storeInbox[i])return;");
+personalMail+=`
+
+var storeInboxOwner=null;
+async function storePersonalCall(op,arg={}){
+ if(!storeAvailable()||!giftaleCloudUser)throw Error('クラウド同期を確認してください。');
+ const owner=giftaleCloudUser,client=giftaleCloudClient;
+ const result=await client.rpc('giftale_store',{op,arg});
+ if(owner!==giftaleCloudUser||client!==giftaleCloudClient||!storeAvailable())throw Error('アカウントが切り替わりました。');
+ if(result.error)throw Error('お知らせを取得できませんでした。通信状況を確認してください。');
+ return result.data;
+}
+async function storeRPC(op,arg={}){
+ if(op==='inbox'){
+  const owner=giftaleCloudUser,items=await storePersonalCall('personal_inbox');
+  if(owner!==giftaleCloudUser||!storeAvailable())throw Error('アカウントが切り替わりました。');
+  storeInboxOwner=owner;return Array.isArray(items)?items:[];
+ }
+ if(op==='read')return storePersonalCall('personal_read',arg);
+ if(op==='summary'){
+  const owner=giftaleCloudUser;
+  const [commerce,notice]=await Promise.allSettled([storeCommerceRPC(op),storePersonalCall('personal_summary')]);
+  if(owner!==giftaleCloudUser||!storeAvailable())throw Error('アカウントが切り替わりました。');
+  if(commerce.status==='rejected'&&notice.status==='rejected')throw commerce.reason;
+  const base=commerce.status==='fulfilled'?commerce.value:(storeOwner===owner&&storeSummary?storeSummary:{owned:[],friends:0,linked:false,ready:false});
+  const unread=notice.status==='fulfilled'?Number(notice.value?.unread)||0:(storeOwner===owner?Number(storeSummary?.unread)||0:0);
+  return {...base,unread};
+ }
+ return storeCommerceRPC(op,arg);
+}
+function storePersonalUnread(){return storeAvailable()&&storeOwner===giftaleCloudUser?Number(storeSummary?.unread)||0:0}
+function storePersonalHomeCard(){let n=storePersonalUnread();return '<button id="giftale-personal-notice" class="star-home" style="'+(n?'':'display:none')+'" onclick="storeOpen(\\'inbox\\')"><span aria-hidden="true" style="font-size:24px">✉</span><b>新しいお知らせ <span id="giftale-personal-notice-count">'+n+'</span>件</b><span aria-hidden="true">›</span></button>'}
+function storePersonalBadge(){let el=document.getElementById('giftale-personal-notice'),count=document.getElementById('giftale-personal-notice-count'),n=storePersonalUnread();if(el)el.style.display=n?'':'none';if(count)count.textContent=String(n)}
+`;
+
+let personalGame=read('game.js');
+personalGame=swap(personalGame,"if(screen==='home')h=(typeof arcaneHomeCard","if(screen==='home')h=storePersonalHomeCard()+(typeof arcaneHomeCard");
+put('game.js',personalGame);
+
 personalMail=swap(personalMail,"'<p class=\"store-mail-body\">'+esc(n.body)+'</p>'","'<p class=\"store-mail-body\">'+esc(n.body)+'</p>'+storeStoryIllustration(n,i)");
 personalMail+=`
 
-function storeStoryImage(n){let s=n?.attachment_data;return typeof s==='string'&&s.length<=1000000&&/^data:image[/]jpeg;base64,[A-Za-z0-9+/=]+$/.test(s)?s:null}
+function storeStoryImage(n){if(storeInboxOwner!==giftaleCloudUser||!storeAvailable())return null;let s=n?.attachment_data;return typeof s==='string'&&s.length<=1000000&&/^data:image[/]jpeg;base64,[A-Za-z0-9+/=]+$/.test(s)?s:null}
 function storeStoryIllustration(n,i){let src=storeStoryImage(n);if(!src)return '';return '<div style="display:grid;gap:10px;margin:12px 0"><img src="'+src+'" alt="ストーリークリア記念イラスト" style="display:block;width:100%;height:auto;border-radius:8px"><div>'+btn('記念イラストを保存する','storeStorySave('+i+')',false)+'</div><div>'+btn('Xで投稿する','storeStoryShare('+i+')',false)+'</div><p class="muted" style="margin:0">Xの投稿画面で保存した画像を添付してください。投稿確認のため、ハッシュタグは消さずにご投稿ください。</p></div>'}
 function storeStorySave(i){let src=storeStoryImage(storeInbox[i]);if(!src)return;let a=document.createElement('a');a.href=src;a.download='Giftale_story_clear.jpg';document.body.appendChild(a);a.click();a.remove()}
 function storeStoryShare(i){if(!storeStoryImage(storeInbox[i]))return;window.open('https://twitter.com/intent/tweet?hashtags='+encodeURIComponent('Giftale,ギフテイル,Giftaleクリア記念企画'),'_blank','noopener,noreferrer')}
