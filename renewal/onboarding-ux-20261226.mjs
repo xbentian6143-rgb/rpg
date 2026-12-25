@@ -110,8 +110,8 @@ const edits={
  ],
  "ui/formal-ui-polish.css": [
   [
-   "}\n\n",
-   "}\n\n\n.v2-legacy-links{font-size:12px;color:var(--muted)}\n.v2-legacy-links summary{cursor:pointer;text-decoration:underline;text-underline-offset:3px}\n.giftale-title .v2-privacy-link{font-size:12px;line-height:1.5;color:var(--muted);text-decoration:underline;text-underline-offset:3px;padding:3px 5px}\n.giftale-panel .gender-confirm-title{font-size:clamp(18px,5.1vw,24px);line-height:1.6}\n"
+   "body #giftale-ga-preferences button:last-child {\n  background:var(--accent)!important;\n  color:var(--page)!important;\n  border-color:var(--accent)!important;\n}\n",
+   "body #giftale-ga-preferences button:last-child {\n  background:var(--accent)!important;\n  color:var(--page)!important;\n  border-color:var(--accent)!important;\n}\n\n\n.v2-legacy-links{font-size:12px;color:var(--muted)}\n.v2-legacy-links summary{cursor:pointer;text-decoration:underline;text-underline-offset:3px}\n.giftale-title .v2-privacy-link{font-size:12px;line-height:1.5;color:var(--muted);text-decoration:underline;text-underline-offset:3px;padding:3px 5px}\n.giftale-panel .gender-confirm-title{font-size:clamp(18px,5.1vw,24px);line-height:1.6}\n"
   ]
  ],
  "ui/game.css": [
