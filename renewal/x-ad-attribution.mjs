@@ -40,6 +40,77 @@ export function writeFirstTouch(storage, entry) {
 export function isGoogleAuthHost(host) {
  return typeof host==='string'&&/(^|\.)accounts\.google\.com$/.test(host);
 }
+// Small, consented first-journey checkpoints. No input values, URLs or raw DOM text.
+function giftaleDetailPoint(current,step,progress,battle,ids,ui={}){
+ const suffix=(x)=>['visible','below','pending'].includes(x)?':'+x:'';
+ if(current==='intro'&&step==='reveal'){
+  const phase=['play','result'].includes(progress?.returnMap?.lightStep)?progress.returnMap.lightStep:'story';
+  return 'intro:reveal:'+phase+suffix(ui.lightButton);
+ }
+ if(current==='intro'&&['outside','drawing','title','concept','gender','genderConfirm'].includes(step))return 'intro:'+step;
+ if(current==='battle'&&battle){
+  if(battle.tutorial){
+   if(battle.done)return 'battle:tutorial:finished';
+   if(progress?.introGuideV1?.cast)return 'battle:tutorial:after-cast';
+   const guide=battle.tutorialGuide||{};
+   return 'battle:tutorial:'+(battle.phase==='move'?'move':battle.phase==='magic'?(!guide.picked?'spell':guide.aimed?'cast':'aim'):'other');
+  }
+  const id=ids[battle.id];
+  if(['grass-cave','pack-forest','flame-ruins'].includes(id)&&Number.isInteger(battle.floor)&&battle.floor>=0&&battle.floor<=9){
+   const prefix='battle:'+id+':'+(battle.floor+1);
+   if(battle.done)return prefix+':finished';
+   if(battle.phase==='stairs')return prefix+':stairs'+suffix(ui.stairsButton);
+   if(battle.awakeMoment||battle.awakeStrike)return prefix+':awakening';
+   if(['dex','log','resistance'].includes(ui.caveGuide))return prefix+':guide-'+ui.caveGuide;
+   return prefix+':fight';
+  }
+ }
+ const w=progress?.spellWorkshopV1;
+ if(current==='dungeon'&&ui.resultDialog)return 'dungeon:first-result';
+ if(current==='dungeon'&&ui.bookNav)return 'dungeon:book-navigation';
+ if(current==='book'&&w?.viewed&&!w.tuned){
+  if(!w.bookIntroSeen)return 'book:guide-'+([1,2,3].includes(w.bookIntroStep)?w.bookIntroStep+1:1)+suffix(ui.bookButton);
+  return 'book:workshop-'+(['remove','equip','tune'].includes(ui.workshopStep)?ui.workshopStep:'other');
+ }
+ if(current==='lab'&&w?.viewed&&!w.tuned)return 'lab:first-improvement';
+ return null;
+}
+function giftaleDetailVisibility(el){
+ if(!el||el.hidden||el.disabled||el.closest('[hidden]'))return 'pending';
+ const r=el.getBoundingClientRect(),view=window.visualViewport;
+ const top=view?.offsetTop||0,left=view?.offsetLeft||0, height=view?.height||window.innerHeight,width=view?.width||window.innerWidth;
+ return r.width>0&&r.height>0&&r.top>=top&&r.bottom<=top+height&&r.left>=left&&r.right<=left+width?'visible':'below';
+}
+function giftaleDetailCurrent(){
+ try{
+ const ui={};
+ if(screen==='intro'&&introStep==='reveal'){
+  const root=document.getElementById('first-light');
+  const phase=p.returnMap?.lightStep;
+  if(root)ui.lightButton=giftaleDetailVisibility(root.querySelector(phase==='result'?'.fl-go':'.fl-act'));
+ }
+ if(screen==='battle'&&b&&!b.tutorial){
+  if(b.phase==='stairs')ui.stairsButton=giftaleDetailVisibility(document.querySelector('.stairs-next'));
+  if(!b.busy&&!giftaleFlowActive&&b.id===0&&typeof giftaleFirstCaveGuideStep==='function')ui.caveGuide=giftaleFirstCaveGuideStep(p,b,!!document.querySelector('[data-resistance-badge]'),false);
+ }
+ if(screen==='dungeon'){
+  ui.resultDialog=!!document.querySelector('dialog[open] [data-result-close],dialog[open] [data-result-forward]');
+  ui.bookNav=!!document.getElementById('giftale-book-nav-guide');
+ }
+ if(screen==='book'&&p.spellWorkshopV1?.viewed&&!p.spellWorkshopV1.tuned){
+  const guide=document.querySelector('.v2-book-guide');
+  ui.bookButton=guide?.dataset.ready==='true'?giftaleDetailVisibility(guide.querySelector('button')||guide.parentElement.querySelector('.spell-tune')):'pending';
+  if(p.spellWorkshopV1.bookIntroSeen)ui.workshopStep=giftaleWorkshopPlan()?.step;
+ }
+ return giftaleDetailPoint(screen,introStep,p,b,dungeonIds,ui);
+ }catch{return null}
+}
+let giftaleDetailFrame=0;
+function giftaleDetailSchedule(){
+ if(giftaleDetailFrame)return;
+ giftaleDetailFrame=requestAnimationFrame(()=>{giftaleDetailFrame=0;if(typeof accountSave!=='undefined'&&giftaleCloudReady)giftaleFunnelObserve()});
+}
+
 export function applyXAdAttribution(out) {
  const edit=(path,transform)=>{const f=join(out,path);writeFileSync(f,transform(readFileSync(f,'utf8')))};
  const replace=(s,a,b)=>{if(!s.includes(a))throw Error('Missing expected attribution source: '+a);return s.replace(a,b)};
@@ -52,9 +123,24 @@ function giftaleFunnelForgetEntry(){giftaleFunnelEntrySaved=true;try{const store
 const {at:giftaleFunnelEntryTime,source:giftaleFunnelSourceAtEntry,referrer_host:giftaleFunnelHostAtEntry,...giftaleFunnelAdAtEntry}=giftaleFunnelEntry;`);
   s=replace(s,"const point=giftaleFunnelPoint(","giftaleFunnelPreserveEntry();\n const point=giftaleFunnelPoint(");
   s=replace(s,"if(q.error)throw q.error;\n  giftaleFunnelLast=","if(q.error)throw q.error;\n  giftaleFunnelForgetEntry();\n  giftaleFunnelLast=");
-  return replace(s,'referrer_host:giftaleFunnelHostAtEntry,stages_seen:', 'referrer_host:giftaleFunnelHostAtEntry,...giftaleFunnelAdAtEntry,stages_seen:');
+  s=replace(s,'referrer_host:giftaleFunnelHostAtEntry,stages_seen:', 'referrer_host:giftaleFunnelHostAtEntry,...giftaleFunnelAdAtEntry,stages_seen:');
+  const detail=[giftaleDetailPoint,giftaleDetailVisibility,giftaleDetailCurrent,giftaleDetailSchedule].map(f=>f.toString()).join('\n');
+  s=replace(s,'function giftaleFunnelObserve(force=false){',detail+'\nlet giftaleDetailFrame=0,giftaleDetailAccount=null,giftaleDetailSeen=new Set();\nfunction giftaleFunnelObserve(force=false){');
+  s=replace(s,"const key=point.last_stage+':'+point.stage_rank+':'+stages.join(',');","const detailStage=giftaleDetailCurrent();\n if(giftaleDetailAccount!==accountSave){giftaleDetailAccount=accountSave;giftaleDetailSeen=new Set()}\n if(detailStage&&giftaleDetailSeen.size<128)giftaleDetailSeen.add(detailStage);\n const key=point.last_stage+':'+point.stage_rank+':'+stages.join(',')+':'+(detailStage||'');");
+  s=replace(s,'giftaleFunnelPending={point,key,stages,','giftaleFunnelPending={point,key,stages,detailStage,detailSeen:[...giftaleDetailSeen],');
+  s=replace(s,'stages_seen:pending.stages,...pending.point,version','stages_seen:pending.stages,detail_stage:pending.detailStage,detail_stages_seen:pending.detailSeen,...pending.point,version');
+  s+=`\n// Only the bounded guide/button checkpoint can change on scroll. The existing funnel deduplicates identical observations.\nwindow.addEventListener('scroll',giftaleDetailSchedule,{passive:true});window.addEventListener('resize',giftaleDetailSchedule,{passive:true});window.visualViewport?.addEventListener('resize',giftaleDetailSchedule,{passive:true});document.addEventListener('close',giftaleDetailSchedule,true);\n`;
+  return s;
  });
- edit('game.js',s=>replace(s,'giftaleSetAuthFlow(flow);giftaleRestoreGate();','giftaleFunnelPreserveEntry();giftaleSetAuthFlow(flow);giftaleRestoreGate();'));
+ edit('game.js',s=>{
+  s=replace(s,'giftaleSetAuthFlow(flow);giftaleRestoreGate();','giftaleFunnelPreserveEntry();giftaleSetAuthFlow(flow);giftaleRestoreGate();');
+  s=replace(s,'giftaleAnalyticsScreen();giftaleAudio.screen','giftaleAnalyticsScreen();giftaleDetailSchedule();giftaleAudio.screen');
+  s=replace(s,"guide.dataset.ready='true';","guide.dataset.ready='true';giftaleDetailSchedule();");
+  s=replace(s,"target.focus({preventScroll:true});","target.focus({preventScroll:true});giftaleDetailSchedule();");
+  s=replace(s,"d.showModal();d.scrollTop=0;if(title===","d.showModal();giftaleDetailSchedule();d.scrollTop=0;if(title===");
+  return s;
+ });
+ edit('ui/first-light.js',s=>replace(s,"root.dataset.step=phase;","root.dataset.step=phase;giftaleDetailSchedule();"));
  edit('core/ga4.js',s=>{
   s=replace(s,"'utm_term','utm_id']);","'utm_term','utm_id','twclid','v']);");
   s=replace(s,"&&!u.hash&&[...u.searchParams.keys()].every(k=>allowedQuery.has(k))","&&!u.hash&&(!u.searchParams.has('v')||/^20\\d{6}$/.test(u.searchParams.get('v')))&&[...u.searchParams.keys()].every(k=>allowedQuery.has(k))");
