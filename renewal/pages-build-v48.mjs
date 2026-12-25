@@ -10,3 +10,6 @@ const env={...process.env,GIFTALE_V48_OUTPUT:out,GIFTALE_RELEASE_PUBLIC_KEY:proc
 delete env.GIFTALE_V48_SOURCE;
 execFileSync(process.execPath,[resolve(here,'build-v48.mjs')],{env,stdio:'inherit'});
 execFileSync(process.execPath,[resolve(here,'test-v48-release.cjs'),out],{env:{...env,FULL_RELEASE:'1'},stdio:'inherit'});
+
+execFileSync(process.execPath,[resolve(here,'tests/sync-load.cjs'),out],{env,stdio:'inherit'});
+
