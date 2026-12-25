@@ -13,3 +13,6 @@ execFileSync(process.execPath,[resolve(here,'test-v48-release.cjs'),out],{env:{.
 
 execFileSync(process.execPath,[resolve(here,'tests/sync-load.cjs'),out],{env,stdio:'inherit'});
 
+
+
+for(const test of ['title-entry','early-battle-help','first-cave-objective','first-cave-stairs','slime-battle-intro','stairs-cinema','tutorial-aim-copy'])execFileSync(process.execPath,[resolve(here,'tests/onboarding-ux',test+'.cjs'),out],{env,stdio:'inherit'});

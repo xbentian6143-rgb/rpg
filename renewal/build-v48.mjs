@@ -181,19 +181,23 @@ function storeStoryShare(i){if(!storeStoryImage(storeInbox[i]))return;storeStory
 
 put('core/store.js',personalMail);
 
+// Keep the previous generation's game asset for stale cached title documents.
+put('game-notice-20261225-v5.js',read('game.js'));
+const {applyOnboardingUx}=await import('./onboarding-ux-20261226.mjs');applyOnboardingUx(out);
 put('index.html',read('index.html').replace(/((?:src|href)=")((?:[\w-]+\/)*[\w-]+\.(?:css|js))(?:\?[^"]*)?"/g,(_,a,f)=>a+f+'?v='+createHash('sha256').update(read(f)).digest('hex').slice(0,12)+'"'));
 
 // Use distinct asset paths to bypass mobile caches that retained previous JS.
 put('core/store-notice-20261225-v5.js',read('core/store.js'));
-put('game-notice-20261225-v5.js',read('game.js'));
+put('game-onboarding-20261226-v1.js',read('game.js'));
 let noticeIndex=read('index.html');
 noticeIndex=swap(noticeIndex,'src="core/store.js?','src="core/store-notice-20261225-v5.js?');
-noticeIndex=swap(noticeIndex,'src="game.js?','src="game-notice-20261225-v5.js?');
+noticeIndex=swap(noticeIndex,'src="game.js?','src="game-onboarding-20261226-v1.js?');
 put('index.html',noticeIndex);
 put('notice-check-20261225-v3.html',swap(noticeIndex,'document.getElementById("giftale-version").textContent="正式版"','document.getElementById("giftale-version").textContent="正式版・お知らせ確認用"'));
 put('_headers',read('_headers')+'\n'+['/','/index.html','/notice-check-20261225-v3','/notice-check-20261225-v3.html'].map(path=>path+'\n  ! Cache-Control\n  Cache-Control: no-store, max-age=0, must-revalidate\n').join(''));
 
 if(preview)put('NOT-FOR-DEPLOYMENT.txt','Frontend-only build: missing legacy rescue and contact assets.\n');
 console.log('Release candidate: '+out+(preview?' (frontend-only, NOT for deployment)':''));
+
 
 
