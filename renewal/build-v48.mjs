@@ -111,6 +111,7 @@ const {applyTowerRewards}=await import('./tower-rewards.mjs');applyTowerRewards(
 const {applySoundRelease}=await import('./sound-release.mjs');applySoundRelease(out);
 const {applyXAdAttribution}=await import('./x-ad-attribution.mjs');applyXAdAttribution(out);
 const {applyEarlyJourneyPace}=await import('./early-journey-pace.mjs');applyEarlyJourneyPace(out);
+const {applyWorkshopFunnel}=await import('./workshop-funnel.mjs');applyWorkshopFunnel(out);
 put('index.html',read('index.html').replace(/((?:src|href)=")((?:[\w-]+\/)*[\w-]+\.(?:css|js))(?:\?[^"]*)?"/g,(_,a,f)=>a+f+'?v='+createHash('sha256').update(read(f)).digest('hex').slice(0,12)+'"'));
 if(preview)put('NOT-FOR-DEPLOYMENT.txt','Frontend-only build: missing legacy rescue and contact assets.\n');
 console.log('Release candidate: '+out+(preview?' (frontend-only, NOT for deployment)':''));
