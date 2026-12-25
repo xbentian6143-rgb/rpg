@@ -33,7 +33,7 @@ export function applyEarlyJourneyPace(out){
   s=rep(s,"function showNextGuide(){if(guideOpen||!document.createElement)return;if(!guideQueue.length){", "function showNextGuide(){if(guideOpen||!document.createElement)return;if(!guideQueue.length){giftaleScheduleAutoStairs();");
   s=rep(s,"giftaleWorkshopSpotlightSchedule();giftalePwaLinkCompleteCheck();","giftaleWorkshopSpotlightSchedule();giftaleScheduleAutoStairs();giftalePwaLinkCompleteCheck();");
   s=rep(s,"b.phase==='stairs'?'<button class=\"stairs-next\" onclick=\"nextStairs()\">次の階層へ</button>'","b.phase==='stairs'?'<div class=\"stairs-next\" role=\"status\">次の階層へ進みます…</div>'");
-  s=rep(s,"innerHTML=h+v2AnalyticsLinks();if(introStep==='reveal')","innerHTML=h+v2AnalyticsLinks(false);if(introStep==='reveal')");
+  s=rep(s,"innerHTML=h+v2AnalyticsLinks();if(introStep==='reveal')","innerHTML=h+v2AnalyticsLinks(introStep==='title');if(introStep==='reveal')");
   return s;
  });
  edit('core/release.js',s=>{
