@@ -9,3 +9,7 @@ for(const t of [q+'&code=secret',q+'&utm_content=other',q.replace('20261225_2100
 assert.equal(parseXAttribution(q,'#access_token=test').utm_source,null);
 
 console.log('X campaign and per-post attribution passed');
+
+for(const date of ['20261225','20261226'])assert.equal(parseXAttribution('?v='+date+'&utm_source=x&utm_medium=social&utm_campaign=official').utm_content,'date-'+date);
+assert.equal(parseXAttribution('?v=20261225&utm_source=x&utm_medium=social&utm_campaign=official&utm_content=post-a').utm_content,'post-a');
+assert.equal(parseXAttribution('?v=invalid&utm_source=x&utm_medium=social&utm_campaign=official').utm_source,null);
