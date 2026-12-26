@@ -1,0 +1,68 @@
+/* X webview only. Layout of regular Safari, Chrome, and desktop is untouched. */
+html[data-giftale-x-browser] { --giftale-x-visible-height:100dvh; --giftale-x-bottom-buffer:112px; }
+html[data-giftale-x-browser] body[data-screen="intro"] main {
+  padding-bottom:max(var(--giftale-x-bottom-buffer), env(safe-area-inset-bottom));
+}
+html[data-giftale-x-browser] body[data-screen="intro"] .giftale-title,
+html[data-giftale-x-browser] body[data-screen="intro"] .giftale-panel,
+html[data-giftale-x-browser] body[data-screen="intro"] #app:has(.gt-road) {
+  min-height:min(100dvh,var(--giftale-x-visible-height));
+}
+html[data-giftale-x-browser] body[data-screen="story"] main {
+  padding-bottom:calc(76px + var(--giftale-x-bottom-buffer) + env(safe-area-inset-bottom));
+}
+html[data-giftale-x-browser] body:is([data-screen="battle"],[data-screen="dungeon"],[data-screen="lab"]) main {
+  height:min(100dvh,var(--giftale-x-visible-height));
+}
+html[data-giftale-x-browser] body:is([data-screen="battle"],[data-screen="dungeon"],[data-screen="lab"]) #app {
+  box-sizing:border-box;
+  padding-bottom:max(var(--giftale-x-bottom-buffer),env(safe-area-inset-bottom));
+  scroll-padding-bottom:var(--giftale-x-bottom-buffer);
+}
+html[data-giftale-x-browser] body dialog:not(.giftale-x-browser-dialog)[open] {
+  max-height:calc(min(100dvh,var(--giftale-x-visible-height)) - 16px);
+  overflow-y:auto;
+  scroll-padding-bottom:var(--giftale-x-bottom-buffer);
+}
+html[data-giftale-x-browser] body dialog.aw-film[open] {
+  box-sizing:border-box;
+  height:min(100dvh,var(--giftale-x-visible-height));
+  max-height:min(100dvh,var(--giftale-x-visible-height));
+  padding-bottom:calc(var(--giftale-x-bottom-buffer) + env(safe-area-inset-bottom));
+}
+html[data-giftale-x-browser] body dialog.giftale-x-browser-dialog[open] {
+  box-sizing:border-box;
+  width:min(calc(100vw - 28px), 390px);
+  max-width:390px;
+  max-height:calc(min(100dvh,var(--giftale-x-visible-height)) - 24px);
+  overflow:auto;
+  overscroll-behavior:contain;
+  border:1px solid #c3a46d!important;
+  border-radius:14px;
+  background:linear-gradient(160deg,#203650,#132138)!important;
+  color:#f5ecd9!important;
+  padding:18px 18px 14px;
+  box-shadow:0 18px 54px #050c1b99;
+  margin:clamp(12px,4vh,36px) auto auto;
+  text-align:left;
+}
+.giftale-x-browser-dialog::backdrop {background:#06111edb}
+.giftale-x-dialog-heading {display:flex;gap:12px;align-items:center;margin-bottom:12px}
+.giftale-x-dialog-heading img {object-fit:contain;border-radius:10px;flex:none}
+.giftale-x-dialog-heading h2 {font-size:clamp(18px,5vw,22px);line-height:1.35;color:#f2d99d;margin:0;letter-spacing:0}
+.giftale-x-browser-dialog p {font-size:14px;line-height:1.65;margin:8px 0}
+.giftale-x-browser-dialog .giftale-x-save-note {background:#111e31;border-left:3px solid #b99a60;border-radius:6px;padding:9px 10px;margin:12px 0;font-size:13px;color:#e7d8b3}
+.giftale-x-browser-dialog button,.giftale-x-browser-dialog .giftale-x-chrome {box-sizing:border-box;display:flex;justify-content:center;align-items:center;width:100%;min-height:44px;padding:9px 10px;margin:8px 0 0;border-radius:8px;font-size:15px;font-weight:700;text-decoration:none}
+.giftale-x-browser-dialog button.giftale-x-primary {color:#263141!important;background:#ebd39c!important;border:1px solid #f3dfb0!important}
+.giftale-x-browser-dialog button.giftale-x-continue {background:transparent!important;color:#e9d7ab!important;border:1px solid #ad996d!important}
+.giftale-x-browser-dialog .giftale-x-instructions {background:#14233a;padding:10px;border-radius:8px}
+.giftale-x-browser-dialog .giftale-x-instructions input {box-sizing:border-box;width:100%;min-height:40px;padding:8px;color:#f5ecd9;background:#0e1b2b;border:1px solid #7d8b9c;border-radius:6px;font-size:14px}
+.giftale-x-browser-dialog .giftale-x-copy-status {font-size:13px;color:#d9e3d6}
+.giftale-x-browser-dialog [hidden] {display:none!important}
+.giftale-x-browser-dialog :focus-visible {outline:2px solid #fbe6b0;outline-offset:3px}
+@media(max-height:480px) {
+  html[data-giftale-x-browser] body dialog.giftale-x-browser-dialog[open] {padding:12px;max-height:calc(min(100dvh,var(--giftale-x-visible-height)) - 12px)}
+  .giftale-x-dialog-heading {margin-bottom:6px}
+  .giftale-x-dialog-heading img {width:36px;height:36px}
+  .giftale-x-browser-dialog p {line-height:1.45}
+}
