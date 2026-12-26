@@ -213,3 +213,6 @@ console.log('Release candidate: '+out+(preview?' (frontend-only, NOT for deploym
 
 // Tutorial + battle compact UI only; preserve checkout, save and existing home.
 const {applyTutorialCompact}=await import('./tutorial-compact-overlay.mjs');applyTutorialCompact(out);
+
+// CSS-only mobile viewport adjustment; no gameplay, home or payment changes.
+const {applyBattleAwakeningViewport}=await import('./battle-awakening-viewport.mjs');applyBattleAwakeningViewport(out);
