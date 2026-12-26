@@ -184,6 +184,7 @@ put('core/store.js',personalMail);
 // Keep the previous generation's game asset for stale cached title documents.
 put('game-notice-20261225-v5.js',read('game.js'));
 const {applyOnboardingUx}=await import('./onboarding-ux-20261226.mjs');applyOnboardingUx(out);
+const {applyPlayerShareAttribution}=await import('./player-share-attribution.mjs');applyPlayerShareAttribution(out);
 put('index.html',read('index.html').replace(/((?:src|href)=")((?:[\w-]+\/)*[\w-]+\.(?:css|js))(?:\?[^"]*)?"/g,(_,a,f)=>a+f+'?v='+createHash('sha256').update(read(f)).digest('hex').slice(0,12)+'"'));
 
 // Use distinct asset paths to bypass mobile caches that retained previous JS.
@@ -198,6 +199,7 @@ put('_headers',read('_headers')+'\n'+['/','/index.html','/notice-check-20261225-
 
 if(preview)put('NOT-FOR-DEPLOYMENT.txt','Frontend-only build: missing legacy rescue and contact assets.\n');
 console.log('Release candidate: '+out+(preview?' (frontend-only, NOT for deployment)':''));
+
 
 
 

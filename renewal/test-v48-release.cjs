@@ -35,7 +35,45 @@ if(process.env.GIFTALE_RELEASE_PAYMENTS==='live'){
  assert(store.includes('月額パスは販売開始までお待ちください'));
  assert(store.includes("join.hidden=true;status.textContent='販売開始までお待ちください。'"));
 }
-assert(release.includes("function giftaleShareUrl(){return 'https://giftale.games/'}"));
+// Verify real share payloads and URL attribution without contacting any account or payment service.
+const functionBefore=(code,start,end)=>code.slice(code.indexOf(start),code.indexOf(end,code.indexOf(start)+start.length));
+// Use the complete helper declarations, sliced at the next top-level declaration.
+const shareHelpers=release.match(/^function giftaleShareUrl\([\s\S]*?^}/m)[0]+'\n'+release.match(/^function giftaleShareContent\([\s\S]*?^}/m)[0];
+const xIntent=release.match(/^function giftaleXIntent\([\s\S]*?^}/m)[0];
+const payload=functionBefore(release,'function giftaleSharePayload(','async function giftaleShareSvgImage(');
+const mage=functionBefore(read('ui/mage-card.js'),'function giftaleMageCard(','function giftaleMageFirstMarkup(');
+const story=store.match(/^function storeStoryShare\(.*$/m)[0];
+const beta=release.match(/^function giftaleBetaRecruitText\(.*$/m)[0];
+const attribution=functionBefore(read('core/funnel.js'),'function parseXAttribution(','function readFirstTouch(');
+let opened='',action=null;
+const shareCtx=vm.createContext({URLSearchParams,encodeURIComponent,giftaleAchievementTheme:()=>null,avatarSVG:()=>'<svg/>',playerAvatar:()=>({}),giftaleSecondSpell:c=>c.learning.spells[1],giftaleIcons:{name:id=>id,color:()=>'',},learnName:s=>s.core,storeStoryImage:()=>true,storeInbox:[{}],storeStoryAction:(i,a)=>action=[i,a],window:{open:u=>opened=u}});
+vm.runInContext([shareHelpers,xIntent,payload,mage,story,beta,attribution].join('\n'),shareCtx);
+function verifySharedUrl(value,content){
+ const url=new URL(value);
+ assert.equal(url.origin,'https://giftale.games');
+ assert.equal(url.pathname,'/');
+ assert.deepEqual(Object.fromEntries(url.searchParams),{utm_source:'x',utm_medium:'social',utm_campaign:'player_share',utm_content:content});
+ const parsed=vm.runInContext('parseXAttribution('+JSON.stringify(url.search)+')',shareCtx);
+ assert.equal(parsed.utm_source,'x');assert.equal(parsed.utm_campaign,'player_share');assert.equal(parsed.utm_content,content);
+}
+const postUrl=text=>text.split('\n').at(-1);
+for(const [title,card,content] of [['最初に目覚めた魔法',{},'first_magic'],['冒険者プロフィール',{},'profile'],['魔法習得',{kind:'magic'},'achievement'],['初回クリア',{kind:'milestone',name:'ソロ塔 20F踏破'},'milestone'],['第一部　物語クリア',{},'story_clear'],['初回踏破',{kind:'milestone',name:'物語クリア'},'story_clear']]){
+ const data=shareCtx.giftaleSharePayload(title,card,'');
+ verifySharedUrl(postUrl(data.text),content);
+ const intent=new URL(shareCtx.giftaleXIntent(data));
+ verifySharedUrl(intent.searchParams.get('url'),content);
+ assert(!intent.searchParams.get('text').includes('https://giftale.games/'));
+}
+const card=shareCtx.giftaleMageCard({learning:{renewalPrimary:'fire',spells:[{level:1,core:'fire'},{level:2,core:'ice'}]}});
+verifySharedUrl(postUrl(card.text),'talent_card');
+verifySharedUrl(new URL(shareCtx.giftaleXIntent(card)).searchParams.get('url'),'talent_card');
+assert(card.text.includes('#Giftale #ギフテイル'));
+shareCtx.storeStoryShare(0);
+assert.deepEqual(action,[0,'x_share']);assert.equal(new URL(opened).searchParams.get('hashtags'),'Giftale,ギフテイル,Giftaleクリア記念企画');
+verifySharedUrl(new URL(opened).searchParams.get('url'),'clear_illustration');
+verifySharedUrl(postUrl(shareCtx.giftaleBetaRecruitText()),'beta_recruit');
+assert.equal(read('core/store-notice-20261225-v5.js'),store);
+
 assert(release.includes('function giftaleBetaProduction(){ return false }')); // Not the legacy beta.
 assert(release.includes('giftaleHosted()&&giftaleBetaAccepted()'));
 assert(read('core/ga4.js').includes("PROD=location.origin==='https://giftale.games'"));
@@ -59,3 +97,4 @@ if(process.env.FULL_RELEASE==='1'){
  assert(!read('beta-rescue/index.html').includes('<div class="test">'));
 }
 console.log('V48 RELEASE CHECKS OK');
+
