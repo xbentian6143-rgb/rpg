@@ -36,26 +36,30 @@
  html[data-giftale-x-browser] dialog.aw-film[open] .aw-subject {
   display:grid;min-height:0;gap:4px;overflow:auto;
  }
- html[data-giftale-x-browser] dialog.aw-film[open] .aw-stage,
- html[data-giftale-x-browser] dialog.aw-film[open] .aw-reading .aw-stage {
-  width:min(100%,240px,calc(var(--giftale-x-usable-height,500px)*.46));
+ /* Use the actual available height rather than an arbitrary 240px cap.
+    Reading reserves more height for the longest prose; the reveal can be larger. */
+ html[data-giftale-x-browser] dialog.aw-film[open] .aw-stage {
+  width:min(100%,440px,max(150px,calc((var(--giftale-x-usable-height,500px) - 180px)*1.6)));
   grid-row:auto;
+ }
+ html[data-giftale-x-browser] dialog.aw-film[open] .aw-reading .aw-stage {
+  width:min(100%,440px,max(150px,calc((var(--giftale-x-usable-height,500px) - 270px)*1.6)));
  }
  html[data-giftale-x-browser] dialog.aw-film[open] .aw-caption,
  html[data-giftale-x-browser] dialog.aw-film[open] .aw-reading .aw-caption {
   min-height:0;gap:3px;align-content:start;
  }
  html[data-giftale-x-browser] dialog.aw-film[open] .aw-caption p {
-  max-width:none;font-size:14px;line-height:1.4;letter-spacing:0;text-wrap:wrap;
+  max-width:none;font-size:clamp(14px,calc(var(--giftale-x-usable-height,500px)*.0295),16px);line-height:1.4;letter-spacing:0;text-wrap:wrap;
  }
  html[data-giftale-x-browser] dialog.aw-film[open] .aw-reading h2 {
-  font-size:19px;line-height:1.35;margin:3px 0 0;
+  font-size:clamp(19px,calc(var(--giftale-x-usable-height,500px)*.043),24px);line-height:1.35;margin:5px 0 0;
  }
  html[data-giftale-x-browser] dialog.aw-film[open] .aw-buttons {
   grid-column:1;gap:6px;align-self:end;
  }
  html[data-giftale-x-browser] dialog.aw-film[open] .aw-buttons button {
-  min-height:44px;padding:5px 9px;font-size:14px;
+  min-height:44px;padding:5px 9px;font-size:15px;
  }
  html[data-giftale-x-browser] dialog.aw-film[open] .aw-summary {
   grid-template-rows:auto minmax(0,auto) auto;
