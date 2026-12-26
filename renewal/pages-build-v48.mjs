@@ -20,3 +20,5 @@ for(const test of ['title-entry','early-battle-help','first-cave-objective','fir
 execFileSync(process.execPath,[resolve(here,'notice-delivery.test.cjs')],{env,stdio:'inherit'});
 
 for(const test of ['detail-analysis','feature-announcements','guild-ranking','honor-share','production'])execFileSync(process.execPath,[resolve(here,'tests/adventure-features',test+'.cjs'),out],{env,stdio:'inherit'});
+
+execFileSync(process.execPath,[resolve(here,'tests/custom-dialogs.cjs'),out],{env,stdio:'inherit'});
