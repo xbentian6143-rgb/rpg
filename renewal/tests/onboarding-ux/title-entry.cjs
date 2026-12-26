@@ -13,7 +13,7 @@ assert.match(ctx.v2TitleActions(),/if\(v2EnableTitleStorage\(\)\)giftaleGoogleRe
 assert.match(ctx.v2TitleActions(),/β版を遊んだ方へ/);assert.match(ctx.v2TitleActions(),/冒険開始後でも/);assert.match(ctx.v2TitleActions(),/privacy\.html/);assert.doesNotMatch(ctx.v2TitleActions(),/開発版|冒険を始める前に|開発用リセット/);
 assert.match(game,/onclick="if\(v2EnableTitleStorage\(\)\)giftaleNext\(\)"/);assert.match(game,/主人公の性別は？/);assert.doesNotMatch(game,/あなたの分身/);
 assert.match(ga,/function init\(\)\{if\(!PROD\|\|!safeUrl\(\)\)return;if\(choice\(\)==='yes'\)start\(\)\}/);
-assert.match(release,/giftaleGAPreferences\(\)/);assert.match(index,/game-monetization-20261227-v1\.js\?v=/);assert.match(index,/store-monetization-20261227-v1\.js\?v=/);
+assert.match(release,/giftaleGAPreferences\(\)/);assert.match(index,/game-tutorial-20261227-v1\.js\?v=/);assert.match(index,/store-monetization-20261227-v1\.js\?v=/);
 assert.equal(read('game-adventure-20261226-v1.js'),game);assert.equal(read('core/store-adventure-20261226-v1.js'),read('core/store.js'));
 assert.match(read('privacy.html'),/Stripe/);assert.match(read('privacy.html'),/アクセス解析設定/);
 console.log('Title: legacy save marker preserved; fresh save permission independent from GA; production Google and store links maintained.');

@@ -24,3 +24,5 @@ for(const test of ['detail-analysis','feature-announcements','guild-ranking','ho
 execFileSync(process.execPath,[resolve(here,'tests/custom-dialogs.cjs'),out],{env,stdio:'inherit'});
 
 execFileSync(process.execPath,[resolve(here,'monetization-funnel.test.cjs'),out],{env,stdio:'inherit'});
+
+execFileSync(process.execPath,[resolve(here,'tutorial-compact.test.cjs'),out],{env,stdio:'inherit'});

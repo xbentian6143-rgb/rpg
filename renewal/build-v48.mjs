@@ -211,3 +211,5 @@ console.log('Release candidate: '+out+(preview?' (frontend-only, NOT for deploym
 
 
 
+// Tutorial + battle compact UI only; preserve checkout, save and existing home.
+const {applyTutorialCompact}=await import('./tutorial-compact-overlay.mjs');applyTutorialCompact(out);

@@ -24,8 +24,8 @@ m.emit('unknown');assert.equal(events().length,1);
 if(process.argv[2]){
  const root=process.argv[2],read=f=>fs.readFileSync(path.join(root,f),'utf8'),html=read('index.html');
  const pairs=[['game-dialogs-20261226-v1.js','game-monetization-20261227-v1.js'],['core/store-dialogs-20261226-v1.js','core/store-monetization-20261227-v1.js'],['ui/detail-analysis.js','ui/detail-analysis-monetization-20261227-v1.js'],['ui/guild-ranking.js','ui/guild-ranking-monetization-20261227-v1.js']];
- for(const [original,patched] of pairs){assert(html.includes('src="'+patched+'?v='));assert(read(original).length>0);new vm.Script(read(patched));}
- assert(html.indexOf('core/monetization-funnel-20261227-v1.js')<html.indexOf('game-monetization-20261227-v1.js'));
+ for(const [original,patched] of pairs){assert(html.includes('src="'+(patched==='game-monetization-20261227-v1.js'?'game-tutorial-20261227-v1.js':patched)+'?v='));assert(read(original).length>0);new vm.Script(read(patched));}
+ assert(html.indexOf('core/monetization-funnel-20261227-v1.js')<html.indexOf('game-tutorial-20261227-v1.js'));
  // All original protected paths must remain unchanged other than additive hooks.
  const original=read(pairs[0][0]),patched=read(pairs[0][1]);
  assert.equal(patched.replace("\n window.giftaleMonetization?.screenView(screen,typeof storeFilter==='undefined'?'':storeFilter);",""),original);
