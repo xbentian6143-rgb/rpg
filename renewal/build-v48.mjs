@@ -203,6 +203,7 @@ put('_headers',read('_headers')+'\n'+['/','/index.html','/notice-check-20261225-
 
 const {applyCustomDialogs}=await import('./custom-dialogs.mjs');applyCustomDialogs(out);
 const {applyNoticeDelivery}=await import('./notice-delivery-overlay.mjs');applyNoticeDelivery(out);
+const {applyMonetizationFunnel}=await import('./monetization-funnel-overlay.mjs');applyMonetizationFunnel(out);
 
 if(preview)put('NOT-FOR-DEPLOYMENT.txt','Frontend-only build: missing legacy rescue and contact assets.\n');
 console.log('Release candidate: '+out+(preview?' (frontend-only, NOT for deployment)':''));

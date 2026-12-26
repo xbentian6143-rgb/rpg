@@ -11,5 +11,5 @@ assert(read('ui/engagement.js').includes('冒険の詳細分析'));
 assert(!index.includes('reports-check.html')&&!index.includes('feature-popups-check.html'));
 assert(read('privacy.html').includes('常設ギルドランキング'));
 assert(read('game-adventure-20261226-v1.js')===game);
-assert(index.includes('ui/feature-announcements.js')&&index.includes('ui/guild-ranking.js')&&index.includes('ui/detail-analysis.js'));
+assert(index.includes('ui/feature-announcements.js')&&index.includes('ui/guild-ranking-monetization-20261227-v1.js')&&index.includes('ui/detail-analysis-monetization-20261227-v1.js'));
 console.log('Release integration: production membership/access gates, real pricing and checkout unchanged, old asset retained, isolated previews excluded.');
