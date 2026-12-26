@@ -197,6 +197,8 @@ put('index.html',noticeIndex);
 put('notice-check-20261225-v3.html',swap(noticeIndex,'document.getElementById("giftale-version").textContent="正式版"','document.getElementById("giftale-version").textContent="正式版・お知らせ確認用"'));
 put('_headers',read('_headers')+'\n'+['/','/index.html','/notice-check-20261225-v3','/notice-check-20261225-v3.html'].map(path=>path+'\n  ! Cache-Control\n  Cache-Control: no-store, max-age=0, must-revalidate\n').join(''));
 
+const {applyNoticeDelivery}=await import('./notice-delivery-overlay.mjs');applyNoticeDelivery(out);
+
 if(preview)put('NOT-FOR-DEPLOYMENT.txt','Frontend-only build: missing legacy rescue and contact assets.\n');
 console.log('Release candidate: '+out+(preview?' (frontend-only, NOT for deployment)':''));
 
