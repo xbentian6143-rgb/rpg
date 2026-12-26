@@ -185,14 +185,18 @@ put('core/store.js',personalMail);
 put('game-notice-20261225-v5.js',read('game.js'));
 const {applyOnboardingUx}=await import('./onboarding-ux-20261226.mjs');applyOnboardingUx(out);
 const {applyPlayerShareAttribution}=await import('./player-share-attribution.mjs');applyPlayerShareAttribution(out);
+// Preserve the previous generation for old cached HTML.
+put('core/store-notice-20261225-v5.js',read('core/store.js'));
+put('game-onboarding-20261226-v1.js',read('game.js'));
+const {applyAdventureFeatures}=await import('./adventure-features.mjs');applyAdventureFeatures(out);
 put('index.html',read('index.html').replace(/((?:src|href)=")((?:[\w-]+\/)*[\w-]+\.(?:css|js))(?:\?[^"]*)?"/g,(_,a,f)=>a+f+'?v='+createHash('sha256').update(read(f)).digest('hex').slice(0,12)+'"'));
 
 // Use distinct asset paths to bypass mobile caches that retained previous JS.
-put('core/store-notice-20261225-v5.js',read('core/store.js'));
-put('game-onboarding-20261226-v1.js',read('game.js'));
+put('core/store-adventure-20261226-v1.js',read('core/store.js'));
+put('game-adventure-20261226-v1.js',read('game.js'));
 let noticeIndex=read('index.html');
-noticeIndex=swap(noticeIndex,'src="core/store.js?','src="core/store-notice-20261225-v5.js?');
-noticeIndex=swap(noticeIndex,'src="game.js?','src="game-onboarding-20261226-v1.js?');
+noticeIndex=swap(noticeIndex,'src="core/store.js?','src="core/store-adventure-20261226-v1.js?');
+noticeIndex=swap(noticeIndex,'src="game.js?','src="game-adventure-20261226-v1.js?');
 put('index.html',noticeIndex);
 put('notice-check-20261225-v3.html',swap(noticeIndex,'document.getElementById("giftale-version").textContent="正式版"','document.getElementById("giftale-version").textContent="正式版・お知らせ確認用"'));
 put('_headers',read('_headers')+'\n'+['/','/index.html','/notice-check-20261225-v3','/notice-check-20261225-v3.html'].map(path=>path+'\n  ! Cache-Control\n  Cache-Control: no-store, max-age=0, must-revalidate\n').join(''));

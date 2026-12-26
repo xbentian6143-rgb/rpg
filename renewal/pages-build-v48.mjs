@@ -18,3 +18,5 @@ execFileSync(process.execPath,[resolve(here,'tests/sync-load.cjs'),out],{env,std
 for(const test of ['title-entry','early-battle-help','first-cave-objective','first-cave-stairs','slime-battle-intro','stairs-cinema','tutorial-aim-copy'])execFileSync(process.execPath,[resolve(here,'tests/onboarding-ux',test+'.cjs'),out],{env,stdio:'inherit'});
 
 execFileSync(process.execPath,[resolve(here,'notice-delivery.test.cjs')],{env,stdio:'inherit'});
+
+for(const test of ['detail-analysis','feature-announcements','guild-ranking','honor-share','production'])execFileSync(process.execPath,[resolve(here,'tests/adventure-features',test+'.cjs'),out],{env,stdio:'inherit'});

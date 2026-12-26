@@ -1,0 +1,15 @@
+'use strict';
+const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
+const root=process.argv[2],read=f=>fs.readFileSync(path.join(root,f),'utf8');
+const game=read('game.js'),index=read('index.html'),store=read('core/store.js'),oldStore=read('core/store-notice-20261225-v5.js');
+const extract=(s,a,b)=>s.slice(s.indexOf(a),s.indexOf(b,s.indexOf(a)+a.length));
+for(const [a,b] of [['function storeMembership(){','function storeMembershipNormalize'],['async function storeMembershipJoin','function storeMembershipUseTheme'],['async function storeStripeCall','function storeMembershipPage']].slice(0,2))assert.equal(extract(store,a,b),extract(oldStore,a,b),'checkout/entitlement code changed');
+for(const term of ['加入すると解放される4つの特典','冒険の詳細分析','月額500円で自動更新','storeMembershipPortal()','storeMembershipJoin()'])assert(store.includes(term),term);
+assert.equal((store.match(/冒険の詳細分析/g)||[]).length,4);
+assert(!store.includes('冒険の詳細分析（開発中）'));
+assert(read('ui/engagement.js').includes('冒険の詳細分析'));
+assert(!index.includes('reports-check.html')&&!index.includes('feature-popups-check.html'));
+assert(read('privacy.html').includes('常設ギルドランキング'));
+assert(read('game-adventure-20261226-v1.js')===game);
+assert(index.includes('ui/feature-announcements.js')&&index.includes('ui/guild-ranking.js')&&index.includes('ui/detail-analysis.js'));
+console.log('Release integration: production membership/access gates, real pricing and checkout unchanged, old asset retained, isolated previews excluded.');

@@ -72,7 +72,8 @@ shareCtx.storeStoryShare(0);
 assert.deepEqual(action,[0,'x_share']);assert.equal(new URL(opened).searchParams.get('hashtags'),'Giftale,ギフテイル,Giftaleクリア記念企画');
 verifySharedUrl(new URL(opened).searchParams.get('url'),'clear_illustration');
 verifySharedUrl(postUrl(shareCtx.giftaleBetaRecruitText()),'beta_recruit');
-assert.equal(read('core/store-notice-20261225-v5.js'),store);
+assert.equal(read('core/store-adventure-20261226-v1.js'),store);
+assert.equal(read('game-adventure-20261226-v1.js'),game);
 
 assert(release.includes('function giftaleBetaProduction(){ return false }')); // Not the legacy beta.
 assert(release.includes('giftaleHosted()&&giftaleBetaAccepted()'));
