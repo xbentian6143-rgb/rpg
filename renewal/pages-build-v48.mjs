@@ -42,3 +42,7 @@ execFileSync(process.execPath,[resolve(here,'story-revival.test.cjs'),out],{env,
 // Only after all existing release checks: validate then apply the scoped tower encounter overlay.
 execFileSync(process.execPath,[resolve(here,'tower-boss-balance.test.mjs'),out],{env,stdio:'inherit'});
 const {applyTowerBossBalance}=await import('./tower-boss-balance.mjs');applyTowerBossBalance(out);
+
+// Preserve every previous release check and apply only the verified UI overlay.
+const {applyHomeLayout}=await import('./home-layout-20261228/apply.mjs');applyHomeLayout(out);
+for(const test of ['test-home.cjs','test-workshop.cjs','test-refresh.cjs','test-contract.cjs'])execFileSync(process.execPath,[resolve(here,'home-layout-20261228',test),out],{env,stdio:'inherit'});
