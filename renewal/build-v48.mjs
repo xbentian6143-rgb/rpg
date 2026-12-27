@@ -219,3 +219,6 @@ const {applyBattleAwakeningViewport}=await import('./battle-awakening-viewport.m
 
 // Guild loading feedback only; no game, save, ranking calculation or payment changes.
 const {applyGuildLoading}=await import('./guild-ranking-loading.mjs');applyGuildLoading(out);
+
+// Preserve existing tower clear entitlements; drop-only change for newly recorded floors and raids.
+const {applyTowerDrop}=await import('./tower-drop-overlay.mjs');applyTowerDrop(out);
