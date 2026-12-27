@@ -219,3 +219,6 @@ const {applyBattleAwakeningViewport}=await import('./battle-awakening-viewport.m
 
 // Guild loading feedback only; no game, save, ranking calculation or payment changes.
 const {applyGuildLoading}=await import('./guild-ranking-loading.mjs');applyGuildLoading(out);
+
+// Restrict future story rewards only; retain historical wardrobe ownership.
+const {applyStoryDropRestriction}=await import('./story-drop-restriction.mjs');applyStoryDropRestriction(out);
