@@ -38,3 +38,7 @@ execFileSync(process.execPath,[resolve(here,'x-viewport-safe.test.cjs'),out],{en
 // Apply the scoped revival overlay only after every existing production check.
 const {applyStoryRevival}=await import('./story-revival-overlay.mjs');applyStoryRevival(out);
 execFileSync(process.execPath,[resolve(here,'story-revival.test.cjs'),out],{env,stdio:'inherit'});
+
+// Only after all existing release checks: validate then apply the scoped tower encounter overlay.
+execFileSync(process.execPath,[resolve(here,'tower-boss-balance.test.mjs'),out],{env,stdio:'inherit'});
+const {applyTowerBossBalance}=await import('./tower-boss-balance.mjs');applyTowerBossBalance(out);
