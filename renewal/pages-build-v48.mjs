@@ -28,3 +28,5 @@ execFileSync(process.execPath,[resolve(here,'monetization-funnel.test.cjs'),out]
 execFileSync(process.execPath,[resolve(here,'tutorial-compact.test.cjs'),out],{env,stdio:'inherit'});
 
 execFileSync(process.execPath,[resolve(here,'battle-awakening-viewport.test.cjs'),out],{env,stdio:'inherit'});
+
+execFileSync(process.execPath,[resolve(here,'guild-ranking-loading.test.cjs'),out],{env,stdio:'inherit'});

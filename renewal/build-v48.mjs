@@ -216,3 +216,6 @@ const {applyTutorialCompact}=await import('./tutorial-compact-overlay.mjs');appl
 
 // CSS-only mobile viewport adjustment; no gameplay, home or payment changes.
 const {applyBattleAwakeningViewport}=await import('./battle-awakening-viewport.mjs');applyBattleAwakeningViewport(out);
+
+// Guild loading feedback only; no game, save, ranking calculation or payment changes.
+const {applyGuildLoading}=await import('./guild-ranking-loading.mjs');applyGuildLoading(out);
