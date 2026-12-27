@@ -30,3 +30,5 @@ execFileSync(process.execPath,[resolve(here,'tutorial-compact.test.cjs'),out],{e
 execFileSync(process.execPath,[resolve(here,'battle-awakening-viewport.test.cjs'),out],{env,stdio:'inherit'});
 
 execFileSync(process.execPath,[resolve(here,'guild-ranking-loading.test.cjs'),out],{env,stdio:'inherit'});
+
+execFileSync(process.execPath,[resolve(here,'story-drop-restriction.test.cjs'),out],{env,stdio:'inherit'});
