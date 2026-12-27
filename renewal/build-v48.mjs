@@ -222,3 +222,6 @@ const {applyGuildLoading}=await import('./guild-ranking-loading.mjs');applyGuild
 
 // Preserve existing tower clear entitlements; drop-only change for newly recorded floors and raids.
 const {applyTowerDrop}=await import('./tower-drop-overlay.mjs');applyTowerDrop(out);
+
+// X-source and short-viewport safety, without changing home, game state, auth or checkout.
+const {applyXViewportSafe}=await import('./x-viewport-safe-overlay.mjs');applyXViewportSafe(out);
