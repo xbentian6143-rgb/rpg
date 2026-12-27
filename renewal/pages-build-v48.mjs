@@ -49,7 +49,10 @@ for(const test of ['test-home.cjs','test-workshop.cjs','test-refresh.cjs','test-
 // Preview output is offline by construction; never publish the production shell as a live client.
 const {readFileSync,writeFileSync,readdirSync,rmSync}=await import('node:fs');
 const version=JSON.parse(readFileSync(resolve(out,'release-version.json'),'utf8')).version;
+const guard='if(location.origin!=="https://giftale.games"){location.replace(\'https://giftale.games/\');throw Error(\'Unexpected host\')};';
 let html=readFileSync(resolve(out,'index.html'),'utf8');
+if(!html.includes(guard))throw Error('Missing canonical HTML guard');html=html.replace(guard,'');
+const game=resolve(out,'game-home-20261228-v1.js');const gameBody=readFileSync(game,'utf8');if(!gameBody.startsWith(guard))throw Error('Missing canonical game guard');writeFileSync(game,gameBody.slice(guard.length));
 html=html.replace('</head>', '<meta name="robots" content="noindex,nofollow"></head>').replace('</body>', '<script src="qa-home-fixture.js"></script></body>');
 for(const file of readdirSync(out))if(file.endsWith('.html')||file==='_redirects')rmSync(resolve(out,file));
 writeFileSync(resolve(out,'index.html'),html);
