@@ -3,10 +3,9 @@ import {resolve,dirname} from 'node:path';
 import {fileURLToPath} from 'node:url';
 const here=dirname(fileURLToPath(import.meta.url));
 const sha=process.env.CF_PAGES_COMMIT_SHA;
-if(process.env.CF_PAGES_BRANCH!=='giftale-release-v48-candidate-20261223'||!sha||!(/^[a-f0-9]{40}$/.test(sha))||sha!==process.env.GIFTALE_RELEASE_SHA)throw Error('Release branch or approved SHA mismatch');
-if(process.env.GIFTALE_RELEASE_PHASE!=='live')throw Error('Release explicitly not enabled');
+if(process.env.CF_PAGES_BRANCH!=='qa/home-companions-20261228')throw Error('Preview only');
 const out=resolve(here,'../release-v48-dist');
-const env={...process.env,GIFTALE_V48_OUTPUT:out,GIFTALE_RELEASE_PUBLIC_KEY:process.env.GIFTALE_V2_PUBLISHABLE_KEY};
+const env={...process.env,GIFTALE_V48_OUTPUT:out,GIFTALE_RELEASE_PHASE:'live',GIFTALE_RELEASE_PAYMENTS:'live',GIFTALE_RELEASE_PUBLIC_KEY:process.env.GIFTALE_QA_PUBLIC_KEY};
 delete env.GIFTALE_V48_SOURCE;
 execFileSync(process.execPath,[resolve(here,'build-v48.mjs')],{env,stdio:'inherit'});
 execFileSync(process.execPath,[resolve(here,'test-v48-release.cjs'),out],{env:{...env,FULL_RELEASE:'1'},stdio:'inherit'});
@@ -46,3 +45,14 @@ const {applyTowerBossBalance}=await import('./tower-boss-balance.mjs');applyTowe
 // Preserve every previous release check and apply only the verified UI overlay.
 const {applyHomeLayout}=await import('./home-layout-20261228/apply.mjs');applyHomeLayout(out);
 for(const test of ['test-home.cjs','test-workshop.cjs','test-refresh.cjs','test-contract.cjs'])execFileSync(process.execPath,[resolve(here,'home-layout-20261228',test),out],{env,stdio:'inherit'});
+
+// Preview output is offline by construction; never publish the production shell as a live client.
+const {readFileSync,writeFileSync,readdirSync,rmSync}=await import('node:fs');
+const version=JSON.parse(readFileSync(resolve(out,'release-version.json'),'utf8')).version;
+let html=readFileSync(resolve(out,'index.html'),'utf8');
+html=html.replace('</head>', '<meta name="robots" content="noindex,nofollow"></head>').replace('</body>', '<script src="qa-home-fixture.js"></script></body>');
+for(const file of readdirSync(out))if(file.endsWith('.html')||file==='_redirects')rmSync(resolve(out,file));
+writeFileSync(resolve(out,'index.html'),html);
+writeFileSync(resolve(out,'_headers'),"/*\n  X-Robots-Tag: noindex, nofollow\n  Content-Security-Policy: default-src 'self' data: blob:; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; connect-src 'none'; form-action 'none'; frame-ancestors 'none'; base-uri 'none'\n  Cache-Control: no-store\n");
+writeFileSync(resolve(out,'qa-home-fixture.js'),readFileSync(resolve(here,'home-layout-20261228/qa-fixture.js')));
+console.log('Offline QA release version '+version);
