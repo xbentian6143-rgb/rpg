@@ -1,44 +1,16 @@
-import {execFileSync} from 'node:child_process';
+import {readFileSync,readdirSync,mkdirSync,writeFileSync,rmSync} from 'node:fs';
 import {resolve,dirname} from 'node:path';
 import {fileURLToPath} from 'node:url';
+import {createHash} from 'node:crypto';
+import {execFileSync} from 'node:child_process';
 const here=dirname(fileURLToPath(import.meta.url));
-const sha=process.env.CF_PAGES_COMMIT_SHA;
-if(process.env.CF_PAGES_BRANCH!=='giftale-release-v48-candidate-20261223'||!sha||!(/^[a-f0-9]{40}$/.test(sha))||sha!==process.env.GIFTALE_RELEASE_SHA)throw Error('Release branch or approved SHA mismatch');
-if(process.env.GIFTALE_RELEASE_PHASE!=='live')throw Error('Release explicitly not enabled');
-const out=resolve(here,'../release-v48-dist');
-const env={...process.env,GIFTALE_V48_OUTPUT:out,GIFTALE_RELEASE_PUBLIC_KEY:process.env.GIFTALE_V2_PUBLISHABLE_KEY};
-delete env.GIFTALE_V48_SOURCE;
-execFileSync(process.execPath,[resolve(here,'build-v48.mjs')],{env,stdio:'inherit'});
-execFileSync(process.execPath,[resolve(here,'test-v48-release.cjs'),out],{env:{...env,FULL_RELEASE:'1'},stdio:'inherit'});
-
-execFileSync(process.execPath,[resolve(here,'tests/sync-load.cjs'),out],{env,stdio:'inherit'});
-
-
-
-for(const test of ['title-entry','early-battle-help','first-cave-objective','first-cave-stairs','slime-battle-intro','stairs-cinema','tutorial-aim-copy'])execFileSync(process.execPath,[resolve(here,'tests/onboarding-ux',test+'.cjs'),out],{env,stdio:'inherit'});
-
-execFileSync(process.execPath,[resolve(here,'notice-delivery.test.cjs')],{env,stdio:'inherit'});
-
-for(const test of ['detail-analysis','feature-announcements','guild-ranking','honor-share','production'])execFileSync(process.execPath,[resolve(here,'tests/adventure-features',test+'.cjs'),out],{env,stdio:'inherit'});
-
-execFileSync(process.execPath,[resolve(here,'tests/custom-dialogs.cjs'),out],{env,stdio:'inherit'});
-
-execFileSync(process.execPath,[resolve(here,'monetization-funnel.test.cjs'),out],{env,stdio:'inherit'});
-
-execFileSync(process.execPath,[resolve(here,'tutorial-compact.test.cjs'),out],{env,stdio:'inherit'});
-
-execFileSync(process.execPath,[resolve(here,'battle-awakening-viewport.test.cjs'),out],{env,stdio:'inherit'});
-
-execFileSync(process.execPath,[resolve(here,'guild-ranking-loading.test.cjs'),out],{env,stdio:'inherit'});
-
-execFileSync(process.execPath,[resolve(here,'tower-drop.test.cjs'),out],{env,stdio:'inherit'});
-
-execFileSync(process.execPath,[resolve(here,'x-viewport-safe.test.cjs'),out],{env,stdio:'inherit'});
-
-// Apply the scoped revival overlay only after every existing production check.
-const {applyStoryRevival}=await import('./story-revival-overlay.mjs');applyStoryRevival(out);
-execFileSync(process.execPath,[resolve(here,'story-revival.test.cjs'),out],{env,stdio:'inherit'});
-
-// Only after all existing release checks: validate then apply the scoped tower encounter overlay.
-execFileSync(process.execPath,[resolve(here,'tower-boss-balance.test.mjs'),out],{env,stdio:'inherit'});
-const {applyTowerBossBalance}=await import('./tower-boss-balance.mjs');applyTowerBossBalance(out);
+if(process.env.CF_PAGES_BRANCH!=='qa/tower-boss-balance-20261227')throw Error('QA only');
+const src=resolve(here,'tower-qa-source'),out=resolve(here,'../release-v48-dist');
+const archive=Buffer.concat(readdirSync(here).filter(n=>/^v48-source\.part-\d{3}$/.test(n)).sort().map(n=>readFileSync(resolve(here,n))));
+if(createHash('sha256').update(archive).digest('hex')!=='dd9aa17f70fe7839098335d3bdf0bd494f1f45655cdf17d862bc359caba7be95')throw Error('Archive mismatch');
+rmSync(src,{recursive:true,force:true});mkdirSync(src,{recursive:true});execFileSync('tar',['-xzf','-','-C',src],{input:archive});
+const result=execFileSync(process.execPath,[resolve(here,'tower-boss-balance.test.mjs'),resolve(src,'dist')],{encoding:'utf8'});console.log(result);
+rmSync(out,{recursive:true,force:true});mkdirSync(out,{recursive:true});
+const escape=s=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
+writeFileSync(resolve(out,'index.html'), '<!doctype html><html lang="ja"><meta charset="utf-8"><meta name="robots" content="noindex,nofollow"><title>Giftale tower boss QA</title><style>body{font:16px system-ui;max-width:900px;margin:32px auto;padding:16px;background:#161c22;color:#efeadf}pre{white-space:pre-wrap;line-height:1.8}</style><h1>Giftale 塔ボス編成 QA</h1><p>20戦の編成・敵数・報酬・ID・通常階層・高難易度の回帰テスト。データベース、決済、セーブ接続はありません。</p><pre>'+escape(result)+'</pre></html>');
+writeFileSync(resolve(out,'_headers'),'/*\n  X-Robots-Tag: noindex, nofollow\n  Content-Security-Policy: default-src \'none\'; style-src \'unsafe-inline\'\n');
