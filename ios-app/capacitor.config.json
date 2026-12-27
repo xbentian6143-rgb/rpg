@@ -1,0 +1,7 @@
+{
+  "appId": "games.giftale.ios.preview",
+  "appName": "Giftale Preview",
+  "webDir": "www",
+  "server": { "hostname": "localhost", "iosScheme": "capacitor", "allowNavigation": [] },
+  "ios": { "contentInset": "automatic", "backgroundColor": "#202936", "allowsLinkPreview": false, "scrollEnabled": true }
+}

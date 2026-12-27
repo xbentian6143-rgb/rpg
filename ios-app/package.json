@@ -1,0 +1,16 @@
+{
+  "name": "giftale-ios-preview",
+  "version": "1.0.0",
+  "description": "",
+  "scripts": {
+    "prepareWeb": "node scripts/prepare-web.mjs",
+    "sync": "npm run prepareWeb && cap sync ios"
+  },
+  "type": "commonjs",
+  "dependencies": {
+    "@capacitor/cli": "8.7.2",
+    "@capacitor/core": "8.7.2",
+    "@capacitor/ios": "8.7.2"
+  },
+  "private": true
+}
