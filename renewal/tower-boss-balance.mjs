@@ -4,8 +4,8 @@ import {createHash} from 'node:crypto';
 
 const before=` return result;
 }`;
-const after=` // Only new encounters at the 10–60F tower bosses are affected.
- if(stage?.type==='tower'&&stage.boss&&boss&&stage.last>=10&&stage.last<=60){
+const after=` // Only new encounters at the 10–100F tower bosses are affected.
+ if(stage?.type==='tower'&&stage.boss&&boss&&stage.last>=10&&stage.last<=100){
   // Use the actual ordinary encounters from the preceding nine floors,
   // including their mode-specific HP, ATK and attack patterns.
   const candidates=[...endgameStages.values()]

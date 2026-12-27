@@ -20,7 +20,7 @@ assert.deepEqual(old.dungeons,now.dungeons);assert.deepEqual(old.keys,now.keys);
 let changes=0;
 for(let id=0;id<old.encounters.length;id++){
  const s=old.stages.find(s=>s.id===id),a=old.encounters[id],b=now.encounters[id];
- if(!(s?.type==='tower'&&s.boss&&s.last<=60)){assert.deepEqual(a,b);continue}
+ if(!(s?.type==='tower'&&s.boss&&s.last<=100)){assert.deepEqual(a,b);continue}
  changes++;
  assert.equal(a.length,1);assert.equal(b.length,1);assert.equal(a[0].length,b[0].length);
  assert.deepEqual(a[0][0],b[0][0]);
@@ -31,5 +31,5 @@ for(let id=0;id<old.encounters.length;id++){
  if(s.last>=40)assert(replaced.some(e=>e[0]==='虚空竜'&&e[1]>=1000));
  console.log(s.mode,s.last+'F',replaced.map(e=>e[0]+' HP'+e[1]).join(' / '),'count '+b[0].length);
 }
-assert.equal(changes,12);
-console.log('PASS: 12 target encounters; identical all other encounters, stage IDs and rewards.');
+assert.equal(changes,20);
+console.log('PASS: 20 target encounters; identical all other encounters, stage IDs and rewards.');
