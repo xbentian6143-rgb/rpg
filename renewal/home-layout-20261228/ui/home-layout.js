@@ -37,7 +37,7 @@ const giftaleHome = (() => {
  function background(key){return '/media/hideouts/'+themeArt(key)+'.webp'}
  function roomBackground(key){return '/media/rooms/'+themeArt(key)+'.webp'}
  function profile(v){return '<div class="gh-profile-chip" aria-label="パーティ経験値"><span><small>パーティ Lv.<strong>'+esc(v.level)+'</strong></small><progress value="'+esc(v.xp)+'" max="'+esc(v.need)+'" aria-label="経験値"></progress><small class="gh-xp-value">EXP '+esc(v.xp)+' / '+esc(v.need)+'</small></span></div>'}
- function party(v){const members=v.members.slice(),li=members.findIndex(m=>m.leader);if(li>=0){const leader=members.splice(li,1)[0];members.splice(Math.floor((v.members.length-1)/2),0,leader)}return '<div class="gh-party-scene" data-count="'+v.members.length+'" aria-label="旅の仲間">'+members.map(m=>'<button type="button" class="gh-scene-member'+(m.leader?' leader':'')+'" onclick="giftaleHome.openMember('+m.index+')" aria-label="'+esc(m.name)+'の仲間画面">'+m.avatar+'<span>'+esc(m.name)+'</span>'+(m.leader?'<b aria-label="リーダー">♛</b>':'')+'</button>').join('')+'</div>'}
+ function party(v){const members=v.members.slice(),li=members.findIndex(m=>m.leader);if(li>=0){const leader=members.splice(li,1)[0];members.splice(Math.floor((v.members.length-1)/2),0,leader)}return '<div class="gh-party-scene" data-count="'+v.members.length+'" aria-label="旅の仲間">'+members.map(m=>'<button type="button" class="gh-scene-member'+(m.leader?' leader':'')+'" onclick="giftaleHome.openMember('+m.index+')" aria-label="'+esc(m.name)+'の仲間画面">'+m.avatar+'<span>'+esc(m.name)+'</span></button>').join('')+'</div>'}
  function markup(v){
   const mail=v.mail===false?'':action('mail','お知らせ',"storeOpen('inbox')",{id:'giftale-personal-notice',badge:v.mailBadge||''});
   const reward=v.campaign===undefined?'':v.campaign;
@@ -47,7 +47,7 @@ const giftaleHome = (() => {
   const friend=v.friend?action('friends','フレンド','friendOpen()',{badge:v.friendBadge}):action('friends','フレンド 🔒',"giftaleHome.locked('フレンド','冒険を進めると利用できるようになります。')");
   return '<section class="gh-home gh-hideout" aria-label="ホーム" style="--gh-bg:url('+background(v.theme)+')">'+
    '<div class="gh-hud">'+profile(v)+rune+'</div>'+
-   '<div class="gh-stage"><div class="gh-side left">'+mail+reward+action('book','図鑑','giftaleCollectionOpen()')+action('palette','背景変更',"go('themes')")+'</div>'+
+   '<div class="gh-stage" data-party-count="'+v.members.length+'"><div class="gh-side left">'+mail+reward+action('book','図鑑','giftaleCollectionOpen()')+action('palette','背景変更',"go('themes')")+'</div>'+
    '<div class="gh-side right">'+record+guild+friend+action('gear','設定','giftaleHome.settings()')+'</div>'+
    party(v)+'</div>'+
    '<div class="gh-adventure"><div class="gh-next-chapter">'+esc(v.finished?'ストーリークリア':v.next?.chapter||'冒険を続けよう')+'</div>'+
