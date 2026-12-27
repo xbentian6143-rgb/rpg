@@ -569,3 +569,76 @@ body[data-screen=home] .gh-side .gh-action .gh-icon{padding:7px;width:22px!impor
 }
 
 body[data-screen] .giftale-header #giftale-version[hidden]{display:none!important}
+
+/* X in-app Home only: use the measured usable height, not the layout-height
+   media query. Keep the adventure CTA and shared nav out of the stage's
+   overflow; ordinary Safari/Chrome retain the approved layout. */
+html:is([data-giftale-x-confirmed],[data-giftale-layout-reason="x_in_app"]) body[data-screen=home]{
+ --gh-height:var(--giftale-x-usable-height,100dvh);
+ height:var(--gh-height);max-height:var(--gh-height);min-height:0;overflow:hidden;
+}
+html:is([data-giftale-x-confirmed],[data-giftale-layout-reason="x_in_app"]) body[data-screen=home] .gh-home.gh-hideout{
+ flex:1 1 0%;min-height:0;height:100%;padding:5px 7px;overflow:hidden;gap:0;
+}
+html:is([data-giftale-x-confirmed],[data-giftale-layout-reason="x_in_app"]) body[data-screen=home] .gh-profile-chip>span{
+ display:grid;grid-template-columns:auto auto;align-items:center;width:auto;gap:1px 7px;
+}
+html:is([data-giftale-x-confirmed],[data-giftale-layout-reason="x_in_app"]) body[data-screen=home] .gh-profile-chip>span>small:first-child{grid-column:1;grid-row:1}
+html:is([data-giftale-x-confirmed],[data-giftale-layout-reason="x_in_app"]) body[data-screen=home] .gh-profile-chip .gh-xp-value{grid-column:2;grid-row:1;white-space:nowrap}
+html:is([data-giftale-x-confirmed],[data-giftale-layout-reason="x_in_app"]) body[data-screen=home] .gh-profile-chip progress{grid-column:1/-1;grid-row:2}
+html:is([data-giftale-x-confirmed],[data-giftale-layout-reason="x_in_app"]) body[data-screen=home] .gh-stage{
+ flex:1 1 0%;min-height:0;grid-template-columns:clamp(59px,18%,72px) minmax(0,1fr) clamp(59px,18%,72px);
+ grid-template-rows:minmax(184px,1fr);gap:3px;padding:3px 0 0;overflow-y:auto;overflow-x:hidden;
+}
+html:is([data-giftale-x-confirmed],[data-giftale-layout-reason="x_in_app"]) body[data-screen=home] .gh-side{gap:2px;justify-content:start;align-self:start}
+html:is([data-giftale-x-confirmed],[data-giftale-layout-reason="x_in_app"]) body[data-screen=home] .gh-side .gh-action{min-height:44px;gap:1px}
+html:is([data-giftale-x-confirmed],[data-giftale-layout-reason="x_in_app"]) body[data-screen=home] .gh-side .gh-action .gh-icon{padding:5px;width:19px!important;height:19px!important}
+html:is([data-giftale-x-confirmed],[data-giftale-layout-reason="x_in_app"]) body[data-screen=home] .gh-side .gh-action>span:not(.gh-badge):not(.home-notice-badge){font-size:11px;line-height:1.1}
+html:is([data-giftale-x-confirmed],[data-giftale-layout-reason="x_in_app"]) body[data-screen=home] .gh-party-scene{
+ grid-column:2;grid-row:1;align-self:end;min-height:0;max-height:none;margin:0;gap:1px;
+}
+html:is([data-giftale-x-confirmed],[data-giftale-layout-reason="x_in_app"]) body[data-screen=home] .gh-scene-member{
+ flex:1 1 0;max-width:50%;margin:0;
+}
+html:is([data-giftale-x-confirmed],[data-giftale-layout-reason="x_in_app"]) body[data-screen=home] .gh-party-scene[data-count="1"] .gh-scene-member{max-width:100%}
+html:is([data-giftale-x-confirmed],[data-giftale-layout-reason="x_in_app"]) body[data-screen=home] .gh-scene-member>svg{
+ width:min(100%,clamp(105px,calc(var(--gh-height) - 270px),180px))!important;
+ height:auto!important;max-height:none!important;
+}
+html:is([data-giftale-x-confirmed],[data-giftale-layout-reason="x_in_app"]) body[data-screen=home] .gh-scene-member>span{font-size:12px;line-height:1.2}
+/* With three or four adventurers, the two rails form two compact groups
+   above a full-width portrait row. This avoids squeezing four sprites
+   into the centre column. */
+html:is([data-giftale-x-confirmed],[data-giftale-layout-reason="x_in_app"]) body[data-screen=home] .gh-stage:is([data-party-count="3"],[data-party-count="4"]){
+ grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto minmax(102px,1fr);
+}
+html:is([data-giftale-x-confirmed],[data-giftale-layout-reason="x_in_app"]) body[data-screen=home] .gh-stage:is([data-party-count="3"],[data-party-count="4"]) .gh-side{
+ display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-row:1;gap:2px;align-items:start;
+}
+html:is([data-giftale-x-confirmed],[data-giftale-layout-reason="x_in_app"]) body[data-screen=home] .gh-stage:is([data-party-count="3"],[data-party-count="4"]) .gh-side.right{grid-column:2}
+html:is([data-giftale-x-confirmed],[data-giftale-layout-reason="x_in_app"]) body[data-screen=home] .gh-stage:is([data-party-count="3"],[data-party-count="4"]) .gh-party-scene{grid-column:1/-1;grid-row:2}
+html:is([data-giftale-x-confirmed],[data-giftale-layout-reason="x_in_app"]) body[data-screen=home] .gh-stage:is([data-party-count="3"],[data-party-count="4"]) .gh-scene-member>svg{
+ width:min(100%,clamp(78px,calc(var(--gh-height) - 330px),132px))!important;
+}
+html:is([data-giftale-x-confirmed],[data-giftale-layout-reason="x_in_app"]) body[data-screen=home] .gh-adventure{
+ flex:none;gap:2px;padding:3px 7px 0;
+}
+html:is([data-giftale-x-confirmed],[data-giftale-layout-reason="x_in_app"]) body[data-screen=home] .gh-adventure>small{font-size:11px;line-height:1.15}
+html:is([data-giftale-x-confirmed],[data-giftale-layout-reason="x_in_app"]) body[data-screen=home] .gh-next-chapter{font-size:13px;line-height:1.2}
+html:is([data-giftale-x-confirmed],[data-giftale-layout-reason="x_in_app"]) body[data-screen=home] .gh-explore .home-primary{min-height:44px;padding:3px 6px}
+html:is([data-giftale-x-confirmed],[data-giftale-layout-reason="x_in_app"]) body[data-screen=home] .gh-progress{margin:0 8px 1px}
+/* An exceptionally short X sheet may leave less than one rail's height.
+   Compact the side actions into two rows before resorting to scrolling. */
+html:is([data-giftale-x-confirmed],[data-giftale-layout-reason="x_in_app"]) body[data-screen=home] .gh-home.gh-hideout{container-type:size}
+@container (max-height:310px){
+ html:is([data-giftale-x-confirmed],[data-giftale-layout-reason="x_in_app"]) body[data-screen=home] .gh-stage:is([data-party-count="1"],[data-party-count="2"]){
+  grid-template-columns:clamp(98px,28%,112px) minmax(0,1fr) clamp(98px,28%,112px);grid-template-rows:minmax(126px,1fr);gap:1px;
+ }
+ html:is([data-giftale-x-confirmed],[data-giftale-layout-reason="x_in_app"]) body[data-screen=home] .gh-stage:is([data-party-count="1"],[data-party-count="2"]) .gh-side{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px}
+ html:is([data-giftale-x-confirmed],[data-giftale-layout-reason="x_in_app"]) body[data-screen=home] .gh-stage:is([data-party-count="1"],[data-party-count="2"]) .gh-scene-member>svg{width:min(100%,clamp(95px,calc(var(--gh-height) - 298px),150px))!important}
+}
+/* Portraits must stay within their grid row even when a member has a tall
+   wardrobe silhouette. The available row, not the full page, is the cap. */
+html:is([data-giftale-x-confirmed],[data-giftale-layout-reason="x_in_app"]) body[data-screen=home] .gh-stage:is([data-party-count="3"],[data-party-count="4"]) .gh-party-scene{align-self:stretch}
+html:is([data-giftale-x-confirmed],[data-giftale-layout-reason="x_in_app"]) body[data-screen=home] .gh-stage:is([data-party-count="3"],[data-party-count="4"]) .gh-scene-member{height:100%;max-height:100%}
+html:is([data-giftale-x-confirmed],[data-giftale-layout-reason="x_in_app"]) body[data-screen=home] .gh-stage:is([data-party-count="3"],[data-party-count="4"]) .gh-scene-member>svg{max-height:calc(100% - 16px)!important;flex:0 1 auto;min-height:0}
