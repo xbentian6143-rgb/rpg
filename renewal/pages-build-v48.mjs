@@ -34,3 +34,7 @@ execFileSync(process.execPath,[resolve(here,'guild-ranking-loading.test.cjs'),ou
 execFileSync(process.execPath,[resolve(here,'tower-drop.test.cjs'),out],{env,stdio:'inherit'});
 
 execFileSync(process.execPath,[resolve(here,'x-viewport-safe.test.cjs'),out],{env,stdio:'inherit'});
+
+// Apply the scoped revival overlay only after every existing production check.
+const {applyStoryRevival}=await import('./story-revival-overlay.mjs');applyStoryRevival(out);
+execFileSync(process.execPath,[resolve(here,'story-revival.test.cjs'),out],{env,stdio:'inherit'});
