@@ -12,7 +12,7 @@ test('Apple app and monthly pass match the actual registered record, but are not
 test('one-to-one draft SKU mapping: no shared generic currency or missing items',()=>{
   const seen=new Set(), game=new Set(),counts={};
   for(const p of d.oneTimeProducts){
-    assert.equal(p.status,p.gameProductId==='theme-abyss'?'registered-draft':'unregistered');
+    assert.equal(p.status,['theme-abyss','star-held','set-star','theme-stars'].includes(p.gameProductId)?'registered-draft':'unregistered');
     assert.equal(p.productId,`${d.bundleId}.item.${p.gameProductId.replaceAll('-','_')}`);
     assert.match(p.productId,/^[A-Za-z0-9._]{1,100}$/);
     assert.ok(p.referenceName.length<=64 && p.displayName.length<=30);

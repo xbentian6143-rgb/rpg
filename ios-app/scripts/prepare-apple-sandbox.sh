@@ -5,7 +5,7 @@ cd "$(dirname "$0")/.."
 [[ "$(uname -s)" == Darwin && "${1:-}" == "--xcode" ]] || { echo 'Mac only: bash scripts/prepare-apple-sandbox.sh --xcode'; exit 1; }
 build="${GIFTALE_BUILD_NUMBER:-}"
 [[ "$build" =~ ^[1-9][0-9]{0,3}(\.[0-9]{1,2}){0,2}$ ]] || {
-  echo 'Set an unused, higher build number: GIFTALE_BUILD_NUMBER=1.13.1 bash scripts/prepare-apple-sandbox.sh --xcode' >&2
+  echo 'Set an unused, higher build number: GIFTALE_BUILD_NUMBER=1.13.2 bash scripts/prepare-apple-sandbox.sh --xcode' >&2
   exit 1
 }
 [[ -z "${CF_PAGES:-}" && -z "${CF_PAGES_BRANCH:-}" ]] || exit 1

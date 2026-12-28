@@ -222,8 +222,8 @@ This supersedes the earlier access/deployment and root-configuration status.
   normal builds keep billing disabled and retain their existing save namespace.
   No production migration, secret, payment, or save was changed.
 - Mac: from a fresh clone of ios-release-prep, cd ios-app and run
-  GIFTALE_BUILD_NUMBER=1.13.1 bash scripts/prepare-apple-sandbox.sh --xcode
-  (replace 1.13.1 with a confirmed unused higher build number).
+  GIFTALE_BUILD_NUMBER=1.13.2 bash scripts/prepare-apple-sandbox.sh --xcode
+  (replace 1.13.2 with a confirmed unused higher build number).
   Archive only for Internal
   TestFlight, with a unique higher build number. Do NOT submit this sandbox
   binary for review. Use a fresh sandbox account; send its displayed test account
@@ -249,3 +249,18 @@ Mac script requires an explicit unused build number and checks generated and
 copied manifests plus the two Xcode target configurations before opening Xcode.
 The new sandbox account is visible in Shop > Apple決済テスト; it must be
 allowlisted before purchases are enabled. A signed device build is still required.
+
+### App Store Connect pilot records (2026-12-29 JST)
+Four one-time pilot products saved as Prepare for Submission, Japan-only
+availability, Japanese localization and configured base price:
+- star-held, games.giftale.app.item.star_held, Apple 6853283339, JPY100 consumable
+- set-star, games.giftale.app.item.set_star, Apple 6853284488, JPY500 consumable
+- theme-abyss, games.giftale.app.item.theme_abyss, Apple 6853280709, JPY500 non-consumable
+- theme-stars, games.giftale.app.item.theme_stars, Apple 6853285778, JPY500 non-consumable
+Giftale Pass subscription already created (6852924067). Review screenshots
+remain outstanding; 275 non-pilot one-time products remain unregistered.
+Sandbox App Store Server Notification URL configured to
+https://nzwlwmeqlpbqkkadvuua.supabase.co/functions/v1/giftale-ios-apple-sandbox.
+Production URL left unset; no App Review submission or production deployment.
+TestFlight 1.13.1 was already Testing (upload Dec 29 00:11 shown in ASC), so
+use an unused build number such as 1.13.2 or higher for the new sandbox build.

@@ -3734,7 +3734,8 @@
         "outfit-star": 200,
         "star-shoeColor": 200
       },
-      "status": "unregistered"
+      "status": "registered-draft",
+      "appleProductId": "6853284488"
     },
     {
       "gameProductId": "star-hat",
@@ -3760,7 +3761,8 @@
       "wardrobeParts": {
         "star-held": 100
       },
-      "status": "unregistered"
+      "status": "registered-draft",
+      "appleProductId": "6853283339"
     },
     {
       "gameProductId": "star-shoeColor",
@@ -3796,7 +3798,8 @@
       "type": "nonConsumable",
       "targetPriceJPY": 500,
       "wardrobeParts": {},
-      "status": "unregistered"
+      "status": "registered-draft",
+      "appleProductId": "6853285778"
     }
   ]
 }
