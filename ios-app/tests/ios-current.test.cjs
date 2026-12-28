@@ -65,3 +65,22 @@ test('native UI fixes are isolated to generated iPhone assets',()=>{
   assert.match(native,/PHAssetCreationRequest/);
   assert.match(readFileSync(join(__dirname,'../ios/App/App/Info.plist'),'utf8'),/NSPhotoLibraryAddUsageDescription/);
 });
+
+test('native battle uses fixed viewport geometry and a separate action well',()=>{
+ const css=read('ios-layout.css'),ui=read('ios-layout.js'),game=read(build.sourceGame);
+ assert.match(css,/--ios-board:min\(calc\(100vw/);
+ assert.match(css,/grid-template-rows:36px 52px var\(--ios-board\) 54px/);
+ assert.match(css,/width:var\(--ios-board\)!important;height:var\(--ios-board\)!important/);
+ assert.match(css,/\.ios-battle-controls\{flex:1 1 0!important;min-height:0[^}]*overflow:auto/);
+ assert.doesNotMatch(ui,/board\.getBoundingClientRect|available-occupied/);
+ assert.match(ui,/function organizeBattle\(a\)/);
+ assert.match(game,/window\.GiftaleIOS\?\.organizeBattle\(document\.getElementById\('app'\)\)/);
+ assert.match(game,/config\.inlinePrompt=nativePrompt/);
+});
+test('native magic book instructions are in-flow and follow inner scroll well',()=>{
+ const game=read(build.sourceGame),css=read('ios-layout.css');
+ assert.match(game,/const xShell=!!window\.GiftaleIOS\|\|document\.documentElement\.dataset\.giftaleXBrowser/);
+ assert.match(css,/data-screen=book\] #app \.v2-book-guide\{position:relative!important;inset:auto!important/);
+ assert.match(css,/data-screen=book\] #app:has\(\.v2-book-guide\)\{padding-top:8px!important;justify-content:flex-start!important/);
+ assert.match(game,/guide\.dataset\.ready='true'/);
+});

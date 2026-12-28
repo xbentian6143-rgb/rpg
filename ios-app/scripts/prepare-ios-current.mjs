@@ -77,6 +77,14 @@ try {
    s=one(s,/const giftaleSupabaseUrl="[^"]+";/,'const giftaleSupabaseUrl="";','cloud URL');
    s=one(s,/const giftaleSupabaseKey="[^"]+";/,'const giftaleSupabaseKey="";','cloud key');
    s=one(s,'async function giftaleCloudInit(force=false){','async function giftaleCloudInit(force=false){return; /* offline iOS preview */','cloud init');
+   // Native book scrolls #app rather than the document. Put its real guide in flow.
+   s=one(s,"const xShell=document.documentElement.dataset.giftaleXBrowser==='1';","const xShell=!!window.GiftaleIOS||document.documentElement.dataset.giftaleXBrowser==='1';",'native book scroll');
+   s=one(s,'giftaleDesktop.update();giftaleHome.mount();',"giftaleDesktop.update();window.GiftaleIOS?.organizeBattle(document.getElementById('app'));giftaleHome.mount();",'native battle structure');
+   s=one(s,'const {step,targets,msg,key,group,compact,preferred,inlinePrompt}=config;',`const nativePrompt=screen==='battle'&&window.GiftaleIOS&&document.querySelector('.ios-battle-guidance');
+ if(nativePrompt){nativePrompt.hidden=!!config.inlinePrompt||!config.msg;if(!nativePrompt.hidden){nativePrompt.textContent=config.msg;config.inlinePrompt=nativePrompt}}
+ const {step,targets,msg,key,group,compact,preferred,inlinePrompt}=config;`,'native fixed tutorial guidance');
+   s=one(s,"if(!config){giftaleWorkshopSpotlightClear();giftaleWorkshopSpotlightKey='';return}","if(!config){const nativePrompt=document.querySelector('.ios-battle-guidance');if(nativePrompt)nativePrompt.hidden=true;giftaleWorkshopSpotlightClear();giftaleWorkshopSpotlightKey='';return}",'native clear tutorial prompt');
+
   }
   if(file==='core/release-dialogs-20261226-v1.js'){
    s=one(s,'function giftaleHosted(){ return location.origin==="https://giftale.games" }','function giftaleHosted(){ return false }','hosted gate');

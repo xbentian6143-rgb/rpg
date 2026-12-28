@@ -57,16 +57,16 @@ html[data-giftale-ios] dialog.aw-film[open] .aw-summary .aw-stage{display:none}
 html[data-giftale-ios] dialog.aw-film[open] .aw-summary .aw-gained{gap:6px}
 /* Native battle layout: objective and enemy information above the board;
    active allies/HP/MP directly below. Existing targets and DOM nodes retained. */
-html[data-giftale-ios] body[data-screen=battle]>main>#app{justify-content:safe center!important;padding:4px 6px!important;gap:4px}
+html[data-giftale-ios] body[data-screen=battle]>main>#app{justify-content:flex-start!important;padding:4px 6px!important;gap:4px;overflow:hidden!important;--ios-board:min(calc(100vw - var(--ios-left) - var(--ios-right) - 26px),max(220px,calc(var(--ios-safe) - 410px)))}
 html[data-giftale-ios] body[data-screen=battle] #app::before{content:none!important;display:none!important}
 html[data-giftale-ios] body[data-screen=battle] #app .battle-stage{padding:5px!important;gap:4px}
-html[data-giftale-ios] body[data-screen=battle] #app .battle-top{display:grid!important;grid-template-columns:minmax(0,1fr)!important;grid-template-areas:'objective' 'enemies' 'board' 'allies';gap:4px;align-items:center;justify-items:stretch}
+html[data-giftale-ios] body[data-screen=battle] #app .battle-top{display:grid!important;grid-template-columns:minmax(0,1fr)!important;grid-template-areas:'objective' 'enemies' 'board' 'allies';grid-template-rows:36px 52px var(--ios-board) 54px;gap:3px;align-items:center;justify-items:stretch}
 html[data-giftale-ios] body[data-screen=battle] #app .battle-rail{display:contents!important;max-height:none!important;overflow:visible!important}
-html[data-giftale-ios] body[data-screen=battle] #app .battle-objective{grid-area:objective;min-width:0;padding:3px 4px!important;margin:0!important;border:0!important}
+html[data-giftale-ios] body[data-screen=battle] #app .battle-objective{grid-area:objective;min-width:0;padding:3px 4px!important;margin:0!important;border:0!important;height:36px;overflow:auto!important}
 html[data-giftale-ios] body[data-screen=battle] #app .battle-objective-row{display:flex!important;flex-direction:row!important;justify-content:space-between;align-items:center!important;gap:5px}
-html[data-giftale-ios] body[data-screen=battle] #app .battle-board{grid-area:board;justify-self:center;width:min(100%,var(--ios-board,calc(var(--ios-safe)*.53)))!important;max-width:none!important;aspect-ratio:1;margin:0!important;gap:2px}
-html[data-giftale-ios] body[data-screen=battle] #app .battle-rail>.battle-enemies{grid-area:enemies;display:grid!important;grid-template-columns:repeat(auto-fit,minmax(76px,1fr));gap:3px!important;margin:0!important;max-height:84px;overflow:auto!important}
-html[data-giftale-ios] body[data-screen=battle] #app .battle-rail>.battle-party,html[data-giftale-ios] body[data-screen=battle] #app .battle-rail>.battle-ally{grid-area:allies;min-width:0}
+html[data-giftale-ios] body[data-screen=battle] #app .battle-board{grid-area:board;justify-self:center;width:var(--ios-board)!important;height:var(--ios-board)!important;max-width:none!important;aspect-ratio:1;margin:0!important;gap:2px}
+html[data-giftale-ios] body[data-screen=battle] #app .battle-rail>.battle-enemies{grid-area:enemies;display:grid!important;grid-template-columns:repeat(auto-fit,minmax(76px,1fr));gap:3px!important;margin:0!important;height:52px;max-height:52px;overflow:auto!important;align-content:start}
+html[data-giftale-ios] body[data-screen=battle] #app .battle-rail>.battle-party,html[data-giftale-ios] body[data-screen=battle] #app .battle-rail>.battle-ally{grid-area:allies;min-width:0;height:54px;overflow:auto!important;align-content:start}
 html[data-giftale-ios] body[data-screen=battle] #app .battle-rail>.battle-party{display:grid!important;grid-template-columns:repeat(auto-fit,minmax(82px,1fr));gap:3px}
 html[data-giftale-ios] body[data-screen=battle] #app .battle-rail .battle-ally{margin:0!important;padding:3px!important;min-height:34px;gap:2px}
 html[data-giftale-ios] body[data-screen=battle] #app .battle-rail .battle-vitals{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:3px!important}
@@ -75,7 +75,26 @@ html[data-giftale-ios] body[data-screen=battle] #app .battle-rail .enemy-info st
 html[data-giftale-ios] body[data-screen=battle] #app>.panel{margin:0!important;padding:4px!important}
 html[data-giftale-ios] body[data-screen=battle] #app .phase-actions button{min-height:44px!important}
 html[data-giftale-ios] body[data-screen=battle] #app .battle-deck .gt-card{min-height:43px!important}
-html[data-giftale-ios] body[data-screen=battle] #app .battle-top>.cave-resistance-overlay{position:relative!important;grid-column:1/-1;inset:auto!important}
+html[data-giftale-ios] body[data-screen=battle] #app .gt-battle-title{height:34px;min-height:34px;max-height:34px;margin:0 0 3px!important;overflow:hidden}
+html[data-giftale-ios] body[data-screen=battle] #app>.panel:has(.battle-top){flex:0 0 auto}
+html[data-giftale-ios] body[data-screen=battle] #app>.ios-battle-controls{flex:1 1 0!important;min-height:0;display:flex;flex-direction:column;gap:4px;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin}
+html[data-giftale-ios] body[data-screen=battle] .ios-battle-controls>*{flex:none;margin:0!important}
+html[data-giftale-ios] body[data-screen=battle] .ios-battle-controls>.panel{padding:4px!important}
+html[data-giftale-ios] body[data-screen=battle] .ios-battle-actions .phase-actions{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;max-width:none!important;width:100%;margin:0!important}
+html[data-giftale-ios] body[data-screen=battle] .ios-battle-actions button{padding:4px 2px;line-height:1.2;font-size:12px}
+html[data-giftale-ios] body[data-screen=battle] .ios-battle-guidance:not([hidden]){display:block;flex:none;padding:6px 8px;margin:0!important;white-space:pre-line;font-size:12px;line-height:1.45}
+html[data-giftale-ios] body[data-screen=battle] .ios-battle-guidance[hidden]{display:none!important}
+html[data-giftale-ios] body[data-screen=battle] .ios-battle-controls>.cave-resistance-overlay{position:relative!important;inset:auto!important;max-width:none!important;width:100%;box-sizing:border-box}
+html[data-giftale-ios] body[data-screen=battle] .ios-battle-controls .battle-deck{grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
+html[data-giftale-ios] body[data-screen=battle] .ios-battle-controls .battle-utilities{margin:0;gap:4px}
+/* The desktop/Web book floats its explanation above a panel in the document.
+   Native uses an inner scroll well, so keep the real guide in normal flow. */
+html[data-giftale-ios] body[data-screen=book] #app:has(.v2-book-guide){padding-top:8px!important;justify-content:flex-start!important;overflow-anchor:none}
+html[data-giftale-ios] body[data-screen=book] #app .v2-book-guide{position:relative!important;inset:auto!important;margin:0 0 10px!important;max-width:none;align-self:stretch;width:auto}
+html[data-giftale-ios] body[data-screen=book] #app .v2-book-guide[data-ready=true]{animation:none!important}
+html[data-giftale-ios] body[data-screen=book] #app .v2-book-guide::after{display:none}
+html[data-giftale-ios] body[data-screen=book] #app .v2-book-focus{scroll-margin-top:6px}
+
 /* Learned spells are information, the gold button is the only primary CTA,
    and saving/sharing is visually a secondary action. */
 html[data-giftale-ios] body dialog.mage-discovery[open]{gap:8px;padding:12px!important;max-height:calc(var(--ios-safe) - 16px)!important}
