@@ -43,7 +43,10 @@ jobs:
       - name: Build unsigned physical-iPhone app using registered bundle ID
         run: bash scripts/testflight-build.sh verify
   internal-upload:
-    if: github.ref == 'refs/heads/ios-release-prep' && github.event_name == 'push' && github.event.head_commit.message == 'testflight: upload internal build' && vars.GIFTALE_IOS_TESTFLIGHT_UPLOAD == 'YES'
+    if: >-
+      github.ref == 'refs/heads/ios-release-prep' && github.event_name == 'push' &&
+      github.event.head_commit.message == 'testflight: upload internal build' &&
+      vars.GIFTALE_IOS_TESTFLIGHT_UPLOAD == 'YES'
     needs: ios
     runs-on: macos-26
     environment: giftale-ios-testflight
@@ -59,7 +62,7 @@ jobs:
         run: bash scripts/prepare-testflight.sh
       - name: Sign and upload to internal TestFlight only
         env:
-          GIFTALE_AUTHORIZE_INTERNAL_UPLOAD: YES
+          GIFTALE_AUTHORIZE_INTERNAL_UPLOAD: "YES"
           GIFTALE_BUILD_NUMBER: '1.${{ github.run_number }}.${{ github.run_attempt }}'
           GIFT_ASC_KEY_ID: ${{ secrets.GIFT_ASC_KEY_ID }}
           GIFT_ASC_ISSUER_ID: ${{ secrets.GIFT_ASC_ISSUER_ID }}
