@@ -12,13 +12,18 @@ team=P3M83S532P
 work="$(mktemp -d)"
 trap 'rm -rf "$work"' EXIT
 args=(-project "$project" -scheme App -configuration Release -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath "$work/derived" PRODUCT_BUNDLE_IDENTIFIER="$bundle" DEVELOPMENT_TEAM="$team" 'GIFTALE_DISPLAY_NAME=Giftale Test' MARKETING_VERSION=1.0 CURRENT_PROJECT_VERSION="$build" SWIFT_ACTIVE_COMPILATION_CONDITIONS= CODE_SIGN_STYLE=Automatic TARGETED_DEVICE_FAMILY=1)
+check_manifest() {
+  node -e 'const b=require(process.argv[1]); if(b.cloud!==false||b.billing!==false||b.sourceRelease!=="d1805cdc8be62d75")throw Error("Unexpected test build")' "$1"
+}
+# Validate prepared offline assets before launching an expensive Xcode build.
+check_manifest "$PWD/www-ios/mobile-build.json"
 check_app() {
   local app="$1"
   [[ "$(/usr/libexec/PlistBuddy -c 'Print CFBundleIdentifier' "$app/Info.plist")" == "$bundle" ]]
   [[ "$(/usr/libexec/PlistBuddy -c 'Print CFBundleShortVersionString' "$app/Info.plist")" == 1.0 ]]
   [[ "$(/usr/libexec/PlistBuddy -c 'Print CFBundleVersion' "$app/Info.plist")" == "$build" ]]
   [[ "$(/usr/libexec/PlistBuddy -c 'Print CFBundleDisplayName' "$app/Info.plist")" == "Giftale Test" ]]
-  node -e 'const b=require(process.argv[1]); if(b.cloud!==false||b.billing!==false||b.sourceRelease!=="c433a1dfe96bf4a8")throw Error("Unexpected test build")' "$app/public/mobile-build.json"
+  check_manifest "$app/public/mobile-build.json"
 }
 if [[ "$mode" == verify ]]; then
   xcodebuild "${args[@]}" CODE_SIGNING_ALLOWED=NO build
