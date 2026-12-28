@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Giftale Preview</string>
+    <string name="title_activity_main">Giftale Preview</string>
+    <string name="package_name">games.giftale.android.preview</string>
+    <string name="custom_url_scheme">games.giftale.android.preview</string>
+</resources>

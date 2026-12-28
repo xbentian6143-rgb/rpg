@@ -27,12 +27,24 @@ const csp = "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 's
 const meta = /<meta http-equiv="Content-Security-Policy" content="[^"]*">/i;
 if (!meta.test(index)) throw new Error('Missing CSP');
 const patched = index.replace(meta, `<meta http-equiv="Content-Security-Policy" content="${csp}">`)
-  .replace('</head>', '<script src="ios-preview.js"></script></head>');
+  .replace('</head>', '<script src="mobile-preview.js"></script></head>');
 for (const m of patched.matchAll(/<script\b[^>]*\bsrc="([^"]+)"/gi)) {
   const ref = m[1].split('?')[0];
   if (/^(?:[a-z]+:|\/)/i.test(ref) || ref.includes('..')) throw new Error('Non-local script: '+ref);
-  if (ref !== 'ios-preview.js' && !(await stat(path.join(dst,ref))).isFile()) throw new Error('Missing script: '+ref);
+  if (ref !== 'mobile-preview.js' && !(await stat(path.join(dst,ref))).isFile()) throw new Error('Missing script: '+ref);
 }
 await writeFile(path.join(dst,'index.html'),patched);
-await cp(path.join(root,'scripts/ios-preview.js'),path.join(dst,'ios-preview.js'));
+// The auxiliary documents must have the same offline CSP. Some are headless HTML;
+// insert the metadata immediately after the html opening so the parser creates head.
+for (const name of ['beta-info.html', 'recovery.html']) {
+  let html = await readFile(path.join(dst,name),'utf8');
+  if (meta.test(html)) html = html.replace(meta, `<meta http-equiv="Content-Security-Policy" content="${csp}">`);
+  else if (/<head>/i.test(html)) html = html.replace(/<head>/i, `<head><meta http-equiv="Content-Security-Policy" content="${csp}">`);
+  else html = html.replace(/<html\b[^>]*>/i, m => m + `<meta http-equiv="Content-Security-Policy" content="${csp}">`);
+  // Run the navigation guard before any inline scripts. The banner is installed on
+  // DOMContentLoaded, including on the save recovery screen.
+  html = html.replace(/(<meta http-equiv="Content-Security-Policy" content="[^"]*">)/i,'$1<script src="mobile-preview.js"></script>');
+  await writeFile(path.join(dst,name),html);
+}
+await cp(path.join(root,'scripts/mobile-preview.js'),path.join(dst,'mobile-preview.js'));
 console.log('Prepared isolated Giftale preview in www (no cloud or payment access).');

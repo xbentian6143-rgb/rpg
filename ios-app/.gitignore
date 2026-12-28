@@ -1,3 +1,9 @@
 node_modules/
 www/
 ios/App/App/Assets.xcassets/AppIcon.appiconset/AppIcon-512@2x.png
+
+*.jks
+*.keystore
+*.p8
+*.p12
+keystore.properties

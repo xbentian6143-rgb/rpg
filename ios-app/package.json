@@ -1,13 +1,18 @@
 {
-  "name": "giftale-ios-preview",
+  "name": "giftale-mobile-preview",
   "version": "1.0.0",
-  "description": "",
+  "description": "Isolated Giftale iOS and Android device preview",
   "scripts": {
     "prepareWeb": "node scripts/prepare-web.mjs",
-    "sync": "npm run prepareWeb && cap sync ios"
+    "sync": "npm run sync:ios",
+    "sync:ios": "npm run prepareWeb && cap sync ios",
+    "sync:android": "npm run prepareWeb && cap sync android",
+    "test": "npm run prepareWeb && node --test tests/*.test.cjs",
+    "android:debug": "npm run sync:android && node scripts/android-build.mjs assembleDebug"
   },
   "type": "commonjs",
   "dependencies": {
+    "@capacitor/android": "8.7.2",
     "@capacitor/cli": "8.7.2",
     "@capacitor/core": "8.7.2",
     "@capacitor/ios": "8.7.2"
