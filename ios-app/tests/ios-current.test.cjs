@@ -6,9 +6,14 @@ const dir=join(__dirname,'../www-ios');
 const read=p=>readFileSync(join(dir,p),'utf8');
 const build=JSON.parse(read('mobile-build.json'));
 test('pinned release, latest overlay, iPhone preview only',()=>{
-  assert.equal(build.sourceRelease,'c433a1dfe96bf4a8');
-  assert.match(build.sourceGame,/game-home-20261228/);
+  assert.equal(build.sourceRelease,'d1805cdc8be62d75');
+  assert.match(build.sourceGame,/game-wardrobe-drop-20261228/);
   assert.match(build.sourceStore,/store-revival.*home-20261228/);
+  assert.match(read('index.html'),/core\/endgame-wardrobe-drop-20261228-v1\.js/);
+  assert.match(read('index.html'),/core\/story-wardrobe-drop-20261228-v1\.js/);
+  assert.match(read('index.html'),/core\/wardrobe-collection-drop-20261228-v1\.js/);
+  assert.match(read('core/endgame-wardrobe-drop-20261228-v1.js'),/endgameRaidDropPity=5,endgameRaidTargetCopies=3/);
+  assert.match(read('core/story-wardrobe-drop-20261228-v1.js'),/storyWardrobePity=5,storyWardrobeTargetCopies=3/);
   assert.equal(build.cloud,false);assert.equal(build.billing,false);
   assert.ok(!existsSync(join(dir,'sw.js')));
 });
@@ -23,6 +28,7 @@ test('all entry pages disallow network and remote scripts',()=>{
   assert.match(read(build.sourceGame),/const giftaleSupabaseKey="";/);
   assert.match(read(build.sourceGame),/const giftaleSupabaseUrl="";/);
   assert.match(read(build.sourceGame),/async function giftaleCloudInit\(force=false\)\{return;/);
+  assert.match(read('core/notice-popup-tracking-20261228-v1.js'),/function available\(\)\{return false\}/);
   assert.match(read(build.sourceStore),/function storeStripeDev\(\)\{return false\}/);
   assert.match(read(build.sourceStore),/async function storeStripeCall\(\)\{throw Error/);
   assert.match(read(build.sourceStore),/function storeStripeRedirect\(\)\{throw Error/);
@@ -44,6 +50,9 @@ test('native UI fixes are isolated to generated iPhone assets',()=>{
   assert.ok(read('ui/x-browser-guide-20261227-v2.js').includes("if(window.GiftaleIOS)return 'normal'"));
   assert.ok(read('ui/mage-card-home-20261228-v1.js').includes('チュートリアルを終了する'));
   const dialog=read('core/release-dialogs-20261226-v1.js');
+  assert.match(dialog,/function giftaleHosted\(\)\{ return false \}/);
+  assert.match(dialog,/function v2CloudAvailable\(\)\{return false;/);
+  assert.match(dialog,/function v2TitleActions\(\)\{return '[^']*端末内保存・課金不可/);
   assert.ok(dialog.includes('端末保存（検証版）'));
   assert.ok(dialog.includes('await window.GiftaleIOS.savePhoto(file)'));
   const css=read('ios-layout.css');

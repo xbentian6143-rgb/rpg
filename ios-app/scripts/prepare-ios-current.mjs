@@ -10,12 +10,14 @@ import {createHash} from 'node:crypto';
 import {applyStoryRevival} from '../../renewal/story-revival-overlay.mjs';
 import {applyTowerBossBalance} from '../../renewal/tower-boss-balance.mjs';
 import {applyHomeLayout} from '../../renewal/home-layout-20261228/apply.mjs';
+import {applyNoticePopupTracking} from '../../renewal/notice-popup-tracking/apply.mjs';
+import {applyWardrobeDrops} from '../../renewal/wardrobe-drop-20261228.mjs';
 const root=resolve(dirname(fileURLToPath(import.meta.url)),'..');
 const repo=resolve(root,'..'), stage=join(root,'.ios-stage'), source=join(stage,'source'), web=join(stage,'web'), out=join(root,'www-ios');
 const sha=s=>createHash('sha256').update(s).digest('hex');
 const publicHash='dad713ab4d9e9f4a2ff247551f0b7dcbf13d6a0474f71978e2fa7697d32e34b2';
 const archiveHash='dd9aa17f70fe7839098335d3bdf0bd494f1f45655cdf17d862bc359caba7be95';
-const expectedVersion='c433a1dfe96bf4a8';
+const expectedVersion='d1805cdc8be62d75';
 const canonical='https://giftale.games';
 const get=(url)=>execFileSync('curl',['--fail','--silent','--show-error','--max-time','35','--proto','=https',url],{encoding:'utf8',maxBuffer:8*1024*1024});
 function version(html){return html.match(/<meta name="giftale-release-version" content="([a-f0-9]+)">/)?.[1]}
@@ -43,6 +45,11 @@ try {
  // Use the existing builder and every hash guard. Nothing here deploys.
  execFileSync(process.execPath,[join(repo,'renewal/build-v48.mjs'),'--frontend-only'],{env,stdio:'inherit'});
  applyStoryRevival(web);applyTowerBossBalance(web);applyHomeLayout(web);
+ applyNoticePopupTracking(web);
+ execFileSync(process.execPath,[join(repo,'renewal/notice-popup-tracking/test.cjs'),web],{stdio:'inherit'});
+ applyWardrobeDrops(web);
+ // Check the exact upstream gameplay rules and compatibility before native-only changes.
+ execFileSync(process.execPath,[join(repo,'renewal/wardrobe-drop-20261228.test.cjs'),web],{stdio:'inherit'});
  if(JSON.parse(read('release-version.json')).version!==expectedVersion||version(read('index.html'))!==expectedVersion)throw Error('Rebuilt release does not match the current deployment');
  let html=read('index.html');
  const game=html.match(/id="giftale-game-script" src="([^"?]+)/)?.[1];
@@ -71,7 +78,7 @@ try {
    s=one(s,/const giftaleSupabaseKey="[^"]+";/,'const giftaleSupabaseKey="";','cloud key');
    s=one(s,'async function giftaleCloudInit(force=false){','async function giftaleCloudInit(force=false){return; /* offline iOS preview */','cloud init');
   }
-  if(file==='core/release.js'){
+  if(file==='core/release-dialogs-20261226-v1.js'){
    s=one(s,'function giftaleHosted(){ return location.origin==="https://giftale.games" }','function giftaleHosted(){ return false }','hosted gate');
    s=one(s,'function v2CloudAvailable(){','function v2CloudAvailable(){return false;','cloud gate');
    s=one(s,/function v2TitleActions\(\)\{[\s\S]*?\n\}\nfunction v2CloudAvailable/,'function v2TitleActions(){return \'<p class="muted">iPhone検証版・端末内保存・課金不可</p>\'}\nfunction v2CloudAvailable','title links');
@@ -80,6 +87,9 @@ try {
    s=one(s,/^function storeStripeDev\(\).*$/m,'function storeStripeDev(){return false}','payment gate');
    s=one(s,/async function storeStripeCall\(op,arg=\{\}\)\{[\s\S]*?\n\}\nfunction storeStripeStatusLabel/,"async function storeStripeCall(){throw Error('iPhone検証版では購入できません')}\nfunction storeStripeStatusLabel",'checkout call');
    s=one(s,/^function storeStripeRedirect\(url,order\).*$/m,"function storeStripeRedirect(){throw Error('外部決済は利用できません')}",'checkout redirect');
+  }
+  if(file==='core/notice-popup-tracking-20261228-v1.js'){
+   s=one(s,"function available(){return typeof giftaleCloudUser!=='undefined'&&!!giftaleCloudUser&&storeAvailable()}",'function available(){return false}','offline notice gate');
   }
   if(/core\/ga4-/.test(file))s=one(s,"PROD=location.origin==='https://giftale.games'","PROD=false",'analytics gate');
   // Native-only changes to the generated copy. The version-pinned Web sources
