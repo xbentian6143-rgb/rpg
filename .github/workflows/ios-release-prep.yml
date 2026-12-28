@@ -10,7 +10,9 @@ concurrency:
   cancel-in-progress: true
 jobs:
   ios:
-    if: github.ref == 'refs/heads/ios-release-prep'
+    if: >-
+      github.ref == 'refs/heads/ios-release-prep' &&
+      !(github.event_name == 'push' && github.event.head_commit.message == 'testflight: upload internal build' && vars.GIFTALE_IOS_TESTFLIGHT_UPLOAD == 'YES')
     runs-on: macos-26
     defaults:
       run:
@@ -47,7 +49,7 @@ jobs:
       github.ref == 'refs/heads/ios-release-prep' && github.event_name == 'push' &&
       github.event.head_commit.message == 'testflight: upload internal build' &&
       vars.GIFTALE_IOS_TESTFLIGHT_UPLOAD == 'YES'
-    needs: ios
+    # Verify and sign in a single hosted-runner allocation.
     runs-on: macos-26
     environment: giftale-ios-testflight
     defaults:
@@ -58,8 +60,13 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Prepare offline assets and verify
-        run: bash scripts/prepare-testflight.sh
+      - name: Verify runner SDK and prepare offline assets
+        run: |
+          xcodebuild -version
+          xcodebuild -version -sdk iphoneos SDKVersion
+          bash scripts/prepare-testflight.sh
+      - name: Verify unsigned physical-iPhone build before accessing credentials
+        run: bash scripts/testflight-build.sh verify
       - name: Sign and upload to internal TestFlight only
         env:
           GIFTALE_AUTHORIZE_INTERNAL_UPLOAD: "YES"

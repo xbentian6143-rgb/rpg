@@ -1,0 +1,88 @@
+/* Native presentation only; never loaded by the Web release or Android. The
+   web view owns a single bounded viewport, including both device safe areas. */
+html[data-giftale-ios]{height:100%;overflow:hidden;overscroll-behavior:none;background:#202936;-webkit-text-size-adjust:100%}
+html[data-giftale-ios] body[data-screen]{--ios-top:env(safe-area-inset-top,0px);--ios-bottom:env(safe-area-inset-bottom,0px);--ios-left:env(safe-area-inset-left,0px);--ios-right:env(safe-area-inset-right,0px);--ios-height:100dvh;--ios-safe:calc(var(--ios-height) - var(--ios-top) - var(--ios-bottom));box-sizing:border-box;height:var(--ios-height)!important;min-height:0!important;max-height:var(--ios-height)!important;width:100%;margin:0!important;display:flex!important;flex-direction:column;overflow:hidden!important;overscroll-behavior:none;padding:var(--ios-top) var(--ios-right) var(--ios-bottom) var(--ios-left)!important;background:var(--surface,#202936);position:relative}
+html[data-giftale-ios] body[data-screen]>main{box-sizing:border-box;flex:1 1 0!important;width:100%!important;max-width:none!important;height:auto!important;min-height:0!important;max-height:none!important;display:flex!important;flex-direction:column;padding:0!important;margin:0!important;overflow:hidden!important;background:var(--page,#172331);position:relative}
+html[data-giftale-ios] body[data-screen]>main>.giftale-header{flex:0 0 auto!important;position:relative!important;inset:auto!important;min-height:42px!important;height:auto!important;margin:0!important;padding:4px 10px!important;background:var(--surface,#202936)!important;z-index:12;display:flex;align-items:center;justify-content:space-between}
+html[data-giftale-ios] body[data-screen=battle]>main>.giftale-header{display:none!important}
+html[data-giftale-ios] body[data-screen]>main>#stats{flex:0 0 auto;min-width:0;margin:0!important}
+html[data-giftale-ios] body[data-screen]>main>#app{flex:1 1 0!important;min-height:0!important;height:auto!important;max-height:none!important;width:100%!important;max-width:none!important;margin:0!important;padding:8px 10px!important;overflow-x:hidden!important;overflow-y:auto!important;overscroll-behavior:contain;scrollbar-width:none;box-sizing:border-box;position:relative;display:flex!important;flex-direction:column;align-items:stretch;justify-content:flex-start!important;background:var(--page,#172331)}
+html[data-giftale-ios] #app::-webkit-scrollbar{display:none}
+html[data-giftale-ios] #app>*{flex-shrink:0;min-width:0}
+html[data-giftale-ios] body[data-screen]>#nav{position:static!important;inset:auto!important;flex:0 0 auto!important;max-width:none!important;width:100%!important;margin:0!important;padding:3px 6px!important;min-height:54px!important;box-sizing:border-box;background:var(--surface,#202936)!important;border-top:1px solid var(--panel-border,#546379);z-index:15}
+html[data-giftale-ios] body:is([data-screen=intro],[data-screen=battle])>#nav,html[data-giftale-ios] #nav:empty{display:none!important}
+html[data-giftale-ios] body[data-screen=intro]{background:#14243a}
+html[data-giftale-ios] body[data-screen=intro]>main{background:radial-gradient(ellipse at 50% 20%,#243852 0%,#111f34 60%,#0b1627 97%)}
+html[data-giftale-ios] body[data-screen=intro]>main>.giftale-header{background:transparent!important;justify-content:flex-end;min-height:42px!important;padding:3px 10px!important}
+html[data-giftale-ios] body[data-screen=intro]>main>#app{background:transparent!important;justify-content:safe center!important;padding:0 12px 8px!important}
+html[data-giftale-ios] body[data-screen=intro] #app :is(.giftale-title,.giftale-panel){min-height:0!important;height:auto!important;max-height:none!important;flex:none;padding:8px 12px!important;margin:0!important;gap:clamp(7px,1.7dvh,16px);background:none;justify-content:center}
+html[data-giftale-ios] body[data-screen=intro] :is(.giftale-title,.giftale-panel) h2{font-size:clamp(20px,5.7vw,27px);line-height:1.4}
+html[data-giftale-ios] body[data-screen=intro] .giftale-title .giftale-logo{font-size:clamp(44px,12vw,68px)}
+html[data-giftale-ios] body[data-screen=intro] .giftale-title .giftale-monsters svg{width:30px!important;height:30px!important}
+html[data-giftale-ios] body[data-screen=intro] .giftale-title .giftale-scene{width:min(95%,290px)}
+html[data-giftale-ios] #first-light{height:auto!important;min-height:0!important;max-height:none!important;padding:4px 2px!important;flex:none;display:flex;justify-content:center;align-items:center}
+html[data-giftale-ios] #first-light .fl-shell{width:100%;max-width:440px;gap:clamp(8px,1.65dvh,16px);margin:0 auto}
+html[data-giftale-ios] #first-light .fl-prose,html[data-giftale-ios] #first-light .fl-sense{line-height:1.65;font-size:clamp(13px,3.8vw,16px)}
+html[data-giftale-ios] #first-light .fl-prose p+p{margin-top:.7em}
+html[data-giftale-ios] #first-light .fl-portrait{width:min(100%,calc(var(--ios-safe)*.51))}
+html[data-giftale-ios] #first-light[data-step=result] .fl-portrait{width:min(100%,calc(var(--ios-safe)*.34))}
+html[data-giftale-ios] #first-light[data-step=result] .fl-shell{gap:8px}
+html[data-giftale-ios] #first-light .fl-chapter{gap:9px}
+html[data-giftale-ios] #first-light .fl-sense{min-height:0}
+html[data-giftale-ios] #first-light .fl-path{gap:7px}
+html[data-giftale-ios] #first-light .fl-path p{font-size:13px;line-height:1.45}
+html[data-giftale-ios] #first-light .renewal-spells{gap:5px}
+html[data-giftale-ios] #first-light .renewal-spell{padding:5px 9px;gap:1px 8px}
+html[data-giftale-ios] #first-light .renewal-spell strong{font-size:14px}
+html[data-giftale-ios] #first-light .fl-hero-name strong{font-size:18px}
+html[data-giftale-ios] body[data-screen=home]>main>#app{justify-content:safe center!important;padding:4px 8px!important;align-items:stretch}
+html[data-giftale-ios] body[data-early-layout]:is([data-screen=story],[data-screen=dungeon],[data-screen=book],[data-screen=lab])>main>#app{justify-content:safe center!important}
+html[data-giftale-ios] body[data-screen=lab] #app>.panel{padding:6px!important;margin:3px 0!important}
+html[data-giftale-ios] body[data-screen=lab] .tune-editor{gap:5px}
+html[data-giftale-ios] body[data-screen=lab] .tune-editor button{min-height:42px}
+/* Keep the screen's controls above the tab bar; only long lists/details are
+   allowed to scroll inside their content well (rather than the whole screen). */
+html[data-giftale-ios] body[data-screen] dialog[open]{max-height:calc(var(--ios-safe,100dvh) - 18px)!important;max-width:calc(100vw - var(--ios-left,0px) - var(--ios-right,0px) - 16px)!important;overscroll-behavior:contain;scroll-padding-block:8px}
+html[data-giftale-ios] body[data-screen] dialog.aw-film[open]{box-sizing:border-box;position:fixed!important;inset:var(--ios-top) var(--ios-right) var(--ios-bottom) var(--ios-left)!important;width:auto!important;height:auto!important;max-width:none!important;max-height:none!important;margin:0!important;padding:10px 12px!important;display:flex!important;justify-content:safe center!important;overflow-y:auto!important}
+html[data-giftale-ios] dialog.aw-film[open] header{min-height:40px;flex:none}
+html[data-giftale-ios] dialog.aw-film[open] .aw-hold{flex:0 0 auto;margin:auto 0!important;gap:10px;padding:5px 0}
+html[data-giftale-ios] dialog.aw-film[open] .aw-subject{gap:5px}
+html[data-giftale-ios] dialog.aw-film[open] .aw-stage{width:min(100%,440px,calc(var(--ios-safe)*.65));margin:0 auto}
+html[data-giftale-ios] dialog.aw-film[open] .aw-reading .aw-stage{width:min(100%,440px,calc(var(--ios-safe)*.48))}
+html[data-giftale-ios] dialog.aw-film[open] .aw-caption{min-height:0;gap:4px}
+html[data-giftale-ios] dialog.aw-film[open] .aw-caption p{font-size:clamp(14px,3.7vw,16px);line-height:1.5}
+html[data-giftale-ios] dialog.aw-film[open] .aw-buttons{gap:6px;flex:none}
+html[data-giftale-ios] dialog.aw-film[open] .aw-buttons button{min-height:44px;padding:7px}
+html[data-giftale-ios] dialog.aw-film[open] .aw-summary .aw-stage{display:none}
+html[data-giftale-ios] dialog.aw-film[open] .aw-summary .aw-gained{gap:6px}
+/* Native battle layout: objective and enemy information above the board;
+   active allies/HP/MP directly below. Existing targets and DOM nodes retained. */
+html[data-giftale-ios] body[data-screen=battle] #app{justify-content:safe center!important;padding:4px 6px!important;gap:4px}
+html[data-giftale-ios] body[data-screen=battle] #app::before{content:none!important;display:none!important}
+html[data-giftale-ios] body[data-screen=battle] #app .battle-stage{padding:5px!important;gap:4px}
+html[data-giftale-ios] body[data-screen=battle] #app .battle-top{display:grid!important;grid-template-columns:minmax(0,1fr)!important;grid-template-areas:'objective' 'enemies' 'board' 'allies';gap:4px;align-items:center;justify-items:stretch}
+html[data-giftale-ios] body[data-screen=battle] #app .battle-rail{display:contents!important;max-height:none!important;overflow:visible!important}
+html[data-giftale-ios] body[data-screen=battle] #app .battle-objective{grid-area:objective;min-width:0;padding:3px 4px!important;margin:0!important;border:0!important}
+html[data-giftale-ios] body[data-screen=battle] #app .battle-objective-row{display:flex!important;flex-direction:row!important;justify-content:space-between;align-items:center!important;gap:5px}
+html[data-giftale-ios] body[data-screen=battle] #app .battle-board{grid-area:board;justify-self:center;width:min(100%,var(--ios-board,calc(var(--ios-safe)*.53)))!important;max-width:none!important;aspect-ratio:1;margin:0!important;gap:2px}
+html[data-giftale-ios] body[data-screen=battle] #app .battle-rail>.battle-enemies{grid-area:enemies;display:grid!important;grid-template-columns:repeat(auto-fit,minmax(76px,1fr));gap:3px!important;margin:0!important;max-height:84px;overflow:auto!important}
+html[data-giftale-ios] body[data-screen=battle] #app .battle-rail>.battle-party,html[data-giftale-ios] body[data-screen=battle] #app .battle-rail>.battle-ally{grid-area:allies;min-width:0}
+html[data-giftale-ios] body[data-screen=battle] #app .battle-rail>.battle-party{display:grid!important;grid-template-columns:repeat(auto-fit,minmax(82px,1fr));gap:3px}
+html[data-giftale-ios] body[data-screen=battle] #app .battle-rail .battle-ally{margin:0!important;padding:3px!important;min-height:34px;gap:2px}
+html[data-giftale-ios] body[data-screen=battle] #app .battle-rail .battle-vitals{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:3px!important}
+html[data-giftale-ios] body[data-screen=battle] #app .battle-rail .enemy-card{min-height:25px;border:1px solid var(--panel-border,#586c7f);border-radius:4px;overflow:hidden}
+html[data-giftale-ios] body[data-screen=battle] #app .battle-rail .enemy-info strong{font-size:11px}
+html[data-giftale-ios] body[data-screen=battle] #app>.panel{margin:0!important;padding:4px!important}
+html[data-giftale-ios] body[data-screen=battle] #app .phase-actions button{min-height:44px!important}
+html[data-giftale-ios] body[data-screen=battle] #app .battle-deck .gt-card{min-height:43px!important}
+html[data-giftale-ios] body[data-screen=battle] #app .battle-top>.cave-resistance-overlay{position:relative!important;grid-column:1/-1;inset:auto!important}
+/* Learned spells are information, the gold button is the only primary CTA,
+   and saving/sharing is visually a secondary action. */
+html[data-giftale-ios] body dialog.mage-discovery[open]{gap:8px;padding:12px!important;max-height:calc(var(--ios-safe) - 16px)!important}
+html[data-giftale-ios] dialog.mage-discovery .mage-main,html[data-giftale-ios] dialog.mage-discovery .mage-actions{gap:6px}
+html[data-giftale-ios] dialog.mage-discovery .mage-portrait{height:clamp(82px,13dvh,124px)}
+html[data-giftale-ios] dialog.mage-discovery .talent-highlight{border-color:transparent;background:#0a182d!important;padding:6px 8px;border-left:3px solid #c4a770}
+html[data-giftale-ios] dialog.mage-discovery .talent-highlight .talent-spell{background:transparent!important;border-color:transparent!important;min-height:32px;font-weight:500}
+html[data-giftale-ios] dialog.mage-discovery button[data-share-card]{background:transparent!important;border:1px solid #7f8fa6!important;min-height:44px;font-size:13px;color:#bacbe4!important;-webkit-text-fill-color:#bacbe4!important}
+html[data-giftale-ios] dialog.mage-dialog[open] .giftale-share-preview{width:min(100%,calc(var(--ios-safe)*.40))}
+html[data-giftale-ios] dialog.mage-dialog[open] [data-save]{background:#e9d49e!important;color:#182840!important;-webkit-text-fill-color:#182840!important}

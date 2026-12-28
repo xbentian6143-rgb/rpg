@@ -56,10 +56,10 @@ try {
  html=one(html,'window.v2GoogleEnabled=location.origin==="https://giftale.games"','window.v2GoogleEnabled=false','Google gate');
  html=html.replace(/<link rel="canonical" href="[^"]+">/,'').replace(/<link rel="manifest" href="[^"]+">/,'');
  html=one(html,'document.getElementById("giftale-version").textContent="正式版"','document.getElementById("giftale-version").textContent="iPhone検証版"','version label');
- html=html.replace('</head>','<script src="ios-current-preview.js"></script></head>');
+ html=html.replace('</head>','<script src="ios-current-preview.js"></script><script src="ios-layout.js"></script><link rel="stylesheet" href="ios-layout.css"></head>');
  cpSync(join(web,'media'),join(out,'media'),{recursive:true});
  const linked=new Set([...html.matchAll(/(?:src|href)="([^"]+\.(?:js|css))(?:\?[^"]*)?"/g)].map(m=>m[1]));
- linked.delete('ios-current-preview.js');
+ linked.delete('ios-current-preview.js');linked.delete('ios-layout.js');linked.delete('ios-layout.css');
  const scrub=s=>s.replaceAll(key,'').replace(/sb_publishable_[\w-]+/g,'').replace(/https:\/\/(?:hyofjttopgcaroabclpt|nzwlwmeqlpbqkkadvuua)\.supabase\.co/g,'https://invalid.invalid');
  for(const file of linked){
   if(!/^(?:(?:core|data|ui|storage)\/)?[\w-]+\.(?:js|css)$/.test(file)||!statSync(join(web,file)).isFile())throw Error('Non-local code resource: '+file);
@@ -82,6 +82,19 @@ try {
    s=one(s,/^function storeStripeRedirect\(url,order\).*$/m,"function storeStripeRedirect(){throw Error('外部決済は利用できません')}",'checkout redirect');
   }
   if(/core\/ga4-/.test(file))s=one(s,"PROD=location.origin==='https://giftale.games'","PROD=false",'analytics gate');
+  // Native-only changes to the generated copy. The version-pinned Web sources
+  // and live saves/payment flow remain entirely untouched.
+  if(file==='ui/x-browser-guide-20261227-v2.js'){
+   s=one(s,'function layoutReason(input={},usableHeight=0) {','function layoutReason(input={},usableHeight=0) { if(window.GiftaleIOS)return \'normal\';','native X layout exclusion');
+  }
+  if(file==='ui/mage-card-home-20261228-v1.js'){
+   s=one(s,"(reading?'冒険を続ける':'ホームへ')","(reading?'冒険を続ける':'チュートリアルを終了する')",'tutorial CTA');
+  }
+  if(file==='core/release-dialogs-20261226-v1.js'){
+   s=one(s,'download.onclick=async()=>{if(canPhotoShare)',"download.onclick=async()=>{if(window.GiftaleIOS){download.disabled=true;try{await window.GiftaleIOS.savePhoto(file);help.textContent='写真アプリに保存しました。'}catch(e){help.textContent='写真に保存できませんでした。iPhoneの設定で写真への追加を許可してからお試しください。'}finally{download.disabled=false}return}if(canPhotoShare)",'native photo save');
+   s=one(s,"download.textContent=mobile?'写真に保存':'画像を保存';","download.textContent=window.GiftaleIOS||mobile?'写真に保存':'画像を保存';",'photo button');
+   s=one(s,"function giftaleSyncStatus(){return ","function giftaleSyncStatus(){if(window.GiftaleIOS)return '端末保存（検証版）';return ",'offline sync wording');
+  }
   s=scrub(s);
   if(file.endsWith('.js'))new Function(s);
   put(file,s);
@@ -94,7 +107,9 @@ try {
  put('index.html',scrub(html));
  put('privacy.html','<!doctype html><html lang="ja"><head><meta charset="utf-8">'+cspTag+'<meta name="viewport" content="width=device-width,initial-scale=1"><title>Giftale iPhone検証版</title><style>body{font:16px system-ui;padding:24px;color:#f4e6c9;background:#202936;line-height:1.7}</style></head><body><h1>iPhone検証版について</h1><p>このビルドは端末内保存のみで、オンライン認証、アクセス解析、決済は無効です。正式版のデータとは互換性を保証しません。</p><a href="./">戻る</a></body></html>');
  cpSync(join(root,'scripts/ios-current-preview.js'),join(out,'ios-current-preview.js'));
- put('mobile-build.json',JSON.stringify({environment:'offline-ios-preview',sourceRelease:expectedVersion,sourceGame:game,sourceStore:store,cloud:false,billing:false})+'\n');
+ cpSync(join(root,'scripts/ios-layout.js'),join(out,'ios-layout.js'));
+ cpSync(join(root,'scripts/ios-layout.css'),join(out,'ios-layout.css'));
+ put('mobile-build.json',JSON.stringify({environment:'offline-ios-preview',sourceRelease:expectedVersion,sourceGame:game,sourceStore:store,cloud:false,billing:false,deviceLayout:'ios-v2'})+'\n');
  if(existsSync(join(out,'sw.js')))throw Error('Unexpected service worker');
  console.log('Prepared current Web release '+expectedVersion+' for isolated iPhone testing. No cloud or payments.');
 } catch(err) {

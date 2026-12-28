@@ -2,6 +2,7 @@ import Capacitor
 import Foundation
 import StoreKit
 import UIKit
+import Photos
 
 // Disabled in all checked-in builds. Enable only for a separately signed sandbox
 // build after product IDs and the server verifier have been configured.
@@ -120,8 +121,66 @@ public class GiftaleStoreKitPlugin: CAPPlugin, CAPBridgedPlugin {
     }
 }
 
-class GiftaleBridgeViewController: CAPBridgeViewController {
-    override func capacitorDidLoad() {
-        bridge?.registerPluginInstance(GiftaleStoreKitPlugin())
+// Add-only photo access: the app never reads the user's library, and the
+// request occurs solely when the user chooses “写真に保存”.
+@objc(GiftaleDeviceUIPlugin)
+public class GiftaleDeviceUIPlugin: CAPPlugin, CAPBridgedPlugin {
+    public let identifier = "GiftaleDeviceUIPlugin"
+    public let jsName = "GiftaleDeviceUI"
+    public let pluginMethods: [CAPPluginMethod] = [
+        CAPPluginMethod(name: "savePhoto", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "setStatusBar", returnType: CAPPluginReturnPromise)
+    ]
+
+    @objc func savePhoto(_ call: CAPPluginCall) {
+        guard let base64 = call.getString("base64"), base64.count <= 12_000_000,
+              let data = Data(base64Encoded: base64), data.count <= 8_000_000,
+              data.starts(with: [137, 80, 78, 71, 13, 10, 26, 10]),
+              UIImage(data: data) != nil else {
+            call.reject("画像の形式が正しくありません"); return
+        }
+        PHPhotoLibrary.requestAuthorization(for: .addOnly) { status in
+            guard status == .authorized || status == .limited else {
+                call.reject("写真への追加が許可されていません"); return
+            }
+            PHPhotoLibrary.shared().performChanges({
+                let request = PHAssetCreationRequest.forAsset()
+                let options = PHAssetResourceCreationOptions()
+                options.originalFilename = "giftale-card.png"
+                options.uniformTypeIdentifier = "public.png"
+                request.addResource(with: .photo, data: data, options: options)
+            }, completionHandler: { success, error in
+                if success { call.resolve() }
+                else { call.reject(error?.localizedDescription ?? "写真に保存できませんでした") }
+            })
+        }
+    }
+
+    @objc func setStatusBar(_ call: CAPPluginCall) {
+        let lightText = call.getBool("lightText") ?? true
+        DispatchQueue.main.async {
+            if let controller = self.bridge?.viewController as? GiftaleBridgeViewController {
+                controller.statusBarLightText = lightText
+                controller.setNeedsStatusBarAppearanceUpdate()
+            }
+            call.resolve()
+        }
     }
 }
+
+class GiftaleBridgeViewController: CAPBridgeViewController {
+    var statusBarLightText = true
+    override var preferredStatusBarStyle: UIStatusBarStyle { statusBarLightText ? .lightContent : .darkContent }
+
+    override func capacitorDidLoad() {
+        bridge?.registerPluginInstance(GiftaleStoreKitPlugin())
+        bridge?.registerPluginInstance(GiftaleDeviceUIPlugin())
+    }
+
+    override func viewDidLoad() {
+        super.viewDidLoad()
+        webView?.scrollView.bounces = false
+        webView?.scrollView.showsVerticalScrollIndicator = false
+    }
+}
+

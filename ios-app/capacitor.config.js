@@ -8,5 +8,5 @@ module.exports = {
   webDir: platform === "ios" ? "www-ios" : "www",
   server: { hostname: 'localhost', iosScheme: 'capacitor', androidScheme: 'https', allowNavigation: [] },
   android: { backgroundColor: '#202936', allowMixedContent: false },
-  ios: { contentInset: 'automatic', backgroundColor: '#202936', allowsLinkPreview: false, scrollEnabled: true }
+  ios: { contentInset: 'never', backgroundColor: '#202936', allowsLinkPreview: false, scrollEnabled: true }
 };

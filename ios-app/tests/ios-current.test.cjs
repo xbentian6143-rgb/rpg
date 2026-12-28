@@ -36,3 +36,23 @@ test('no publishable keys or unguarded StoreKit in packaged code',()=>{
   assert.match(native,/#if GIFTALE_ENABLE_STOREKIT_SANDBOX/);
   assert.match(native,/#else\s+return false/);
 });
+test('native UI fixes are isolated to generated iPhone assets',()=>{
+  assert.equal(build.deviceLayout,'ios-v2');
+  const page=read('index.html');
+  assert.match(page,/ios-layout\.css/);
+  assert.match(page,/ios-layout\.js/);
+  assert.ok(read('ui/x-browser-guide-20261227-v2.js').includes("if(window.GiftaleIOS)return 'normal'"));
+  assert.ok(read('ui/mage-card-home-20261228-v1.js').includes('チュートリアルを終了する'));
+  const dialog=read('core/release-dialogs-20261226-v1.js');
+  assert.ok(dialog.includes('端末保存（検証版）'));
+  assert.ok(dialog.includes('await window.GiftaleIOS.savePhoto(file)'));
+  const css=read('ios-layout.css');
+  assert.match(css,/safe-area-inset-top/);
+  assert.match(css,/safe-area-inset-bottom/);
+  assert.match(css,/grid-template-areas:'objective' 'enemies' 'board' 'allies'/);
+  assert.match(css,/justify-content:safe center/);
+  const native=readFileSync(join(__dirname,'../ios/App/App/GiftaleStoreKitPlugin.swift'),'utf8');
+  assert.match(native,/requestAuthorization\(for: \.addOnly\)/);
+  assert.match(native,/PHAssetCreationRequest/);
+  assert.match(readFileSync(join(__dirname,'../ios/App/App/Info.plist'),'utf8'),/NSPhotoLibraryAddUsageDescription/);
+});

@@ -19,3 +19,6 @@ test('internal-only export has explicit upload gate and no StoreKit flag',()=>{
   assert.doesNotMatch(s,/GIFTALE_ENABLE_STOREKIT_SANDBOX/);
   assert.match(s,/unset GIFT_ASC_PRIVATE_KEY/);
 });
+test('native safe area is managed by one layout layer',()=>{
+  assert.equal(config('1','').ios.contentInset,'never');
+});
