@@ -222,7 +222,9 @@ This supersedes the earlier access/deployment and root-configuration status.
   normal builds keep billing disabled and retain their existing save namespace.
   No production migration, secret, payment, or save was changed.
 - Mac: from a fresh clone of ios-release-prep, cd ios-app and run
-  bash scripts/prepare-apple-sandbox.sh --xcode. Archive only for Internal
+  GIFTALE_BUILD_NUMBER=1.13.1 bash scripts/prepare-apple-sandbox.sh --xcode
+  (replace 1.13.1 with a confirmed unused higher build number).
+  Archive only for Internal
   TestFlight, with a unique higher build number. Do NOT submit this sandbox
   binary for review. Use a fresh sandbox account; send its displayed test account
   ID for explicit allowlisting. Register/check the five product records in App
@@ -233,3 +235,17 @@ This supersedes the earlier access/deployment and root-configuration status.
   production iOS release requires a separately reviewed production configuration,
   production entitlement/recovery integration, actual device testing, complete
   App Store Connect metadata and App Review approval.
+
+### Apple product ID and sandbox upload update (2026-12-29 JST)
+App Store Connect rejects hyphens in product IDs. Preserve game SKU, map
+one-time Apple IDs by replacing hyphens with underscores; subscription unchanged.
+The catalogue remains one-to-one (279 unique IDs), only registered items may
+be enabled. Development-only migration 20261228192617 applied after a rollback
+fixture run; no accounts, intents or transactions were present and products
+remain disabled. Edge function v4 uses the updated ID check. No production write.
+Abyss (Apple ID 6853280709, games.giftale.app.item.theme_abyss) is now a draft
+non-consumable at JPY 500 with Japanese localization, not submitted for review.
+Mac script requires an explicit unused build number and checks generated and
+copied manifests plus the two Xcode target configurations before opening Xcode.
+The new sandbox account is visible in Shop > Apple決済テスト; it must be
+allowlisted before purchases are enabled. A signed device build is still required.

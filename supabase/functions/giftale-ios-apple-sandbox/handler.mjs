@@ -13,7 +13,7 @@ export function normalizeVerifiedTransaction(t){
   requireValue(t?.bundleId===BUNDLE&&t.environment===ENV,'wrong_app_or_environment');
   requireValue(typeof t.transactionId==='string'&&ID.test(t.transactionId)&&typeof t.originalTransactionId==='string'&&ID.test(t.originalTransactionId),'invalid_transaction_id');
   requireValue(typeof t.appAccountToken==='string'&&UUID.test(t.appAccountToken),'missing_account_token');
-  requireValue(typeof t.productId==='string'&&/^games\.giftale\.app\.(?:item\.[A-Za-z0-9-]+|pass\.monthly)$/.test(t.productId),'invalid_product');
+  requireValue(typeof t.productId==='string'&&/^games\.giftale\.app\.(?:item\.[A-Za-z0-9_]+|pass\.monthly)$/.test(t.productId),'invalid_product');
   const kind=Object.hasOwn(types,t.type)?types[t.type]:null;requireValue(kind,'invalid_product_type');
   requireValue(t.inAppOwnershipType==='PURCHASED','unsupported_ownership');
   requireValue(Number.isInteger(t.quantity)&&t.quantity>=1&&t.quantity<=10&&(kind==='consumable'||t.quantity===1),'invalid_quantity');

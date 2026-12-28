@@ -4,7 +4,7 @@ import {readFileSync} from 'node:fs';
 import {createSandboxHandler,normalizeVerifiedTransaction} from '../../supabase/functions/giftale-ios-apple-sandbox/handler.mjs';
 import {createSandboxShop} from '../billing/apple-sandbox-shop.mjs';
 const owner='a1234567-1234-1234-1234-123456789012',token='c1234567-1234-1234-1234-123456789012',tid='123',now=Date.now();
-const tx={bundleId:'games.giftale.app',environment:'Sandbox',transactionId:tid,originalTransactionId:tid,appAccountToken:token,productId:'games.giftale.app.item.theme-abyss',type:'Non-Consumable',inAppOwnershipType:'PURCHASED',quantity:1,purchaseDate:now-10,signedDate:now};
+const tx={bundleId:'games.giftale.app',environment:'Sandbox',transactionId:tid,originalTransactionId:tid,appAccountToken:token,productId:'games.giftale.app.item.theme_abyss',type:'Non-Consumable',inAppOwnershipType:'PURCHASED',quantity:1,purchaseDate:now-10,signedDate:now};
 test('only valid signed sandbox app, purchased ownership, matching types/quantity and account token accepted',()=>{
  const t=normalizeVerifiedTransaction(tx);assert.equal(t.kind,'nonConsumable');assert.equal(t.appAccountToken,token);
  for(const invalid of [{bundleId:'wrong'},{environment:'Production'},{environment:'Xcode'},{appAccountToken:null},{quantity:2},{transactionId:123},{type:'constructor'},{inAppOwnershipType:'FAMILY_SHARED'},{productId:'other'},{signedDate:now-20},{expiresDate:now+1}])

@@ -35,3 +35,15 @@ test('the device build guard matches the prepared, development-only iPhone snaps
   assert.match(s,/check_manifest "\$app\/public\/mobile-build\.json"/);
   assert.ok(s.indexOf('check_manifest "$PWD/www-ios/mobile-build.json"')<s.indexOf('xcodebuild "'));
 });
+test('Apple Sandbox Xcode preparation requires explicit build number, checks both manifests and target flags',()=>{
+  const script=readFileSync(join(root,'scripts/prepare-apple-sandbox.sh'),'utf8');
+  assert.match(script,/build="\$\{GIFTALE_BUILD_NUMBER:-\}"/);
+  assert.match(script,/www-ios\/mobile-build\.json ios\/App\/App\/public\/mobile-build\.json/);
+  assert.match(script,/b\.appleSandbox!==true/);
+  assert.match(script,/b\.cloudProject!=="nzwlwmeqlpbqkkadvuua"/);
+  assert.match(script,/CURRENT_PROJECT_VERSION = \$build/);
+  assert.match(script,/configs\.length!==2/);
+  assert.match(script,/Never submit to App Review/);
+  assert.ok(script.indexOf('Unexpected sandbox build')<script.indexOf('/usr/bin/sed'));
+  assert.ok(script.indexOf('Incomplete Sandbox target configuration')<script.indexOf('open ios/App/App.xcodeproj'));
+});

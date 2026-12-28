@@ -27,7 +27,7 @@ begin
  base:=jsonb_build_object('appAccountToken',token,'purchaseDate',now(),'purchasedAt',now()-interval '1 minute','signedAt',now(),'expiresAt',null,'revokedAt',null);
  if public.giftale_ios_apple_sandbox('account',u,'{}')->>'appAccountToken'<>token then raise exception 'wrong account'; end if;
  intent:=public.giftale_ios_apple_sandbox('prepare',u,'{"sku":"star-held","quantity":2}');
- t:=base||jsonb_build_object('transactionId','990001','originalTransactionId','990001','productId','games.giftale.app.item.star-held','kind','consumable','quantity',2,'intentId',intent->>'id');
+ t:=base||jsonb_build_object('transactionId','990001','originalTransactionId','990001','productId','games.giftale.app.item.star_held','kind','consumable','quantity',2,'intentId',intent->>'id');
  res:=public.giftale_ios_apple_sandbox('confirm',u,t);if res->>'status'<>'committed' then raise exception 'first confirmation';end if;
  res:=public.giftale_ios_apple_sandbox('confirm',u,t);if res->>'status'<>'already_committed' then raise exception 'duplicate confirmation';end if;
  res:=public.giftale_ios_apple_sandbox('summary',u,'{}');if (res#>>'{counts,star-held}')::int<>2 then raise exception 'duplicate grant';end if;
@@ -40,7 +40,7 @@ begin
  res:=public.giftale_ios_apple_sandbox('confirm',u,t);if res->>'status'<>'revoked' then raise exception 'refund replay';end if;
  if (public.giftale_ios_apple_sandbox('summary',u,'{}')->'counts') ? 'star-held' then raise exception 'refunded item';end if;
  -- Refund-first notification.
- t:=base||jsonb_build_object('transactionId','990002','originalTransactionId','990002','productId','games.giftale.app.item.theme-abyss','kind','nonConsumable','quantity',1);
+ t:=base||jsonb_build_object('transactionId','990002','originalTransactionId','990002','productId','games.giftale.app.item.theme_abyss','kind','nonConsumable','quantity',1);
  perform public.giftale_ios_apple_sandbox('notify',null,t||jsonb_build_object('revokedAt',now()));
  res:=public.giftale_ios_apple_sandbox('confirm',u,t);if res->>'status'<>'revoked' then raise exception 'refund first';end if;
  t:=t||jsonb_build_object('transactionId','990003','originalTransactionId','990003');

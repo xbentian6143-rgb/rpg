@@ -1,4 +1,4 @@
--- Reference snapshot. Applied to giftale-dev as migration 20261228190839 only.
+-- Reference snapshot. Applied to giftale-dev as migrations 20261228190839 and 20261228192617 only.
 -- NEVER apply in production; canonical applied migration is under supabase/migrations/.
 -- No existing tables, triggers, save rows, Stripe ownership or membership rows
 -- are modified. The sandbox has its own disposable accounts and entitlements.
@@ -22,10 +22,10 @@ create table giftale_apple_sandbox.products(
 -- All pilot SKUs start disabled; manually reconcile against the registered
 -- Apple products and current authoritative catalogue before enabling any.
 insert into giftale_apple_sandbox.products(sku,product_id,kind,parts,ticket_eligible) values
- ('star-held','games.giftale.app.item.star-held','consumable',array['star-held'],false),
- ('set-star','games.giftale.app.item.set-star','consumable',array['star-hat','star-held','outfit-star','star-shoeColor'],true),
- ('theme-stars','games.giftale.app.item.theme-stars','nonConsumable',array['theme-stars'],false),
- ('theme-abyss','games.giftale.app.item.theme-abyss','nonConsumable',array['theme-abyss'],false),
+ ('star-held','games.giftale.app.item.star_held','consumable',array['star-held'],false),
+ ('set-star','games.giftale.app.item.set_star','consumable',array['star-hat','star-held','outfit-star','star-shoeColor'],true),
+ ('theme-stars','games.giftale.app.item.theme_stars','nonConsumable',array['theme-stars'],false),
+ ('theme-abyss','games.giftale.app.item.theme_abyss','nonConsumable',array['theme-abyss'],false),
  ('pass-monthly','games.giftale.app.pass.monthly','subscription','{}',false);
 create table giftale_apple_sandbox.intents(
  id uuid primary key default gen_random_uuid(),

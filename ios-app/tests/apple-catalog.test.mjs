@@ -12,9 +12,9 @@ test('Apple app and monthly pass match the actual registered record, but are not
 test('one-to-one draft SKU mapping: no shared generic currency or missing items',()=>{
   const seen=new Set(), game=new Set(),counts={};
   for(const p of d.oneTimeProducts){
-    assert.equal(p.status,'unregistered');
-    assert.equal(p.productId,`${d.bundleId}.item.${p.gameProductId}`);
-    assert.match(p.productId,/^[A-Za-z0-9._-]{1,100}$/);
+    assert.equal(p.status,p.gameProductId==='theme-abyss'?'registered-draft':'unregistered');
+    assert.equal(p.productId,`${d.bundleId}.item.${p.gameProductId.replaceAll('-','_')}`);
+    assert.match(p.productId,/^[A-Za-z0-9._]{1,100}$/);
     assert.ok(p.referenceName.length<=64 && p.displayName.length<=30);
     assert.ok(!seen.has(p.productId)&&!game.has(p.gameProductId));
     seen.add(p.productId);game.add(p.gameProductId);
@@ -27,7 +27,7 @@ test('one-to-one draft SKU mapping: no shared generic currency or missing items'
   assert.deepEqual(counts,{'part:100':129,'part:200':102,'bundle:600':22,'bundle:500':24,'theme:500':2});
 });
 
-test('abyss is a proposed permanent 500 yen theme, not a registered product',()=>{
+test('abyss is a registered draft permanent 500 yen theme, not live',()=>{
   const p=d.oneTimeProducts.find(x=>x.gameProductId==='theme-abyss');
-  assert.equal(p.displayName,'深淵');assert.equal(p.targetPriceJPY,500);assert.equal(p.type,'nonConsumable');assert.equal(p.status,'unregistered');assert.deepEqual(p.wardrobeParts,{});
+  assert.equal(p.displayName,'深淵');assert.equal(p.targetPriceJPY,500);assert.equal(p.type,'nonConsumable');assert.equal(p.status,'registered-draft');assert.equal(p.appleProductId,'6853280709');assert.deepEqual(p.wardrobeParts,{});
 });

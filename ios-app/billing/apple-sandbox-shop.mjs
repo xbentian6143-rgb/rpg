@@ -25,7 +25,7 @@ export function createSandboxShop({native,session,invoke}){
     const a=await identity(),c=await call('catalog',{},a.id);
     if(!c?.ready||!Array.isArray(c.products))throw Error('Apple決済準備中');
     const items=c.products.filter(x=>typeof x.sku==='string'&&typeof x.productId==='string'&&
-      (x.kind==='subscription'?x.sku==='pass-monthly'&&x.productId==='games.giftale.app.pass.monthly':x.productId==='games.giftale.app.item.'+x.sku)&&
+      (x.kind==='subscription'?x.sku==='pass-monthly'&&x.productId==='games.giftale.app.pass.monthly':x.productId==='games.giftale.app.item.'+x.sku.replaceAll('-','_'))&&
       ['consumable','nonConsumable','subscription'].includes(x.kind));
     if(!items.length)return [];
     const ids=[...new Set(items.map(x=>x.productId))];
