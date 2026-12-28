@@ -46,3 +46,7 @@ const {applyTowerBossBalance}=await import('./tower-boss-balance.mjs');applyTowe
 // Preserve every previous release check and apply only the verified UI overlay.
 const {applyHomeLayout}=await import('./home-layout-20261228/apply.mjs');applyHomeLayout(out);
 for(const test of ['test-home.cjs','test-workshop.cjs','test-refresh.cjs','test-contract.cjs'])execFileSync(process.execPath,[resolve(here,'home-layout-20261228',test),out],{env,stdio:'inherit'});
+
+// Notice popup telemetry only; apply after the frozen home layout patches.
+const {applyNoticePopupTracking}=await import('./notice-popup-tracking/apply.mjs');applyNoticePopupTracking(out);
+execFileSync(process.execPath,[resolve(here,'notice-popup-tracking/test.cjs'),out],{env,stdio:'inherit'});
