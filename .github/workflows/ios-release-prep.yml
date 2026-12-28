@@ -33,3 +33,35 @@ jobs:
           rm -rf "$tmp"
       - name: Build unsigned iPhone simulator app
         run: xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Debug -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO build
+
+      - name: Prepare internal TestFlight assets
+        env:
+          GIFTALE_IOS_TESTFLIGHT: "1"
+        run: |
+          npx cap sync ios
+          node --test tests/testflight-config.test.cjs
+      - name: Build unsigned physical-iPhone app using registered bundle ID
+        run: bash scripts/testflight-build.sh verify
+  internal-upload:
+    if: github.ref == 'refs/heads/ios-release-prep' && github.event_name == 'push' && github.event.head_commit.message == 'testflight: upload internal build' && vars.GIFTALE_IOS_TESTFLIGHT_UPLOAD == 'YES'
+    needs: ios
+    runs-on: macos-26
+    environment: giftale-ios-testflight
+    defaults:
+      run:
+        working-directory: ios-app
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Prepare offline assets and verify
+        run: bash scripts/prepare-testflight.sh
+      - name: Sign and upload to internal TestFlight only
+        env:
+          GIFTALE_AUTHORIZE_INTERNAL_UPLOAD: YES
+          GIFTALE_BUILD_NUMBER: '1.${{ github.run_number }}.${{ github.run_attempt }}'
+          GIFT_ASC_KEY_ID: ${{ secrets.GIFT_ASC_KEY_ID }}
+          GIFT_ASC_ISSUER_ID: ${{ secrets.GIFT_ASC_ISSUER_ID }}
+          GIFT_ASC_PRIVATE_KEY: ${{ secrets.GIFT_ASC_PRIVATE_KEY }}
+        run: bash scripts/testflight-build.sh upload

@@ -107,3 +107,34 @@ and entitlement flow (or explicit product design approval) before parity is
 claimed. Never use a shared generic SKU to grant arbitrary products based on
 client input. The native bridge and coordinator now recognize non-consumable
 themes and reject repeat purchases when the backend reports already owned.
+
+## Internal TestFlight device build (offline)
+The registered bundle ID is now games.giftale.app, team P3M83S532P.
+This is NOT a production-ready binary: it embeds the pinned snapshot above,
+shows an iPhone test label, uses local saves and disables all billing,
+login, network and StoreKit at runtime. Do not submit it for App Review.
+The real iPhone build is separately validated without signing in CI.
+
+Mac alternative: clone the ios-release-prep branch, install Xcode and Node 22+,
+then from ios-app run `bash scripts/prepare-testflight.sh --xcode`.
+This generates local Xcode settings for the registered app, without committing
+them or modifying Web. In Xcode select the owner's team and generic iOS device,
+Product > Archive, Distribute App > TestFlight Internal Only. Verify that
+Internal is displayed in App Store Connect. Do not use App Store Connect / App
+Review distribution for this binary. Increment the build number for retries.
+
+Cloud: use only if account holder explicitly authorizes a temporary team key.
+Team API keys are not restricted to Giftale, even with a lower role; choose the
+least privilege sufficient for provisioning + upload and do not grant Admin.
+Create a GitHub environment named giftale-ios-testflight restricted to
+ios-release-prep, with three environment secrets GIFT_ASC_KEY_ID,
+GIFT_ASC_ISSUER_ID and GIFT_ASC_PRIVATE_KEY. Enter the key directly in the
+environment secret UI, never Git, logs, chat, or source files. Do not enable
+the repository variable GIFTALE_IOS_TESTFLIGHT_UPLOAD=YES until ready.
+Only a push with the exact commit message "testflight: upload internal build"
+and that variable enabled triggers the separate upload job after unsigned tests.
+The job requires Xcode to advertise an internal-only upload option; otherwise
+it stops. The signing key is written only to a private temporary file and
+deleted on exit. After upload, disable the variable, delete the environment
+secrets, and revoke the temporary key in App Store Connect. No external testing,
+app review submission, or release is triggered.
