@@ -9,6 +9,9 @@ fi
 if [[ "${GIFTALE_IOS_APPLE_SANDBOX:-}" == YES ]]; then
   echo "Apple Sandbox requires a separate reviewed local build; normal TestFlight is billing-disabled." >&2; exit 1
 fi
+if grep -q GIFTALE_ENABLE_STOREKIT_SANDBOX ios/App/App.xcodeproj/project.pbxproj; then
+  echo "Use a clean checkout for a normal build; Sandbox native flag detected." >&2; exit 1
+fi
 export GIFTALE_IOS_TESTFLIGHT=1
 bash scripts/prepare-mac.sh
 # Check the generated asset bundle BEFORE any signing or API access.

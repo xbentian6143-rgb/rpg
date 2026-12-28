@@ -2,6 +2,7 @@ import { createClient } from "npm:@supabase/supabase-js@2.49.4";
 import { SignedDataVerifier, Environment } from "npm:@apple/app-store-server-library@4.0.0";
 import { Buffer } from "node:buffer";
 import { createSandboxHandler } from "./handler.mjs";
+import { APPLE_ROOT_G3_DER_B64 } from "./apple-root.ts";
 
 const DEV_URL = "https://nzwlwmeqlpbqkkadvuua.supabase.co";
 const ORIGIN = "capacitor://localhost";
@@ -22,12 +23,9 @@ Deno.serve(async req => {
   if (req.method !== "POST") return response({error:"method_not_allowed"},405);
   try {
     if (!run) {
-      // Provision official Apple PKI root certificates as base64 DER via
-      // environment configuration, NOT from the incoming JWS's x5c header.
-      const roots = JSON.parse(Deno.env.get("GIFTALE_APPLE_ROOT_CERTS_B64") ?? "[]");
-      if (!Array.isArray(roots) || !roots.length || roots.length>5 || roots.some(x=>typeof x!=="string"||x.length>10000))
-        return response({error:"sandbox_not_configured"},503);
-      const verifier = new SignedDataVerifier(roots.map(x=>Buffer.from(x,"base64")),true,Environment.SANDBOX,"games.giftale.app",6852923416);
+      // Pinned public Apple G3 root; never trust a root from incoming x5c.
+      // An alternative chain requires deliberate, reviewed source update.
+      const verifier = new SignedDataVerifier([Buffer.from(APPLE_ROOT_G3_DER_B64,"base64")],true,Environment.SANDBOX,"games.giftale.app",6852923416);
       const client = createClient(DEV_URL,key,{auth:{persistSession:false,autoRefreshToken:false}});
       run = createSandboxHandler({
         authenticate: async (authorization: string | null) => {

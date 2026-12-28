@@ -25,7 +25,7 @@ test('all entry pages disallow network and remote scripts',()=>{
       assert.ok(existsSync(join(dir,p.split('?')[0])));
     }
   }
-  if(build.cloud){const game=read(build.sourceGame);assert.match(game,/const giftaleSupabaseUrl="https:\/\/nzwlwmeqlpbqkkadvuua\.supabase\.co";/);assert.match(game,/const giftaleSupabaseKey="sb_publishable_[\w-]+";/);assert.match(read('storage/account.js'),/return "giftale-ios-dev-cloud-v1:"\+key/);assert.match(read('recovery.html'),/return "giftale-ios-dev-cloud-v1:"\+key/);assert.match(game,/\.eq\('revision',giftaleCloudRevision\)/);assert.match(game,/giftaleOwnerMatches/);assert.ok(existsSync(join(dir,'vendor/supabase.js')));assert.match(read(build.sourceStore),/function storeAvailable\(\)\{return false;/);}else{
+  if(build.cloud){const game=read(build.sourceGame);assert.match(game,/const giftaleSupabaseUrl="https:\/\/nzwlwmeqlpbqkkadvuua\.supabase\.co";/);assert.match(game,/const giftaleSupabaseKey="sb_publishable_[\w-]+";/);const namespace=build.appleSandbox?'giftale-ios-apple-sandbox-v1:':'giftale-ios-dev-cloud-v1:';assert.ok(read('storage/account.js').includes('return '+JSON.stringify(namespace)+'+key'));assert.ok(read('recovery.html').includes('return '+JSON.stringify(namespace)+'+key'));assert.match(game,/\.eq\('revision',giftaleCloudRevision\)/);assert.match(game,/giftaleOwnerMatches/);assert.ok(existsSync(join(dir,'vendor/supabase.js')));if(!build.appleSandbox)assert.match(read(build.sourceStore),/function storeAvailable\(\)\{return false;/);}else{
   assert.match(read(build.sourceGame),/const giftaleSupabaseKey="";/);
   assert.match(read(build.sourceGame),/const giftaleSupabaseUrl="";/);
   assert.match(read(build.sourceGame),/async function giftaleCloudInit\(force=false\)\{return;/);
@@ -54,7 +54,7 @@ test('native UI fixes are isolated to generated iPhone assets',()=>{
   const dialog=read('core/release-dialogs-20261226-v1.js');
   assert.match(dialog,/function giftaleHosted\(\)\{ return false \}/);
   assert.match(dialog,build.cloud?/function v2CloudAvailable\(\)\{return giftaleBetaAccepted/:/function v2CloudAvailable\(\)\{return false;/);
-  assert.match(dialog,build.cloud?/開発クラウド同期・新規検証セーブ・課金不可/:/端末内保存・課金不可/);
+  assert.match(dialog,build.appleSandbox?/開発クラウド同期・新規検証セーブ・Apple Sandbox/:build.cloud?/開発クラウド同期・新規検証セーブ・課金不可/:/端末内保存・課金不可/);
   if(!build.cloud)assert.ok(dialog.includes('端末保存（検証版）'));
   assert.ok(dialog.includes('await window.GiftaleIOS.savePhoto(file)'));
   const css=read('ios-layout.css');
@@ -162,7 +162,7 @@ test('native Abyss is paid, supports ownership and the pass, and does not rewrit
  const definitions=store.match(/^const giftaleWorldThemes=.*$/m)[0]+'\n'+store.match(/^const membershipThemes=.*$/m)[0]+'\n'+store.match(/^function storeThemePermanent\(.*$/m)[0]+'\n'+store.match(/^function storeThemeAllowed\(.*$/m)[0]+'\n'+game.match(/^function giftaleTheme\(.*$/m)[0]+'\n'+game.match(/^function giftaleSetTheme\(.*$/m)[0];
  for(const [owned,pass] of [[false,false],[true,false],[false,true]]){
   const settings={world:'abyss'};let saves=0;
-  const ctx={storeOwn:id=>owned&&id==='theme-abyss',storeMembershipActive:()=>pass,localStorage:{getItem:()=>settings.world,setItem:(_k,v)=>settings.world=v},accountSave:{settings},save:()=>saves++,render:()=>{}};
+  const ctx={v2DevKey:k=>k,storeOwn:id=>owned&&id==='theme-abyss',storeMembershipActive:()=>pass,localStorage:{getItem:()=>settings.world,setItem:(_k,v)=>settings.world=v},accountSave:{settings},save:()=>saves++,render:()=>{}};
   vm.createContext(ctx);vm.runInContext(definitions,ctx);
   assert.equal(vm.runInContext("storeThemeAllowed('classic')",ctx),true);
   assert.equal(vm.runInContext("storeThemeAllowed('abyss')",ctx),owned||pass);
@@ -183,7 +183,13 @@ test('Apple purchase lab is explicitly opted in and not present in the normal Te
  assert.equal(existsSync(join(dir,'apple-sandbox-panel.mjs')),optedIn);
  assert.equal(read('index.html').includes('src="apple-sandbox-panel.mjs"'),optedIn);
  assert.equal(read(build.sourceStore).includes('Apple決済テスト'),optedIn);
- if(optedIn){assert.equal(build.cloud,true);assert.ok(existsSync(join(dir,'apple-sandbox-shop.mjs')));}
+ if(optedIn){
+  assert.equal(build.cloud,true);assert.ok(existsSync(join(dir,'apple-sandbox-shop.mjs')));
+  assert.match(read(build.sourceStore),/return window.GiftaleAppleSandbox.summary\(\)/);
+  assert.match(read(build.sourceGame),/v2DevKey\('rpg-theme-'\+k\)/);
+  assert.match(read(build.sourceStore),/v2DevKey\('rpg-theme-world'\)/);
+  assert.match(read('apple-sandbox-panel.mjs'),/await storeRefresh\(true\)/);
+ }else assert.doesNotMatch(read(build.sourceStore),/return window.GiftaleAppleSandbox.summary/);
  const native=readFileSync(join(__dirname,'../ios/App/App/GiftaleStoreKitPlugin.swift'),'utf8');
  assert.match(native,/app.environment == \.sandbox/);
  assert.match(native,/t.environment == \.sandbox/);

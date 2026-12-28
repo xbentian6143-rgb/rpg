@@ -22,6 +22,7 @@ const canonical='https://giftale.games';
 const cloud=process.env.GIFTALE_IOS_TESTFLIGHT==='1';
 const appleSandbox=process.env.GIFTALE_IOS_APPLE_SANDBOX==='YES';
 if(appleSandbox&&!cloud)throw Error('Apple Sandbox requires the isolated development cloud');
+const saveNamespace=appleSandbox?'giftale-ios-apple-sandbox-v1:':'giftale-ios-dev-cloud-v1:';
 const devUrl='https://nzwlwmeqlpbqkkadvuua.supabase.co';
 const devHash='8c67b1bbe42f1339ed415497f1e28cb5fc89a6417ffbfb97148f6c739020d51a';
 const get=(url)=>execFileSync('curl',['--fail','--silent','--show-error','--max-time','35','--proto','=https',url],{encoding:'utf8',maxBuffer:8*1024*1024});
@@ -88,6 +89,7 @@ try {
    if(!cloud)s=one(s,'async function giftaleCloudInit(force=false){','async function giftaleCloudInit(force=false){return; /* offline iOS preview */','cloud init');
    // Only the standard hideout is free; keep the same locked-theme navigation.
    s=one(s,"['classic','abyss'].includes(v)?'無料'","v==='classic'?'無料'",'native paid theme label');
+   if(appleSandbox)s=s.replaceAll("'rpg-theme-'+k","v2DevKey('rpg-theme-'+k)");
    // Native workshop: accept any valid offered option (including index 0),
    // while preserving the target-spell, deck and existing validation guards.
    s=one(s,'    "威力を下げて射程を伸ばすなど、性能の配分を変えられます。いつでも変更・解除できます。",\n    "候補をタップして性能を比べ、気に入った改良を保存しましょう。",','    "威力を下げて射程を伸ばすなど、性能を変えられます。候補をタップして性能を比べ、気に入った改良を保存しましょう。改良はいつでも変更できます。",','workshop help copy');
@@ -119,7 +121,7 @@ try {
   if(file==='core/release-dialogs-20261226-v1.js'){
    s=one(s,'function giftaleHosted(){ return location.origin==="https://giftale.games" }','function giftaleHosted(){ return false }','hosted gate');
    s=one(s,'function v2CloudAvailable(){',cloud?'function v2CloudAvailable(){return giftaleBetaAccepted()&&!giftaleReading&&!!window.supabase?.createClient;':'function v2CloudAvailable(){return false;','cloud gate');
-   s=one(s,/function v2TitleActions\(\)\{[\s\S]*?\n\}\nfunction v2CloudAvailable/,'function v2TitleActions(){return \'<p class="muted">iPhone検証版・'+(cloud?'開発クラウド同期・新規検証セーブ':'端末内保存')+'・課金不可</p>\'}\nfunction v2CloudAvailable','title links');
+   s=one(s,/function v2TitleActions\(\)\{[\s\S]*?\n\}\nfunction v2CloudAvailable/,'function v2TitleActions(){return \'<p class="muted">iPhone検証版・'+(cloud?'開発クラウド同期・新規検証セーブ':'端末内保存')+(appleSandbox?'・Apple Sandbox':'・課金不可')+'</p>\'}\nfunction v2CloudAvailable','title links');
   }
   if(file==='data/renewal-store-catalog.js'){
    // iOS-only catalogue addition; checkout remains disabled until StoreKit is ready.
@@ -129,7 +131,15 @@ try {
   if(file===store){
    if(appleSandbox)s=one(s,"+storeTicketBadge()+'</div><div class=\"shop-category-tabs\"","+storeTicketBadge()+'</div><button type=\"button\" onclick=\"window.GiftaleAppleSandbox?.open()\">Apple決済テスト</button><div class=\"shop-category-tabs\"",'isolated Apple shop test panel');
    s=one(s,"function storeThemePermanent(v){return ['classic','abyss'].includes(v)||storeOwn('theme-'+v)}","function storeThemePermanent(v){return v==='classic'||storeOwn('theme-'+v)}",'native abyss entitlement');
-   if(cloud)s=one(s,'function storeAvailable(){return storeEnabled()','function storeAvailable(){return false;return storeEnabled()','disable store network');
+   if(appleSandbox){
+    s=s.replaceAll("'rpg-theme-world'","v2DevKey('rpg-theme-world')");
+    s=one(s,'async function storeRPC(op,arg={}){',`async function storeRPC(op,arg={}){
+ if(op==='summary'){if(!window.GiftaleAppleSandbox)throw Error('Apple Sandbox not loaded');return window.GiftaleAppleSandbox.summary()}
+ if(op==='catalog')return storeCommerceRPC(op);
+ if(op==='inbox')return [];
+ throw Error('Apple Sandbox: operation unavailable');
+ `,'sandbox-only store read path');
+   }else if(cloud)s=one(s,'function storeAvailable(){return storeEnabled()','function storeAvailable(){return false;return storeEnabled()','disable store network');
    s=one(s,/^function storeStripeDev\(\).*$/m,'function storeStripeDev(){return false}','payment gate');
    s=one(s,/async function storeStripeCall\(op,arg=\{\}\)\{[\s\S]*?\n\}\nfunction storeStripeStatusLabel/,"async function storeStripeCall(){throw Error('iPhone検証版では購入できません')}\nfunction storeStripeStatusLabel",'checkout call');
    s=one(s,/^function storeStripeRedirect\(url,order\).*$/m,"function storeStripeRedirect(){throw Error('外部決済は利用できません')}",'checkout redirect');
@@ -152,7 +162,7 @@ try {
    s=one(s,"download.textContent=mobile?'写真に保存':'画像を保存';","download.textContent=window.GiftaleIOS||mobile?'写真に保存':'画像を保存';",'photo button');
    if(!cloud)s=one(s,"function giftaleSyncStatus(){return ","function giftaleSyncStatus(){if(window.GiftaleIOS)return '端末保存（検証版）';return ",'offline sync wording');
   }
-  if(cloud&&file==='storage/account.js')s=one(s,'function v2DevKey(key){','function v2DevKey(key){return "giftale-ios-dev-cloud-v1:"+key;','isolated save namespace');
+  if(cloud&&file==='storage/account.js')s=one(s,'function v2DevKey(key){','function v2DevKey(key){return '+JSON.stringify(saveNamespace)+'+key;','isolated save namespace');
   s=scrub(s);
   if(cloud&&file===game){s=one(s,'function giftaleV2Client(url,key,options){','function giftaleV2Client(url,key,options){if(url!==giftaleSupabaseUrl||key!==giftaleSupabaseKey)throw Error(\'Unexpected cloud configuration\');','native cloud client guard');s=one(s,'const giftaleSupabaseUrl="https://invalid.invalid";','const giftaleSupabaseUrl='+JSON.stringify(devUrl)+';','restore dev URL');s=one(s,'const giftaleSupabaseKey="";','const giftaleSupabaseKey='+JSON.stringify(devKey)+';','restore dev key');}
   if(file.endsWith('.js'))new Function(s);
@@ -162,7 +172,7 @@ try {
  let recovery=one(read('recovery.html'),webGuard,iosGuard,'recovery guard');
  recovery=one(recovery,/<meta http-equiv="Content-Security-Policy" content="[^"]*">/i,cspTag,'recovery CSP');
  recovery=recovery.replace('</head>','<script src="ios-current-preview.js"></script></head>');
- if(cloud)recovery=one(recovery,'function v2DevKey(key){','function v2DevKey(key){return "giftale-ios-dev-cloud-v1:"+key;','isolated recovery namespace');
+ if(cloud)recovery=one(recovery,'function v2DevKey(key){','function v2DevKey(key){return '+JSON.stringify(saveNamespace)+'+key;','isolated recovery namespace');
  put('recovery.html',scrub(recovery).replace("connect-src https://invalid.invalid","connect-src "+(cloud?devUrl:"'none'")));
  if(appleSandbox){
   for(const file of ['apple-purchases.mjs','apple-sandbox-shop.mjs','apple-sandbox-panel.mjs'])put(file,readFileSync(join(root,'billing',file),'utf8'));

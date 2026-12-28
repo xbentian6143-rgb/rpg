@@ -1,5 +1,5 @@
 // Optional test lab embedded inside the shop only in an explicitly generated
-// development Sandbox build. It never grants game state locally.
+// development Sandbox build. The game reads only authenticated server entitlements.
 import {createSandboxShop} from './apple-sandbox-shop.mjs';
 const plugin=()=>window.Capacitor?.Plugins?.GiftaleStoreKit;
 const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -15,19 +15,27 @@ function session(){
     return {userId:owner,accessToken:data.session.access_token};
   });
 }
-window.GiftaleAppleSandbox={async open(){
+const makeShop=()=>createSandboxShop({native:plugin(),session,invoke:async(body,token)=>{
+  const {data,error}=await giftaleCloudClient.functions.invoke('giftale-ios-apple-sandbox',{body,headers:{Authorization:'Bearer '+token}});
+  if(error||data?.error)throw Error('開発決済に接続できません');
+  return data;
+}});
+window.GiftaleAppleSandbox={async summary(){
+  const value=await makeShop().summary();
+  if(value?.ready!==true||!Array.isArray(value.owned)||!value.counts||typeof value.counts!=='object')
+    throw Error('Apple Sandbox not ready');
+  return {...value,unread:0,friends:0,storyGifts:[]};
+},async open(){
   if(open||!plugin())return;
   open=true;
   const dialog=document.createElement('dialog');dialog.className='guide-dialog';
-  dialog.innerHTML='<h2>Apple決済テスト</h2><p>開発専用・Sandbox。既存の購入やセーブには反映しません。</p><p data-status role="status">確認中…</p><div data-products></div><button data-refresh disabled>商品・購入状況を再取得</button><button data-restore disabled>購入を復元</button><button data-renew disabled>未完了購入を確認</button><button data-close>閉じる</button>';
+  dialog.innerHTML='<h2>Apple決済テスト</h2><p>開発専用・Sandbox。テスト専用の新規セーブにだけ反映します。</p><p data-account class="muted"></p><p data-status role="status">確認中…</p><div data-products></div><button data-refresh disabled>商品・購入状況を再取得</button><button data-restore disabled>購入を復元</button><button data-renew disabled>未完了購入を確認</button><button data-close>閉じる</button>';
   const status=dialog.querySelector('[data-status]'),products=dialog.querySelector('[data-products]'),refresh=dialog.querySelector('[data-refresh]'),restore=dialog.querySelector('[data-restore]'),renew=dialog.querySelector('[data-renew]'),close=dialog.querySelector('[data-close]');
   let busy=false,active=true;
-  const shop=createSandboxShop({native:plugin(),session,invoke:async(body,token)=>{
-    const {data,error}=await giftaleCloudClient.functions.invoke('giftale-ios-apple-sandbox',{body,headers:{Authorization:'Bearer '+token}});
-    if(error||data?.error)throw Error('開発決済に接続できません');
-    return data;
-  }});
+  const shop=makeShop();
+  const account=dialog.querySelector('[data-account]');
   const update=async()=>{
+    const identity=await session();account.textContent='検証アカウントID：'+identity.userId;
     const [items,summary]=await Promise.all([shop.offers(),shop.summary()]);
     if(!active)return;
     status.textContent='検証用購入済み：'+(summary.owned||[]).length+'種類／チケット：'+(summary.membership?.tickets||0)+'枚'+(summary.membership?.active_until?'／パス期限：'+new Date(summary.membership.active_until).toLocaleString('ja-JP'):'');
@@ -39,12 +47,25 @@ window.GiftaleAppleSandbox={async open(){
       const pass=p.kind==='subscription'&&Date.parse(summary.membership?.active_until)>Date.now();
       row.innerHTML='<strong>'+esc(p.displayName||p.sku)+'</strong><p>'+esc(p.displayPrice)+'</p><button '+(owned||pass?'disabled':'')+'>'+ (owned?'入手済み':pass?'加入中':'テスト購入')+'</button>';
       row.querySelector('button').onclick=()=>action(async()=>{const r=await shop.purchase(p.sku,1);return r.status==='pending'?'承認待ち':r.status==='cancelled'?'キャンセル':'購入確認完了'});
+      if(p.sku==='set-star'&&Number(summary.membership?.tickets)>0){
+        const redeem=document.createElement('button');redeem.textContent='交換チケット1枚で入手';
+        redeem.onclick=()=>action(async()=>{
+          const identity=await session();
+          // Preserve request ID on transport failure; retry cannot consume twice.
+          const key=v2DevKey('apple-redeem:'+identity.userId+':'+p.sku);
+          let requestId=localStorage.getItem(key);
+          if(!requestId){requestId=crypto.randomUUID();localStorage.setItem(key,requestId)}
+          const result=await shop.redeem(p.sku,requestId);
+          if(!['committed','already_committed'].includes(result.status))throw Error('交換未確認');
+          localStorage.removeItem(key);return 'チケット交換完了';
+        });row.append(redeem);
+      }
       products.append(row);
     }
   };
   const action=async(fn)=>{
     if(busy||!active)return;busy=true;dialog.querySelectorAll('button').forEach(b=>b.disabled=true);
-    try{const msg=await fn();await update();if(active)status.textContent=msg+'／'+status.textContent}
+    try{const msg=await fn();await update();if(typeof storeRefresh==='function')await storeRefresh(true);if(active)status.textContent=msg+'／'+status.textContent}
     catch{if(active)status.textContent='処理できませんでした。未完了購入は復元・再確認できます。';}
     finally{busy=false;if(active){close.disabled=false;refresh.disabled=false;restore.disabled=false;renew.disabled=false;}}
   };

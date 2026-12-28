@@ -1,5 +1,5 @@
--- UNAPPLIED REVIEW DRAFT: move to a CLI-generated migration only after confirming
--- the development project's schema and privileges. NEVER apply in production.
+-- Reference snapshot. Applied to giftale-dev as migration 20261228190839 only.
+-- NEVER apply in production; canonical applied migration is under supabase/migrations/.
 -- No existing tables, triggers, save rows, Stripe ownership or membership rows
 -- are modified. The sandbox has its own disposable accounts and entitlements.
 begin;

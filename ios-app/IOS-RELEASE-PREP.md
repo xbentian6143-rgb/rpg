@@ -201,3 +201,35 @@ Before a sandbox-enabled binary is uploaded:
   billing; current draft fails closed for unsupported receipt state
 - full provider-neutral ownership and cross-provider pass coordination remain a
   separate reviewed task; do not merge sandbox entitlements into production.
+
+
+### Development deployment update (2026-12-29 JST)
+This supersedes the earlier access/deployment and root-configuration status.
+- Development only: project nzwlwmeqlpbqkkadvuua, migration
+  20261228190839_giftale_ios_apple_sandbox_pilot applied, function
+  giftale-ios-apple-sandbox v2 active; GIFTALE_APPLE_SANDBOX_ENABLED=YES.
+  Apple Root CA G3 is pinned from Apple's official PKI (SHA-256
+  63343abfb89a6a03ebb57e9b3f5fa7be7c4f5c756f3017b3a8c488c3653e9179).
+  Unauthenticated receipt/summary requests fail closed.
+- Five pilot product rows and zero enabled products/accounts/transactions.
+  SQL fixtures ran within a rollback transaction before and after migration:
+  idempotent purchase, account ownership, mismatched quantity, refund,
+  refund-before-purchase, permanent theme, subscription renewal/tickets and
+  idempotent redemption. No fixture account or transaction was retained.
+  SQL functions are not executable by anon/authenticated roles.
+- The separate sandbox build uses a new local save/recovery namespace and
+  development auth. Sandbox-only shop summaries supply the in-game entitlements;
+  normal builds keep billing disabled and retain their existing save namespace.
+  No production migration, secret, payment, or save was changed.
+- Mac: from a fresh clone of ios-release-prep, cd ios-app and run
+  bash scripts/prepare-apple-sandbox.sh --xcode. Archive only for Internal
+  TestFlight, with a unique higher build number. Do NOT submit this sandbox
+  binary for review. Use a fresh sandbox account; send its displayed test account
+  ID for explicit allowlisting. Register/check the five product records in App
+  Store Connect, then enable only the verified products for this pilot. Actual
+  Apple-signed receipts, real iPhone purchase/restore/renewal, and Xcode build
+  are not yet verified. This is not a production billing implementation.
+- Keep the production Web/Stripe project and existing saves unchanged. A
+  production iOS release requires a separately reviewed production configuration,
+  production entitlement/recovery integration, actual device testing, complete
+  App Store Connect metadata and App Review approval.
