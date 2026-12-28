@@ -6,10 +6,13 @@ if [[ -n "${CF_PAGES:-}" || -n "${CF_PAGES_BRANCH:-}" ]]; then
   echo 'Never prepare TestFlight from a Web deployment.' >&2
   exit 1
 fi
+if [[ "${GIFTALE_IOS_APPLE_SANDBOX:-}" == YES ]]; then
+  echo "Apple Sandbox requires a separate reviewed local build; normal TestFlight is billing-disabled." >&2; exit 1
+fi
 export GIFTALE_IOS_TESTFLIGHT=1
 bash scripts/prepare-mac.sh
 # Check the generated asset bundle BEFORE any signing or API access.
-node --test tests/ios-current.test.cjs tests/apple-purchases.test.mjs tests/apple-catalog.test.mjs tests/testflight-config.test.cjs
+node --test tests/ios-current.test.cjs tests/apple-purchases.test.mjs tests/apple-catalog.test.mjs tests/apple-sandbox.test.mjs tests/testflight-config.test.cjs
 # For Xcode Organizer: these are generated local changes; never commit them.
 if [[ "${1:-}" == "--xcode" ]]; then
   /usr/bin/sed -i '' \

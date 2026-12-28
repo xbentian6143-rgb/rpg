@@ -144,3 +144,60 @@ it stops. The signing key is written only to a private temporary file and
 deleted on exit. After upload, disable the variable, delete the environment
 secrets, and revoke the temporary key in App Store Connect. No external testing,
 app review submission, or release is triggered.
+
+## Apple sandbox pilot — implementation draft, NOT enabled (2026-12-29)
+The normal TestFlight script and its CI archive still exclude billing. A separate
+opt-in asset pack (GIFTALE_IOS_TESTFLIGHT=1 and GIFTALE_IOS_APPLE_SANDBOX=YES)
+adds an Apple test panel to the shop, using Apple-localized product prices,
+server-authenticated account binding, durable receipt confirmation before finish,
+restore and unfinished reconciliation. Native requires a separately reviewed
+sandbox compilation condition, registered app bundle ID, and a verified Sandbox
+AppTransaction before any StoreKit call; production and Xcode-local receipts
+are rejected. The panel displays sandbox ledger results only; it does NOT yet
+grant the normal game's wardrobe/pass benefits or modify its save.
+
+Development project access was denied (the connector currently only lists
+giftale-prod). Do not use the production project as a substitute. No server
+function, migration, Apple product, secret, or notification URL was changed.
+The SQL under billing/apple-sandbox-schema.draft.sql is intentionally NOT an
+automatic migration. It must be validated against the real development schema,
+reviewed, moved to a CLI-generated migration, tested with rollback/fixtures,
+and only then applied to the development project. No existing Web save,
+Stripe order, ownership, or membership table is referenced. All sandbox accounts
+and products are disabled by default. Allow only fresh named test accounts.
+The initial pilot uses five explicit SKUs (one part, one set, two themes, one
+pass); verify products against the current catalog before registering/enabling.
+Other catalogue products and normal game grants are deliberately excluded.
+
+The Edge Function uses Apple's pinned server verification library, authenticates
+each user with Supabase Auth, verifies signed transactions and signed notification
+payloads against Apple root certs (with online checks), and rejects non-Sandbox
+or wrong application. Before deploying, provision Apple official PKI root DER
+certificates via GIFTALE_APPLE_ROOT_CERTS_B64 (JSON base64 array); do not accept a
+root from an incoming JWS. Configure the Edge Function only on the exact
+development project, with GIFTALE_APPLE_SANDBOX_ENABLED initially unset.
+If enabling notifications, configure only the Sandbox server notification URL,
+custom authentication with verify_jwt=false (user endpoints authenticate JWTs,
+webhook endpoints independently verify Apple signatures). No secret in source.
+Validate library compatibility with the deployed Edge Runtime before enabling.
+This source was unit-tested using verifier doubles, NOT live Apple signatures.
+No Deno, PostgreSQL or Xcode runtime was available in the local executor.
+
+Before a sandbox-enabled binary is uploaded:
+- confirm access to the development project, inspect schema/RLS, run DB tests
+  for concurrent grants, duplicate receipts, refund-first/out-of-order replay,
+  account-switch and original transaction ownership; inspect advisors
+- confirm Apple test account and five product records, verify prices and types
+- validate an actual Sandbox signed receipt/notification and the server's online
+  certificate checks, then enable the allowlisted fresh account/products
+- test via separate signed build with explicit native flag (never normal CI)
+- reconcile sandbox summary with actual in-game wardrobe and pass UI using
+  isolated saves; verify expiry, renewals, cancellation, ticket redemption and
+  restoration with real iPhone and server notifications
+- handle refunds of redeemed tickets (current draft preserves already exchanged
+  sandbox items and deducts future ticket balance), refund reversals, Apple
+  notifications without account token, subscription expiry extensions/grace
+  period, account recovery/linking, and transaction update listeners before live
+  billing; current draft fails closed for unsupported receipt state
+- full provider-neutral ownership and cross-provider pass coordination remain a
+  separate reviewed task; do not merge sandbox entitlements into production.

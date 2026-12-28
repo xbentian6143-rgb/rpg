@@ -20,6 +20,8 @@ const archiveHash='dd9aa17f70fe7839098335d3bdf0bd494f1f45655cdf17d862bc359caba7b
 const expectedVersion='d1805cdc8be62d75';
 const canonical='https://giftale.games';
 const cloud=process.env.GIFTALE_IOS_TESTFLIGHT==='1';
+const appleSandbox=process.env.GIFTALE_IOS_APPLE_SANDBOX==='YES';
+if(appleSandbox&&!cloud)throw Error('Apple Sandbox requires the isolated development cloud');
 const devUrl='https://nzwlwmeqlpbqkkadvuua.supabase.co';
 const devHash='8c67b1bbe42f1339ed415497f1e28cb5fc89a6417ffbfb97148f6c739020d51a';
 const get=(url)=>execFileSync('curl',['--fail','--silent','--show-error','--max-time','35','--proto','=https',url],{encoding:'utf8',maxBuffer:8*1024*1024});
@@ -125,6 +127,7 @@ try {
    s=one(s,'const renewalStoreCatalog=[','const renewalStoreCatalog=['+JSON.stringify(abyss)+',','native abyss theme catalog');
   }
   if(file===store){
+   if(appleSandbox)s=one(s,"+storeTicketBadge()+'</div><div class=\"shop-category-tabs\"","+storeTicketBadge()+'</div><button type=\"button\" onclick=\"window.GiftaleAppleSandbox?.open()\">Apple決済テスト</button><div class=\"shop-category-tabs\"",'isolated Apple shop test panel');
    s=one(s,"function storeThemePermanent(v){return ['classic','abyss'].includes(v)||storeOwn('theme-'+v)}","function storeThemePermanent(v){return v==='classic'||storeOwn('theme-'+v)}",'native abyss entitlement');
    if(cloud)s=one(s,'function storeAvailable(){return storeEnabled()','function storeAvailable(){return false;return storeEnabled()','disable store network');
    s=one(s,/^function storeStripeDev\(\).*$/m,'function storeStripeDev(){return false}','payment gate');
@@ -161,12 +164,16 @@ try {
  recovery=recovery.replace('</head>','<script src="ios-current-preview.js"></script></head>');
  if(cloud)recovery=one(recovery,'function v2DevKey(key){','function v2DevKey(key){return "giftale-ios-dev-cloud-v1:"+key;','isolated recovery namespace');
  put('recovery.html',scrub(recovery).replace("connect-src https://invalid.invalid","connect-src "+(cloud?devUrl:"'none'")));
+ if(appleSandbox){
+  for(const file of ['apple-purchases.mjs','apple-sandbox-shop.mjs','apple-sandbox-panel.mjs'])put(file,readFileSync(join(root,'billing',file),'utf8'));
+  html=html.replace('</head>','<script type="module" src="apple-sandbox-panel.mjs"></script></head>');
+ }
  put('index.html',scrub(html).replace("connect-src https://invalid.invalid","connect-src "+(cloud?devUrl:"'none'")));
  put('privacy.html','<!doctype html><html lang="ja"><head><meta charset="utf-8">'+cspTag+'<meta name="viewport" content="width=device-width,initial-scale=1"><title>Giftale iPhone検証版</title><style>body{font:16px system-ui;padding:24px;color:#f4e6c9;background:#202936;line-height:1.7}</style></head><body><h1>iPhone検証版について</h1><p>'+(cloud?'開発環境専用の新規検証セーブをクラウドに同期します。本番・従来の端末セーブとは分離され、Google連携・決済は無効です。':'このビルドは端末内保存のみで、オンライン認証、アクセス解析、決済は無効です。正式版のデータとは互換性を保証しません。')+'</p><a href="./">戻る</a></body></html>');
  cpSync(join(root,'scripts/ios-current-preview.js'),join(out,'ios-current-preview.js'));
  cpSync(join(root,'scripts/ios-layout.js'),join(out,'ios-layout.js'));
  cpSync(join(root,'scripts/ios-layout.css'),join(out,'ios-layout.css'));
- put('mobile-build.json',JSON.stringify({environment:cloud?'development-ios-cloud':'offline-ios-preview',sourceRelease:expectedVersion,sourceGame:game,sourceStore:store,cloud,billing:false,cloudProject:cloud?'nzwlwmeqlpbqkkadvuua':null,deviceLayout:'ios-v3'})+'\n');
+ put('mobile-build.json',JSON.stringify({environment:cloud?'development-ios-cloud':'offline-ios-preview',sourceRelease:expectedVersion,sourceGame:game,sourceStore:store,cloud,billing:false,appleSandbox,cloudProject:cloud?'nzwlwmeqlpbqkkadvuua':null,deviceLayout:'ios-v3'})+'\n');
  if(existsSync(join(out,'sw.js')))throw Error('Unexpected service worker');
  console.log('Prepared current Web release '+expectedVersion+' for isolated iPhone testing. '+(cloud?'Development cloud only; no payments.':'No cloud or payments.'));
 } catch(err) {

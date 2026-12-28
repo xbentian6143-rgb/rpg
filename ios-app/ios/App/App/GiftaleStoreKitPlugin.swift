@@ -20,14 +20,24 @@ public class GiftaleStoreKitPlugin: CAPPlugin, CAPBridgedPlugin {
 
     private var enabled: Bool {
         #if GIFTALE_ENABLE_STOREKIT_SANDBOX
-        return Bundle.main.bundleIdentifier == "games.giftale.ios.releasepreview"
+        return Bundle.main.bundleIdentifier == "games.giftale.app"
         #else
         return false
         #endif
     }
 
+    // A compiled test flag alone must never permit real App Store purchases.
+    private func requireSandbox() async throws {
+        guard enabled, #available(iOS 16.0, *),
+              case .verified(let app) = try await AppTransaction.shared,
+              app.environment == .sandbox,
+              app.bundleID == "games.giftale.app" else {
+            throw NSError(domain: "GiftaleStoreKit", code: 2, userInfo: [NSLocalizedDescriptionKey: "Sandbox only"])
+        }
+    }
+
     private func transaction(_ result: VerificationResult<StoreKit.Transaction>) throws -> [String: Any] {
-        guard case .verified(let t) = result else {
+        guard #available(iOS 16.0, *), case .verified(let t) = result, t.environment == .sandbox else {
             throw NSError(domain: "GiftaleStoreKit", code: 1, userInfo: [NSLocalizedDescriptionKey: "Unverified Apple transaction"])
         }
         return [
@@ -45,6 +55,7 @@ public class GiftaleStoreKitPlugin: CAPPlugin, CAPBridgedPlugin {
         guard let ids = call.getArray("productIds", String.self), !ids.isEmpty else { call.reject("Missing products"); return }
         Task {
             do {
+                try await requireSandbox()
                 let products = try await Product.products(for: ids)
                 call.resolve(["products": products.map { ["productId": $0.id, "displayPrice": $0.displayPrice, "displayName": $0.displayName] }])
             } catch { call.reject(error.localizedDescription) }
@@ -58,6 +69,7 @@ public class GiftaleStoreKitPlugin: CAPPlugin, CAPBridgedPlugin {
               let quantity = call.getInt("quantity"), (1...10).contains(quantity) else { call.reject("Invalid purchase"); return }
         Task { @MainActor in
             do {
+                try await requireSandbox()
                 guard let product = try await Product.products(for: [id]).first, product.id == id,
                       [Product.ProductType.consumable, .nonConsumable, .autoRenewable].contains(product.type),
                       product.type == .consumable || quantity == 1 else { call.reject("Invalid product"); return }
@@ -76,6 +88,7 @@ public class GiftaleStoreKitPlugin: CAPPlugin, CAPBridgedPlugin {
     @objc func unfinished(_ call: CAPPluginCall) {
         guard enabled else { call.reject("StoreKit disabled"); return }
         Task {
+            do { try await requireSandbox() } catch { call.reject(error.localizedDescription); return }
             var items: [[String: Any]] = []
             for await result in StoreKit.Transaction.unfinished {
                 if let item = try? transaction(result) { items.append(item) }
@@ -89,6 +102,7 @@ public class GiftaleStoreKitPlugin: CAPPlugin, CAPBridgedPlugin {
         // Only invoke in response to an explicit Restore Purchases tap.
         Task { @MainActor in
             do {
+                try await requireSandbox()
                 try await AppStore.sync()
                 var items: [[String: Any]] = []
                 for await result in StoreKit.Transaction.currentEntitlements {
@@ -111,8 +125,9 @@ public class GiftaleStoreKitPlugin: CAPPlugin, CAPBridgedPlugin {
             call.reject("Missing transaction identity"); return
         }
         Task {
+            do { try await requireSandbox() } catch { call.reject(error.localizedDescription); return }
             for await result in StoreKit.Transaction.unfinished {
-                guard case .verified(let t) = result, String(t.id) == id, t.appAccountToken == uuid else { continue }
+                guard #available(iOS 16.0, *), case .verified(let t) = result, t.environment == .sandbox, String(t.id) == id, t.appAccountToken == uuid else { continue }
                 await t.finish()
                 call.resolve(["finished": true]); return
             }

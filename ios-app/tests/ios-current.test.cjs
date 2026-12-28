@@ -174,3 +174,19 @@ test('native Abyss is paid, supports ownership and the pass, and does not rewrit
  assert.match(game,/storeOpen\('shop','theme'\)/);
  assert.match(store,/function storeStripeDev\(\)\{return false\}/);
 });
+
+
+test('Apple purchase lab is explicitly opted in and not present in the normal TestFlight assets',()=>{
+ const optedIn=process.env.GIFTALE_IOS_APPLE_SANDBOX==='YES';
+ assert.equal(build.appleSandbox,optedIn);
+ assert.equal(build.billing,false);
+ assert.equal(existsSync(join(dir,'apple-sandbox-panel.mjs')),optedIn);
+ assert.equal(read('index.html').includes('src="apple-sandbox-panel.mjs"'),optedIn);
+ assert.equal(read(build.sourceStore).includes('Apple決済テスト'),optedIn);
+ if(optedIn){assert.equal(build.cloud,true);assert.ok(existsSync(join(dir,'apple-sandbox-shop.mjs')));}
+ const native=readFileSync(join(__dirname,'../ios/App/App/GiftaleStoreKitPlugin.swift'),'utf8');
+ assert.match(native,/app.environment == \.sandbox/);
+ assert.match(native,/t.environment == \.sandbox/);
+ assert.match(native,/try await requireSandbox\(\)/);
+ assert.match(native,/Bundle.main.bundleIdentifier == "games.giftale.app"/);
+});
