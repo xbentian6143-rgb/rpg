@@ -84,6 +84,16 @@ try {
    s=one(s,/const giftaleSupabaseUrl="[^"]+";/,'const giftaleSupabaseUrl='+JSON.stringify(cloud?devUrl:'')+';','cloud URL');
    s=one(s,/const giftaleSupabaseKey="[^"]+";/,'const giftaleSupabaseKey='+JSON.stringify(cloud?devKey:'')+';','cloud key');
    if(!cloud)s=one(s,'async function giftaleCloudInit(force=false){','async function giftaleCloudInit(force=false){return; /* offline iOS preview */','cloud init');
+   // Native workshop: accept any valid offered option (including index 0),
+   // while preserving the target-spell, deck and existing validation guards.
+   s=one(s,'    "威力を下げて射程を伸ばすなど、性能の配分を変えられます。いつでも変更・解除できます。",\n    "候補をタップして性能を比べ、気に入った改良を保存しましょう。",','    "威力を下げて射程を伸ばすなど、性能を変えられます。候補をタップして性能を比べ、気に入った改良を保存しましょう。改良はいつでも変更できます。",','workshop help copy');
+   s=one(s,"'</p><p>'+esc(helpText.lab[1])+'</p></aside>'","'</p></aside>'",'single workshop paragraph');
+   s=one(s,'||!chosen?.up))return;','||!chosen))return;','workshop may save unmodified spell');
+   s=one(s,'if(saveButton)saveButton.disabled=!choice.up;','if(saveButton)saveButton.disabled=false;','workshop save remains available');
+   s=one(s,`  '<button type="button" class="primary tune-save" '+(guided?'data-workshop-save ':'')+(guided&&!chosen.up?'disabled ':'')+'onclick="'+(isCompanion?'companionTuneCommit()':'learnCommit()')+'">'+esc(saveLabel)+'</button></div>');`,`  '</div>');`,'remove bottom save');
+   s=one(s,` const saveLabel=formPicker?'「'+giftaleArtFormName(view.artForm)+'」で保存':'改良を保存';`,` const saveLabel=formPicker?'「'+giftaleArtFormName(view.artForm)+'」で保存':'改良を保存';
+ const saveAction='<button type="button" class="primary tune-save" '+(guided?'data-workshop-save ':'')+'aria-label="'+esc(saveLabel)+'" onclick="'+(isCompanion?'companionTuneCommit()':'learnCommit()')+'">保存</button>';`,'header save action');
+   s=one(s,`+'</p></div>'+btn('戻る','giftaleBookBack()')+'</div>'+ `.trim(),`+'</p></div><div class="ios-tune-heading-actions">'+saveAction+btn('戻る','giftaleBookBack()')+'</div></div>'+`,'save before back');
    // Native book scrolls #app rather than the document. Put its real guide in flow.
    s=one(s,"const xShell=document.documentElement.dataset.giftaleXBrowser==='1';","const xShell=!!window.GiftaleIOS||document.documentElement.dataset.giftaleXBrowser==='1';",'native book scroll');
    s=one(s,'giftaleDesktop.update();giftaleHome.mount();',"giftaleDesktop.update();window.GiftaleIOS?.organizeBattle(document.getElementById('app'));giftaleHome.mount();",'native battle structure');

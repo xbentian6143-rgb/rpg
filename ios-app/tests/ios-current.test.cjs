@@ -86,3 +86,44 @@ test('native magic book instructions are in-flow and follow inner scroll well',(
  assert.match(css,/data-screen=book\] #app:has\(\.v2-book-guide\)\{padding-top:8px!important;justify-content:flex-start!important/);
  assert.match(game,/guide\.dataset\.ready='true'/);
 });
+
+test('native workshop copy is one paragraph; the yellow save sits before back',()=>{
+ const game=read(build.sourceGame),css=read('ios-layout.css');
+ const copy='威力を下げて射程を伸ばすなど、性能を変えられます。候補をタップして性能を比べ、気に入った改良を保存しましょう。改良はいつでも変更できます。';
+ assert.ok(game.includes(copy));
+ const editor=game.slice(game.indexOf('function renewalTuneEditor('),game.indexOf('function renewalRecordFirstClear('));
+ assert.match(editor,/魔法の改良とは？<\/strong><p>'\+esc\(helpText\.lab\[0\]\)\+'<\/p><\/aside>/);
+ assert.match(editor,/class="primary tune-save"/);
+ assert.match(editor,/ios-tune-heading-actions[^\n]*saveAction\+btn\('戻る'/);
+ assert.doesNotMatch(editor,/guided&&!chosen\.up/);
+ assert.match(css,/ios-tune-heading-actions\{display:flex/);
+});
+
+test('native workshop commits the unmodified option and a valid trade-off, but not an invalid or unequipped option',()=>{
+ const vm=require('node:vm'),game=read(build.sourceGame);
+ const commit=game.slice(game.indexOf('function giftaleFinishWorkshop(){'),game.indexOf('function giftalePwaOpen(){'))+
+ game.slice(game.indexOf('function learnCommit(){'),game.indexOf('function learnResetConfirm(){'));
+ const pick=game.slice(game.indexOf('function renewalTunePick(i){'),game.indexOf('function renewalTuneEditor('));
+ const options=[{patch:{},up:null},{patch:{delta:{range:1,strength:-1}},up:'range'}];
+ for(const mode of ['base','trade','invalid','unequipped','wrong-spell']){
+  const spell={id:'spell-2'},p={learning:{spells:[spell],tuning:{}},learningDeck:mode==='unequipped'?[]:[spell.id],spellWorkshopV1:{spellIds:[mode==='wrong-spell'?'other':spell.id]},renewalFirstClear:{}};
+  const chosen=mode==='base'?{}:mode==='invalid'?{bad:1}:options[1].patch;
+  const calls=[];const ctx={p,screen:'lab',learnEditId:spell.id,learnPatch:chosen,
+   renewalWorkshopRequired:()=>true,giftaleSpellWorkshopState:()=>p.spellWorkshopV1,
+   renewalPatchKey:(_s,patch)=>JSON.stringify(patch),renewalOptions:()=>options,
+   renewalApplyTuning:(_state,_spell,patch)=>{calls.push('apply');p.learning.tuning=patch},
+   achievementAdd:()=>{},learnName:()=> 'spell',renewalOptionName:c=>c.up?'射程重視':'改良なし（習得時の性能）',
+   giftaleAnalyticsEvent:()=>{},giftaleWorkshopDetailMark:()=>{},giftaleWorkshopTrack:()=>{},
+   save:()=>calls.push('save'),render:()=>calls.push('render'),queueGuide:(title)=>calls.push(title)};
+  vm.runInNewContext(commit+'\nlearnCommit();',ctx);
+  if(mode==='base'||mode==='trade'){
+   assert.equal(p.tutorialCompleteV2,true);assert.equal(ctx.screen,'home');
+   assert.equal(p.spellWorkshopV1.tuned,true);assert.equal(p.renewalFirstClear.tune,mode==='base'?'改良なし（習得時の性能）':'射程重視');
+   assert.deepEqual(calls,['apply','save','render','チュートリアル完了！']);
+   if(mode==='base')assert.deepEqual(p.learning.tuning,{});
+  }else{assert.equal(p.tutorialCompleteV2,undefined);assert.deepEqual(calls,[])}
+ }
+ const saveButton={disabled:true},preview={style:{},offsetHeight:80},editor={querySelectorAll:()=>[],querySelector:q=>q==='[data-workshop-save]'?saveButton:preview};
+ const ctx={renewalTuneContext:()=>({ch:{learning:{}},spell:{},patch:{}}),renewalOptions:()=>options,document:{querySelector:()=>editor},renewalTunePreview:()=>'',giftaleDetailSchedule:()=>{},giftalePersistResume:()=>{}};
+ vm.runInNewContext(pick+'\nrenewalTunePick(0);',ctx);assert.equal(saveButton.disabled,false);
+});
