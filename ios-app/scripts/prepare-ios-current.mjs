@@ -1,5 +1,5 @@
 // Build from the exact checked-in Web release pipeline; do not serve the Web site
-// or run any of its cloud code. Only public static HTML/JS is fetched to obtain
+// or run its production cloud code. Only public static HTML/JS is fetched to obtain
 // the fingerprint-pinned publishable key and to verify the deployed build ID.
 // The key exists only in memory and the temporary Web-shaped staging directory.
 import {existsSync, readFileSync, writeFileSync, cpSync, mkdirSync, rmSync, readdirSync, statSync} from 'node:fs';
@@ -19,12 +19,15 @@ const publicHash='dad713ab4d9e9f4a2ff247551f0b7dcbf13d6a0474f71978e2fa7697d32e34
 const archiveHash='dd9aa17f70fe7839098335d3bdf0bd494f1f45655cdf17d862bc359caba7be95';
 const expectedVersion='d1805cdc8be62d75';
 const canonical='https://giftale.games';
+const cloud=process.env.GIFTALE_IOS_TESTFLIGHT==='1';
+const devUrl='https://nzwlwmeqlpbqkkadvuua.supabase.co';
+const devHash='8c67b1bbe42f1339ed415497f1e28cb5fc89a6417ffbfb97148f6c739020d51a';
 const get=(url)=>execFileSync('curl',['--fail','--silent','--show-error','--max-time','35','--proto','=https',url],{encoding:'utf8',maxBuffer:8*1024*1024});
 function version(html){return html.match(/<meta name="giftale-release-version" content="([a-f0-9]+)">/)?.[1]}
 function one(s,pattern,newText,label){const m=typeof pattern==='string'?s.split(pattern).length-1:(s.match(new RegExp(pattern.source,pattern.flags.includes('g')?pattern.flags:pattern.flags+'g'))||[]).length;if(m!==1)throw Error('Unexpected '+label+' baseline ('+m+')');return s.replace(pattern,()=>newText)}
 function read(name){return readFileSync(join(web,name),'utf8')}
 function put(name,content){const target=join(out,name);mkdirSync(dirname(target),{recursive:true});writeFileSync(target,content)}
-const csp="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; font-src 'self' data:; connect-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'none'";
+const csp="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; font-src 'self' data:; connect-src "+(cloud?devUrl:"'none'")+"; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'none'";
 const cspTag='<meta http-equiv="Content-Security-Policy" content="'+csp+'">';
 const webGuard='if(location.origin!=="https://giftale.games"){location.replace(\'https://giftale.games/\');throw Error(\'Unexpected host\')}';
 // 127.0.0.1 exists only to smoke test this offline bundle with a local browser.
@@ -41,6 +44,8 @@ try {
  const archive=Buffer.concat(readdirSync(join(repo,'renewal')).filter(n=>/^v48-source\.part-\d{3}$/.test(n)).sort().map(n=>readFileSync(join(repo,'renewal',n))));
  if(sha(archive)!==archiveHash)throw Error('Source archive mismatch');
  execFileSync('tar',['-xzf','-','-C',source],{input:archive});
+ const devKey=readFileSync(join(source,'dist/game.js'),'utf8').match(/const giftaleSupabaseKey="(sb_publishable_[\w-]+)";/)?.[1];
+ if(cloud&&(!devKey||sha(devKey)!==devHash))throw Error('Wrong development key');
  const env={...process.env,GIFTALE_V48_SOURCE:source,GIFTALE_V48_OUTPUT:web,GIFTALE_RELEASE_PUBLIC_KEY:key,GIFTALE_RELEASE_PAYMENTS:'live'};
  // Use the existing builder and every hash guard. Nothing here deploys.
  execFileSync(process.execPath,[join(repo,'renewal/build-v48.mjs'),'--frontend-only'],{env,stdio:'inherit'});
@@ -59,13 +64,15 @@ try {
  // copies, rescue routes, server settings, Web SW, or production checkout pages.
  html=one(html,webGuard,iosGuard,'origin guard');
  html=one(html,/<meta http-equiv="Content-Security-Policy" content="[^"]*">/i,cspTag,'CSP');
- html=one(html,/<script src="https:\/\/cdn\.jsdelivr\.net\/npm\/@supabase\/supabase-js@[^"]+"[^>]*><\/script>/,'','external SDK');
+ html=one(html,/<script src="https:\/\/cdn\.jsdelivr\.net\/npm\/@supabase\/supabase-js@[^"]+"[^>]*><\/script>/,cloud?'<script src="vendor/supabase.js"></script>':'','external SDK');
  html=one(html,'window.v2GoogleEnabled=location.origin==="https://giftale.games"','window.v2GoogleEnabled=false','Google gate');
  html=html.replace(/<link rel="canonical" href="[^"]+">/,'').replace(/<link rel="manifest" href="[^"]+">/,'');
  html=one(html,'document.getElementById("giftale-version").textContent="正式版"','document.getElementById("giftale-version").textContent="iPhone検証版"','version label');
  html=html.replace('</head>','<script src="ios-current-preview.js"></script><script src="ios-layout.js"></script><link rel="stylesheet" href="ios-layout.css"></head>');
  cpSync(join(web,'media'),join(out,'media'),{recursive:true});
  const linked=new Set([...html.matchAll(/(?:src|href)="([^"]+\.(?:js|css))(?:\?[^"]*)?"/g)].map(m=>m[1]));
+ linked.delete('vendor/supabase.js');
+ if(cloud)cpSync(join(root,'node_modules/@supabase/supabase-js/dist/umd'),join(out,'vendor'),{recursive:true});
  linked.delete('ios-current-preview.js');linked.delete('ios-layout.js');linked.delete('ios-layout.css');
  const scrub=s=>s.replaceAll(key,'').replace(/sb_publishable_[\w-]+/g,'').replace(/https:\/\/(?:hyofjttopgcaroabclpt|nzwlwmeqlpbqkkadvuua)\.supabase\.co/g,'https://invalid.invalid');
  for(const file of linked){
@@ -74,9 +81,9 @@ try {
   if(file===game){
    s=one(s,webGuard,iosGuard,'game origin guard');
    s=one(s,'const giftaleProduction=true;','const giftaleProduction=false;','production flag');
-   s=one(s,/const giftaleSupabaseUrl="[^"]+";/,'const giftaleSupabaseUrl="";','cloud URL');
-   s=one(s,/const giftaleSupabaseKey="[^"]+";/,'const giftaleSupabaseKey="";','cloud key');
-   s=one(s,'async function giftaleCloudInit(force=false){','async function giftaleCloudInit(force=false){return; /* offline iOS preview */','cloud init');
+   s=one(s,/const giftaleSupabaseUrl="[^"]+";/,'const giftaleSupabaseUrl='+JSON.stringify(cloud?devUrl:'')+';','cloud URL');
+   s=one(s,/const giftaleSupabaseKey="[^"]+";/,'const giftaleSupabaseKey='+JSON.stringify(cloud?devKey:'')+';','cloud key');
+   if(!cloud)s=one(s,'async function giftaleCloudInit(force=false){','async function giftaleCloudInit(force=false){return; /* offline iOS preview */','cloud init');
    // Native book scrolls #app rather than the document. Put its real guide in flow.
    s=one(s,"const xShell=document.documentElement.dataset.giftaleXBrowser==='1';","const xShell=!!window.GiftaleIOS||document.documentElement.dataset.giftaleXBrowser==='1';",'native book scroll');
    s=one(s,'giftaleDesktop.update();giftaleHome.mount();',"giftaleDesktop.update();window.GiftaleIOS?.organizeBattle(document.getElementById('app'));giftaleHome.mount();",'native battle structure');
@@ -88,10 +95,11 @@ try {
   }
   if(file==='core/release-dialogs-20261226-v1.js'){
    s=one(s,'function giftaleHosted(){ return location.origin==="https://giftale.games" }','function giftaleHosted(){ return false }','hosted gate');
-   s=one(s,'function v2CloudAvailable(){','function v2CloudAvailable(){return false;','cloud gate');
-   s=one(s,/function v2TitleActions\(\)\{[\s\S]*?\n\}\nfunction v2CloudAvailable/,'function v2TitleActions(){return \'<p class="muted">iPhone検証版・端末内保存・課金不可</p>\'}\nfunction v2CloudAvailable','title links');
+   s=one(s,'function v2CloudAvailable(){',cloud?'function v2CloudAvailable(){return giftaleBetaAccepted()&&!giftaleReading&&!!window.supabase?.createClient;':'function v2CloudAvailable(){return false;','cloud gate');
+   s=one(s,/function v2TitleActions\(\)\{[\s\S]*?\n\}\nfunction v2CloudAvailable/,'function v2TitleActions(){return \'<p class="muted">iPhone検証版・'+(cloud?'開発クラウド同期・新規検証セーブ':'端末内保存')+'・課金不可</p>\'}\nfunction v2CloudAvailable','title links');
   }
   if(file===store){
+   if(cloud)s=one(s,'function storeAvailable(){return storeEnabled()','function storeAvailable(){return false;return storeEnabled()','disable store network');
    s=one(s,/^function storeStripeDev\(\).*$/m,'function storeStripeDev(){return false}','payment gate');
    s=one(s,/async function storeStripeCall\(op,arg=\{\}\)\{[\s\S]*?\n\}\nfunction storeStripeStatusLabel/,"async function storeStripeCall(){throw Error('iPhone検証版では購入できません')}\nfunction storeStripeStatusLabel",'checkout call');
    s=one(s,/^function storeStripeRedirect\(url,order\).*$/m,"function storeStripeRedirect(){throw Error('外部決済は利用できません')}",'checkout redirect');
@@ -112,9 +120,11 @@ try {
    s=one(s,/^function v2AnalyticsLinks\(controls=true\)\{.*\}$/m,"function v2AnalyticsLinks(controls=true){return controls?'<div class=\"v2-beta\"><a href=\"./privacy.html\">検証版について</a></div>':''}",'offline privacy links');
    s=one(s,'download.onclick=async()=>{if(canPhotoShare)',"download.onclick=async()=>{if(window.GiftaleIOS){download.disabled=true;try{await window.GiftaleIOS.savePhoto(file);help.textContent='写真アプリに保存しました。'}catch(e){help.textContent='写真に保存できませんでした。iPhoneの設定で写真への追加を許可してからお試しください。'}finally{download.disabled=false}return}if(canPhotoShare)",'native photo save');
    s=one(s,"download.textContent=mobile?'写真に保存':'画像を保存';","download.textContent=window.GiftaleIOS||mobile?'写真に保存':'画像を保存';",'photo button');
-   s=one(s,"function giftaleSyncStatus(){return ","function giftaleSyncStatus(){if(window.GiftaleIOS)return '端末保存（検証版）';return ",'offline sync wording');
+   if(!cloud)s=one(s,"function giftaleSyncStatus(){return ","function giftaleSyncStatus(){if(window.GiftaleIOS)return '端末保存（検証版）';return ",'offline sync wording');
   }
+  if(cloud&&file==='storage/account.js')s=one(s,'function v2DevKey(key){','function v2DevKey(key){return "giftale-ios-dev-cloud-v1:"+key;','isolated save namespace');
   s=scrub(s);
+  if(cloud&&file===game){s=one(s,'function giftaleV2Client(url,key,options){','function giftaleV2Client(url,key,options){if(url!==giftaleSupabaseUrl||key!==giftaleSupabaseKey)throw Error(\'Unexpected cloud configuration\');','native cloud client guard');s=one(s,'const giftaleSupabaseUrl="https://invalid.invalid";','const giftaleSupabaseUrl='+JSON.stringify(devUrl)+';','restore dev URL');s=one(s,'const giftaleSupabaseKey="";','const giftaleSupabaseKey='+JSON.stringify(devKey)+';','restore dev key');}
   if(file.endsWith('.js'))new Function(s);
   put(file,s);
  }
@@ -122,15 +132,16 @@ try {
  let recovery=one(read('recovery.html'),webGuard,iosGuard,'recovery guard');
  recovery=one(recovery,/<meta http-equiv="Content-Security-Policy" content="[^"]*">/i,cspTag,'recovery CSP');
  recovery=recovery.replace('</head>','<script src="ios-current-preview.js"></script></head>');
- put('recovery.html',scrub(recovery));
- put('index.html',scrub(html));
- put('privacy.html','<!doctype html><html lang="ja"><head><meta charset="utf-8">'+cspTag+'<meta name="viewport" content="width=device-width,initial-scale=1"><title>Giftale iPhone検証版</title><style>body{font:16px system-ui;padding:24px;color:#f4e6c9;background:#202936;line-height:1.7}</style></head><body><h1>iPhone検証版について</h1><p>このビルドは端末内保存のみで、オンライン認証、アクセス解析、決済は無効です。正式版のデータとは互換性を保証しません。</p><a href="./">戻る</a></body></html>');
+ if(cloud)recovery=one(recovery,'function v2DevKey(key){','function v2DevKey(key){return "giftale-ios-dev-cloud-v1:"+key;','isolated recovery namespace');
+ put('recovery.html',scrub(recovery).replace("connect-src https://invalid.invalid","connect-src "+(cloud?devUrl:"'none'")));
+ put('index.html',scrub(html).replace("connect-src https://invalid.invalid","connect-src "+(cloud?devUrl:"'none'")));
+ put('privacy.html','<!doctype html><html lang="ja"><head><meta charset="utf-8">'+cspTag+'<meta name="viewport" content="width=device-width,initial-scale=1"><title>Giftale iPhone検証版</title><style>body{font:16px system-ui;padding:24px;color:#f4e6c9;background:#202936;line-height:1.7}</style></head><body><h1>iPhone検証版について</h1><p>'+(cloud?'開発環境専用の新規検証セーブをクラウドに同期します。本番・従来の端末セーブとは分離され、Google連携・決済は無効です。':'このビルドは端末内保存のみで、オンライン認証、アクセス解析、決済は無効です。正式版のデータとは互換性を保証しません。')+'</p><a href="./">戻る</a></body></html>');
  cpSync(join(root,'scripts/ios-current-preview.js'),join(out,'ios-current-preview.js'));
  cpSync(join(root,'scripts/ios-layout.js'),join(out,'ios-layout.js'));
  cpSync(join(root,'scripts/ios-layout.css'),join(out,'ios-layout.css'));
- put('mobile-build.json',JSON.stringify({environment:'offline-ios-preview',sourceRelease:expectedVersion,sourceGame:game,sourceStore:store,cloud:false,billing:false,deviceLayout:'ios-v2'})+'\n');
+ put('mobile-build.json',JSON.stringify({environment:cloud?'development-ios-cloud':'offline-ios-preview',sourceRelease:expectedVersion,sourceGame:game,sourceStore:store,cloud,billing:false,cloudProject:cloud?'nzwlwmeqlpbqkkadvuua':null,deviceLayout:'ios-v3'})+'\n');
  if(existsSync(join(out,'sw.js')))throw Error('Unexpected service worker');
- console.log('Prepared current Web release '+expectedVersion+' for isolated iPhone testing. No cloud or payments.');
+ console.log('Prepared current Web release '+expectedVersion+' for isolated iPhone testing. '+(cloud?'Development cloud only; no payments.':'No cloud or payments.'));
 } catch(err) {
  rmSync(out,{recursive:true,force:true});throw err;
 } finally {

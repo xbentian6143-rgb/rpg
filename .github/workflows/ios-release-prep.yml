@@ -40,8 +40,9 @@ jobs:
         env:
           GIFTALE_IOS_TESTFLIGHT: "1"
         run: |
+          npm run prepareIOS
           npx cap sync ios
-          node --test tests/testflight-config.test.cjs
+          node --test tests/ios-current.test.cjs tests/testflight-config.test.cjs
       - name: Build unsigned physical-iPhone app using registered bundle ID
         run: bash scripts/testflight-build.sh verify
   internal-upload:
@@ -61,7 +62,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Verify runner SDK and prepare offline assets
+      - name: Verify runner SDK and prepare development-only assets
         run: |
           xcodebuild -version
           xcodebuild -version -sdk iphoneos SDKVersion

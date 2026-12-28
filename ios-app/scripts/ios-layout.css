@@ -57,27 +57,27 @@ html[data-giftale-ios] dialog.aw-film[open] .aw-summary .aw-stage{display:none}
 html[data-giftale-ios] dialog.aw-film[open] .aw-summary .aw-gained{gap:6px}
 /* Native battle layout: objective and enemy information above the board;
    active allies/HP/MP directly below. Existing targets and DOM nodes retained. */
-html[data-giftale-ios] body[data-screen=battle]>main>#app{justify-content:flex-start!important;padding:4px 6px!important;gap:4px;overflow:hidden!important;--ios-board:min(calc(100vw - var(--ios-left) - var(--ios-right) - 26px),max(220px,calc(var(--ios-safe) - 410px)))}
+html[data-giftale-ios] body[data-screen=battle]>main>#app{justify-content:flex-start!important;padding:4px 6px!important;gap:4px;overflow:hidden!important;--ios-board:min(calc(100vw - var(--ios-left) - var(--ios-right) - 26px),max(150px,calc(var(--ios-safe) - 480px)))}
 html[data-giftale-ios] body[data-screen=battle] #app::before{content:none!important;display:none!important}
 html[data-giftale-ios] body[data-screen=battle] #app .battle-stage{padding:5px!important;gap:4px}
-html[data-giftale-ios] body[data-screen=battle] #app .battle-top{display:grid!important;grid-template-columns:minmax(0,1fr)!important;grid-template-areas:'objective' 'enemies' 'board' 'allies';grid-template-rows:36px 52px var(--ios-board) 54px;gap:3px;align-items:center;justify-items:stretch}
+html[data-giftale-ios] body[data-screen=battle] #app .battle-top{display:grid!important;grid-template-columns:minmax(0,1fr)!important;grid-template-areas:'objective' 'enemies' 'board' 'allies';grid-template-rows:32px 46px var(--ios-board) 46px;gap:3px;align-items:center;justify-items:stretch}
 html[data-giftale-ios] body[data-screen=battle] #app .battle-rail{display:contents!important;max-height:none!important;overflow:visible!important}
-html[data-giftale-ios] body[data-screen=battle] #app .battle-objective{grid-area:objective;min-width:0;padding:3px 4px!important;margin:0!important;border:0!important;height:36px;overflow:auto!important}
+html[data-giftale-ios] body[data-screen=battle] #app .battle-objective{grid-area:objective;min-width:0;padding:3px 4px!important;margin:0!important;border:0!important;height:32px;overflow:hidden!important}
 html[data-giftale-ios] body[data-screen=battle] #app .battle-objective-row{display:flex!important;flex-direction:row!important;justify-content:space-between;align-items:center!important;gap:5px}
 html[data-giftale-ios] body[data-screen=battle] #app .battle-board{grid-area:board;justify-self:center;width:var(--ios-board)!important;height:var(--ios-board)!important;max-width:none!important;aspect-ratio:1;margin:0!important;gap:2px}
-html[data-giftale-ios] body[data-screen=battle] #app .battle-rail>.battle-enemies{grid-area:enemies;display:grid!important;grid-template-columns:repeat(auto-fit,minmax(76px,1fr));gap:3px!important;margin:0!important;height:52px;max-height:52px;overflow:auto!important;align-content:start}
-html[data-giftale-ios] body[data-screen=battle] #app .battle-rail>.battle-party,html[data-giftale-ios] body[data-screen=battle] #app .battle-rail>.battle-ally{grid-area:allies;min-width:0;height:54px;overflow:auto!important;align-content:start}
+html[data-giftale-ios] body[data-screen=battle] #app .battle-rail>.battle-enemies{grid-area:enemies;display:grid!important;grid-template-columns:repeat(auto-fit,minmax(76px,1fr));gap:3px!important;margin:0!important;height:46px;max-height:46px;overflow:hidden!important;align-content:start}
+html[data-giftale-ios] body[data-screen=battle] #app .battle-rail>.battle-party,html[data-giftale-ios] body[data-screen=battle] #app .battle-rail>.battle-ally{grid-area:allies;min-width:0;height:46px;overflow:hidden!important;align-content:start}
 html[data-giftale-ios] body[data-screen=battle] #app .battle-rail>.battle-party{display:grid!important;grid-template-columns:repeat(auto-fit,minmax(82px,1fr));gap:3px}
 html[data-giftale-ios] body[data-screen=battle] #app .battle-rail .battle-ally{margin:0!important;padding:3px!important;min-height:34px;gap:2px}
 html[data-giftale-ios] body[data-screen=battle] #app .battle-rail .battle-vitals{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:3px!important}
 html[data-giftale-ios] body[data-screen=battle] #app .battle-rail .enemy-card{min-height:25px;border:1px solid var(--panel-border,#586c7f);border-radius:4px;overflow:hidden}
 html[data-giftale-ios] body[data-screen=battle] #app .battle-rail .enemy-info strong{font-size:11px}
 html[data-giftale-ios] body[data-screen=battle] #app>.panel{margin:0!important;padding:4px!important}
-html[data-giftale-ios] body[data-screen=battle] #app .phase-actions button{min-height:44px!important}
-html[data-giftale-ios] body[data-screen=battle] #app .battle-deck .gt-card{min-height:43px!important}
+html[data-giftale-ios] body[data-screen=battle] #app .phase-actions button{min-height:38px!important}
+html[data-giftale-ios] body[data-screen=battle] #app .battle-deck .gt-card{min-height:38px!important}
 html[data-giftale-ios] body[data-screen=battle] #app .gt-battle-title{height:34px;min-height:34px;max-height:34px;margin:0 0 3px!important;overflow:hidden}
 html[data-giftale-ios] body[data-screen=battle] #app>.panel:has(.battle-top){flex:0 0 auto}
-html[data-giftale-ios] body[data-screen=battle] #app>.ios-battle-controls{flex:1 1 0!important;min-height:0;display:flex;flex-direction:column;gap:4px;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin}
+html[data-giftale-ios] body[data-screen=battle] #app>.ios-battle-controls{flex:1 1 0!important;min-height:0;display:flex;flex-direction:column;gap:3px;overflow:hidden;overscroll-behavior:none}
 html[data-giftale-ios] body[data-screen=battle] .ios-battle-controls>*{flex:none;margin:0!important}
 html[data-giftale-ios] body[data-screen=battle] .ios-battle-controls>.panel{padding:4px!important}
 html[data-giftale-ios] body[data-screen=battle] .ios-battle-actions .phase-actions{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;max-width:none!important;width:100%;margin:0!important}
@@ -114,3 +114,21 @@ html[data-giftale-ios] dialog.mage-dialog[open] [data-save]{background:#e9d49e!i
  html[data-giftale-ios] #first-light .renewal-spell{padding-block:3px}
  html[data-giftale-ios] #first-light .fl-aptitude{font-size:clamp(18px,5vw,22px)}
 }
+
+/* Tutorial overlays occupy the board, not the action well. */
+html[data-giftale-ios] body[data-screen=battle] #app .battle-top{position:relative}
+html[data-giftale-ios] body[data-screen=battle] #app .battle-top>.spell-spotlight-inline:not([hidden]){
+ position:absolute!important;inset:auto 4px 49px!important;z-index:9;width:auto!important;max-width:none!important;
+ margin:0!important;padding:6px 8px!important;box-sizing:border-box;background:#15263ef5!important;
+ pointer-events:none;white-space:pre-line;font-size:12px;line-height:1.35;max-height:36%;overflow:hidden
+}
+html[data-giftale-ios] body[data-screen=battle] #app .battle-top>.cave-resistance-upper{inset:81px 4px auto!important}
+html[data-giftale-ios] body[data-screen=battle] .ios-battle-controls .battle-deck-title{margin:0!important;font-size:11px;line-height:1.2}
+html[data-giftale-ios] body[data-screen=battle] .ios-battle-controls .battle-deck{margin:0!important;gap:3px!important}
+html[data-giftale-ios] body[data-screen=battle] .ios-battle-controls .battle-spell{min-height:0!important;padding:3px!important;font-size:11px;line-height:1.15}
+html[data-giftale-ios] body[data-screen=battle] .ios-battle-controls .battle-utilities button{min-height:32px!important;padding:3px!important}
+html[data-giftale-ios] body dialog.aw-film[open]{padding:8px 12px 22px!important;justify-content:flex-start!important}
+html[data-giftale-ios] dialog.aw-film[open] .aw-hold{margin:auto 0!important;min-height:0;gap:6px;padding:3px 0 4px}
+html[data-giftale-ios] dialog.aw-film[open] .aw-stage{width:min(100%,400px,calc(var(--ios-safe)*.49))!important}
+html[data-giftale-ios] dialog.aw-film[open] .aw-summary .aw-buttons{position:sticky;bottom:0;background:#0c1628;padding:5px 0;z-index:2}
+html[data-giftale-ios] dialog.aw-film[open] .aw-summary .aw-spell{padding:6px 9px}

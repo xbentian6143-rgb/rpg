@@ -23,14 +23,15 @@
     guidance.className='ios-battle-guidance spell-spotlight-inline';
     guidance.setAttribute('role','status');
     guidance.hidden=true;
-    lower.append(guidance);
+    top.append(guidance);
     // Move the optional lesson and event with the controls, never with the board.
-    for(const lesson of [...top.querySelectorAll(':scope > .cave-resistance-overlay')])lower.append(lesson);
+    for(const lesson of [...top.querySelectorAll(':scope > .cave-resistance-overlay')])top.append(lesson);
     const actions=document.createElement('div');actions.className='ios-battle-actions';
     for(const el of [...stage.children])if(el!==top)actions.append(el);
     if(actions.childElementCount)lower.append(actions);
     for(const el of [...a.children])if(el!==panel)lower.append(el);
     a.append(lower);
+    for(const prompt of [...lower.querySelectorAll("[data-spotlight-prompt]")])top.append(prompt);
   }
   window.GiftaleIOS={
     organizeBattle,

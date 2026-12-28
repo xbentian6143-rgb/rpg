@@ -23,13 +23,13 @@ test('native safe area is managed by one layout layer',()=>{
   assert.equal(config('1','').ios.contentInset,'never');
 });
 
-test('the device build guard matches the prepared, offline iPhone snapshot before Xcode starts',()=>{
+test('the device build guard matches the prepared, development-only iPhone snapshot before Xcode starts',()=>{
   const s=readFileSync(join(root,'scripts/testflight-build.sh'),'utf8');
   const manifest=JSON.parse(readFileSync(join(root,'www-ios/mobile-build.json'),'utf8'));
   const match=s.match(/b\.sourceRelease!=="([a-f0-9]{16})"/);
   assert.ok(match,'the build guard must pin the reviewed release');
   assert.equal(match[1],manifest.sourceRelease);
-  assert.equal(manifest.cloud,false);
+  assert.equal(manifest.cloud,true);assert.equal(manifest.cloudProject,'nzwlwmeqlpbqkkadvuua');
   assert.equal(manifest.billing,false);
   assert.match(s,/check_manifest "\$PWD\/www-ios\/mobile-build\.json"/);
   assert.match(s,/check_manifest "\$app\/public\/mobile-build\.json"/);

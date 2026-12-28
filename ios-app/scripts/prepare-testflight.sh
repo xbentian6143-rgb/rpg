@@ -1,5 +1,5 @@
 #!/bin/bash
-# Prepare a local iPhone-only offline build for internal TestFlight. No API writes.
+# Prepare a local iPhone-only development-only cloud build for internal TestFlight. No API writes.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 if [[ -n "${CF_PAGES:-}" || -n "${CF_PAGES_BRANCH:-}" ]]; then

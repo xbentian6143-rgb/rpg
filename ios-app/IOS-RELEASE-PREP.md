@@ -108,11 +108,15 @@ claimed. Never use a shared generic SKU to grant arbitrary products based on
 client input. The native bridge and coordinator now recognize non-consumable
 themes and reject repeat purchases when the backend reports already owned.
 
-## Internal TestFlight device build (offline)
+## Internal TestFlight device build (development cloud only)
 The registered bundle ID is now games.giftale.app, team P3M83S532P.
 This is NOT a production-ready binary: it embeds the pinned snapshot above,
-shows an iPhone test label, uses local saves and disables all billing,
-login, network and StoreKit at runtime. Do not submit it for App Review.
+shows an iPhone test label and syncs new anonymous test saves only to the existing
+development project nzwlwmeqlpbqkkadvuua. The native local save, recovery, auth
+and revision keys use the separate giftale-ios-dev-cloud-v1 namespace: earlier
+offline saves remain untouched. Google login, production network, Stripe and
+StoreKit are disabled. Do not submit it for App Review. The normal simulator
+preview remains offline.
 The real iPhone build is separately validated without signing in CI.
 
 Mac alternative: clone the ios-release-prep branch, install Xcode and Node 22+,
