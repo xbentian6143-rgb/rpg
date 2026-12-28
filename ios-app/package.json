@@ -5,10 +5,12 @@
   "scripts": {
     "prepareWeb": "node scripts/prepare-web.mjs",
     "sync": "npm run sync:ios",
-    "sync:ios": "npm run prepareWeb && cap sync ios",
+    "sync:ios": "npm run prepareIOS && cap sync ios",
     "sync:android": "npm run prepareWeb && cap sync android",
-    "test": "npm run prepareWeb && node --test tests/*.test.cjs",
-    "android:debug": "npm run sync:android && node scripts/android-build.mjs assembleDebug"
+    "test": "npm run prepareWeb && node --test tests/preview.test.cjs",
+    "android:debug": "npm run sync:android && node scripts/android-build.mjs assembleDebug",
+    "prepareIOS": "node scripts/prepare-ios-current.mjs",
+    "test:ios": "npm run prepareIOS && node --test tests/ios-current.test.cjs tests/apple-purchases.test.mjs"
   },
   "type": "commonjs",
   "dependencies": {

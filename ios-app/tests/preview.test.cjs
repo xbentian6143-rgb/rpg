@@ -10,13 +10,13 @@ test('iOS and Android keep distinct preview IDs, local assets, and no configured
     const context = { module:{exports:{}},process:{argv:['cap','sync',platform]} };
     vm.runInNewContext(get('capacitor.config.js'),context);
     const c = context.module.exports;
-    assert.equal(c.appId,'games.giftale.'+platform+'.preview');
-    assert.equal(c.webDir,'www');
+    assert.equal(c.appId,platform==='ios'?'games.giftale.ios.releasepreview':'games.giftale.android.preview');
+    assert.equal(c.webDir,platform==='ios'?'www-ios':'www');
     assert.equal(c.server.hostname,'localhost');
     assert.equal(c.server.url,undefined);
     assert.equal(c.server.allowNavigation.length,0);
   }
-  assert.match(get('ios/App/App.xcodeproj/project.pbxproj'),/PRODUCT_BUNDLE_IDENTIFIER = games\.giftale\.ios\.preview;/);
+  assert.match(get('ios/App/App.xcodeproj/project.pbxproj'),/PRODUCT_BUNDLE_IDENTIFIER = games\.giftale\.ios\.releasepreview;/);
   assert.match(get('android/app/build.gradle'),/applicationId "games\.giftale\.android\.preview"/);
   assert.match(get('android/app/src/main/AndroidManifest.xml'),/android:name="android\.permission\.INTERNET" tools:node="remove"/);
 });

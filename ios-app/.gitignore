@@ -7,3 +7,5 @@ ios/App/App/Assets.xcassets/AppIcon.appiconset/AppIcon-512@2x.png
 *.p8
 *.p12
 keystore.properties
+.ios-stage/
+www-ios/

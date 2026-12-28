@@ -1,0 +1,35 @@
+name: Giftale iPhone release preparation
+on:
+  push:
+    branches: [ios-release-prep]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: giftale-ios-release-prep-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  ios:
+    if: github.ref == 'refs/heads/ios-release-prep'
+    runs-on: macos-26
+    defaults:
+      run:
+        working-directory: ios-app
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: ios-app/package-lock.json
+      - run: npm ci --no-audit --no-fund
+      - run: npm run test:ios
+      - run: npx cap sync ios
+      - name: Prepare opaque icon
+        run: |
+          tmp="$(mktemp -d)"
+          sips -s format jpeg www-ios/media/pwa-512.png --out "$tmp/icon.jpg"
+          sips -z 1024 1024 -s format png "$tmp/icon.jpg" --out ios/App/App/Assets.xcassets/AppIcon.appiconset/AppIcon-512@2x.png
+          rm -rf "$tmp"
+      - name: Build unsigned iPhone simulator app
+        run: xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Debug -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO build
