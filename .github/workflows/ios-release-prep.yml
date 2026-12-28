@@ -49,8 +49,9 @@ jobs:
       github.ref == 'refs/heads/ios-release-prep' && github.event_name == 'push' &&
       github.event.head_commit.message == 'testflight: upload internal build' &&
       vars.GIFTALE_IOS_TESTFLIGHT_UPLOAD == 'YES'
-    # Verify and sign in a single hosted-runner allocation.
-    runs-on: macos-26
+    # Use the standard Intel runner to avoid the arm64 hosted-runner queue.
+    # Xcode still targets physical arm64 iPhones; verify before signing.
+    runs-on: macos-26-intel
     environment: giftale-ios-testflight
     defaults:
       run:
