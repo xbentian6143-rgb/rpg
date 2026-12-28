@@ -1,0 +1,3790 @@
+{
+  "status": "unregistered-draft",
+  "source": "read-only production saleable catalog, 2026-12-28 JST; reconcile before registration",
+  "bundleId": "games.giftale.app",
+  "appleAppId": "6852923416",
+  "storefront": "JPN",
+  "subscription": {
+    "productId": "games.giftale.app.pass.monthly",
+    "appleProductId": "6852924067",
+    "subscriptionGroupId": "22768737",
+    "displayName": "Giftaleパス（月額）",
+    "duration": "P1M",
+    "targetPriceJPY": 500,
+    "status": "registered-draft"
+  },
+  "oneTimeProducts": [
+    {
+      "gameProductId": "academy-astral-accessory",
+      "productId": "games.giftale.app.item.academy-astral-accessory",
+      "referenceName": "academy-astral-accessory",
+      "displayName": "星の耳飾り",
+      "kind": "part",
+      "type": "consumable",
+      "targetPriceJPY": 100,
+      "wardrobeParts": {
+        "academy-astral-accessory": 100
+      },
+      "status": "unregistered"
+    },
+    {
+      "gameProductId": "academy-astral-hat",
+      "productId": "games.giftale.app.item.academy-astral-hat",
+      "referenceName": "academy-astral-hat",
+      "displayName": "月星の髪飾り",
+      "kind": "part",
+      "type": "consumable",
+      "targetPriceJPY": 100,
+      "wardrobeParts": {
+        "academy-astral-hat": 100
+      },
+      "status": "unregistered"
+    },
+    {
+      "gameProductId": "academy-astral-held",
+      "productId": "games.giftale.app.item.academy-astral-held",
+      "referenceName": "academy-astral-held",
+      "displayName": "夜空の魔導書",
+      "kind": "part",
+      "type": "consumable",
+      "targetPriceJPY": 100,
+      "wardrobeParts": {
+        "academy-astral-held": 100
+      },
+      "status": "unregistered"
+    },
+    {
+      "gameProductId": "academy-astral-outfit",
+      "productId": "games.giftale.app.item.academy-astral-outfit",
+      "referenceName": "academy-astral-outfit",
+      "displayName": "星詠みの法衣",
+      "kind": "part",
+      "type": "consumable",
+      "targetPriceJPY": 200,
+      "wardrobeParts": {
+        "academy-astral-outfit": 200
+      },
+      "status": "unregistered"
+    },
+    {
+      "gameProductId": "academy-astral-shoeColor",
+      "productId": "games.giftale.app.item.academy-astral-shoeColor",
+      "referenceName": "academy-astral-shoeColor",
+      "displayName": "紫紺のブーツ",
+      "kind": "part",
+      "type": "consumable",
+      "targetPriceJPY": 200,
+      "wardrobeParts": {
+        "academy-astral-shoeColor": 200
+      },
+      "status": "unregistered"
+    },
+    {
+      "gameProductId": "academy-court-accessory",
+      "productId": "games.giftale.app.item.academy-court-accessory",
+      "referenceName": "academy-court-accessory",
+      "displayName": "紫水晶の耳飾り",
+      "kind": "part",
+      "type": "consumable",
+      "targetPriceJPY": 100,
+      "wardrobeParts": {
+        "academy-court-accessory": 100
+      },
+      "status": "unregistered"
+    },
+    {
+      "gameProductId": "academy-court-hat",
+      "productId": "games.giftale.app.item.academy-court-hat",
+      "referenceName": "academy-court-hat",
+      "displayName": "白羽のティアラ",
+      "kind": "part",
+      "type": "consumable",
+      "targetPriceJPY": 100,
+      "wardrobeParts": {
+        "academy-court-hat": 100
+      },
+      "status": "unregistered"
+    },
+    {
+      "gameProductId": "academy-court-held",
+      "productId": "games.giftale.app.item.academy-court-held",
+      "referenceName": "academy-court-held",
+      "displayName": "白金の魔導書",
+      "kind": "part",
+      "type": "consumable",
+      "targetPriceJPY": 100,
+      "wardrobeParts": {
+        "academy-court-held": 100
+      },
+      "status": "unregistered"
+    },
+    {
+      "gameProductId": "academy-court-outfit",
+      "productId": "games.giftale.app.item.academy-court-outfit",
+      "referenceName": "academy-court-outfit",
+      "displayName": "白金の礼装",
+      "kind": "part",
+      "type": "consumable",
+      "targetPriceJPY": 200,
+      "wardrobeParts": {
+        "academy-court-outfit": 200
+      },
+      "status": "unregistered"
+    },
+    {
+      "gameProductId": "academy-court-shoeColor",
+      "productId": "games.giftale.app.item.academy-court-shoeColor",
+      "referenceName": "academy-court-shoeColor",
+      "displayName": "白金のブーツ",
+      "kind": "part",
+      "type": "consumable",
+      "targetPriceJPY": 200,
+      "wardrobeParts": {
+        "academy-court-shoeColor": 200
+      },
+      "status": "unregistered"
+    },
+    {
+      "gameProductId": "academy-warden-accessory",
+      "productId": "games.giftale.app.item.academy-warden-accessory",
+      "referenceName": "academy-warden-accessory",
+      "displayName": "深碧のモノクル",
+      "kind": "part",
+      "type": "consumable",
+      "targetPriceJPY": 100,
+      "wardrobeParts": {
+        "academy-warden-accessory": 100
+      },
+      "status": "unregistered"
+    },
+    {
+      "gameProductId": "academy-warden-hat",
+      "productId": "games.giftale.app.item.academy-warden-hat",
+      "referenceName": "academy-warden-hat",
+      "displayName": "封印の額当て",
+      "kind": "part",
+      "type": "consumable",
+      "targetPriceJPY": 100,
+      "wardrobeParts": {
+        "academy-warden-hat": 100
+      },
+      "status": "unregistered"
+    },
+    {
+      "gameProductId": "academy-warden-held",
+      "productId": "games.giftale.app.item.academy-warden-held",
+      "referenceName": "academy-warden-held",
+      "displayName": "深碧の魔導書",
+      "kind": "part",
+      "type": "consumable",
+      "targetPriceJPY": 100,
+      "wardrobeParts": {
+        "academy-warden-held": 100
+      },
+      "status": "unregistered"
+    },
+    {
+      "gameProductId": "academy-warden-outfit",
+      "productId": "games.giftale.app.item.academy-warden-outfit",
+      "referenceName": "academy-warden-outfit",
+      "displayName": "守護者の長衣",
+      "kind": "part",
+      "type": "consumable",
+      "targetPriceJPY": 200,
+      "wardrobeParts": {
+        "academy-warden-outfit": 200
+      },
+      "status": "unregistered"
+    },
+    {
+      "gameProductId": "academy-warden-shoeColor",
+      "productId": "games.giftale.app.item.academy-warden-shoeColor",
+      "referenceName": "academy-warden-shoeColor",
+      "displayName": "黒と深碧のブーツ",
+      "kind": "part",
+      "type": "consumable",
+      "targetPriceJPY": 200,
+      "wardrobeParts": {
+        "academy-warden-shoeColor": 200
+      },
+      "status": "unregistered"
+    },
+    {
+      "gameProductId": "atelier-armor-crimson-cape",
+      "productId": "games.giftale.app.item.atelier-armor-crimson-cape",
+      "referenceName": "atelier-armor-crimson-cape",
+      "displayName": "紅の騎士・騎士の外套",
+      "kind": "part",
+      "type": "consumable",
+      "targetPriceJPY": 100,
+      "wardrobeParts": {
+        "atelier-armor-crimson-cape": 100
+      },
+      "status": "unregistered"
+    },
+    {
+      "gameProductId": "atelier-armor-crimson-hat",
+      "productId": "games.giftale.app.item.atelier-armor-crimson-hat",
+      "referenceName": "atelier-armor-crimson-hat",
+      "displayName": "紅の騎士・羽飾りの兜",
+      "kind": "part",
+      "type": "consumable",
+      "targetPriceJPY": 100,
+      "wardrobeParts": {
+        "atelier-armor-crimson-hat": 100
+      },
+      "status": "unregistered"
+    },
+    {
+      "gameProductId": "atelier-armor-crimson-held",
+      "productId": "games.giftale.app.item.atelier-armor-crimson-held",
+      "referenceName": "atelier-armor-crimson-held",
+      "displayName": "紅の騎士・騎士剣",
+      "kind": "part",
+      "type": "consumable",
+      "targetPriceJPY": 100,
+      "wardrobeParts": {
+        "atelier-armor-crimson-held": 100
+      },
+      "status": "unregistered"
+    },
+    {
+      "gameProductId": "atelier-armor-crimson-outfit",
+      "productId": "games.giftale.app.item.atelier-armor-crimson-outfit",
+      "referenceName": "atelier-armor-crimson-outfit",
+      "displayName": "紅の騎士・胸甲",
+      "kind": "part",
+      "type": "consumable",
+      "targetPriceJPY": 200,
+      "wardrobeParts": {
+        "atelier-armor-crimson-outfit": 200
+      },
+      "status": "unregistered"
+    },
+    {
+      "gameProductId": "atelier-armor-crimson-shoeColor",
+      "productId": "games.giftale.app.item.atelier-armor-crimson-shoeColor",
+      "referenceName": "atelier-armor-crimson-shoeColor",
+      "displayName": "紅の騎士・鉄靴（足元）",
+      "kind": "part",
+      "type": "consumable",
+      "targetPriceJPY": 200,
+      "wardrobeParts": {
+        "atelier-armor-crimson-shoeColor": 200
+      },
+      "status": "unregistered"
+    },
+    {
+      "gameProductId": "atelier-armor-jade-cape",
+      "productId": "games.giftale.app.item.atelier-armor-jade-cape",
+      "referenceName": "atelier-armor-jade-cape",
+      "displayName": "翠緑の騎士・騎士の外套",
+      "kind": "part",
+      "type": "consumable",
+      "targetPriceJPY": 100,
+      "wardrobeParts": {
+        "atelier-armor-jade-cape": 100
+      },
+      "status": "unregistered"
+    },
+    {
+      "gameProductId": "atelier-armor-jade-hat",
+      "productId": "games.giftale.app.item.atelier-armor-jade-hat",
+      "referenceName": "atelier-armor-jade-hat",
+      "displayName": "翠緑の騎士・羽飾りの兜",
+      "kind": "part",
+      "type": "consumable",
+      "targetPriceJPY": 100,
+      "wardrobeParts": {
+        "atelier-armor-jade-hat": 100
+      },
+      "status": "unregistered"
+    },
+    {
+      "gameProductId": "atelier-armor-jade-held",
+      "productId": "games.giftale.app.item.atelier-armor-jade-held",
+      "referenceName": "atelier-armor-jade-held",
+      "displayName": "翠緑の騎士・騎士剣",
+      "kind": "part",
+      "type": "consumable",
+      "targetPriceJPY": 100,
+      "wardrobeParts": {
+        "atelier-armor-jade-held": 100
+      },
+      "status": "unregistered"
+    },
+    {
+      "gameProductId": "atelier-armor-jade-outfit",
+      "productId": "games.giftale.app.item.atelier-armor-jade-outfit",
+      "referenceName": "atelier-armor-jade-outfit",
+      "displayName": "翠緑の騎士・胸甲",
+      "kind": "part",
+      "type": "consumable",
+      "targetPriceJPY": 200,
+      "wardrobeParts": {
+        "atelier-armor-jade-outfit": 200
+      },
+      "status": "unregistered"
+    },
+    {
+      "gameProductId": "atelier-armor-jade-shoeColor",
+      "productId": "games.giftale.app.item.atelier-armor-jade-shoeColor",
+      "referenceName": "atelier-armor-jade-shoeColor",
+      "displayName": "翠緑の騎士・鉄靴（足元）",
+      "kind": "part",
+      "type": "consumable",
+      "targetPriceJPY": 200,
+      "wardrobeParts": {
+        "atelier-armor-jade-shoeColor": 200
+      },
+      "status": "unregistered"
+    },
+    {
+      "gameProductId": "atelier-armor-onyx-cape",
+      "productId": "games.giftale.app.item.atelier-armor-onyx-cape",
+      "referenceName": "atelier-armor-onyx-cape",
+      "displayName": "黒金の騎士・騎士の外套",
+      "kind": "part",
+      "type": "consumable",
+      "targetPriceJPY": 100,
+      "wardrobeParts": {
+        "atelier-armor-onyx-cape": 100
+      },
+      "status": "unregistered"
+    },
+    {
+      "gameProductId": "atelier-armor-onyx-hat",
+      "productId": "games.giftale.app.item.atelier-armor-onyx-hat",
+      "referenceName": "atelier-armor-onyx-hat",
+      "displayName": "黒金の騎士・羽飾りの兜",
+      "kind": "part",
+      "type": "consumable",
+      "targetPriceJPY": 100,
+      "wardrobeParts": {
+        "atelier-armor-onyx-hat": 100
+      },
+      "status": "unregistered"
+    },
+    {
+      "gameProductId": "atelier-armor-onyx-held",
+      "productId": "games.giftale.app.item.atelier-armor-onyx-held",
+      "referenceName": "atelier-armor-onyx-held",
+      "displayName": "黒金の騎士・騎士剣",
+      "kind": "part",
+      "type": "consumable",
+      "targetPriceJPY": 100,
+      "wardrobeParts": {
+        "atelier-armor-onyx-held": 100
+      },
+      "status": "unregistered"
+    },
+    {
+      "gameProductId": "atelier-armor-onyx-outfit",
+      "productId": "games.giftale.app.item.atelier-armor-onyx-outfit",
+      "referenceName": "atelier-armor-onyx-outfit",
+      "displayName": "黒金の騎士・胸甲",
+      "kind": "part",
+      "type": "consumable",
+      "targetPriceJPY": 200,
+      "wardrobeParts": {
+        "atelier-armor-onyx-outfit": 200
+      },
+      "status": "unregistered"
+    },
+    {
+      "gameProductId": "atelier-armor-onyx-shoeColor",
+      "productId": "games.giftale.app.item.atelier-armor-onyx-shoeColor",
+      "referenceName": "atelier-armor-onyx-shoeColor",
+      "displayName": "黒金の騎士・鉄靴（足元）",
+      "kind": "part",
+      "type": "consumable",
+      "targetPriceJPY": 200,
+      "wardrobeParts": {
+        "atelier-armor-onyx-shoeColor": 200
+      },
+      "status": "unregistered"
+    },
+    {
+      "gameProductId": "atelier-armor-silver-cape",
+      "productId": "games.giftale.app.item.atelier-armor-silver-cape",
+      "referenceName": "atelier-armor-silver-cape",
+      "displayName": "銀青の騎士・騎士の外套",
+      "kind": "part",
+      "type": "consumable",
+      "targetPriceJPY": 100,
+      "wardrobeParts": {
+        "atelier-armor-silver-cape": 100
+      },
+      "status": "unregistered"
+    },
+    {
+      "gameProductId": "atelier-armor-silver-hat",
+      "productId": "games.giftale.app.item.atelier-armor-silver-hat",
+      "referenceName": "atelier-armor-silver-hat",
+      "displayName": "銀青の騎士・羽飾りの兜",
+      "kind": "part",
+      "type": "consumable",
+      "targetPriceJPY": 100,
+      "wardrobeParts": {
+        "atelier-armor-silver-hat": 100
+      },
+      "status": "unregistered"
+    },
+    {
+      "gameProductId": "atelier-armor-silver-held",
+      "productId": "games.giftale.app.item.atelier-armor-silver-held",
+      "referenceName": "atelier-armor-silver-held",
+      "displayName": "銀青の騎士・騎士剣",
+      "kind": "part",
+      "type": "consumable",
+      "targetPriceJPY": 100,
+      "wardrobeParts": {
+        "atelier-armor-silver-held": 100
+      },
+      "status": "unregistered"
+    },
+    {
+      "gameProductId": "atelier-armor-silver-outfit",
+      "productId": "games.giftale.app.item.atelier-armor-silver-outfit",
+      "referenceName": "atelier-armor-silver-outfit",
+      "displayName": "銀青の騎士・胸甲",
+      "kind": "part",
+      "type": "consumable",
+      "targetPriceJPY": 200,
+      "wardrobeParts": {
+        "atelier-armor-silver-outfit": 200
+      },
+      "status": "unregistered"
+    },
+    {
+      "gameProductId": "atelier-armor-silver-shoeColor",
+      "productId": "games.giftale.app.item.atelier-armor-silver-shoeColor",
+      "referenceName": "atelier-armor-silver-shoeColor",
+      "displayName": "銀青の騎士・鉄靴（足元）",
+      "kind": "part",
+      "type": "consumable",
+      "targetPriceJPY": 200,
+      "wardrobeParts": {
+        "atelier-armor-silver-shoeColor": 200
+      },
+      "status": "unregistered"
+    },
+    {
+      "gameProductId": "atelier-cleric-emerald-cape",
+      "productId": "games.giftale.app.item.atelier-cleric-emerald-cape",
+      "referenceName": "atelier-cleric-emerald-cape",
+      "displayName": "翠金の神官・神官の聖外套",
+      "kind": "part",
+      "type": "consumable",
+      "targetPriceJPY": 100,
+      "wardrobeParts": {
+        "atelier-cleric-emerald-cape": 100
+      },
+      "status": "unregistered"
+    },
+    {
+      "gameProductId": "atelier-cleric-emerald-hat",
+      "productId": "games.giftale.app.item.atelier-cleric-emerald-hat",
+      "referenceName": "atelier-cleric-emerald-hat",
+      "displayName": "翠金の神官・神官の冠",
+      "kind": "part",
+      "type": "consumable",
+      "targetPriceJPY": 100,
+      "wardrobeParts": {
+        "atelier-cleric-emerald-hat": 100
+      },
+      "status": "unregistered"
+    },
+    {
+      "gameProductId": "atelier-cleric-emerald-held",
+      "productId": "games.giftale.app.item.atelier-cleric-emerald-held",
+      "referenceName": "atelier-cleric-emerald-held",
+      "displayName": "翠金の神官・聖印の杖",
+      "kind": "part",
+      "type": "consumable",
+      "targetPriceJPY": 100,
+      "wardrobeParts": {
+        "atelier-cleric-emerald-held": 100
+      },
+      "status": "unregistered"
+    },
+    {
+      "gameProductId": "atelier-cleric-emerald-outfit",
+      "productId": "games.giftale.app.item.atelier-cleric-emerald-outfit",
+      "referenceName": "atelier-cleric-emerald-outfit",
+      "displayName": "翠金の神官・神官の法衣",
+      "kind": "part",
+      "type": "consumable",
+      "targetPriceJPY": 200,
+      "wardrobeParts": {
+        "atelier-cleric-emerald-outfit": 200
+      },
+      "status": "unregistered"
+    },
+    {
+      "gameProductId": "atelier-cleric-emerald-shoeColor",
+      "productId": "games.giftale.app.item.atelier-cleric-emerald-shoeColor",
+      "referenceName": "atelier-cleric-emerald-shoeColor",
+      "displayName": "翠金の神官・神官の靴（足元）",
+      "kind": "part",
+      "type": "consumable",
+      "targetPriceJPY": 200,
+      "wardrobeParts": {
+        "atelier-cleric-emerald-shoeColor": 200
+      },
+      "status": "unregistered"
+    },
+    {
+      "gameProductId": "atelier-cleric-ivory-cape",
+      "productId": "games.giftale.app.item.atelier-cleric-ivory-cape",
+      "referenceName": "atelier-cleric-ivory-cape",
+      "displayName": "白金の神官・神官の聖外套",
+      "kind": "part",
+      "type": "consumable",
+      "targetPriceJPY": 100,
+      "wardrobeParts": {
+        "atelier-cleric-ivory-cape": 100
+      },
+      "status": "unregistered"
+    },
+    {
+      "gameProductId": "atelier-cleric-ivory-hat",
+      "productId": "games.giftale.app.item.atelier-cleric-ivory-hat",
+      "referenceName": "atelier-cleric-ivory-hat",
+      "displayName": "白金の神官・神官の冠",
+      "kind": "part",
+      "type": "consumable",
+      "targetPriceJPY": 100,
+      "wardrobeParts": {
+        "atelier-cleric-ivory-hat": 100
+      },
+      "status": "unregistered"
+    },
+    {
+      "gameProductId": "atelier-cleric-ivory-held",
+      "productId": "games.giftale.app.item.atelier-cleric-ivory-held",
+      "referenceName": "atelier-cleric-ivory-held",
+      "displayName": "白金の神官・聖印の杖",
+      "kind": "part",
+      "type": "consumable",
+      "targetPriceJPY": 100,
+      "wardrobeParts": {
+        "atelier-cleric-ivory-held": 100
+      },
+      "status": "unregistered"
+    },
+    {
+      "gameProductId": "atelier-cleric-ivory-outfit",
+      "productId": "games.giftale.app.item.atelier-cleric-ivory-outfit",
+      "referenceName": "atelier-cleric-ivory-outfit",
+      "displayName": "白金の神官・神官の法衣",
+      "kind": "part",
+      "type": "consumable",
+      "targetPriceJPY": 200,
+      "wardrobeParts": {
+        "atelier-cleric-ivory-outfit": 200
+      },
+      "status": "unregistered"
+    },
+    {
+      "gameProductId": "atelier-cleric-ivory-shoeColor",
+      "productId": "games.giftale.app.item.atelier-cleric-ivory-shoeColor",
+      "referenceName": "atelier-cleric-ivory-shoeColor",
+      "displayName": "白金の神官・神官の靴（足元）",
+      "kind": "part",
+      "type": "consumable",
+      "targetPriceJPY": 200,
+      "wardrobeParts": {
+        "atelier-cleric-ivory-shoeColor": 200
+      },
+      "status": "unregistered"
+    },
+    {
+      "gameProductId": "atelier-cleric-navy-cape",
+      "productId": "games.giftale.app.item.atelier-cleric-navy-cape",
+      "referenceName": "atelier-cleric-navy-cape",
+      "displayName": "紺金の神官・神官の聖外套",
+      "kind": "part",
+      "type": "consumable",
+      "targetPriceJPY": 100,
+      "wardrobeParts": {
+        "atelier-cleric-navy-cape": 100
+      },
+      "status": "unregistered"
+    },
+    {
+      "gameProductId": "atelier-cleric-navy-hat",
+      "productId": "games.giftale.app.item.atelier-cleric-navy-hat",
+      "referenceName": "atelier-cleric-navy-hat",
+      "displayName": "紺金の神官・神官の冠",
+      "kind": "part",
+      "type": "consumable",
+      "targetPriceJPY": 100,
+      "wardrobeParts": {
+        "atelier-cleric-navy-hat": 100
+      },
+      "status": "unregistered"
+    },
+    {
+      "gameProductId": "atelier-cleric-navy-held",
+      "productId": "games.giftale.app.item.atelier-cleric-navy-held",
+      "referenceName": "atelier-cleric-navy-held",
+      "displayName": "紺金の神官・聖印の杖",
+      "kind": "part",
+      "type": "consumable",
+      "targetPriceJPY": 100,
+      "wardrobeParts": {
+        "atelier-cleric-navy-held": 100
+      },
+      "status": "unregistered"
+    },
+    {
+      "gameProductId": "atelier-cleric-navy-outfit",
+      "productId": "games.giftale.app.item.atelier-cleric-navy-outfit",
+      "referenceName": "atelier-cleric-navy-outfit",
+      "displayName": "紺金の神官・神官の法衣",
+      "kind": "part",
+      "type": "consumable",
+      "targetPriceJPY": 200,
+      "wardrobeParts": {
+        "atelier-cleric-navy-outfit": 200
+      },
+      "status": "unregistered"
+    },
+    {
+      "gameProductId": "atelier-cleric-navy-shoeColor",
+      "productId": "games.giftale.app.item.atelier-cleric-navy-shoeColor",
+      "referenceName": "atelier-cleric-navy-shoeColor",
+      "displayName": "紺金の神官・神官の靴（足元）",
+      "kind": "part",
+      "type": "consumable",
+      "targetPriceJPY": 200,
+      "wardrobeParts": {
+        "atelier-cleric-navy-shoeColor": 200
+      },
+      "status": "unregistered"
+    },
+    {
+      "gameProductId": "atelier-librarian-green-accessory",
+      "productId": "games.giftale.app.item.atelier-librarian-green-accessory",
+      "referenceName": "atelier-librarian-green-accessory",
+      "displayName": "若葉の司書・丸眼鏡",
+      "kind": "part",
+      "type": "consumable",
+      "targetPriceJPY": 100,
+      "wardrobeParts": {
+        "atelier-librarian-green-accessory": 100
+      },
+      "status": "unregistered"
+    },
+    {
+      "gameProductId": "atelier-librarian-green-hat",
+      "productId": "games.giftale.app.item.atelier-librarian-green-hat",
+      "referenceName": "atelier-librarian-green-hat",
+      "displayName": "若葉の司書・司書のベレー",
+      "kind": "part",
+      "type": "consumable",
+      "targetPriceJPY": 100,
+      "wardrobeParts": {
+        "atelier-librarian-green-hat": 100
+      },
+      "status": "unregistered"
+    },
+    {
+      "gameProductId": "atelier-librarian-green-held",
+      "productId": "games.giftale.app.item.atelier-librarian-green-held",
+      "referenceName": "atelier-librarian-green-held",
+      "displayName": "若葉の司書・綴じ本",
+      "kind": "part",
+      "type": "consumable",
+      "targetPriceJPY": 100,
+      "wardrobeParts": {
+        "atelier-librarian-green-held": 100
+      },
+      "status": "unregistered"
+    },
+    {
+      "gameProductId": "atelier-librarian-green-outfit",
+      "productId": "games.giftale.app.item.atelier-librarian-green-outfit",
+      "referenceName": "atelier-librarian-green-outfit",
+      "displayName": "若葉の司書・司書の長衣",
+      "kind": "part",
+      "type": "consumable",
+      "targetPriceJPY": 200,
+      "wardrobeParts": {
+        "atelier-librarian-green-outfit": 200
+      },
+      "status": "unregistered"
+    },
+    {
+      "gameProductId": "atelier-librarian-green-shoeColor",
+      "productId": "games.giftale.app.item.atelier-librarian-green-shoeColor",
+      "referenceName": "atelier-librarian-green-shoeColor",
+      "displayName": "若葉の司書・司書の靴（足元）",
+      "kind": "part",
+      "type": "consumable",
+      "targetPriceJPY": 200,
+      "wardrobeParts": {
+        "atelier-librarian-green-shoeColor": 200
+      },
+      "status": "unregistered"
+    },
+    {
+      "gameProductId": "atelier-librarian-violet-accessory",
+      "productId": "games.giftale.app.item.atelier-librarian-violet-accessory",
+      "referenceName": "atelier-librarian-violet-accessory",
+      "displayName": "紫苑の司書・丸眼鏡",
+      "kind": "part",
+      "type": "consumable",
+      "targetPriceJPY": 100,
+      "wardrobeParts": {
+        "atelier-librarian-violet-accessory": 100
+      },
+      "status": "unregistered"
+    },
+    {
+      "gameProductId": "atelier-librarian-violet-hat",
+      "productId": "games.giftale.app.item.atelier-librarian-violet-hat",
+      "referenceName": "atelier-librarian-violet-hat",
+      "displayName": "紫苑の司書・司書のベレー",
+      "kind": "part",
+      "type": "consumable",
+      "targetPriceJPY": 100,
+      "wardrobeParts": {
+        "atelier-librarian-violet-hat": 100
+      },
+      "status": "unregistered"
+    },
+    {
+      "gameProductId": "atelier-librarian-violet-held",
+      "productId": "games.giftale.app.item.atelier-librarian-violet-held",
+      "referenceName": "atelier-librarian-violet-held",
+      "displayName": "紫苑の司書・綴じ本",
+      "kind": "part",
+      "type": "consumable",
+      "targetPriceJPY": 100,
+      "wardrobeParts": {
+        "atelier-librarian-violet-held": 100
+      },
+      "status": "unregistered"
+    },
+    {
+      "gameProductId": "atelier-librarian-violet-outfit",
+      "productId": "games.giftale.app.item.atelier-librarian-violet-outfit",
+      "referenceName": "atelier-librarian-violet-outfit",
+      "displayName": "紫苑の司書・司書の長衣",
+      "kind": "part",
+      "type": "consumable",
+      "targetPriceJPY": 200,
+      "wardrobeParts": {
+        "atelier-librarian-violet-outfit": 200
+      },
+      "status": "unregistered"
+    },
+    {
+      "gameProductId": "atelier-librarian-violet-shoeColor",
+      "productId": "games.giftale.app.item.atelier-librarian-violet-shoeColor",
+      "referenceName": "atelier-librarian-violet-shoeColor",
+      "displayName": "紫苑の司書・司書の靴（足元）",
+      "kind": "part",
+      "type": "consumable",
+      "targetPriceJPY": 200,
+      "wardrobeParts": {
+        "atelier-librarian-violet-shoeColor": 200
+      },
+      "status": "unregistered"
+    },
+    {
+      "gameProductId": "atelier-librarian-wine-accessory",
+      "productId": "games.giftale.app.item.atelier-librarian-wine-accessory",
+      "referenceName": "atelier-librarian-wine-accessory",
+      "displayName": "葡萄色の司書・丸眼鏡",
+      "kind": "part",
+      "type": "consumable",
+      "targetPriceJPY": 100,
+      "wardrobeParts": {
+        "atelier-librarian-wine-accessory": 100
+      },
+      "status": "unregistered"
+    },
+    {
+      "gameProductId": "atelier-librarian-wine-hat",
+      "productId": "games.giftale.app.item.atelier-librarian-wine-hat",
+      "referenceName": "atelier-librarian-wine-hat",
+      "displayName": "葡萄色の司書・司書のベレー",
+      "kind": "part",
+      "type": "consumable",
+      "targetPriceJPY": 100,
+      "wardrobeParts": {
+        "atelier-librarian-wine-hat": 100
+      },
+      "status": "unregistered"
+    },
+    {
+      "gameProductId": "atelier-librarian-wine-held",
+      "productId": "games.giftale.app.item.atelier-librarian-wine-held",
+      "referenceName": "atelier-librarian-wine-held",
+      "displayName": "葡萄色の司書・綴じ本",
+      "kind": "part",
+      "type": "consumable",
+      "targetPriceJPY": 100,
+      "wardrobeParts": {
+        "atelier-librarian-wine-held": 100
+      },
+      "status": "unregistered"
+    },
+    {
+      "gameProductId": "atelier-librarian-wine-outfit",
+      "productId": "games.giftale.app.item.atelier-librarian-wine-outfit",
+      "referenceName": "atelier-librarian-wine-outfit",
+      "displayName": "葡萄色の司書・司書の長衣",
+      "kind": "part",
+      "type": "consumable",
+      "targetPriceJPY": 200,
+      "wardrobeParts": {
+        "atelier-librarian-wine-outfit": 200
+      },
+      "status": "unregistered"
+    },
+    {
+      "gameProductId": "atelier-librarian-wine-shoeColor",
+      "productId": "games.giftale.app.item.atelier-librarian-wine-shoeColor",
+      "referenceName": "atelier-librarian-wine-shoeColor",
+      "displayName": "葡萄色の司書・司書の靴（足元）",
+      "kind": "part",
+      "type": "consumable",
+      "targetPriceJPY": 200,
+      "wardrobeParts": {
+        "atelier-librarian-wine-shoeColor": 200
+      },
+      "status": "unregistered"
+    },
+    {
+      "gameProductId": "atelier-martial-blue-accessory",
+      "productId": "games.giftale.app.item.atelier-martial-blue-accessory",
+      "referenceName": "atelier-martial-blue-accessory",
+      "displayName": "藍帯の武道家・武道の手甲",
+      "kind": "part",
+      "type": "consumable",
+      "targetPriceJPY": 100,
+      "wardrobeParts": {
+        "atelier-martial-blue-accessory": 100
+      },
+      "status": "unregistered"
+    },
+    {
+      "gameProductId": "atelier-martial-blue-hat",
+      "productId": "games.giftale.app.item.atelier-martial-blue-hat",
+      "referenceName": "atelier-martial-blue-hat",
+      "displayName": "藍帯の武道家・武道の鉢巻",
+      "kind": "part",
+      "type": "consumable",
+      "targetPriceJPY": 100,
+      "wardrobeParts": {
+        "atelier-martial-blue-hat": 100
+      },
+      "status": "unregistered"
+    },
+    {
+      "gameProductId": "atelier-martial-blue-held",
+      "productId": "games.giftale.app.item.atelier-martial-blue-held",
+      "referenceName": "atelier-martial-blue-held",
+      "displayName": "藍帯の武道家・稽古棍",
+      "kind": "part",
+      "type": "consumable",
+      "targetPriceJPY": 100,
+      "wardrobeParts": {
+        "atelier-martial-blue-held": 100
+      },
+      "status": "unregistered"
+    },
+    {
+      "gameProductId": "atelier-martial-blue-outfit",
+      "productId": "games.giftale.app.item.atelier-martial-blue-outfit",
+      "referenceName": "atelier-martial-blue-outfit",
+      "displayName": "藍帯の武道家・武闘着",
+      "kind": "part",
+      "type": "consumable",
+      "targetPriceJPY": 200,
+      "wardrobeParts": {
+        "atelier-martial-blue-outfit": 200
+      },
+      "status": "unregistered"
+    },
+    {
+      "gameProductId": "atelier-martial-blue-shoeColor",
+      "productId": "games.giftale.app.item.atelier-martial-blue-shoeColor",
+      "referenceName": "atelier-martial-blue-shoeColor",
+      "displayName": "藍帯の武道家・武道の足袋（足元）",
+      "kind": "part",
+      "type": "consumable",
+      "targetPriceJPY": 200,
+      "wardrobeParts": {
+        "atelier-martial-blue-shoeColor": 200
+      },
+      "status": "unregistered"
+    },
+    {
+      "gameProductId": "atelier-martial-red-accessory",
+      "productId": "games.giftale.app.item.atelier-martial-red-accessory",
+      "referenceName": "atelier-martial-red-accessory",
+      "displayName": "紅帯の武道家・武道の手甲",
+      "kind": "part",
+      "type": "consumable",
+      "targetPriceJPY": 100,
+      "wardrobeParts": {
+        "atelier-martial-red-accessory": 100
+      },
+      "status": "unregistered"
+    },
+    {
+      "gameProductId": "atelier-martial-red-hat",
+      "productId": "games.giftale.app.item.atelier-martial-red-hat",
+      "referenceName": "atelier-martial-red-hat",
+      "displayName": "紅帯の武道家・武道の鉢巻",
+      "kind": "part",
+      "type": "consumable",
+      "targetPriceJPY": 100,
+      "wardrobeParts": {
+        "atelier-martial-red-hat": 100
+      },
+      "status": "unregistered"
+    },
+    {
+      "gameProductId": "atelier-martial-red-held",
+      "productId": "games.giftale.app.item.atelier-martial-red-held",
+      "referenceName": "atelier-martial-red-held",
+      "displayName": "紅帯の武道家・稽古棍",
+      "kind": "part",
+      "type": "consumable",
+      "targetPriceJPY": 100,
+      "wardrobeParts": {
+        "atelier-martial-red-held": 100
+      },
+      "status": "unregistered"
+    },
+    {
+      "gameProductId": "atelier-martial-red-outfit",
+      "productId": "games.giftale.app.item.atelier-martial-red-outfit",
+      "referenceName": "atelier-martial-red-outfit",
+      "displayName": "紅帯の武道家・武闘着",
+      "kind": "part",
+      "type": "consumable",
+      "targetPriceJPY": 200,
+      "wardrobeParts": {
+        "atelier-martial-red-outfit": 200
+      },
+      "status": "unregistered"
+    },
+    {
+      "gameProductId": "atelier-martial-red-shoeColor",
+      "productId": "games.giftale.app.item.atelier-martial-red-shoeColor",
+      "referenceName": "atelier-martial-red-shoeColor",
+      "displayName": "紅帯の武道家・武道の足袋（足元）",
+      "kind": "part",
+      "type": "consumable",
+      "targetPriceJPY": 200,
+      "wardrobeParts": {
+        "atelier-martial-red-shoeColor": 200
+      },
+      "status": "unregistered"
+    },
+    {
+      "gameProductId": "atelier-martial-white-accessory",
+      "productId": "games.giftale.app.item.atelier-martial-white-accessory",
+      "referenceName": "atelier-martial-white-accessory",
+      "displayName": "白帯の武道家・武道の手甲",
+      "kind": "part",
+      "type": "consumable",
+      "targetPriceJPY": 100,
+      "wardrobeParts": {
+        "atelier-martial-white-accessory": 100
+      },
+      "status": "unregistered"
+    },
+    {
+      "gameProductId": "atelier-martial-white-hat",
+      "productId": "games.giftale.app.item.atelier-martial-white-hat",
+      "referenceName": "atelier-martial-white-hat",
+      "displayName": "白帯の武道家・武道の鉢巻",
+      "kind": "part",
+      "type": "consumable",
+      "targetPriceJPY": 100,
+      "wardrobeParts": {
+        "atelier-martial-white-hat": 100
+      },
+      "status": "unregistered"
+    },
+    {
+      "gameProductId": "atelier-martial-white-held",
+      "productId": "games.giftale.app.item.atelier-martial-white-held",
+      "referenceName": "atelier-martial-white-held",
+      "displayName": "白帯の武道家・稽古棍",
+      "kind": "part",
+      "type": "consumable",
+      "targetPriceJPY": 100,
+      "wardrobeParts": {
+        "atelier-martial-white-held": 100
+      },
+      "status": "unregistered"
+    },
+    {
+      "gameProductId": "atelier-martial-white-outfit",
+      "productId": "games.giftale.app.item.atelier-martial-white-outfit",
+      "referenceName": "atelier-martial-white-outfit",
+      "displayName": "白帯の武道家・武闘着",
+      "kind": "part",
+      "type": "consumable",
+      "targetPriceJPY": 200,
+      "wardrobeParts": {
+        "atelier-martial-white-outfit": 200
+      },
+      "status": "unregistered"
+    },
+    {
+      "gameProductId": "atelier-martial-white-shoeColor",
+      "productId": "games.giftale.app.item.atelier-martial-white-shoeColor",
+      "referenceName": "atelier-martial-white-shoeColor",
+      "displayName": "白帯の武道家・武道の足袋（足元）",
+      "kind": "part",
+      "type": "consumable",
+      "targetPriceJPY": 200,
+      "wardrobeParts": {
+        "atelier-martial-white-shoeColor": 200
+      },
+      "status": "unregistered"
+    },
+    {
+      "gameProductId": "atelier-ninja-indigo-cape",
+      "productId": "games.giftale.app.item.atelier-ninja-indigo-cape",
+      "referenceName": "atelier-ninja-indigo-cape",
+      "displayName": "藍の忍者・忍の長布",
+      "kind": "part",
+      "type": "consumable",
+      "targetPriceJPY": 100,
+      "wardrobeParts": {
+        "atelier-ninja-indigo-cape": 100
+      },
+      "status": "unregistered"
+    },
+    {
+      "gameProductId": "atelier-ninja-indigo-hat",
+      "productId": "games.giftale.app.item.atelier-ninja-indigo-hat",
+      "referenceName": "atelier-ninja-indigo-hat",
+      "displayName": "藍の忍者・忍の鉢金",
+      "kind": "part",
+      "type": "consumable",
+      "targetPriceJPY": 100,
+      "wardrobeParts": {
+        "atelier-ninja-indigo-hat": 100
+      },
+      "status": "unregistered"
+    },
+    {
+      "gameProductId": "atelier-ninja-indigo-held",
+      "productId": "games.giftale.app.item.atelier-ninja-indigo-held",
+      "referenceName": "atelier-ninja-indigo-held",
+      "displayName": "藍の忍者・忍の短刀",
+      "kind": "part",
+      "type": "consumable",
+      "targetPriceJPY": 100,
+      "wardrobeParts": {
+        "atelier-ninja-indigo-held": 100
+      },
+      "status": "unregistered"
+    },
+    {
+      "gameProductId": "atelier-ninja-indigo-outfit",
+      "productId": "games.giftale.app.item.atelier-ninja-indigo-outfit",
+      "referenceName": "atelier-ninja-indigo-outfit",
+      "displayName": "藍の忍者・忍装束",
+      "kind": "part",
+      "type": "consumable",
+      "targetPriceJPY": 200,
+      "wardrobeParts": {
+        "atelier-ninja-indigo-outfit": 200
+      },
+      "status": "unregistered"
+    },
+    {
+      "gameProductId": "atelier-ninja-indigo-shoeColor",
+      "productId": "games.giftale.app.item.atelier-ninja-indigo-shoeColor",
+      "referenceName": "atelier-ninja-indigo-shoeColor",
+      "displayName": "藍の忍者・忍足袋（足元）",
+      "kind": "part",
+      "type": "consumable",
+      "targetPriceJPY": 200,
+      "wardrobeParts": {
+        "atelier-ninja-indigo-shoeColor": 200
+      },
+      "status": "unregistered"
+    },
+    {
+      "gameProductId": "atelier-ninja-moss-cape",
+      "productId": "games.giftale.app.item.atelier-ninja-moss-cape",
+      "referenceName": "atelier-ninja-moss-cape",
+      "displayName": "深緑の忍者・忍の長布",
+      "kind": "part",
+      "type": "consumable",
+      "targetPriceJPY": 100,
+      "wardrobeParts": {
+        "atelier-ninja-moss-cape": 100
+      },
+      "status": "unregistered"
+    },
+    {
+      "gameProductId": "atelier-ninja-moss-hat",
+      "productId": "games.giftale.app.item.atelier-ninja-moss-hat",
+      "referenceName": "atelier-ninja-moss-hat",
+      "displayName": "深緑の忍者・忍の鉢金",
+      "kind": "part",
+      "type": "consumable",
+      "targetPriceJPY": 100,
+      "wardrobeParts": {
+        "atelier-ninja-moss-hat": 100
+      },
+      "status": "unregistered"
+    },
+    {
+      "gameProductId": "atelier-ninja-moss-held",
+      "productId": "games.giftale.app.item.atelier-ninja-moss-held",
+      "referenceName": "atelier-ninja-moss-held",
+      "displayName": "深緑の忍者・忍の短刀",
+      "kind": "part",
+      "type": "consumable",
+      "targetPriceJPY": 100,
+      "wardrobeParts": {
+        "atelier-ninja-moss-held": 100
+      },
+      "status": "unregistered"
+    },
+    {
+      "gameProductId": "atelier-ninja-moss-outfit",
+      "productId": "games.giftale.app.item.atelier-ninja-moss-outfit",
+      "referenceName": "atelier-ninja-moss-outfit",
+      "displayName": "深緑の忍者・忍装束",
+      "kind": "part",
+      "type": "consumable",
+      "targetPriceJPY": 200,
+      "wardrobeParts": {
+        "atelier-ninja-moss-outfit": 200
+      },
+      "status": "unregistered"
+    },
+    {
+      "gameProductId": "atelier-ninja-moss-shoeColor",
+      "productId": "games.giftale.app.item.atelier-ninja-moss-shoeColor",
+      "referenceName": "atelier-ninja-moss-shoeColor",
+      "displayName": "深緑の忍者・忍足袋（足元）",
+      "kind": "part",
+      "type": "consumable",
+      "targetPriceJPY": 200,
+      "wardrobeParts": {
+        "atelier-ninja-moss-shoeColor": 200
+      },
+      "status": "unregistered"
+    },
+    {
+      "gameProductId": "atelier-ninja-red-cape",
+      "productId": "games.giftale.app.item.atelier-ninja-red-cape",
+      "referenceName": "atelier-ninja-red-cape",
+      "displayName": "紅の忍者・忍の長布",
+      "kind": "part",
+      "type": "consumable",
+      "targetPriceJPY": 100,
+      "wardrobeParts": {
+        "atelier-ninja-red-cape": 100
+      },
+      "status": "unregistered"
+    },
+    {
+      "gameProductId": "atelier-ninja-red-hat",
+      "productId": "games.giftale.app.item.atelier-ninja-red-hat",
+      "referenceName": "atelier-ninja-red-hat",
+      "displayName": "紅の忍者・忍の鉢金",
+      "kind": "part",
+      "type": "consumable",
+      "targetPriceJPY": 100,
+      "wardrobeParts": {
+        "atelier-ninja-red-hat": 100
+      },
+      "status": "unregistered"
+    },
+    {
+      "gameProductId": "atelier-ninja-red-held",
+      "productId": "games.giftale.app.item.atelier-ninja-red-held",
+      "referenceName": "atelier-ninja-red-held",
+      "displayName": "紅の忍者・忍の短刀",
+      "kind": "part",
+      "type": "consumable",
+      "targetPriceJPY": 100,
+      "wardrobeParts": {
+        "atelier-ninja-red-held": 100
+      },
+      "status": "unregistered"
+    },
+    {
+      "gameProductId": "atelier-ninja-red-outfit",
+      "productId": "games.giftale.app.item.atelier-ninja-red-outfit",
+      "referenceName": "atelier-ninja-red-outfit",
+      "displayName": "紅の忍者・忍装束",
+      "kind": "part",
+      "type": "consumable",
+      "targetPriceJPY": 200,
+      "wardrobeParts": {
+        "atelier-ninja-red-outfit": 200
+      },
+      "status": "unregistered"
+    },
+    {
+      "gameProductId": "atelier-ninja-red-shoeColor",
+      "productId": "games.giftale.app.item.atelier-ninja-red-shoeColor",
+      "referenceName": "atelier-ninja-red-shoeColor",
+      "displayName": "紅の忍者・忍足袋（足元）",
+      "kind": "part",
+      "type": "consumable",
+      "targetPriceJPY": 200,
+      "wardrobeParts": {
+        "atelier-ninja-red-shoeColor": 200
+      },
+      "status": "unregistered"
+    },
+    {
+      "gameProductId": "atelier-ninja-shadow-cape",
+      "productId": "games.giftale.app.item.atelier-ninja-shadow-cape",
+      "referenceName": "atelier-ninja-shadow-cape",
+      "displayName": "黒紫の忍者・忍の長布",
+      "kind": "part",
+      "type": "consumable",
+      "targetPriceJPY": 100,
+      "wardrobeParts": {
+        "atelier-ninja-shadow-cape": 100
+      },
+      "status": "unregistered"
+    },
+    {
+      "gameProductId": "atelier-ninja-shadow-hat",
+      "productId": "games.giftale.app.item.atelier-ninja-shadow-hat",
+      "referenceName": "atelier-ninja-shadow-hat",
+      "displayName": "黒紫の忍者・忍の鉢金",
+      "kind": "part",
+      "type": "consumable",
+      "targetPriceJPY": 100,
+      "wardrobeParts": {
+        "atelier-ninja-shadow-hat": 100
+      },
+      "status": "unregistered"
+    },
+    {
+      "gameProductId": "atelier-ninja-shadow-held",
+      "productId": "games.giftale.app.item.atelier-ninja-shadow-held",
+      "referenceName": "atelier-ninja-shadow-held",
+      "displayName": "黒紫の忍者・忍の短刀",
+      "kind": "part",
+      "type": "consumable",
+      "targetPriceJPY": 100,
+      "wardrobeParts": {
+        "atelier-ninja-shadow-held": 100
+      },
+      "status": "unregistered"
+    },
+    {
+      "gameProductId": "atelier-ninja-shadow-outfit",
+      "productId": "games.giftale.app.item.atelier-ninja-shadow-outfit",
+      "referenceName": "atelier-ninja-shadow-outfit",
+      "displayName": "黒紫の忍者・忍装束",
+      "kind": "part",
+      "type": "consumable",
+      "targetPriceJPY": 200,
+      "wardrobeParts": {
+        "atelier-ninja-shadow-outfit": 200
+      },
+      "status": "unregistered"
+    },
+    {
+      "gameProductId": "atelier-ninja-shadow-shoeColor",
+      "productId": "games.giftale.app.item.atelier-ninja-shadow-shoeColor",
+      "referenceName": "atelier-ninja-shadow-shoeColor",
+      "displayName": "黒紫の忍者・忍足袋（足元）",
+      "kind": "part",
+      "type": "consumable",
+      "targetPriceJPY": 200,
+      "wardrobeParts": {
+        "atelier-ninja-shadow-shoeColor": 200
+      },
+      "status": "unregistered"
+    },
+    {
+      "gameProductId": "atelier-ritual-azure-cape",
+      "productId": "games.giftale.app.item.atelier-ritual-azure-cape",
+      "referenceName": "atelier-ritual-azure-cape",
+      "displayName": "白藍の祭司・祭礼の肩掛け",
+      "kind": "part",
+      "type": "consumable",
+      "targetPriceJPY": 100,
+      "wardrobeParts": {
+        "atelier-ritual-azure-cape": 100
+      },
+      "status": "unregistered"
+    },
+    {
+      "gameProductId": "atelier-ritual-azure-hat",
+      "productId": "games.giftale.app.item.atelier-ritual-azure-hat",
+      "referenceName": "atelier-ritual-azure-hat",
+      "displayName": "白藍の祭司・祭礼の頭巾",
+      "kind": "part",
+      "type": "consumable",
+      "targetPriceJPY": 100,
+      "wardrobeParts": {
+        "atelier-ritual-azure-hat": 100
+      },
+      "status": "unregistered"
+    },
+    {
+      "gameProductId": "atelier-ritual-azure-held",
+      "productId": "games.giftale.app.item.atelier-ritual-azure-held",
+      "referenceName": "atelier-ritual-azure-held",
+      "displayName": "白藍の祭司・祭礼の御幣",
+      "kind": "part",
+      "type": "consumable",
+      "targetPriceJPY": 100,
+      "wardrobeParts": {
+        "atelier-ritual-azure-held": 100
+      },
+      "status": "unregistered"
+    },
+    {
+      "gameProductId": "atelier-ritual-azure-outfit",
+      "productId": "games.giftale.app.item.atelier-ritual-azure-outfit",
+      "referenceName": "atelier-ritual-azure-outfit",
+      "displayName": "白藍の祭司・祭礼の衣",
+      "kind": "part",
+      "type": "consumable",
+      "targetPriceJPY": 200,
+      "wardrobeParts": {
+        "atelier-ritual-azure-outfit": 200
+      },
+      "status": "unregistered"
+    },
+    {
+      "gameProductId": "atelier-ritual-azure-shoeColor",
+      "productId": "games.giftale.app.item.atelier-ritual-azure-shoeColor",
+      "referenceName": "atelier-ritual-azure-shoeColor",
+      "displayName": "白藍の祭司・祭礼の靴（足元）",
+      "kind": "part",
+      "type": "consumable",
+      "targetPriceJPY": 200,
+      "wardrobeParts": {
+        "atelier-ritual-azure-shoeColor": 200
+      },
+      "status": "unregistered"
+    },
+    {
+      "gameProductId": "atelier-ritual-scarlet-cape",
+      "productId": "games.giftale.app.item.atelier-ritual-scarlet-cape",
+      "referenceName": "atelier-ritual-scarlet-cape",
+      "displayName": "白紅の祭司・祭礼の肩掛け",
+      "kind": "part",
+      "type": "consumable",
+      "targetPriceJPY": 100,
+      "wardrobeParts": {
+        "atelier-ritual-scarlet-cape": 100
+      },
+      "status": "unregistered"
+    },
+    {
+      "gameProductId": "atelier-ritual-scarlet-hat",
+      "productId": "games.giftale.app.item.atelier-ritual-scarlet-hat",
+      "referenceName": "atelier-ritual-scarlet-hat",
+      "displayName": "白紅の祭司・祭礼の頭巾",
+      "kind": "part",
+      "type": "consumable",
+      "targetPriceJPY": 100,
+      "wardrobeParts": {
+        "atelier-ritual-scarlet-hat": 100
+      },
+      "status": "unregistered"
+    },
+    {
+      "gameProductId": "atelier-ritual-scarlet-held",
+      "productId": "games.giftale.app.item.atelier-ritual-scarlet-held",
+      "referenceName": "atelier-ritual-scarlet-held",
+      "displayName": "白紅の祭司・祭礼の御幣",
+      "kind": "part",
+      "type": "consumable",
+      "targetPriceJPY": 100,
+      "wardrobeParts": {
+        "atelier-ritual-scarlet-held": 100
+      },
+      "status": "unregistered"
+    },
+    {
+      "gameProductId": "atelier-ritual-scarlet-outfit",
+      "productId": "games.giftale.app.item.atelier-ritual-scarlet-outfit",
+      "referenceName": "atelier-ritual-scarlet-outfit",
+      "displayName": "白紅の祭司・祭礼の衣",
+      "kind": "part",
+      "type": "consumable",
+      "targetPriceJPY": 200,
+      "wardrobeParts": {
+        "atelier-ritual-scarlet-outfit": 200
+      },
+      "status": "unregistered"
+    },
+    {
+      "gameProductId": "atelier-ritual-scarlet-shoeColor",
+      "productId": "games.giftale.app.item.atelier-ritual-scarlet-shoeColor",
+      "referenceName": "atelier-ritual-scarlet-shoeColor",
+      "displayName": "白紅の祭司・祭礼の靴（足元）",
+      "kind": "part",
+      "type": "consumable",
+      "targetPriceJPY": 200,
+      "wardrobeParts": {
+        "atelier-ritual-scarlet-shoeColor": 200
+      },
+      "status": "unregistered"
+    },
+    {
+      "gameProductId": "forest-accessory",
+      "productId": "games.giftale.app.item.forest-accessory",
+      "referenceName": "forest-accessory",
+      "displayName": "翡翠の耳飾り",
+      "kind": "part",
+      "type": "consumable",
+      "targetPriceJPY": 100,
+      "wardrobeParts": {
+        "forest-accessory": 100
+      },
+      "status": "unregistered"
+    },
+    {
+      "gameProductId": "forest-hat",
+      "productId": "games.giftale.app.item.forest-hat",
+      "referenceName": "forest-hat",
+      "displayName": "精霊の帽子",
+      "kind": "part",
+      "type": "consumable",
+      "targetPriceJPY": 100,
+      "wardrobeParts": {
+        "forest-hat": 100
+      },
+      "status": "unregistered"
+    },
+    {
+      "gameProductId": "forest-outfit",
+      "productId": "games.giftale.app.item.forest-outfit",
+      "referenceName": "forest-outfit",
+      "displayName": "精霊の旅装",
+      "kind": "part",
+      "type": "consumable",
+      "targetPriceJPY": 200,
+      "wardrobeParts": {
+        "forest-outfit": 200
+      },
+      "status": "unregistered"
+    },
+    {
+      "gameProductId": "forest-shoeColor",
+      "productId": "games.giftale.app.item.forest-shoeColor",
+      "referenceName": "forest-shoeColor",
+      "displayName": "精霊の靴（足元）",
+      "kind": "part",
+      "type": "consumable",
+      "targetPriceJPY": 200,
+      "wardrobeParts": {
+        "forest-shoeColor": 200
+      },
+      "status": "unregistered"
+    },
+    {
+      "gameProductId": "knight-cape",
+      "productId": "games.giftale.app.item.knight-cape",
+      "referenceName": "knight-cape",
+      "displayName": "紅蓮のマント",
+      "kind": "part",
+      "type": "consumable",
+      "targetPriceJPY": 100,
+      "wardrobeParts": {
+        "knight-cape": 100
+      },
+      "status": "unregistered"
+    },
+    {
+      "gameProductId": "knight-held",
+      "productId": "games.giftale.app.item.knight-held",
+      "referenceName": "knight-held",
+      "displayName": "紅蓮の剣",
+      "kind": "part",
+      "type": "consumable",
+      "targetPriceJPY": 100,
+      "wardrobeParts": {
+        "knight-held": 100
+      },
+      "status": "unregistered"
+    },
+    {
+      "gameProductId": "knight-outfit",
+      "productId": "games.giftale.app.item.knight-outfit",
+      "referenceName": "knight-outfit",
+      "displayName": "紅蓮の鎧",
+      "kind": "part",
+      "type": "consumable",
+      "targetPriceJPY": 200,
+      "wardrobeParts": {
+        "knight-outfit": 200
+      },
+      "status": "unregistered"
+    },
+    {
+      "gameProductId": "knight-shoeColor",
+      "productId": "games.giftale.app.item.knight-shoeColor",
+      "referenceName": "knight-shoeColor",
+      "displayName": "紅蓮の靴（足元）",
+      "kind": "part",
+      "type": "consumable",
+      "targetPriceJPY": 200,
+      "wardrobeParts": {
+        "knight-shoeColor": 200
+      },
+      "status": "unregistered"
+    },
+    {
+      "gameProductId": "moon-hat",
+      "productId": "games.giftale.app.item.moon-hat",
+      "referenceName": "moon-hat",
+      "displayName": "月影の頭巾",
+      "kind": "part",
+      "type": "consumable",
+      "targetPriceJPY": 100,
+      "wardrobeParts": {
+        "moon-hat": 100
+      },
+      "status": "unregistered"
+    },
+    {
+      "gameProductId": "moon-held",
+      "productId": "games.giftale.app.item.moon-held",
+      "referenceName": "moon-held",
+      "displayName": "月影の杖",
+      "kind": "part",
+      "type": "consumable",
+      "targetPriceJPY": 100,
+      "wardrobeParts": {
+        "moon-held": 100
+      },
+      "status": "unregistered"
+    },
+    {
+      "gameProductId": "moon-shoeColor",
+      "productId": "games.giftale.app.item.moon-shoeColor",
+      "referenceName": "moon-shoeColor",
+      "displayName": "月影の靴（足元）",
+      "kind": "part",
+      "type": "consumable",
+      "targetPriceJPY": 200,
+      "wardrobeParts": {
+        "moon-shoeColor": 200
+      },
+      "status": "unregistered"
+    },
+    {
+      "gameProductId": "outfit-moon",
+      "productId": "games.giftale.app.item.outfit-moon",
+      "referenceName": "outfit-moon",
+      "displayName": "月影の旅装",
+      "kind": "part",
+      "type": "consumable",
+      "targetPriceJPY": 200,
+      "wardrobeParts": {
+        "outfit-moon": 200
+      },
+      "status": "unregistered"
+    },
+    {
+      "gameProductId": "outfit-rose",
+      "productId": "games.giftale.app.item.outfit-rose",
+      "referenceName": "outfit-rose",
+      "displayName": "薔薇の魔道士服",
+      "kind": "part",
+      "type": "consumable",
+      "targetPriceJPY": 200,
+      "wardrobeParts": {
+        "outfit-rose": 200
+      },
+      "status": "unregistered"
+    },
+    {
+      "gameProductId": "outfit-star",
+      "productId": "games.giftale.app.item.outfit-star",
+      "referenceName": "outfit-star",
+      "displayName": "星詠みのローブ",
+      "kind": "part",
+      "type": "consumable",
+      "targetPriceJPY": 200,
+      "wardrobeParts": {
+        "outfit-star": 200
+      },
+      "status": "unregistered"
+    },
+    {
+      "gameProductId": "recolor-forest-autumn-accessory",
+      "productId": "games.giftale.app.item.recolor-forest-autumn-accessory",
+      "referenceName": "recolor-forest-autumn-accessory",
+      "displayName": "紅葉の精霊使い・耳飾り",
+      "kind": "part",
+      "type": "consumable",
+      "targetPriceJPY": 100,
+      "wardrobeParts": {
+        "recolor-forest-autumn-accessory": 100
+      },
+      "status": "unregistered"
+    },
+    {
+      "gameProductId": "recolor-forest-autumn-hat",
+      "productId": "games.giftale.app.item.recolor-forest-autumn-hat",
+      "referenceName": "recolor-forest-autumn-hat",
+      "displayName": "紅葉の精霊使い・帽子",
+      "kind": "part",
+      "type": "consumable",
+      "targetPriceJPY": 100,
+      "wardrobeParts": {
+        "recolor-forest-autumn-hat": 100
+      },
+      "status": "unregistered"
+    },
+    {
+      "gameProductId": "recolor-forest-autumn-outfit",
+      "productId": "games.giftale.app.item.recolor-forest-autumn-outfit",
+      "referenceName": "recolor-forest-autumn-outfit",
+      "displayName": "紅葉の精霊使い・上衣",
+      "kind": "part",
+      "type": "consumable",
+      "targetPriceJPY": 200,
+      "wardrobeParts": {
+        "recolor-forest-autumn-outfit": 200
+      },
+      "status": "unregistered"
+    },
+    {
+      "gameProductId": "recolor-forest-autumn-shoeColor",
+      "productId": "games.giftale.app.item.recolor-forest-autumn-shoeColor",
+      "referenceName": "recolor-forest-autumn-shoeColor",
+      "displayName": "紅葉の精霊使い・靴（足元）",
+      "kind": "part",
+      "type": "consumable",
+      "targetPriceJPY": 200,
+      "wardrobeParts": {
+        "recolor-forest-autumn-shoeColor": 200
+      },
+      "status": "unregistered"
+    },
+    {
+      "gameProductId": "recolor-forest-flower-accessory",
+      "productId": "games.giftale.app.item.recolor-forest-flower-accessory",
+      "referenceName": "recolor-forest-flower-accessory",
+      "displayName": "花園の精霊使い・耳飾り",
+      "kind": "part",
+      "type": "consumable",
+      "targetPriceJPY": 100,
+      "wardrobeParts": {
+        "recolor-forest-flower-accessory": 100
+      },
+      "status": "unregistered"
+    },
+    {
+      "gameProductId": "recolor-forest-flower-hat",
+      "productId": "games.giftale.app.item.recolor-forest-flower-hat",
+      "referenceName": "recolor-forest-flower-hat",
+      "displayName": "花園の精霊使い・帽子",
+      "kind": "part",
+      "type": "consumable",
+      "targetPriceJPY": 100,
+      "wardrobeParts": {
+        "recolor-forest-flower-hat": 100
+      },
+      "status": "unregistered"
+    },
+    {
+      "gameProductId": "recolor-forest-flower-outfit",
+      "productId": "games.giftale.app.item.recolor-forest-flower-outfit",
+      "referenceName": "recolor-forest-flower-outfit",
+      "displayName": "花園の精霊使い・上衣",
+      "kind": "part",
+      "type": "consumable",
+      "targetPriceJPY": 200,
+      "wardrobeParts": {
+        "recolor-forest-flower-outfit": 200
+      },
+      "status": "unregistered"
+    },
+    {
+      "gameProductId": "recolor-forest-flower-shoeColor",
+      "productId": "games.giftale.app.item.recolor-forest-flower-shoeColor",
+      "referenceName": "recolor-forest-flower-shoeColor",
+      "displayName": "花園の精霊使い・靴（足元）",
+      "kind": "part",
+      "type": "consumable",
+      "targetPriceJPY": 200,
+      "wardrobeParts": {
+        "recolor-forest-flower-shoeColor": 200
+      },
+      "status": "unregistered"
+    },
+    {
+      "gameProductId": "recolor-forest-snow-accessory",
+      "productId": "games.giftale.app.item.recolor-forest-snow-accessory",
+      "referenceName": "recolor-forest-snow-accessory",
+      "displayName": "雪原の精霊使い・耳飾り",
+      "kind": "part",
+      "type": "consumable",
+      "targetPriceJPY": 100,
+      "wardrobeParts": {
+        "recolor-forest-snow-accessory": 100
+      },
+      "status": "unregistered"
+    },
+    {
+      "gameProductId": "recolor-forest-snow-hat",
+      "productId": "games.giftale.app.item.recolor-forest-snow-hat",
+      "referenceName": "recolor-forest-snow-hat",
+      "displayName": "雪原の精霊使い・帽子",
+      "kind": "part",
+      "type": "consumable",
+      "targetPriceJPY": 100,
+      "wardrobeParts": {
+        "recolor-forest-snow-hat": 100
+      },
+      "status": "unregistered"
+    },
+    {
+      "gameProductId": "recolor-forest-snow-outfit",
+      "productId": "games.giftale.app.item.recolor-forest-snow-outfit",
+      "referenceName": "recolor-forest-snow-outfit",
+      "displayName": "雪原の精霊使い・上衣",
+      "kind": "part",
+      "type": "consumable",
+      "targetPriceJPY": 200,
+      "wardrobeParts": {
+        "recolor-forest-snow-outfit": 200
+      },
+      "status": "unregistered"
+    },
+    {
+      "gameProductId": "recolor-forest-snow-shoeColor",
+      "productId": "games.giftale.app.item.recolor-forest-snow-shoeColor",
+      "referenceName": "recolor-forest-snow-shoeColor",
+      "displayName": "雪原の精霊使い・靴（足元）",
+      "kind": "part",
+      "type": "consumable",
+      "targetPriceJPY": 200,
+      "wardrobeParts": {
+        "recolor-forest-snow-shoeColor": 200
+      },
+      "status": "unregistered"
+    },
+    {
+      "gameProductId": "recolor-knight-black-cape",
+      "productId": "games.giftale.app.item.recolor-knight-black-cape",
+      "referenceName": "recolor-knight-black-cape",
+      "displayName": "黒鉄の戦士・マント",
+      "kind": "part",
+      "type": "consumable",
+      "targetPriceJPY": 100,
+      "wardrobeParts": {
+        "recolor-knight-black-cape": 100
+      },
+      "status": "unregistered"
+    },
+    {
+      "gameProductId": "recolor-knight-black-held",
+      "productId": "games.giftale.app.item.recolor-knight-black-held",
+      "referenceName": "recolor-knight-black-held",
+      "displayName": "黒鉄の戦士・剣",
+      "kind": "part",
+      "type": "consumable",
+      "targetPriceJPY": 100,
+      "wardrobeParts": {
+        "recolor-knight-black-held": 100
+      },
+      "status": "unregistered"
+    },
+    {
+      "gameProductId": "recolor-knight-black-outfit",
+      "productId": "games.giftale.app.item.recolor-knight-black-outfit",
+      "referenceName": "recolor-knight-black-outfit",
+      "displayName": "黒鉄の戦士・上衣",
+      "kind": "part",
+      "type": "consumable",
+      "targetPriceJPY": 200,
+      "wardrobeParts": {
+        "recolor-knight-black-outfit": 200
+      },
+      "status": "unregistered"
+    },
+    {
+      "gameProductId": "recolor-knight-black-shoeColor",
+      "productId": "games.giftale.app.item.recolor-knight-black-shoeColor",
+      "referenceName": "recolor-knight-black-shoeColor",
+      "displayName": "黒鉄の戦士・靴（足元）",
+      "kind": "part",
+      "type": "consumable",
+      "targetPriceJPY": 200,
+      "wardrobeParts": {
+        "recolor-knight-black-shoeColor": 200
+      },
+      "status": "unregistered"
+    },
+    {
+      "gameProductId": "recolor-knight-blue-cape",
+      "productId": "games.giftale.app.item.recolor-knight-blue-cape",
+      "referenceName": "recolor-knight-blue-cape",
+      "displayName": "蒼天の戦士・マント",
+      "kind": "part",
+      "type": "consumable",
+      "targetPriceJPY": 100,
+      "wardrobeParts": {
+        "recolor-knight-blue-cape": 100
+      },
+      "status": "unregistered"
+    },
+    {
+      "gameProductId": "recolor-knight-blue-held",
+      "productId": "games.giftale.app.item.recolor-knight-blue-held",
+      "referenceName": "recolor-knight-blue-held",
+      "displayName": "蒼天の戦士・剣",
+      "kind": "part",
+      "type": "consumable",
+      "targetPriceJPY": 100,
+      "wardrobeParts": {
+        "recolor-knight-blue-held": 100
+      },
+      "status": "unregistered"
+    },
+    {
+      "gameProductId": "recolor-knight-blue-outfit",
+      "productId": "games.giftale.app.item.recolor-knight-blue-outfit",
+      "referenceName": "recolor-knight-blue-outfit",
+      "displayName": "蒼天の戦士・上衣",
+      "kind": "part",
+      "type": "consumable",
+      "targetPriceJPY": 200,
+      "wardrobeParts": {
+        "recolor-knight-blue-outfit": 200
+      },
+      "status": "unregistered"
+    },
+    {
+      "gameProductId": "recolor-knight-blue-shoeColor",
+      "productId": "games.giftale.app.item.recolor-knight-blue-shoeColor",
+      "referenceName": "recolor-knight-blue-shoeColor",
+      "displayName": "蒼天の戦士・靴（足元）",
+      "kind": "part",
+      "type": "consumable",
+      "targetPriceJPY": 200,
+      "wardrobeParts": {
+        "recolor-knight-blue-shoeColor": 200
+      },
+      "status": "unregistered"
+    },
+    {
+      "gameProductId": "recolor-knight-gold-cape",
+      "productId": "games.giftale.app.item.recolor-knight-gold-cape",
+      "referenceName": "recolor-knight-gold-cape",
+      "displayName": "白金の戦士・マント",
+      "kind": "part",
+      "type": "consumable",
+      "targetPriceJPY": 100,
+      "wardrobeParts": {
+        "recolor-knight-gold-cape": 100
+      },
+      "status": "unregistered"
+    },
+    {
+      "gameProductId": "recolor-knight-gold-held",
+      "productId": "games.giftale.app.item.recolor-knight-gold-held",
+      "referenceName": "recolor-knight-gold-held",
+      "displayName": "白金の戦士・剣",
+      "kind": "part",
+      "type": "consumable",
+      "targetPriceJPY": 100,
+      "wardrobeParts": {
+        "recolor-knight-gold-held": 100
+      },
+      "status": "unregistered"
+    },
+    {
+      "gameProductId": "recolor-knight-gold-outfit",
+      "productId": "games.giftale.app.item.recolor-knight-gold-outfit",
+      "referenceName": "recolor-knight-gold-outfit",
+      "displayName": "白金の戦士・上衣",
+      "kind": "part",
+      "type": "consumable",
+      "targetPriceJPY": 200,
+      "wardrobeParts": {
+        "recolor-knight-gold-outfit": 200
+      },
+      "status": "unregistered"
+    },
+    {
+      "gameProductId": "recolor-knight-gold-shoeColor",
+      "productId": "games.giftale.app.item.recolor-knight-gold-shoeColor",
+      "referenceName": "recolor-knight-gold-shoeColor",
+      "displayName": "白金の戦士・靴（足元）",
+      "kind": "part",
+      "type": "consumable",
+      "targetPriceJPY": 200,
+      "wardrobeParts": {
+        "recolor-knight-gold-shoeColor": 200
+      },
+      "status": "unregistered"
+    },
+    {
+      "gameProductId": "recolor-moon-black-hat",
+      "productId": "games.giftale.app.item.recolor-moon-black-hat",
+      "referenceName": "recolor-moon-black-hat",
+      "displayName": "月影の旅人・黒紫・帽子",
+      "kind": "part",
+      "type": "consumable",
+      "targetPriceJPY": 100,
+      "wardrobeParts": {
+        "recolor-moon-black-hat": 100
+      },
+      "status": "unregistered"
+    },
+    {
+      "gameProductId": "recolor-moon-black-held",
+      "productId": "games.giftale.app.item.recolor-moon-black-held",
+      "referenceName": "recolor-moon-black-held",
+      "displayName": "月影の旅人・黒紫・杖",
+      "kind": "part",
+      "type": "consumable",
+      "targetPriceJPY": 100,
+      "wardrobeParts": {
+        "recolor-moon-black-held": 100
+      },
+      "status": "unregistered"
+    },
+    {
+      "gameProductId": "recolor-moon-black-outfit",
+      "productId": "games.giftale.app.item.recolor-moon-black-outfit",
+      "referenceName": "recolor-moon-black-outfit",
+      "displayName": "月影の旅人・黒紫・上衣",
+      "kind": "part",
+      "type": "consumable",
+      "targetPriceJPY": 200,
+      "wardrobeParts": {
+        "recolor-moon-black-outfit": 200
+      },
+      "status": "unregistered"
+    },
+    {
+      "gameProductId": "recolor-moon-black-shoeColor",
+      "productId": "games.giftale.app.item.recolor-moon-black-shoeColor",
+      "referenceName": "recolor-moon-black-shoeColor",
+      "displayName": "月影の旅人・黒紫・靴（足元）",
+      "kind": "part",
+      "type": "consumable",
+      "targetPriceJPY": 200,
+      "wardrobeParts": {
+        "recolor-moon-black-shoeColor": 200
+      },
+      "status": "unregistered"
+    },
+    {
+      "gameProductId": "recolor-moon-sand-hat",
+      "productId": "games.giftale.app.item.recolor-moon-sand-hat",
+      "referenceName": "recolor-moon-sand-hat",
+      "displayName": "月影の旅人・砂金・帽子",
+      "kind": "part",
+      "type": "consumable",
+      "targetPriceJPY": 100,
+      "wardrobeParts": {
+        "recolor-moon-sand-hat": 100
+      },
+      "status": "unregistered"
+    },
+    {
+      "gameProductId": "recolor-moon-sand-held",
+      "productId": "games.giftale.app.item.recolor-moon-sand-held",
+      "referenceName": "recolor-moon-sand-held",
+      "displayName": "月影の旅人・砂金・杖",
+      "kind": "part",
+      "type": "consumable",
+      "targetPriceJPY": 100,
+      "wardrobeParts": {
+        "recolor-moon-sand-held": 100
+      },
+      "status": "unregistered"
+    },
+    {
+      "gameProductId": "recolor-moon-sand-outfit",
+      "productId": "games.giftale.app.item.recolor-moon-sand-outfit",
+      "referenceName": "recolor-moon-sand-outfit",
+      "displayName": "月影の旅人・砂金・上衣",
+      "kind": "part",
+      "type": "consumable",
+      "targetPriceJPY": 200,
+      "wardrobeParts": {
+        "recolor-moon-sand-outfit": 200
+      },
+      "status": "unregistered"
+    },
+    {
+      "gameProductId": "recolor-moon-sand-shoeColor",
+      "productId": "games.giftale.app.item.recolor-moon-sand-shoeColor",
+      "referenceName": "recolor-moon-sand-shoeColor",
+      "displayName": "月影の旅人・砂金・靴（足元）",
+      "kind": "part",
+      "type": "consumable",
+      "targetPriceJPY": 200,
+      "wardrobeParts": {
+        "recolor-moon-sand-shoeColor": 200
+      },
+      "status": "unregistered"
+    },
+    {
+      "gameProductId": "recolor-moon-white-hat",
+      "productId": "games.giftale.app.item.recolor-moon-white-hat",
+      "referenceName": "recolor-moon-white-hat",
+      "displayName": "月影の旅人・月白・帽子",
+      "kind": "part",
+      "type": "consumable",
+      "targetPriceJPY": 100,
+      "wardrobeParts": {
+        "recolor-moon-white-hat": 100
+      },
+      "status": "unregistered"
+    },
+    {
+      "gameProductId": "recolor-moon-white-held",
+      "productId": "games.giftale.app.item.recolor-moon-white-held",
+      "referenceName": "recolor-moon-white-held",
+      "displayName": "月影の旅人・月白・杖",
+      "kind": "part",
+      "type": "consumable",
+      "targetPriceJPY": 100,
+      "wardrobeParts": {
+        "recolor-moon-white-held": 100
+      },
+      "status": "unregistered"
+    },
+    {
+      "gameProductId": "recolor-moon-white-outfit",
+      "productId": "games.giftale.app.item.recolor-moon-white-outfit",
+      "referenceName": "recolor-moon-white-outfit",
+      "displayName": "月影の旅人・月白・上衣",
+      "kind": "part",
+      "type": "consumable",
+      "targetPriceJPY": 200,
+      "wardrobeParts": {
+        "recolor-moon-white-outfit": 200
+      },
+      "status": "unregistered"
+    },
+    {
+      "gameProductId": "recolor-moon-white-shoeColor",
+      "productId": "games.giftale.app.item.recolor-moon-white-shoeColor",
+      "referenceName": "recolor-moon-white-shoeColor",
+      "displayName": "月影の旅人・月白・靴（足元）",
+      "kind": "part",
+      "type": "consumable",
+      "targetPriceJPY": 200,
+      "wardrobeParts": {
+        "recolor-moon-white-shoeColor": 200
+      },
+      "status": "unregistered"
+    },
+    {
+      "gameProductId": "recolor-rose-black-hat",
+      "productId": "games.giftale.app.item.recolor-rose-black-hat",
+      "referenceName": "recolor-rose-black-hat",
+      "displayName": "薔薇の魔道士・黒薔薇・帽子",
+      "kind": "part",
+      "type": "consumable",
+      "targetPriceJPY": 100,
+      "wardrobeParts": {
+        "recolor-rose-black-hat": 100
+      },
+      "status": "unregistered"
+    },
+    {
+      "gameProductId": "recolor-rose-black-held",
+      "productId": "games.giftale.app.item.recolor-rose-black-held",
+      "referenceName": "recolor-rose-black-held",
+      "displayName": "薔薇の魔道士・黒薔薇・杖",
+      "kind": "part",
+      "type": "consumable",
+      "targetPriceJPY": 100,
+      "wardrobeParts": {
+        "recolor-rose-black-held": 100
+      },
+      "status": "unregistered"
+    },
+    {
+      "gameProductId": "recolor-rose-black-outfit",
+      "productId": "games.giftale.app.item.recolor-rose-black-outfit",
+      "referenceName": "recolor-rose-black-outfit",
+      "displayName": "薔薇の魔道士・黒薔薇・上衣",
+      "kind": "part",
+      "type": "consumable",
+      "targetPriceJPY": 200,
+      "wardrobeParts": {
+        "recolor-rose-black-outfit": 200
+      },
+      "status": "unregistered"
+    },
+    {
+      "gameProductId": "recolor-rose-black-shoeColor",
+      "productId": "games.giftale.app.item.recolor-rose-black-shoeColor",
+      "referenceName": "recolor-rose-black-shoeColor",
+      "displayName": "薔薇の魔道士・黒薔薇・靴（足元）",
+      "kind": "part",
+      "type": "consumable",
+      "targetPriceJPY": 200,
+      "wardrobeParts": {
+        "recolor-rose-black-shoeColor": 200
+      },
+      "status": "unregistered"
+    },
+    {
+      "gameProductId": "recolor-rose-blue-hat",
+      "productId": "games.giftale.app.item.recolor-rose-blue-hat",
+      "referenceName": "recolor-rose-blue-hat",
+      "displayName": "薔薇の魔道士・青薔薇・帽子",
+      "kind": "part",
+      "type": "consumable",
+      "targetPriceJPY": 100,
+      "wardrobeParts": {
+        "recolor-rose-blue-hat": 100
+      },
+      "status": "unregistered"
+    },
+    {
+      "gameProductId": "recolor-rose-blue-held",
+      "productId": "games.giftale.app.item.recolor-rose-blue-held",
+      "referenceName": "recolor-rose-blue-held",
+      "displayName": "薔薇の魔道士・青薔薇・杖",
+      "kind": "part",
+      "type": "consumable",
+      "targetPriceJPY": 100,
+      "wardrobeParts": {
+        "recolor-rose-blue-held": 100
+      },
+      "status": "unregistered"
+    },
+    {
+      "gameProductId": "recolor-rose-blue-outfit",
+      "productId": "games.giftale.app.item.recolor-rose-blue-outfit",
+      "referenceName": "recolor-rose-blue-outfit",
+      "displayName": "薔薇の魔道士・青薔薇・上衣",
+      "kind": "part",
+      "type": "consumable",
+      "targetPriceJPY": 200,
+      "wardrobeParts": {
+        "recolor-rose-blue-outfit": 200
+      },
+      "status": "unregistered"
+    },
+    {
+      "gameProductId": "recolor-rose-blue-shoeColor",
+      "productId": "games.giftale.app.item.recolor-rose-blue-shoeColor",
+      "referenceName": "recolor-rose-blue-shoeColor",
+      "displayName": "薔薇の魔道士・青薔薇・靴（足元）",
+      "kind": "part",
+      "type": "consumable",
+      "targetPriceJPY": 200,
+      "wardrobeParts": {
+        "recolor-rose-blue-shoeColor": 200
+      },
+      "status": "unregistered"
+    },
+    {
+      "gameProductId": "recolor-rose-white-hat",
+      "productId": "games.giftale.app.item.recolor-rose-white-hat",
+      "referenceName": "recolor-rose-white-hat",
+      "displayName": "薔薇の魔道士・白薔薇・帽子",
+      "kind": "part",
+      "type": "consumable",
+      "targetPriceJPY": 100,
+      "wardrobeParts": {
+        "recolor-rose-white-hat": 100
+      },
+      "status": "unregistered"
+    },
+    {
+      "gameProductId": "recolor-rose-white-held",
+      "productId": "games.giftale.app.item.recolor-rose-white-held",
+      "referenceName": "recolor-rose-white-held",
+      "displayName": "薔薇の魔道士・白薔薇・杖",
+      "kind": "part",
+      "type": "consumable",
+      "targetPriceJPY": 100,
+      "wardrobeParts": {
+        "recolor-rose-white-held": 100
+      },
+      "status": "unregistered"
+    },
+    {
+      "gameProductId": "recolor-rose-white-outfit",
+      "productId": "games.giftale.app.item.recolor-rose-white-outfit",
+      "referenceName": "recolor-rose-white-outfit",
+      "displayName": "薔薇の魔道士・白薔薇・上衣",
+      "kind": "part",
+      "type": "consumable",
+      "targetPriceJPY": 200,
+      "wardrobeParts": {
+        "recolor-rose-white-outfit": 200
+      },
+      "status": "unregistered"
+    },
+    {
+      "gameProductId": "recolor-rose-white-shoeColor",
+      "productId": "games.giftale.app.item.recolor-rose-white-shoeColor",
+      "referenceName": "recolor-rose-white-shoeColor",
+      "displayName": "薔薇の魔道士・白薔薇・靴（足元）",
+      "kind": "part",
+      "type": "consumable",
+      "targetPriceJPY": 200,
+      "wardrobeParts": {
+        "recolor-rose-white-shoeColor": 200
+      },
+      "status": "unregistered"
+    },
+    {
+      "gameProductId": "recolor-sage-black-hat",
+      "productId": "games.giftale.app.item.recolor-sage-black-hat",
+      "referenceName": "recolor-sage-black-hat",
+      "displayName": "漆黒の賢者・帽子",
+      "kind": "part",
+      "type": "consumable",
+      "targetPriceJPY": 100,
+      "wardrobeParts": {
+        "recolor-sage-black-hat": 100
+      },
+      "status": "unregistered"
+    },
+    {
+      "gameProductId": "recolor-sage-black-held",
+      "productId": "games.giftale.app.item.recolor-sage-black-held",
+      "referenceName": "recolor-sage-black-held",
+      "displayName": "漆黒の賢者・杖",
+      "kind": "part",
+      "type": "consumable",
+      "targetPriceJPY": 100,
+      "wardrobeParts": {
+        "recolor-sage-black-held": 100
+      },
+      "status": "unregistered"
+    },
+    {
+      "gameProductId": "recolor-sage-black-outfit",
+      "productId": "games.giftale.app.item.recolor-sage-black-outfit",
+      "referenceName": "recolor-sage-black-outfit",
+      "displayName": "漆黒の賢者・上衣",
+      "kind": "part",
+      "type": "consumable",
+      "targetPriceJPY": 200,
+      "wardrobeParts": {
+        "recolor-sage-black-outfit": 200
+      },
+      "status": "unregistered"
+    },
+    {
+      "gameProductId": "recolor-sage-black-shoeColor",
+      "productId": "games.giftale.app.item.recolor-sage-black-shoeColor",
+      "referenceName": "recolor-sage-black-shoeColor",
+      "displayName": "漆黒の賢者・靴（足元）",
+      "kind": "part",
+      "type": "consumable",
+      "targetPriceJPY": 200,
+      "wardrobeParts": {
+        "recolor-sage-black-shoeColor": 200
+      },
+      "status": "unregistered"
+    },
+    {
+      "gameProductId": "recolor-sage-blue-hat",
+      "productId": "games.giftale.app.item.recolor-sage-blue-hat",
+      "referenceName": "recolor-sage-blue-hat",
+      "displayName": "蒼銀の賢者・帽子",
+      "kind": "part",
+      "type": "consumable",
+      "targetPriceJPY": 100,
+      "wardrobeParts": {
+        "recolor-sage-blue-hat": 100
+      },
+      "status": "unregistered"
+    },
+    {
+      "gameProductId": "recolor-sage-blue-held",
+      "productId": "games.giftale.app.item.recolor-sage-blue-held",
+      "referenceName": "recolor-sage-blue-held",
+      "displayName": "蒼銀の賢者・杖",
+      "kind": "part",
+      "type": "consumable",
+      "targetPriceJPY": 100,
+      "wardrobeParts": {
+        "recolor-sage-blue-held": 100
+      },
+      "status": "unregistered"
+    },
+    {
+      "gameProductId": "recolor-sage-blue-outfit",
+      "productId": "games.giftale.app.item.recolor-sage-blue-outfit",
+      "referenceName": "recolor-sage-blue-outfit",
+      "displayName": "蒼銀の賢者・上衣",
+      "kind": "part",
+      "type": "consumable",
+      "targetPriceJPY": 200,
+      "wardrobeParts": {
+        "recolor-sage-blue-outfit": 200
+      },
+      "status": "unregistered"
+    },
+    {
+      "gameProductId": "recolor-sage-blue-shoeColor",
+      "productId": "games.giftale.app.item.recolor-sage-blue-shoeColor",
+      "referenceName": "recolor-sage-blue-shoeColor",
+      "displayName": "蒼銀の賢者・靴（足元）",
+      "kind": "part",
+      "type": "consumable",
+      "targetPriceJPY": 200,
+      "wardrobeParts": {
+        "recolor-sage-blue-shoeColor": 200
+      },
+      "status": "unregistered"
+    },
+    {
+      "gameProductId": "recolor-sage-purple-hat",
+      "productId": "games.giftale.app.item.recolor-sage-purple-hat",
+      "referenceName": "recolor-sage-purple-hat",
+      "displayName": "紫銀の賢者・帽子",
+      "kind": "part",
+      "type": "consumable",
+      "targetPriceJPY": 100,
+      "wardrobeParts": {
+        "recolor-sage-purple-hat": 100
+      },
+      "status": "unregistered"
+    },
+    {
+      "gameProductId": "recolor-sage-purple-held",
+      "productId": "games.giftale.app.item.recolor-sage-purple-held",
+      "referenceName": "recolor-sage-purple-held",
+      "displayName": "紫銀の賢者・杖",
+      "kind": "part",
+      "type": "consumable",
+      "targetPriceJPY": 100,
+      "wardrobeParts": {
+        "recolor-sage-purple-held": 100
+      },
+      "status": "unregistered"
+    },
+    {
+      "gameProductId": "recolor-sage-purple-outfit",
+      "productId": "games.giftale.app.item.recolor-sage-purple-outfit",
+      "referenceName": "recolor-sage-purple-outfit",
+      "displayName": "紫銀の賢者・上衣",
+      "kind": "part",
+      "type": "consumable",
+      "targetPriceJPY": 200,
+      "wardrobeParts": {
+        "recolor-sage-purple-outfit": 200
+      },
+      "status": "unregistered"
+    },
+    {
+      "gameProductId": "recolor-sage-purple-shoeColor",
+      "productId": "games.giftale.app.item.recolor-sage-purple-shoeColor",
+      "referenceName": "recolor-sage-purple-shoeColor",
+      "displayName": "紫銀の賢者・靴（足元）",
+      "kind": "part",
+      "type": "consumable",
+      "targetPriceJPY": 200,
+      "wardrobeParts": {
+        "recolor-sage-purple-shoeColor": 200
+      },
+      "status": "unregistered"
+    },
+    {
+      "gameProductId": "recolor-star-black-hat",
+      "productId": "games.giftale.app.item.recolor-star-black-hat",
+      "referenceName": "recolor-star-black-hat",
+      "displayName": "星詠みの魔道士・黒金・帽子",
+      "kind": "part",
+      "type": "consumable",
+      "targetPriceJPY": 100,
+      "wardrobeParts": {
+        "recolor-star-black-hat": 100
+      },
+      "status": "unregistered"
+    },
+    {
+      "gameProductId": "recolor-star-black-held",
+      "productId": "games.giftale.app.item.recolor-star-black-held",
+      "referenceName": "recolor-star-black-held",
+      "displayName": "星詠みの魔道士・黒金・杖",
+      "kind": "part",
+      "type": "consumable",
+      "targetPriceJPY": 100,
+      "wardrobeParts": {
+        "recolor-star-black-held": 100
+      },
+      "status": "unregistered"
+    },
+    {
+      "gameProductId": "recolor-star-black-outfit",
+      "productId": "games.giftale.app.item.recolor-star-black-outfit",
+      "referenceName": "recolor-star-black-outfit",
+      "displayName": "星詠みの魔道士・黒金・上衣",
+      "kind": "part",
+      "type": "consumable",
+      "targetPriceJPY": 200,
+      "wardrobeParts": {
+        "recolor-star-black-outfit": 200
+      },
+      "status": "unregistered"
+    },
+    {
+      "gameProductId": "recolor-star-black-shoeColor",
+      "productId": "games.giftale.app.item.recolor-star-black-shoeColor",
+      "referenceName": "recolor-star-black-shoeColor",
+      "displayName": "星詠みの魔道士・黒金・靴（足元）",
+      "kind": "part",
+      "type": "consumable",
+      "targetPriceJPY": 200,
+      "wardrobeParts": {
+        "recolor-star-black-shoeColor": 200
+      },
+      "status": "unregistered"
+    },
+    {
+      "gameProductId": "recolor-star-ivory-hat",
+      "productId": "games.giftale.app.item.recolor-star-ivory-hat",
+      "referenceName": "recolor-star-ivory-hat",
+      "displayName": "星詠みの魔道士・白金・帽子",
+      "kind": "part",
+      "type": "consumable",
+      "targetPriceJPY": 100,
+      "wardrobeParts": {
+        "recolor-star-ivory-hat": 100
+      },
+      "status": "unregistered"
+    },
+    {
+      "gameProductId": "recolor-star-ivory-held",
+      "productId": "games.giftale.app.item.recolor-star-ivory-held",
+      "referenceName": "recolor-star-ivory-held",
+      "displayName": "星詠みの魔道士・白金・杖",
+      "kind": "part",
+      "type": "consumable",
+      "targetPriceJPY": 100,
+      "wardrobeParts": {
+        "recolor-star-ivory-held": 100
+      },
+      "status": "unregistered"
+    },
+    {
+      "gameProductId": "recolor-star-ivory-outfit",
+      "productId": "games.giftale.app.item.recolor-star-ivory-outfit",
+      "referenceName": "recolor-star-ivory-outfit",
+      "displayName": "星詠みの魔道士・白金・上衣",
+      "kind": "part",
+      "type": "consumable",
+      "targetPriceJPY": 200,
+      "wardrobeParts": {
+        "recolor-star-ivory-outfit": 200
+      },
+      "status": "unregistered"
+    },
+    {
+      "gameProductId": "recolor-star-ivory-shoeColor",
+      "productId": "games.giftale.app.item.recolor-star-ivory-shoeColor",
+      "referenceName": "recolor-star-ivory-shoeColor",
+      "displayName": "星詠みの魔道士・白金・靴（足元）",
+      "kind": "part",
+      "type": "consumable",
+      "targetPriceJPY": 200,
+      "wardrobeParts": {
+        "recolor-star-ivory-shoeColor": 200
+      },
+      "status": "unregistered"
+    },
+    {
+      "gameProductId": "recolor-star-purple-hat",
+      "productId": "games.giftale.app.item.recolor-star-purple-hat",
+      "referenceName": "recolor-star-purple-hat",
+      "displayName": "星詠みの魔道士・紫紺・帽子",
+      "kind": "part",
+      "type": "consumable",
+      "targetPriceJPY": 100,
+      "wardrobeParts": {
+        "recolor-star-purple-hat": 100
+      },
+      "status": "unregistered"
+    },
+    {
+      "gameProductId": "recolor-star-purple-held",
+      "productId": "games.giftale.app.item.recolor-star-purple-held",
+      "referenceName": "recolor-star-purple-held",
+      "displayName": "星詠みの魔道士・紫紺・杖",
+      "kind": "part",
+      "type": "consumable",
+      "targetPriceJPY": 100,
+      "wardrobeParts": {
+        "recolor-star-purple-held": 100
+      },
+      "status": "unregistered"
+    },
+    {
+      "gameProductId": "recolor-star-purple-outfit",
+      "productId": "games.giftale.app.item.recolor-star-purple-outfit",
+      "referenceName": "recolor-star-purple-outfit",
+      "displayName": "星詠みの魔道士・紫紺・上衣",
+      "kind": "part",
+      "type": "consumable",
+      "targetPriceJPY": 200,
+      "wardrobeParts": {
+        "recolor-star-purple-outfit": 200
+      },
+      "status": "unregistered"
+    },
+    {
+      "gameProductId": "recolor-star-purple-shoeColor",
+      "productId": "games.giftale.app.item.recolor-star-purple-shoeColor",
+      "referenceName": "recolor-star-purple-shoeColor",
+      "displayName": "星詠みの魔道士・紫紺・靴（足元）",
+      "kind": "part",
+      "type": "consumable",
+      "targetPriceJPY": 200,
+      "wardrobeParts": {
+        "recolor-star-purple-shoeColor": 200
+      },
+      "status": "unregistered"
+    },
+    {
+      "gameProductId": "revival-0-cape",
+      "productId": "games.giftale.app.item.revival-0-cape",
+      "referenceName": "revival-0-cape",
+      "displayName": "見習い魔道士の外套",
+      "kind": "part",
+      "type": "consumable",
+      "targetPriceJPY": 100,
+      "wardrobeParts": {
+        "revival-0-cape": 100
+      },
+      "status": "unregistered"
+    },
+    {
+      "gameProductId": "revival-0-footwear",
+      "productId": "games.giftale.app.item.revival-0-footwear",
+      "referenceName": "revival-0-footwear",
+      "displayName": "見習い魔道士の足元",
+      "kind": "part",
+      "type": "consumable",
+      "targetPriceJPY": 200,
+      "wardrobeParts": {
+        "revival-0-footwear": 200
+      },
+      "status": "unregistered"
+    },
+    {
+      "gameProductId": "revival-0-hat",
+      "productId": "games.giftale.app.item.revival-0-hat",
+      "referenceName": "revival-0-hat",
+      "displayName": "見習い魔道士の帽子",
+      "kind": "part",
+      "type": "consumable",
+      "targetPriceJPY": 100,
+      "wardrobeParts": {
+        "revival-0-hat": 100
+      },
+      "status": "unregistered"
+    },
+    {
+      "gameProductId": "revival-0-held",
+      "productId": "games.giftale.app.item.revival-0-held",
+      "referenceName": "revival-0-held",
+      "displayName": "見習い魔道士の杖",
+      "kind": "part",
+      "type": "consumable",
+      "targetPriceJPY": 100,
+      "wardrobeParts": {
+        "revival-0-held": 100
+      },
+      "status": "unregistered"
+    },
+    {
+      "gameProductId": "revival-0-outfit",
+      "productId": "games.giftale.app.item.revival-0-outfit",
+      "referenceName": "revival-0-outfit",
+      "displayName": "見習い魔道士の衣",
+      "kind": "part",
+      "type": "consumable",
+      "targetPriceJPY": 200,
+      "wardrobeParts": {
+        "revival-0-outfit": 200
+      },
+      "status": "unregistered"
+    },
+    {
+      "gameProductId": "revival-1-earring",
+      "productId": "games.giftale.app.item.revival-1-earring",
+      "referenceName": "revival-1-earring",
+      "displayName": "白の巡礼耳飾り",
+      "kind": "part",
+      "type": "consumable",
+      "targetPriceJPY": 100,
+      "wardrobeParts": {
+        "revival-1-earring": 100
+      },
+      "status": "unregistered"
+    },
+    {
+      "gameProductId": "revival-1-footwear",
+      "productId": "games.giftale.app.item.revival-1-footwear",
+      "referenceName": "revival-1-footwear",
+      "displayName": "白の巡礼者の足元",
+      "kind": "part",
+      "type": "consumable",
+      "targetPriceJPY": 200,
+      "wardrobeParts": {
+        "revival-1-footwear": 200
+      },
+      "status": "unregistered"
+    },
+    {
+      "gameProductId": "revival-1-hat",
+      "productId": "games.giftale.app.item.revival-1-hat",
+      "referenceName": "revival-1-hat",
+      "displayName": "白の巡礼帽",
+      "kind": "part",
+      "type": "consumable",
+      "targetPriceJPY": 100,
+      "wardrobeParts": {
+        "revival-1-hat": 100
+      },
+      "status": "unregistered"
+    },
+    {
+      "gameProductId": "revival-1-held",
+      "productId": "games.giftale.app.item.revival-1-held",
+      "referenceName": "revival-1-held",
+      "displayName": "祈りの数珠",
+      "kind": "part",
+      "type": "consumable",
+      "targetPriceJPY": 100,
+      "wardrobeParts": {
+        "revival-1-held": 100
+      },
+      "status": "unregistered"
+    },
+    {
+      "gameProductId": "revival-1-outfit",
+      "productId": "games.giftale.app.item.revival-1-outfit",
+      "referenceName": "revival-1-outfit",
+      "displayName": "白魔道士のローブ",
+      "kind": "part",
+      "type": "consumable",
+      "targetPriceJPY": 200,
+      "wardrobeParts": {
+        "revival-1-outfit": 200
+      },
+      "status": "unregistered"
+    },
+    {
+      "gameProductId": "revival-2-cape",
+      "productId": "games.giftale.app.item.revival-2-cape",
+      "referenceName": "revival-2-cape",
+      "displayName": "双星の赤外套",
+      "kind": "part",
+      "type": "consumable",
+      "targetPriceJPY": 100,
+      "wardrobeParts": {
+        "revival-2-cape": 100
+      },
+      "status": "unregistered"
+    },
+    {
+      "gameProductId": "revival-2-footwear",
+      "productId": "games.giftale.app.item.revival-2-footwear",
+      "referenceName": "revival-2-footwear",
+      "displayName": "双星の騎士の足元",
+      "kind": "part",
+      "type": "consumable",
+      "targetPriceJPY": 200,
+      "wardrobeParts": {
+        "revival-2-footwear": 200
+      },
+      "status": "unregistered"
+    },
+    {
+      "gameProductId": "revival-2-hat",
+      "productId": "games.giftale.app.item.revival-2-hat",
+      "referenceName": "revival-2-hat",
+      "displayName": "双星の兜",
+      "kind": "part",
+      "type": "consumable",
+      "targetPriceJPY": 100,
+      "wardrobeParts": {
+        "revival-2-hat": 100
+      },
+      "status": "unregistered"
+    },
+    {
+      "gameProductId": "revival-2-held",
+      "productId": "games.giftale.app.item.revival-2-held",
+      "referenceName": "revival-2-held",
+      "displayName": "双星の剣",
+      "kind": "part",
+      "type": "consumable",
+      "targetPriceJPY": 100,
+      "wardrobeParts": {
+        "revival-2-held": 100
+      },
+      "status": "unregistered"
+    },
+    {
+      "gameProductId": "revival-2-outfit",
+      "productId": "games.giftale.app.item.revival-2-outfit",
+      "referenceName": "revival-2-outfit",
+      "displayName": "双星の軽鎧",
+      "kind": "part",
+      "type": "consumable",
+      "targetPriceJPY": 200,
+      "wardrobeParts": {
+        "revival-2-outfit": 200
+      },
+      "status": "unregistered"
+    },
+    {
+      "gameProductId": "revival-3-accessory",
+      "productId": "games.giftale.app.item.revival-3-accessory",
+      "referenceName": "revival-3-accessory",
+      "displayName": "古王国の眼鏡",
+      "kind": "part",
+      "type": "consumable",
+      "targetPriceJPY": 100,
+      "wardrobeParts": {
+        "revival-3-accessory": 100
+      },
+      "status": "unregistered"
+    },
+    {
+      "gameProductId": "revival-3-footwear",
+      "productId": "games.giftale.app.item.revival-3-footwear",
+      "referenceName": "revival-3-footwear",
+      "displayName": "古王国の賢者の足元",
+      "kind": "part",
+      "type": "consumable",
+      "targetPriceJPY": 200,
+      "wardrobeParts": {
+        "revival-3-footwear": 200
+      },
+      "status": "unregistered"
+    },
+    {
+      "gameProductId": "revival-3-hat",
+      "productId": "games.giftale.app.item.revival-3-hat",
+      "referenceName": "revival-3-hat",
+      "displayName": "古王国の額飾り",
+      "kind": "part",
+      "type": "consumable",
+      "targetPriceJPY": 100,
+      "wardrobeParts": {
+        "revival-3-hat": 100
+      },
+      "status": "unregistered"
+    },
+    {
+      "gameProductId": "revival-3-held",
+      "productId": "games.giftale.app.item.revival-3-held",
+      "referenceName": "revival-3-held",
+      "displayName": "古い魔導書",
+      "kind": "part",
+      "type": "consumable",
+      "targetPriceJPY": 100,
+      "wardrobeParts": {
+        "revival-3-held": 100
+      },
+      "status": "unregistered"
+    },
+    {
+      "gameProductId": "revival-3-outfit",
+      "productId": "games.giftale.app.item.revival-3-outfit",
+      "referenceName": "revival-3-outfit",
+      "displayName": "古王国の礼装",
+      "kind": "part",
+      "type": "consumable",
+      "targetPriceJPY": 200,
+      "wardrobeParts": {
+        "revival-3-outfit": 200
+      },
+      "status": "unregistered"
+    },
+    {
+      "gameProductId": "revival-4-cape",
+      "productId": "games.giftale.app.item.revival-4-cape",
+      "referenceName": "revival-4-cape",
+      "displayName": "世界樹の外套",
+      "kind": "part",
+      "type": "consumable",
+      "targetPriceJPY": 100,
+      "wardrobeParts": {
+        "revival-4-cape": 100
+      },
+      "status": "unregistered"
+    },
+    {
+      "gameProductId": "revival-4-footwear",
+      "productId": "games.giftale.app.item.revival-4-footwear",
+      "referenceName": "revival-4-footwear",
+      "displayName": "世界樹の旅人の足元",
+      "kind": "part",
+      "type": "consumable",
+      "targetPriceJPY": 200,
+      "wardrobeParts": {
+        "revival-4-footwear": 200
+      },
+      "status": "unregistered"
+    },
+    {
+      "gameProductId": "revival-4-hat",
+      "productId": "games.giftale.app.item.revival-4-hat",
+      "referenceName": "revival-4-hat",
+      "displayName": "世界樹の葉冠",
+      "kind": "part",
+      "type": "consumable",
+      "targetPriceJPY": 100,
+      "wardrobeParts": {
+        "revival-4-hat": 100
+      },
+      "status": "unregistered"
+    },
+    {
+      "gameProductId": "revival-4-held",
+      "productId": "games.giftale.app.item.revival-4-held",
+      "referenceName": "revival-4-held",
+      "displayName": "世界樹の枝杖",
+      "kind": "part",
+      "type": "consumable",
+      "targetPriceJPY": 100,
+      "wardrobeParts": {
+        "revival-4-held": 100
+      },
+      "status": "unregistered"
+    },
+    {
+      "gameProductId": "revival-4-outfit",
+      "productId": "games.giftale.app.item.revival-4-outfit",
+      "referenceName": "revival-4-outfit",
+      "displayName": "世界樹の旅人服",
+      "kind": "part",
+      "type": "consumable",
+      "targetPriceJPY": 200,
+      "wardrobeParts": {
+        "revival-4-outfit": 200
+      },
+      "status": "unregistered"
+    },
+    {
+      "gameProductId": "rose-hat",
+      "productId": "games.giftale.app.item.rose-hat",
+      "referenceName": "rose-hat",
+      "displayName": "薔薇の帽子",
+      "kind": "part",
+      "type": "consumable",
+      "targetPriceJPY": 100,
+      "wardrobeParts": {
+        "rose-hat": 100
+      },
+      "status": "unregistered"
+    },
+    {
+      "gameProductId": "rose-held",
+      "productId": "games.giftale.app.item.rose-held",
+      "referenceName": "rose-held",
+      "displayName": "薔薇の杖",
+      "kind": "part",
+      "type": "consumable",
+      "targetPriceJPY": 100,
+      "wardrobeParts": {
+        "rose-held": 100
+      },
+      "status": "unregistered"
+    },
+    {
+      "gameProductId": "rose-shoeColor",
+      "productId": "games.giftale.app.item.rose-shoeColor",
+      "referenceName": "rose-shoeColor",
+      "displayName": "薔薇の靴（足元）",
+      "kind": "part",
+      "type": "consumable",
+      "targetPriceJPY": 200,
+      "wardrobeParts": {
+        "rose-shoeColor": 200
+      },
+      "status": "unregistered"
+    },
+    {
+      "gameProductId": "sage-hat",
+      "productId": "games.giftale.app.item.sage-hat",
+      "referenceName": "sage-hat",
+      "displayName": "白銀の魔道帽",
+      "kind": "part",
+      "type": "consumable",
+      "targetPriceJPY": 100,
+      "wardrobeParts": {
+        "sage-hat": 100
+      },
+      "status": "unregistered"
+    },
+    {
+      "gameProductId": "sage-held",
+      "productId": "games.giftale.app.item.sage-held",
+      "referenceName": "sage-held",
+      "displayName": "月晶の杖",
+      "kind": "part",
+      "type": "consumable",
+      "targetPriceJPY": 100,
+      "wardrobeParts": {
+        "sage-held": 100
+      },
+      "status": "unregistered"
+    },
+    {
+      "gameProductId": "sage-outfit",
+      "productId": "games.giftale.app.item.sage-outfit",
+      "referenceName": "sage-outfit",
+      "displayName": "白銀の法衣",
+      "kind": "part",
+      "type": "consumable",
+      "targetPriceJPY": 200,
+      "wardrobeParts": {
+        "sage-outfit": 200
+      },
+      "status": "unregistered"
+    },
+    {
+      "gameProductId": "sage-shoeColor",
+      "productId": "games.giftale.app.item.sage-shoeColor",
+      "referenceName": "sage-shoeColor",
+      "displayName": "白銀の靴（足元）",
+      "kind": "part",
+      "type": "consumable",
+      "targetPriceJPY": 200,
+      "wardrobeParts": {
+        "sage-shoeColor": 200
+      },
+      "status": "unregistered"
+    },
+    {
+      "gameProductId": "set-academy-astral",
+      "productId": "games.giftale.app.item.set-academy-astral",
+      "referenceName": "set-academy-astral",
+      "displayName": "星詠みの大賢者セット",
+      "kind": "bundle",
+      "type": "consumable",
+      "targetPriceJPY": 600,
+      "wardrobeParts": {
+        "academy-astral-hat": 100,
+        "academy-astral-held": 100,
+        "academy-astral-outfit": 200,
+        "academy-astral-accessory": 100,
+        "academy-astral-shoeColor": 200
+      },
+      "status": "unregistered"
+    },
+    {
+      "gameProductId": "set-academy-court",
+      "productId": "games.giftale.app.item.set-academy-court",
+      "referenceName": "set-academy-court",
+      "displayName": "白金の宮廷賢者セット",
+      "kind": "bundle",
+      "type": "consumable",
+      "targetPriceJPY": 600,
+      "wardrobeParts": {
+        "academy-court-hat": 100,
+        "academy-court-held": 100,
+        "academy-court-outfit": 200,
+        "academy-court-accessory": 100,
+        "academy-court-shoeColor": 200
+      },
+      "status": "unregistered"
+    },
+    {
+      "gameProductId": "set-academy-warden",
+      "productId": "games.giftale.app.item.set-academy-warden",
+      "referenceName": "set-academy-warden",
+      "displayName": "禁書の守護者セット",
+      "kind": "bundle",
+      "type": "consumable",
+      "targetPriceJPY": 600,
+      "wardrobeParts": {
+        "academy-warden-hat": 100,
+        "academy-warden-held": 100,
+        "academy-warden-outfit": 200,
+        "academy-warden-accessory": 100,
+        "academy-warden-shoeColor": 200
+      },
+      "status": "unregistered"
+    },
+    {
+      "gameProductId": "set-atelier-armor-crimson",
+      "productId": "games.giftale.app.item.set-atelier-armor-crimson",
+      "referenceName": "set-atelier-armor-crimson",
+      "displayName": "紅の騎士セット",
+      "kind": "bundle",
+      "type": "consumable",
+      "targetPriceJPY": 600,
+      "wardrobeParts": {
+        "atelier-armor-crimson-hat": 100,
+        "atelier-armor-crimson-cape": 100,
+        "atelier-armor-crimson-held": 100,
+        "atelier-armor-crimson-outfit": 200,
+        "atelier-armor-crimson-shoeColor": 200
+      },
+      "status": "unregistered"
+    },
+    {
+      "gameProductId": "set-atelier-armor-jade",
+      "productId": "games.giftale.app.item.set-atelier-armor-jade",
+      "referenceName": "set-atelier-armor-jade",
+      "displayName": "翠緑の騎士セット",
+      "kind": "bundle",
+      "type": "consumable",
+      "targetPriceJPY": 600,
+      "wardrobeParts": {
+        "atelier-armor-jade-hat": 100,
+        "atelier-armor-jade-cape": 100,
+        "atelier-armor-jade-held": 100,
+        "atelier-armor-jade-outfit": 200,
+        "atelier-armor-jade-shoeColor": 200
+      },
+      "status": "unregistered"
+    },
+    {
+      "gameProductId": "set-atelier-armor-onyx",
+      "productId": "games.giftale.app.item.set-atelier-armor-onyx",
+      "referenceName": "set-atelier-armor-onyx",
+      "displayName": "黒金の騎士セット",
+      "kind": "bundle",
+      "type": "consumable",
+      "targetPriceJPY": 600,
+      "wardrobeParts": {
+        "atelier-armor-onyx-hat": 100,
+        "atelier-armor-onyx-cape": 100,
+        "atelier-armor-onyx-held": 100,
+        "atelier-armor-onyx-outfit": 200,
+        "atelier-armor-onyx-shoeColor": 200
+      },
+      "status": "unregistered"
+    },
+    {
+      "gameProductId": "set-atelier-armor-silver",
+      "productId": "games.giftale.app.item.set-atelier-armor-silver",
+      "referenceName": "set-atelier-armor-silver",
+      "displayName": "銀青の騎士セット",
+      "kind": "bundle",
+      "type": "consumable",
+      "targetPriceJPY": 600,
+      "wardrobeParts": {
+        "atelier-armor-silver-hat": 100,
+        "atelier-armor-silver-cape": 100,
+        "atelier-armor-silver-held": 100,
+        "atelier-armor-silver-outfit": 200,
+        "atelier-armor-silver-shoeColor": 200
+      },
+      "status": "unregistered"
+    },
+    {
+      "gameProductId": "set-atelier-cleric-emerald",
+      "productId": "games.giftale.app.item.set-atelier-cleric-emerald",
+      "referenceName": "set-atelier-cleric-emerald",
+      "displayName": "翠金の神官セット",
+      "kind": "bundle",
+      "type": "consumable",
+      "targetPriceJPY": 600,
+      "wardrobeParts": {
+        "atelier-cleric-emerald-hat": 100,
+        "atelier-cleric-emerald-cape": 100,
+        "atelier-cleric-emerald-held": 100,
+        "atelier-cleric-emerald-outfit": 200,
+        "atelier-cleric-emerald-shoeColor": 200
+      },
+      "status": "unregistered"
+    },
+    {
+      "gameProductId": "set-atelier-cleric-ivory",
+      "productId": "games.giftale.app.item.set-atelier-cleric-ivory",
+      "referenceName": "set-atelier-cleric-ivory",
+      "displayName": "白金の神官セット",
+      "kind": "bundle",
+      "type": "consumable",
+      "targetPriceJPY": 600,
+      "wardrobeParts": {
+        "atelier-cleric-ivory-hat": 100,
+        "atelier-cleric-ivory-cape": 100,
+        "atelier-cleric-ivory-held": 100,
+        "atelier-cleric-ivory-outfit": 200,
+        "atelier-cleric-ivory-shoeColor": 200
+      },
+      "status": "unregistered"
+    },
+    {
+      "gameProductId": "set-atelier-cleric-navy",
+      "productId": "games.giftale.app.item.set-atelier-cleric-navy",
+      "referenceName": "set-atelier-cleric-navy",
+      "displayName": "紺金の神官セット",
+      "kind": "bundle",
+      "type": "consumable",
+      "targetPriceJPY": 600,
+      "wardrobeParts": {
+        "atelier-cleric-navy-hat": 100,
+        "atelier-cleric-navy-cape": 100,
+        "atelier-cleric-navy-held": 100,
+        "atelier-cleric-navy-outfit": 200,
+        "atelier-cleric-navy-shoeColor": 200
+      },
+      "status": "unregistered"
+    },
+    {
+      "gameProductId": "set-atelier-librarian-green",
+      "productId": "games.giftale.app.item.set-atelier-librarian-green",
+      "referenceName": "set-atelier-librarian-green",
+      "displayName": "若葉の司書セット",
+      "kind": "bundle",
+      "type": "consumable",
+      "targetPriceJPY": 600,
+      "wardrobeParts": {
+        "atelier-librarian-green-hat": 100,
+        "atelier-librarian-green-held": 100,
+        "atelier-librarian-green-outfit": 200,
+        "atelier-librarian-green-accessory": 100,
+        "atelier-librarian-green-shoeColor": 200
+      },
+      "status": "unregistered"
+    },
+    {
+      "gameProductId": "set-atelier-librarian-violet",
+      "productId": "games.giftale.app.item.set-atelier-librarian-violet",
+      "referenceName": "set-atelier-librarian-violet",
+      "displayName": "紫苑の司書セット",
+      "kind": "bundle",
+      "type": "consumable",
+      "targetPriceJPY": 600,
+      "wardrobeParts": {
+        "atelier-librarian-violet-hat": 100,
+        "atelier-librarian-violet-held": 100,
+        "atelier-librarian-violet-outfit": 200,
+        "atelier-librarian-violet-accessory": 100,
+        "atelier-librarian-violet-shoeColor": 200
+      },
+      "status": "unregistered"
+    },
+    {
+      "gameProductId": "set-atelier-librarian-wine",
+      "productId": "games.giftale.app.item.set-atelier-librarian-wine",
+      "referenceName": "set-atelier-librarian-wine",
+      "displayName": "葡萄色の司書セット",
+      "kind": "bundle",
+      "type": "consumable",
+      "targetPriceJPY": 600,
+      "wardrobeParts": {
+        "atelier-librarian-wine-hat": 100,
+        "atelier-librarian-wine-held": 100,
+        "atelier-librarian-wine-outfit": 200,
+        "atelier-librarian-wine-accessory": 100,
+        "atelier-librarian-wine-shoeColor": 200
+      },
+      "status": "unregistered"
+    },
+    {
+      "gameProductId": "set-atelier-martial-blue",
+      "productId": "games.giftale.app.item.set-atelier-martial-blue",
+      "referenceName": "set-atelier-martial-blue",
+      "displayName": "藍帯の武道家セット",
+      "kind": "bundle",
+      "type": "consumable",
+      "targetPriceJPY": 600,
+      "wardrobeParts": {
+        "atelier-martial-blue-hat": 100,
+        "atelier-martial-blue-held": 100,
+        "atelier-martial-blue-outfit": 200,
+        "atelier-martial-blue-accessory": 100,
+        "atelier-martial-blue-shoeColor": 200
+      },
+      "status": "unregistered"
+    },
+    {
+      "gameProductId": "set-atelier-martial-red",
+      "productId": "games.giftale.app.item.set-atelier-martial-red",
+      "referenceName": "set-atelier-martial-red",
+      "displayName": "紅帯の武道家セット",
+      "kind": "bundle",
+      "type": "consumable",
+      "targetPriceJPY": 600,
+      "wardrobeParts": {
+        "atelier-martial-red-hat": 100,
+        "atelier-martial-red-held": 100,
+        "atelier-martial-red-outfit": 200,
+        "atelier-martial-red-accessory": 100,
+        "atelier-martial-red-shoeColor": 200
+      },
+      "status": "unregistered"
+    },
+    {
+      "gameProductId": "set-atelier-martial-white",
+      "productId": "games.giftale.app.item.set-atelier-martial-white",
+      "referenceName": "set-atelier-martial-white",
+      "displayName": "白帯の武道家セット",
+      "kind": "bundle",
+      "type": "consumable",
+      "targetPriceJPY": 600,
+      "wardrobeParts": {
+        "atelier-martial-white-hat": 100,
+        "atelier-martial-white-held": 100,
+        "atelier-martial-white-outfit": 200,
+        "atelier-martial-white-accessory": 100,
+        "atelier-martial-white-shoeColor": 200
+      },
+      "status": "unregistered"
+    },
+    {
+      "gameProductId": "set-atelier-ninja-indigo",
+      "productId": "games.giftale.app.item.set-atelier-ninja-indigo",
+      "referenceName": "set-atelier-ninja-indigo",
+      "displayName": "藍の忍者セット",
+      "kind": "bundle",
+      "type": "consumable",
+      "targetPriceJPY": 600,
+      "wardrobeParts": {
+        "atelier-ninja-indigo-hat": 100,
+        "atelier-ninja-indigo-cape": 100,
+        "atelier-ninja-indigo-held": 100,
+        "atelier-ninja-indigo-outfit": 200,
+        "atelier-ninja-indigo-shoeColor": 200
+      },
+      "status": "unregistered"
+    },
+    {
+      "gameProductId": "set-atelier-ninja-moss",
+      "productId": "games.giftale.app.item.set-atelier-ninja-moss",
+      "referenceName": "set-atelier-ninja-moss",
+      "displayName": "深緑の忍者セット",
+      "kind": "bundle",
+      "type": "consumable",
+      "targetPriceJPY": 600,
+      "wardrobeParts": {
+        "atelier-ninja-moss-hat": 100,
+        "atelier-ninja-moss-cape": 100,
+        "atelier-ninja-moss-held": 100,
+        "atelier-ninja-moss-outfit": 200,
+        "atelier-ninja-moss-shoeColor": 200
+      },
+      "status": "unregistered"
+    },
+    {
+      "gameProductId": "set-atelier-ninja-red",
+      "productId": "games.giftale.app.item.set-atelier-ninja-red",
+      "referenceName": "set-atelier-ninja-red",
+      "displayName": "紅の忍者セット",
+      "kind": "bundle",
+      "type": "consumable",
+      "targetPriceJPY": 600,
+      "wardrobeParts": {
+        "atelier-ninja-red-hat": 100,
+        "atelier-ninja-red-cape": 100,
+        "atelier-ninja-red-held": 100,
+        "atelier-ninja-red-outfit": 200,
+        "atelier-ninja-red-shoeColor": 200
+      },
+      "status": "unregistered"
+    },
+    {
+      "gameProductId": "set-atelier-ninja-shadow",
+      "productId": "games.giftale.app.item.set-atelier-ninja-shadow",
+      "referenceName": "set-atelier-ninja-shadow",
+      "displayName": "黒紫の忍者セット",
+      "kind": "bundle",
+      "type": "consumable",
+      "targetPriceJPY": 600,
+      "wardrobeParts": {
+        "atelier-ninja-shadow-hat": 100,
+        "atelier-ninja-shadow-cape": 100,
+        "atelier-ninja-shadow-held": 100,
+        "atelier-ninja-shadow-outfit": 200,
+        "atelier-ninja-shadow-shoeColor": 200
+      },
+      "status": "unregistered"
+    },
+    {
+      "gameProductId": "set-atelier-ritual-azure",
+      "productId": "games.giftale.app.item.set-atelier-ritual-azure",
+      "referenceName": "set-atelier-ritual-azure",
+      "displayName": "白藍の祭司セット",
+      "kind": "bundle",
+      "type": "consumable",
+      "targetPriceJPY": 600,
+      "wardrobeParts": {
+        "atelier-ritual-azure-hat": 100,
+        "atelier-ritual-azure-cape": 100,
+        "atelier-ritual-azure-held": 100,
+        "atelier-ritual-azure-outfit": 200,
+        "atelier-ritual-azure-shoeColor": 200
+      },
+      "status": "unregistered"
+    },
+    {
+      "gameProductId": "set-atelier-ritual-scarlet",
+      "productId": "games.giftale.app.item.set-atelier-ritual-scarlet",
+      "referenceName": "set-atelier-ritual-scarlet",
+      "displayName": "白紅の祭司セット",
+      "kind": "bundle",
+      "type": "consumable",
+      "targetPriceJPY": 600,
+      "wardrobeParts": {
+        "atelier-ritual-scarlet-hat": 100,
+        "atelier-ritual-scarlet-cape": 100,
+        "atelier-ritual-scarlet-held": 100,
+        "atelier-ritual-scarlet-outfit": 200,
+        "atelier-ritual-scarlet-shoeColor": 200
+      },
+      "status": "unregistered"
+    },
+    {
+      "gameProductId": "set-forest",
+      "productId": "games.giftale.app.item.set-forest",
+      "referenceName": "set-forest",
+      "displayName": "森の精霊使いセット",
+      "kind": "bundle",
+      "type": "consumable",
+      "targetPriceJPY": 500,
+      "wardrobeParts": {
+        "forest-hat": 100,
+        "forest-outfit": 200,
+        "forest-accessory": 100,
+        "forest-shoeColor": 200
+      },
+      "status": "unregistered"
+    },
+    {
+      "gameProductId": "set-knight",
+      "productId": "games.giftale.app.item.set-knight",
+      "referenceName": "set-knight",
+      "displayName": "紅蓮の戦士セット",
+      "kind": "bundle",
+      "type": "consumable",
+      "targetPriceJPY": 500,
+      "wardrobeParts": {
+        "knight-cape": 100,
+        "knight-held": 100,
+        "knight-outfit": 200,
+        "knight-shoeColor": 200
+      },
+      "status": "unregistered"
+    },
+    {
+      "gameProductId": "set-moon",
+      "productId": "games.giftale.app.item.set-moon",
+      "referenceName": "set-moon",
+      "displayName": "月影の旅人セット",
+      "kind": "bundle",
+      "type": "consumable",
+      "targetPriceJPY": 500,
+      "wardrobeParts": {
+        "moon-hat": 100,
+        "moon-held": 100,
+        "outfit-moon": 200,
+        "moon-shoeColor": 200
+      },
+      "status": "unregistered"
+    },
+    {
+      "gameProductId": "set-recolor-forest-autumn",
+      "productId": "games.giftale.app.item.set-recolor-forest-autumn",
+      "referenceName": "set-recolor-forest-autumn",
+      "displayName": "紅葉の精霊使いセット",
+      "kind": "bundle",
+      "type": "consumable",
+      "targetPriceJPY": 500,
+      "wardrobeParts": {
+        "recolor-forest-autumn-hat": 100,
+        "recolor-forest-autumn-outfit": 200,
+        "recolor-forest-autumn-accessory": 100,
+        "recolor-forest-autumn-shoeColor": 200
+      },
+      "status": "unregistered"
+    },
+    {
+      "gameProductId": "set-recolor-forest-flower",
+      "productId": "games.giftale.app.item.set-recolor-forest-flower",
+      "referenceName": "set-recolor-forest-flower",
+      "displayName": "花園の精霊使いセット",
+      "kind": "bundle",
+      "type": "consumable",
+      "targetPriceJPY": 500,
+      "wardrobeParts": {
+        "recolor-forest-flower-hat": 100,
+        "recolor-forest-flower-outfit": 200,
+        "recolor-forest-flower-accessory": 100,
+        "recolor-forest-flower-shoeColor": 200
+      },
+      "status": "unregistered"
+    },
+    {
+      "gameProductId": "set-recolor-forest-snow",
+      "productId": "games.giftale.app.item.set-recolor-forest-snow",
+      "referenceName": "set-recolor-forest-snow",
+      "displayName": "雪原の精霊使いセット",
+      "kind": "bundle",
+      "type": "consumable",
+      "targetPriceJPY": 500,
+      "wardrobeParts": {
+        "recolor-forest-snow-hat": 100,
+        "recolor-forest-snow-outfit": 200,
+        "recolor-forest-snow-accessory": 100,
+        "recolor-forest-snow-shoeColor": 200
+      },
+      "status": "unregistered"
+    },
+    {
+      "gameProductId": "set-recolor-knight-black",
+      "productId": "games.giftale.app.item.set-recolor-knight-black",
+      "referenceName": "set-recolor-knight-black",
+      "displayName": "黒鉄の戦士セット",
+      "kind": "bundle",
+      "type": "consumable",
+      "targetPriceJPY": 500,
+      "wardrobeParts": {
+        "recolor-knight-black-cape": 100,
+        "recolor-knight-black-held": 100,
+        "recolor-knight-black-outfit": 200,
+        "recolor-knight-black-shoeColor": 200
+      },
+      "status": "unregistered"
+    },
+    {
+      "gameProductId": "set-recolor-knight-blue",
+      "productId": "games.giftale.app.item.set-recolor-knight-blue",
+      "referenceName": "set-recolor-knight-blue",
+      "displayName": "蒼天の戦士セット",
+      "kind": "bundle",
+      "type": "consumable",
+      "targetPriceJPY": 500,
+      "wardrobeParts": {
+        "recolor-knight-blue-cape": 100,
+        "recolor-knight-blue-held": 100,
+        "recolor-knight-blue-outfit": 200,
+        "recolor-knight-blue-shoeColor": 200
+      },
+      "status": "unregistered"
+    },
+    {
+      "gameProductId": "set-recolor-knight-gold",
+      "productId": "games.giftale.app.item.set-recolor-knight-gold",
+      "referenceName": "set-recolor-knight-gold",
+      "displayName": "白金の戦士セット",
+      "kind": "bundle",
+      "type": "consumable",
+      "targetPriceJPY": 500,
+      "wardrobeParts": {
+        "recolor-knight-gold-cape": 100,
+        "recolor-knight-gold-held": 100,
+        "recolor-knight-gold-outfit": 200,
+        "recolor-knight-gold-shoeColor": 200
+      },
+      "status": "unregistered"
+    },
+    {
+      "gameProductId": "set-recolor-moon-black",
+      "productId": "games.giftale.app.item.set-recolor-moon-black",
+      "referenceName": "set-recolor-moon-black",
+      "displayName": "月影の旅人・黒紫セット",
+      "kind": "bundle",
+      "type": "consumable",
+      "targetPriceJPY": 500,
+      "wardrobeParts": {
+        "recolor-moon-black-hat": 100,
+        "recolor-moon-black-held": 100,
+        "recolor-moon-black-outfit": 200,
+        "recolor-moon-black-shoeColor": 200
+      },
+      "status": "unregistered"
+    },
+    {
+      "gameProductId": "set-recolor-moon-sand",
+      "productId": "games.giftale.app.item.set-recolor-moon-sand",
+      "referenceName": "set-recolor-moon-sand",
+      "displayName": "月影の旅人・砂金セット",
+      "kind": "bundle",
+      "type": "consumable",
+      "targetPriceJPY": 500,
+      "wardrobeParts": {
+        "recolor-moon-sand-hat": 100,
+        "recolor-moon-sand-held": 100,
+        "recolor-moon-sand-outfit": 200,
+        "recolor-moon-sand-shoeColor": 200
+      },
+      "status": "unregistered"
+    },
+    {
+      "gameProductId": "set-recolor-moon-white",
+      "productId": "games.giftale.app.item.set-recolor-moon-white",
+      "referenceName": "set-recolor-moon-white",
+      "displayName": "月影の旅人・月白セット",
+      "kind": "bundle",
+      "type": "consumable",
+      "targetPriceJPY": 500,
+      "wardrobeParts": {
+        "recolor-moon-white-hat": 100,
+        "recolor-moon-white-held": 100,
+        "recolor-moon-white-outfit": 200,
+        "recolor-moon-white-shoeColor": 200
+      },
+      "status": "unregistered"
+    },
+    {
+      "gameProductId": "set-recolor-rose-black",
+      "productId": "games.giftale.app.item.set-recolor-rose-black",
+      "referenceName": "set-recolor-rose-black",
+      "displayName": "薔薇の魔道士・黒薔薇セット",
+      "kind": "bundle",
+      "type": "consumable",
+      "targetPriceJPY": 500,
+      "wardrobeParts": {
+        "recolor-rose-black-hat": 100,
+        "recolor-rose-black-held": 100,
+        "recolor-rose-black-outfit": 200,
+        "recolor-rose-black-shoeColor": 200
+      },
+      "status": "unregistered"
+    },
+    {
+      "gameProductId": "set-recolor-rose-blue",
+      "productId": "games.giftale.app.item.set-recolor-rose-blue",
+      "referenceName": "set-recolor-rose-blue",
+      "displayName": "薔薇の魔道士・青薔薇セット",
+      "kind": "bundle",
+      "type": "consumable",
+      "targetPriceJPY": 500,
+      "wardrobeParts": {
+        "recolor-rose-blue-hat": 100,
+        "recolor-rose-blue-held": 100,
+        "recolor-rose-blue-outfit": 200,
+        "recolor-rose-blue-shoeColor": 200
+      },
+      "status": "unregistered"
+    },
+    {
+      "gameProductId": "set-recolor-rose-white",
+      "productId": "games.giftale.app.item.set-recolor-rose-white",
+      "referenceName": "set-recolor-rose-white",
+      "displayName": "薔薇の魔道士・白薔薇セット",
+      "kind": "bundle",
+      "type": "consumable",
+      "targetPriceJPY": 500,
+      "wardrobeParts": {
+        "recolor-rose-white-hat": 100,
+        "recolor-rose-white-held": 100,
+        "recolor-rose-white-outfit": 200,
+        "recolor-rose-white-shoeColor": 200
+      },
+      "status": "unregistered"
+    },
+    {
+      "gameProductId": "set-recolor-sage-black",
+      "productId": "games.giftale.app.item.set-recolor-sage-black",
+      "referenceName": "set-recolor-sage-black",
+      "displayName": "漆黒の賢者セット",
+      "kind": "bundle",
+      "type": "consumable",
+      "targetPriceJPY": 500,
+      "wardrobeParts": {
+        "recolor-sage-black-hat": 100,
+        "recolor-sage-black-held": 100,
+        "recolor-sage-black-outfit": 200,
+        "recolor-sage-black-shoeColor": 200
+      },
+      "status": "unregistered"
+    },
+    {
+      "gameProductId": "set-recolor-sage-blue",
+      "productId": "games.giftale.app.item.set-recolor-sage-blue",
+      "referenceName": "set-recolor-sage-blue",
+      "displayName": "蒼銀の賢者セット",
+      "kind": "bundle",
+      "type": "consumable",
+      "targetPriceJPY": 500,
+      "wardrobeParts": {
+        "recolor-sage-blue-hat": 100,
+        "recolor-sage-blue-held": 100,
+        "recolor-sage-blue-outfit": 200,
+        "recolor-sage-blue-shoeColor": 200
+      },
+      "status": "unregistered"
+    },
+    {
+      "gameProductId": "set-recolor-sage-purple",
+      "productId": "games.giftale.app.item.set-recolor-sage-purple",
+      "referenceName": "set-recolor-sage-purple",
+      "displayName": "紫銀の賢者セット",
+      "kind": "bundle",
+      "type": "consumable",
+      "targetPriceJPY": 500,
+      "wardrobeParts": {
+        "recolor-sage-purple-hat": 100,
+        "recolor-sage-purple-held": 100,
+        "recolor-sage-purple-outfit": 200,
+        "recolor-sage-purple-shoeColor": 200
+      },
+      "status": "unregistered"
+    },
+    {
+      "gameProductId": "set-recolor-star-black",
+      "productId": "games.giftale.app.item.set-recolor-star-black",
+      "referenceName": "set-recolor-star-black",
+      "displayName": "星詠みの魔道士・黒金セット",
+      "kind": "bundle",
+      "type": "consumable",
+      "targetPriceJPY": 500,
+      "wardrobeParts": {
+        "recolor-star-black-hat": 100,
+        "recolor-star-black-held": 100,
+        "recolor-star-black-outfit": 200,
+        "recolor-star-black-shoeColor": 200
+      },
+      "status": "unregistered"
+    },
+    {
+      "gameProductId": "set-recolor-star-ivory",
+      "productId": "games.giftale.app.item.set-recolor-star-ivory",
+      "referenceName": "set-recolor-star-ivory",
+      "displayName": "星詠みの魔道士・白金セット",
+      "kind": "bundle",
+      "type": "consumable",
+      "targetPriceJPY": 500,
+      "wardrobeParts": {
+        "recolor-star-ivory-hat": 100,
+        "recolor-star-ivory-held": 100,
+        "recolor-star-ivory-outfit": 200,
+        "recolor-star-ivory-shoeColor": 200
+      },
+      "status": "unregistered"
+    },
+    {
+      "gameProductId": "set-recolor-star-purple",
+      "productId": "games.giftale.app.item.set-recolor-star-purple",
+      "referenceName": "set-recolor-star-purple",
+      "displayName": "星詠みの魔道士・紫紺セット",
+      "kind": "bundle",
+      "type": "consumable",
+      "targetPriceJPY": 500,
+      "wardrobeParts": {
+        "recolor-star-purple-hat": 100,
+        "recolor-star-purple-held": 100,
+        "recolor-star-purple-outfit": 200,
+        "recolor-star-purple-shoeColor": 200
+      },
+      "status": "unregistered"
+    },
+    {
+      "gameProductId": "set-rose",
+      "productId": "games.giftale.app.item.set-rose",
+      "referenceName": "set-rose",
+      "displayName": "薔薇の魔道士セット",
+      "kind": "bundle",
+      "type": "consumable",
+      "targetPriceJPY": 500,
+      "wardrobeParts": {
+        "rose-hat": 100,
+        "rose-held": 100,
+        "outfit-rose": 200,
+        "rose-shoeColor": 200
+      },
+      "status": "unregistered"
+    },
+    {
+      "gameProductId": "set-sage",
+      "productId": "games.giftale.app.item.set-sage",
+      "referenceName": "set-sage",
+      "displayName": "白銀の賢者セット",
+      "kind": "bundle",
+      "type": "consumable",
+      "targetPriceJPY": 500,
+      "wardrobeParts": {
+        "sage-hat": 100,
+        "sage-held": 100,
+        "sage-outfit": 200,
+        "sage-shoeColor": 200
+      },
+      "status": "unregistered"
+    },
+    {
+      "gameProductId": "set-star",
+      "productId": "games.giftale.app.item.set-star",
+      "referenceName": "set-star",
+      "displayName": "星詠みの魔道士セット",
+      "kind": "bundle",
+      "type": "consumable",
+      "targetPriceJPY": 500,
+      "wardrobeParts": {
+        "star-hat": 100,
+        "star-held": 100,
+        "outfit-star": 200,
+        "star-shoeColor": 200
+      },
+      "status": "unregistered"
+    },
+    {
+      "gameProductId": "star-hat",
+      "productId": "games.giftale.app.item.star-hat",
+      "referenceName": "star-hat",
+      "displayName": "星詠みの帽子",
+      "kind": "part",
+      "type": "consumable",
+      "targetPriceJPY": 100,
+      "wardrobeParts": {
+        "star-hat": 100
+      },
+      "status": "unregistered"
+    },
+    {
+      "gameProductId": "star-held",
+      "productId": "games.giftale.app.item.star-held",
+      "referenceName": "star-held",
+      "displayName": "星辰の杖",
+      "kind": "part",
+      "type": "consumable",
+      "targetPriceJPY": 100,
+      "wardrobeParts": {
+        "star-held": 100
+      },
+      "status": "unregistered"
+    },
+    {
+      "gameProductId": "star-shoeColor",
+      "productId": "games.giftale.app.item.star-shoeColor",
+      "referenceName": "star-shoeColor",
+      "displayName": "星詠みの靴（足元）",
+      "kind": "part",
+      "type": "consumable",
+      "targetPriceJPY": 200,
+      "wardrobeParts": {
+        "star-shoeColor": 200
+      },
+      "status": "unregistered"
+    },
+    {
+      "gameProductId": "theme-stars",
+      "productId": "games.giftale.app.item.theme-stars",
+      "referenceName": "theme-stars",
+      "displayName": "星詠み",
+      "kind": "theme",
+      "type": "nonConsumable",
+      "targetPriceJPY": 500,
+      "wardrobeParts": {},
+      "status": "unregistered"
+    }
+  ]
+}

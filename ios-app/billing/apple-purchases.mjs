@@ -42,7 +42,8 @@ export function createApplePurchases({native,backend,account}) {
       const intent=await backend.prepare({sku,quantity});
       if(!intent?.id || intent.accountId!==user.id || !same(intent.appAccountToken,user.appAccountToken) ||
          !intent.productId || intent.quantity!==quantity ||
-         !['consumable','subscription'].includes(intent.kind) ||
+         !['consumable','nonConsumable','subscription'].includes(intent.kind) ||
+         (intent.kind==='nonConsumable' && (quantity!==1 || intent.alreadyOwned)) ||
          (intent.kind==='subscription' && (quantity!==1 || intent.existingPassActive)))fail('Purchase unavailable');
       await ensure(user);
       const result=await native.purchase({productId:intent.productId,quantity,appAccountToken:user.appAccountToken});

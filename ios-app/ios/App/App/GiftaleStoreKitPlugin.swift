@@ -58,7 +58,7 @@ public class GiftaleStoreKitPlugin: CAPPlugin, CAPBridgedPlugin {
         Task { @MainActor in
             do {
                 guard let product = try await Product.products(for: [id]).first, product.id == id,
-                      product.type == .consumable || product.type == .autoRenewable,
+                      [Product.ProductType.consumable, .nonConsumable, .autoRenewable].contains(product.type),
                       product.type == .consumable || quantity == 1 else { call.reject("Invalid product"); return }
                 let result = try await product.purchase(options: [.appAccountToken(uuid), .quantity(quantity)])
                 switch result {

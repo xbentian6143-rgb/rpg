@@ -61,3 +61,49 @@ Keywords draft: RPG,魔法,育成,戦略,ターン制,ドット絵,冒険,ダン
 Marketing URL: https://giftale.games/
 Support/privacy URLs: verify current release pages before submitting.
 Age rating, data practices, review credentials: pending actual release features.
+
+## Actual App Store Connect registration (2026-12-28 JST)
+
+The account holder accepted both updated agreements. The iPhone app record was
+created and verified in Prepare for Submission; no review or release was requested.
+- App: Giftale（ギフテイル）
+- App Store Connect Apple ID: 6852923416
+- Release Bundle ID: games.giftale.app (explicit, Sign In with Apple and In-App
+  Purchase enabled). This is NOT the isolated offline preview bundle ID.
+- SKU: giftale-ios, primary language Japanese.
+- Version 1.0, manual release after review, base country Japan, app price JPY 0.
+- Initial app availability Japan only (expand once translations and compliance are
+  ready); Apple Silicon Mac and Apple Vision Pro distribution disabled.
+- Games / Roleplaying + Strategy. Japanese promotional text, description,
+  keywords and subtitle saved. Support/privacy URL, age rating, content rights,
+  final app privacy answers, screenshots and review account remain to validate.
+- Auto-renewing subscription group Giftale Pass (22768737), product
+  games.giftale.app.pass.monthly (Apple ID 6852924067), JPY 500 every month,
+  Japan only, Japanese display names and benefits saved. Status Prepare for
+  Submission. Requires final in-app review screenshot and tested grant logic.
+- Family Sharing not enabled. Before release, verify streamlined purchasing and
+  account-binding recovery behavior for any Apple-initiated transaction (including
+  missing appAccountToken); leave billing fail-closed until that is implemented.
+
+The initial iOS unsigned simulator build succeeded:
+https://github.com/xbentian6143-rgb/rpg/actions/runs/52195579132
+(This was the earlier isolated offline preview, not a signed release build.)
+
+### One-time products: reconciliation
+Read-only query of the production saleable catalogue returned 278 products:
+129 JPY100 individual items, 102 JPY200 individual items, 24 JPY500
+sets, 22 JPY600 sets, and one JPY500 permanent theme. The app-store registration
+draft `billing/apple-catalog-draft.json` preserves the exact source IDs, full
+set parts, names and price targets, with every one-time StoreKit product ID
+distinct. It is not authority for production sales and has NOT been registered
+in the store. Read the current server catalog again before generating product
+creation requests. Apple price points and names must be checked before activation.
+Use Apple API/bulk registration if an appropriately scoped credential can be
+securely configured, not hundreds of browser clicks or an overprivileged key.
+Do not send keys in chat or store them in Git.
+For bundles, Apple full-set purchase grants every mapped part; the existing
+Web "complete missing pieces" discount needs its own reviewed native pricing
+and entitlement flow (or explicit product design approval) before parity is
+claimed. Never use a shared generic SKU to grant arbitrary products based on
+client input. The native bridge and coordinator now recognize non-consumable
+themes and reject repeat purchases when the backend reports already owned.
