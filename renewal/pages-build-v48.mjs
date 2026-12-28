@@ -50,3 +50,7 @@ for(const test of ['test-home.cjs','test-workshop.cjs','test-refresh.cjs','test-
 // Notice popup telemetry only; apply after the frozen home layout patches.
 const {applyNoticePopupTracking}=await import('./notice-popup-tracking/apply.mjs');applyNoticePopupTracking(out);
 execFileSync(process.execPath,[resolve(here,'notice-popup-tracking/test.cjs'),out],{env,stdio:'inherit'});
+
+// Only after all earlier release checks: change raid/story drops and the raid copy equip limit.
+const {applyWardrobeDrops}=await import('./wardrobe-drop-20261228.mjs');applyWardrobeDrops(out);
+execFileSync(process.execPath,[resolve(here,'wardrobe-drop-20261228.test.cjs'),out],{env,stdio:'inherit'});
