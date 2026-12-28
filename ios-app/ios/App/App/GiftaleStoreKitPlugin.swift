@@ -183,4 +183,3 @@ class GiftaleBridgeViewController: CAPBridgeViewController {
         webView?.scrollView.showsVerticalScrollIndicator = false
     }
 }
-

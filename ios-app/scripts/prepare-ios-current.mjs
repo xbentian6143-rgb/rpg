@@ -91,6 +91,7 @@ try {
    s=one(s,"(reading?'冒険を続ける':'ホームへ')","(reading?'冒険を続ける':'チュートリアルを終了する')",'tutorial CTA');
   }
   if(file==='core/release-dialogs-20261226-v1.js'){
+   s=one(s,/^function v2AnalyticsLinks\(controls=true\)\{.*\}$/m,"function v2AnalyticsLinks(controls=true){return controls?'<div class=\"v2-beta\"><a href=\"./privacy.html\">検証版について</a></div>':''}",'offline privacy links');
    s=one(s,'download.onclick=async()=>{if(canPhotoShare)',"download.onclick=async()=>{if(window.GiftaleIOS){download.disabled=true;try{await window.GiftaleIOS.savePhoto(file);help.textContent='写真アプリに保存しました。'}catch(e){help.textContent='写真に保存できませんでした。iPhoneの設定で写真への追加を許可してからお試しください。'}finally{download.disabled=false}return}if(canPhotoShare)",'native photo save');
    s=one(s,"download.textContent=mobile?'写真に保存':'画像を保存';","download.textContent=window.GiftaleIOS||mobile?'写真に保存':'画像を保存';",'photo button');
    s=one(s,"function giftaleSyncStatus(){return ","function giftaleSyncStatus(){if(window.GiftaleIOS)return '端末保存（検証版）';return ",'offline sync wording');

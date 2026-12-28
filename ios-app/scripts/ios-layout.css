@@ -57,7 +57,7 @@ html[data-giftale-ios] dialog.aw-film[open] .aw-summary .aw-stage{display:none}
 html[data-giftale-ios] dialog.aw-film[open] .aw-summary .aw-gained{gap:6px}
 /* Native battle layout: objective and enemy information above the board;
    active allies/HP/MP directly below. Existing targets and DOM nodes retained. */
-html[data-giftale-ios] body[data-screen=battle] #app{justify-content:safe center!important;padding:4px 6px!important;gap:4px}
+html[data-giftale-ios] body[data-screen=battle]>main>#app{justify-content:safe center!important;padding:4px 6px!important;gap:4px}
 html[data-giftale-ios] body[data-screen=battle] #app::before{content:none!important;display:none!important}
 html[data-giftale-ios] body[data-screen=battle] #app .battle-stage{padding:5px!important;gap:4px}
 html[data-giftale-ios] body[data-screen=battle] #app .battle-top{display:grid!important;grid-template-columns:minmax(0,1fr)!important;grid-template-areas:'objective' 'enemies' 'board' 'allies';gap:4px;align-items:center;justify-items:stretch}
@@ -86,3 +86,12 @@ html[data-giftale-ios] dialog.mage-discovery .talent-highlight .talent-spell{bac
 html[data-giftale-ios] dialog.mage-discovery button[data-share-card]{background:transparent!important;border:1px solid #7f8fa6!important;min-height:44px;font-size:13px;color:#bacbe4!important;-webkit-text-fill-color:#bacbe4!important}
 html[data-giftale-ios] dialog.mage-dialog[open] .giftale-share-preview{width:min(100%,calc(var(--ios-safe)*.40))}
 html[data-giftale-ios] dialog.mage-dialog[open] [data-save]{background:#e9d49e!important;color:#182840!important;-webkit-text-fill-color:#182840!important}
+
+@media(max-height:740px) and (max-width:480px){
+ html[data-giftale-ios] body[data-screen=intro] #app .giftale-title{padding-block:3px!important;gap:8px}
+ html[data-giftale-ios] #first-light[data-step=result] .fl-portrait{width:min(100%,calc(var(--ios-safe)*.27))}
+ html[data-giftale-ios] #first-light[data-step=result] .fl-shell{gap:5px}
+ html[data-giftale-ios] #first-light .fl-path{gap:5px}
+ html[data-giftale-ios] #first-light .renewal-spell{padding-block:3px}
+ html[data-giftale-ios] #first-light .fl-aptitude{font-size:clamp(18px,5vw,22px)}
+}
