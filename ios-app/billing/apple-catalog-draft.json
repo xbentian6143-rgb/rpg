@@ -1,6 +1,6 @@
 {
   "status": "unregistered-draft",
-  "source": "read-only production saleable catalog, 2026-12-28 JST; reconcile before registration",
+  "source": "read-only production saleable catalog, 2026-12-28 JST; reconcile before registration; iOS-only proposed abyss SKU added 2026-12-29 JST",
   "bundleId": "games.giftale.app",
   "appleAppId": "6852923416",
   "storefront": "JPN",
@@ -3773,6 +3773,17 @@
       "wardrobeParts": {
         "star-shoeColor": 200
       },
+      "status": "unregistered"
+    },
+    {
+      "gameProductId": "theme-abyss",
+      "productId": "games.giftale.app.item.theme-abyss",
+      "referenceName": "theme-abyss",
+      "displayName": "深淵",
+      "kind": "theme",
+      "type": "nonConsumable",
+      "targetPriceJPY": 500,
+      "wardrobeParts": {},
       "status": "unregistered"
     },
     {

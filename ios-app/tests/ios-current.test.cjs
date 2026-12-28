@@ -152,3 +152,25 @@ test('native awakening holder and action row leave room for the entire focus rin
  assert.match(css,/body\[data-screen=battle\] dialog\.aw-film\[open\] \.aw-buttons\{[^}]*overflow:visible!important;padding:6px 8px 8px!important\}/);
  assert.match(css,/dialog\.aw-film\[open\]\{[^}]*overflow-y:auto!important/);
 });
+
+test('native Abyss is paid, supports ownership and the pass, and does not rewrite saved settings',()=>{
+ const vm=require('node:vm'),store=read(build.sourceStore),game=read(build.sourceGame);
+ const catalog=read('data/renewal-store-catalog.js');
+ const raw=JSON.parse(catalog.match(/const renewalStoreCatalog=(\[.*?\]);/s)[1]);
+ const item=raw.filter(x=>x.id==='theme-abyss');
+ assert.equal(item.length,1);assert.equal(item[0].kind,'theme');assert.equal(item[0].asset,'abyss');assert.equal(item[0].price_yen,500);assert.equal(item[0].for_sale,true);assert.equal(item[0].owned,false);
+ const definitions=store.match(/^const giftaleWorldThemes=.*$/m)[0]+'\n'+store.match(/^const membershipThemes=.*$/m)[0]+'\n'+store.match(/^function storeThemePermanent\(.*$/m)[0]+'\n'+store.match(/^function storeThemeAllowed\(.*$/m)[0]+'\n'+game.match(/^function giftaleTheme\(.*$/m)[0]+'\n'+game.match(/^function giftaleSetTheme\(.*$/m)[0];
+ for(const [owned,pass] of [[false,false],[true,false],[false,true]]){
+  const settings={world:'abyss'};let saves=0;
+  const ctx={storeOwn:id=>owned&&id==='theme-abyss',storeMembershipActive:()=>pass,localStorage:{getItem:()=>settings.world,setItem:(_k,v)=>settings.world=v},accountSave:{settings},save:()=>saves++,render:()=>{}};
+  vm.createContext(ctx);vm.runInContext(definitions,ctx);
+  assert.equal(vm.runInContext("storeThemeAllowed('classic')",ctx),true);
+  assert.equal(vm.runInContext("storeThemeAllowed('abyss')",ctx),owned||pass);
+  assert.equal(vm.runInContext("giftaleTheme('world')",ctx),owned||pass?'abyss':'classic');
+  assert.equal(settings.world,'abyss');assert.equal(saves,0);
+  if(!owned&&!pass){vm.runInContext("giftaleSetTheme('world','abyss')",ctx);assert.equal(saves,0);}
+ }
+ assert.match(game,/v==='classic'\?'無料'/);
+ assert.match(game,/storeOpen\('shop','theme'\)/);
+ assert.match(store,/function storeStripeDev\(\)\{return false\}/);
+});

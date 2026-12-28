@@ -84,6 +84,8 @@ try {
    s=one(s,/const giftaleSupabaseUrl="[^"]+";/,'const giftaleSupabaseUrl='+JSON.stringify(cloud?devUrl:'')+';','cloud URL');
    s=one(s,/const giftaleSupabaseKey="[^"]+";/,'const giftaleSupabaseKey='+JSON.stringify(cloud?devKey:'')+';','cloud key');
    if(!cloud)s=one(s,'async function giftaleCloudInit(force=false){','async function giftaleCloudInit(force=false){return; /* offline iOS preview */','cloud init');
+   // Only the standard hideout is free; keep the same locked-theme navigation.
+   s=one(s,"['classic','abyss'].includes(v)?'無料'","v==='classic'?'無料'",'native paid theme label');
    // Native workshop: accept any valid offered option (including index 0),
    // while preserving the target-spell, deck and existing validation guards.
    s=one(s,'    "威力を下げて射程を伸ばすなど、性能の配分を変えられます。いつでも変更・解除できます。",\n    "候補をタップして性能を比べ、気に入った改良を保存しましょう。",','    "威力を下げて射程を伸ばすなど、性能を変えられます。候補をタップして性能を比べ、気に入った改良を保存しましょう。改良はいつでも変更できます。",','workshop help copy');
@@ -117,7 +119,13 @@ try {
    s=one(s,'function v2CloudAvailable(){',cloud?'function v2CloudAvailable(){return giftaleBetaAccepted()&&!giftaleReading&&!!window.supabase?.createClient;':'function v2CloudAvailable(){return false;','cloud gate');
    s=one(s,/function v2TitleActions\(\)\{[\s\S]*?\n\}\nfunction v2CloudAvailable/,'function v2TitleActions(){return \'<p class="muted">iPhone検証版・'+(cloud?'開発クラウド同期・新規検証セーブ':'端末内保存')+'・課金不可</p>\'}\nfunction v2CloudAvailable','title links');
   }
+  if(file==='data/renewal-store-catalog.js'){
+   // iOS-only catalogue addition; checkout remains disabled until StoreKit is ready.
+   const abyss={id:'theme-abyss',kind:'theme',asset:'abyss',name:'深淵',description:'拠点の背景を「深淵」に変更します。能力は変わりません。',price_yen:500,for_sale:true,parts:[],owned:false,effective_price:500};
+   s=one(s,'const renewalStoreCatalog=[','const renewalStoreCatalog=['+JSON.stringify(abyss)+',','native abyss theme catalog');
+  }
   if(file===store){
+   s=one(s,"function storeThemePermanent(v){return ['classic','abyss'].includes(v)||storeOwn('theme-'+v)}","function storeThemePermanent(v){return v==='classic'||storeOwn('theme-'+v)}",'native abyss entitlement');
    if(cloud)s=one(s,'function storeAvailable(){return storeEnabled()','function storeAvailable(){return false;return storeEnabled()','disable store network');
    s=one(s,/^function storeStripeDev\(\).*$/m,'function storeStripeDev(){return false}','payment gate');
    s=one(s,/async function storeStripeCall\(op,arg=\{\}\)\{[\s\S]*?\n\}\nfunction storeStripeStatusLabel/,"async function storeStripeCall(){throw Error('iPhone検証版では購入できません')}\nfunction storeStripeStatusLabel",'checkout call');

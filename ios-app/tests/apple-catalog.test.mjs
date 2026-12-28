@@ -23,6 +23,11 @@ test('one-to-one draft SKU mapping: no shared generic currency or missing items'
     if(p.kind==='part')assert.deepEqual(Object.keys(p.wardrobeParts),[p.gameProductId]);
     if(p.kind==='bundle')assert.ok(Object.keys(p.wardrobeParts).length>1);
   }
-  assert.equal(seen.size,278);
-  assert.deepEqual(counts,{'part:100':129,'part:200':102,'bundle:600':22,'bundle:500':24,'theme:500':1});
+  assert.equal(seen.size,279);
+  assert.deepEqual(counts,{'part:100':129,'part:200':102,'bundle:600':22,'bundle:500':24,'theme:500':2});
+});
+
+test('abyss is a proposed permanent 500 yen theme, not a registered product',()=>{
+  const p=d.oneTimeProducts.find(x=>x.gameProductId==='theme-abyss');
+  assert.equal(p.displayName,'深淵');assert.equal(p.targetPriceJPY,500);assert.equal(p.type,'nonConsumable');assert.equal(p.status,'unregistered');assert.deepEqual(p.wardrobeParts,{});
 });

@@ -96,7 +96,9 @@ sets, 22 JPY600 sets, and one JPY500 permanent theme. The app-store registration
 draft `billing/apple-catalog-draft.json` preserves the exact source IDs, full
 set parts, names and price targets, with every one-time StoreKit product ID
 distinct. It is not authority for production sales and has NOT been registered
-in the store. Read the current server catalog again before generating product
+in the store. The iOS-only Abyss theme proposal adds one unregistered JPY500
+non-consumable SKU (279 draft products total); it does not change the live Web
+catalogue or grant ownership. Read the current server catalog again before generating product
 creation requests. Apple price points and names must be checked before activation.
 Use Apple API/bulk registration if an appropriately scoped credential can be
 securely configured, not hundreds of browser clicks or an overprivileged key.
