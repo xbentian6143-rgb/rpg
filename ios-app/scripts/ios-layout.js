@@ -21,7 +21,7 @@
     lower.setAttribute('aria-label','戦闘操作');
     const guidance=document.createElement('aside');
     guidance.className='ios-battle-guidance spell-spotlight-inline';
-    guidance.setAttribute('role','status');
+    guidance.setAttribute('aria-hidden','true');
     guidance.hidden=true;
     top.append(guidance);
     // Move the optional lesson and event with the controls, never with the board.

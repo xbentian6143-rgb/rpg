@@ -119,7 +119,7 @@ html[data-giftale-ios] dialog.mage-dialog[open] [data-save]{background:#e9d49e!i
 html[data-giftale-ios] body[data-screen=battle] #app .battle-top{position:relative}
 html[data-giftale-ios] body[data-screen=battle] #app .battle-top>.spell-spotlight-inline:not([hidden]){
  position:absolute!important;inset:auto 4px 49px!important;z-index:9;width:auto!important;max-width:none!important;
- margin:0!important;padding:6px 8px!important;box-sizing:border-box;background:#15263ef5!important;
+ margin:0!important;padding:6px 8px!important;box-sizing:border-box;background:#15263e!important;
  pointer-events:none;white-space:pre-line;font-size:12px;line-height:1.35;max-height:36%;overflow:hidden
 }
 html[data-giftale-ios] body[data-screen=battle] #app .battle-top>.cave-resistance-upper{inset:81px 4px auto!important}
@@ -142,3 +142,21 @@ html[data-giftale-ios] #app .ios-tune-heading-actions{display:flex;align-items:c
 html[data-giftale-ios] #app .ios-tune-heading-actions>button{width:auto!important;min-width:44px!important;min-height:44px!important;margin:0!important;padding:5px 8px;font-size:13px;white-space:nowrap}
 html[data-giftale-ios] #app .gt-tune-guide .gt-tune-help{padding:10px 12px;line-height:1.45}
 html[data-giftale-ios] #app .gt-tune-guide .gt-tune-help p{margin:3px 0 0;line-height:1.45;font-size:14px}
+
+
+/* The invisible in-board anchor keeps the original geometry and arrow.
+   Paint the actual native tutorial message over the spotlight SVG, not in a
+   mask hole which can XOR against the movement/range cells. */
+html[data-giftale-ios] body[data-screen=battle] #app .battle-top>.ios-battle-guidance{visibility:hidden!important}
+html[data-giftale-ios] body[data-screen=battle] #app .spell-spotlight>.spell-spotlight-shade{z-index:0}
+html[data-giftale-ios] body[data-screen=battle] #app .spell-spotlight>.spell-spotlight-bubble.ios-battle-front{
+ z-index:1;opacity:1;background:#15263e!important;pointer-events:none;padding:6px 8px;
+ font-size:12px;line-height:1.35;box-shadow:0 3px 12px #0005
+}
+html[data-giftale-ios] body[data-screen=battle] #app .spell-spotlight-bubble.ios-battle-front p{font-weight:400;white-space:pre-line}
+/* The Web compact awakening holder clips the focus ring at the button row.
+   Preserve the image/text geometry, leave room for the outward ring and keep
+   the dialog itself scrollable if the safe viewport is unusually short. */
+html[data-giftale-ios] body[data-screen=battle] dialog.aw-film[open] .aw-hold{overflow:visible!important;padding:8px 0 12px!important}
+html[data-giftale-ios] body[data-screen=battle] dialog.aw-film[open] .aw-buttons{box-sizing:border-box;overflow:visible!important;padding:6px 8px 8px!important}
+html[data-giftale-ios] body[data-screen=battle] dialog.aw-film[open] .aw-summary .aw-buttons{padding:6px 8px 8px!important}

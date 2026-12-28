@@ -127,3 +127,28 @@ test('native workshop commits the unmodified option and a valid trade-off, but n
  const ctx={renewalTuneContext:()=>({ch:{learning:{}},spell:{},patch:{}}),renewalOptions:()=>options,document:{querySelector:()=>editor},renewalTunePreview:()=>'',giftaleDetailSchedule:()=>{},giftalePersistResume:()=>{}};
  vm.runInNewContext(pick+'\nrenewalTunePick(0);',ctx);assert.equal(saveButton.disabled,false);
 });
+
+test('native battle messages render above the mask instead of overlapping XOR holes',()=>{
+ const vm=require('node:vm'),game=read(build.sourceGame),css=read('ios-layout.css'),ui=read('ios-layout.js');
+ const block=game.slice(game.indexOf('const nativeFront=!!(nativePrompt'),game.indexOf(" const svg=root.querySelector('svg')",game.indexOf('const nativeFront=!!(nativePrompt')));
+ const mask=game.slice(game.indexOf('if(inlinePrompt&&!nativeFront)addHole'),game.indexOf(" path.setAttribute('d','M0 0H'"));
+ assert.match(css,/\.ios-battle-guidance\{visibility:hidden!important\}/);
+ assert.match(css,/\.spell-spotlight-shade\{z-index:0\}/);
+ assert.match(css,/\.spell-spotlight-bubble\.ios-battle-front\{\s*z-index:1;opacity:1;background:#15263e!important;pointer-events:none/);
+ assert.match(ui,/guidance\.setAttribute\('aria-hidden','true'\)/);
+ for(const msg of ['1/3 移動','2/3 魔法選択','3/3 発動地点の選択']){
+  const nativePrompt={getBoundingClientRect:()=>({l:12,r:390,t:340,b:400})},bubble={style:{},classList:{toggle:(name,value)=>{assert.equal(name,'ios-battle-front');assert.equal(value,true)}}},message={};let holes=0;
+  vm.runInNewContext(block+'\n'+mask,{nativePrompt,inlinePrompt:nativePrompt,bubble,message,msg,clip:r=>r,addHole:()=>holes++});
+  assert.equal(message.textContent,msg);assert.equal(bubble.style.display,'');assert.equal(bubble.style.top,'340px');assert.equal(bubble.style.width,'378px');assert.equal(holes,0);
+ }
+ const inlinePrompt={getBoundingClientRect:()=>({l:1,r:2,t:3,b:4})},bubble={style:{},classList:{toggle:(_,v)=>assert.equal(v,false)}};let holes=0;
+ vm.runInNewContext(block+'\n'+mask,{nativePrompt:null,inlinePrompt,bubble,message:{},msg:'other',clip:r=>r,addHole:()=>holes++});
+ assert.equal(bubble.style.display,'none');assert.equal(holes,1);
+});
+
+test('native awakening holder and action row leave room for the entire focus ring',()=>{
+ const css=read('ios-layout.css');
+ assert.match(css,/body\[data-screen=battle\] dialog\.aw-film\[open\] \.aw-hold\{overflow:visible!important;padding:8px 0 12px!important\}/);
+ assert.match(css,/body\[data-screen=battle\] dialog\.aw-film\[open\] \.aw-buttons\{[^}]*overflow:visible!important;padding:6px 8px 8px!important\}/);
+ assert.match(css,/dialog\.aw-film\[open\]\{[^}]*overflow-y:auto!important/);
+});

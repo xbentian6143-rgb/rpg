@@ -101,6 +101,15 @@ try {
  if(nativePrompt){nativePrompt.hidden=!!config.inlinePrompt||!config.msg;if(!nativePrompt.hidden){nativePrompt.textContent=config.msg;config.inlinePrompt=nativePrompt}}
  const {step,targets,msg,key,group,compact,preferred,inlinePrompt}=config;`,'native fixed tutorial guidance');
    s=one(s,"if(!config){giftaleWorkshopSpotlightClear();giftaleWorkshopSpotlightKey='';return}","if(!config){const nativePrompt=document.querySelector('.ios-battle-guidance');if(nativePrompt)nativePrompt.hidden=true;giftaleWorkshopSpotlightClear();giftaleWorkshopSpotlightKey='';return}",'native clear tutorial prompt');
+   // The board prompt is a geometric anchor; paint its text above the SVG shade.
+   // Overlapping even-odd mask holes otherwise darken portions of the text.
+   s=one(s,"message.textContent=msg;bubble.style.display=inlinePrompt?'none':'';",`const nativeFront=!!(nativePrompt&&inlinePrompt===nativePrompt);
+ message.textContent=msg;bubble.classList.toggle('ios-battle-front',nativeFront);
+ bubble.style.display=inlinePrompt&&!nativeFront?'none':'';
+ bubble.style.width='';
+ if(nativeFront){const r=clip(inlinePrompt.getBoundingClientRect());bubble.style.left=r.l+'px';bubble.style.top=r.t+'px';bubble.style.width=(r.r-r.l)+'px';}`,'native prompt above mask');
+   s=one(s,'if(inlinePrompt)addHole(clip(inlinePrompt.getBoundingClientRect()));','if(inlinePrompt&&!nativeFront)addHole(clip(inlinePrompt.getBoundingClientRect()));','no overlapping prompt mask hole');
+
 
   }
   if(file==='core/release-dialogs-20261226-v1.js'){
