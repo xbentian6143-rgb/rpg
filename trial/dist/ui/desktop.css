@@ -1,0 +1,182 @@
+/* Desktop game shell. Keep portrait phones and short landscape phones on the compact layout. */
+@media (min-width:900px) and (min-height:520px){
+ body{font-family:system-ui,"Hiragino Kaku Gothic ProN","Yu Gothic UI",sans-serif;line-height:1.5}
+ body[data-world=classic]:not([data-screen=intro]){
+   --page:#121e30;--surface:#203149;--panel-border:#41546b;--control-border:#586d85;
+   --muted:#bac9d8;--ink:#f4ecdd;--accent:#efcf8e;
+   background:radial-gradient(ellipse at 50% -12%,#304761,transparent 76%),#111d30;background-attachment:fixed
+ }
+ body:not([data-screen=intro]):not([data-screen=battle]) main{max-width:1160px;padding:12px 24px 24px}
+ body:not([data-screen=intro]):not([data-screen=battle]) .giftale-header{
+   display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;
+   gap:14px;border-bottom:1px solid var(--panel-border);margin:0 0 15px;padding-bottom:9px;flex:none
+ }
+ body:not([data-screen=intro]):not([data-screen=battle]):not(.giftale-spotlight-active){
+   --pc-sticky-top:60px
+ }
+ body:not([data-screen=intro]):not([data-screen=battle]):not(.giftale-spotlight-active) .giftale-header{
+   position:sticky;top:0;z-index:21;isolation:isolate
+ }
+ body:not([data-screen=intro]):not([data-screen=battle]):not(.giftale-spotlight-active) .giftale-header::before{
+   content:"";position:absolute;inset:-12px -14px 0;background:color-mix(in srgb,var(--page) 94%,transparent);
+   backdrop-filter:blur(8px);border-radius:0 0 8px 8px;z-index:-1
+ }
+ body:not([data-screen=intro]) .giftale-header h1{display:flex;gap:8px;align-items:baseline;font-size:29px;line-height:1.2;padding:0}
+ .giftale-header h1 .muted{font:500 13px system-ui;letter-spacing:.04em}
+ #giftale-version{display:none}
+ .giftale-header .header-tools{justify-self:end;gap:8px}
+ #giftale-sync-status{font:400 12px system-ui;align-self:center;letter-spacing:normal}
+ .giftale-header button,#giftale-audio-button{background:transparent;border-color:var(--panel-border);min-height:36px;font-size:14px}
+ body:not([data-screen=battle]):not([data-screen=intro]) #nav{
+   position:static;display:flex;justify-content:center;background:transparent;border:none;gap:6px;padding:0
+ }
+ body:not([data-screen=intro]) #nav .nav-item{
+   display:flex;align-items:center;justify-content:center;flex-direction:row;gap:9px;flex:0 0 auto;
+   border:1px solid transparent;box-shadow:none;min-height:44px;max-width:none;padding:8px clamp(12px,1.5vw,22px);
+   font-size:16px;font-weight:600;color:var(--muted);border-radius:6px
+ }
+ #nav .nav-item span{display:none}
+ body:not([data-screen=intro]) #nav .nav-item.current{
+   color:var(--accent);border-color:color-mix(in srgb,var(--accent) 55%,transparent);
+   background:color-mix(in srgb,var(--accent) 9%,var(--page))
+ }
+ #nav .pc-pixel,.pc-pixel{display:block;flex:none;margin:0;width:18px;height:18px}
+ .giftale-header #nav:empty{display:none!important}
+ body.giftale-spotlight-active .giftale-header #nav{filter:none}
+ body #stats .compact-stats{
+   margin:0 0 14px;display:flex;justify-content:center;gap:clamp(15px,3vw,46px);
+   padding:9px 18px;background:color-mix(in srgb,var(--page) 58%,var(--surface));font-size:15px;
+   border:1px solid var(--panel-border);font-weight:550;font-variant-numeric:tabular-nums
+ }
+ .compact-xp{width:auto;flex:1;max-width:390px;gap:13px}
+ .compact-xp progress{accent-color:var(--accent);height:9px}
+ .compact-xp small{font-size:13px}
+ button:enabled:hover,a:hover{filter:brightness(1.17)}
+ body button:focus-visible,body select:focus-visible,body input:focus-visible{outline:3px solid var(--accent,#efcf8e)!important;outline-offset:2px}
+ .muted{font-size:14px}
+ body[data-screen=lab] #app,body[data-screen=collection] #app{scrollbar-color:var(--control-border) transparent}
+ body[data-screen=home] #app{display:grid;grid-template-columns:minmax(0,40%) minmax(0,1fr);gap:16px 22px;align-items:stretch}
+ body[data-screen=home] #app>*{grid-column:1/-1;margin-block:0}
+ body[data-screen=home] #app .home-hero{grid-column:1;display:flex;align-items:center;flex-wrap:wrap;justify-content:center;gap:8px;
+    border-radius:10px;overflow:hidden;min-width:0;padding:0 0 20px;background:var(--surface);
+    align-content:start;box-shadow:0 7px 24px #060d1d30}
+ body[data-screen=home] #app .home-avatar-stage{
+    flex:0 0 100%;height:clamp(265px,35dvh,366px);isolation:isolate;align-items:end;
+    padding-bottom:clamp(26px,4dvh,42px);border-bottom:1px solid var(--panel-border);margin-bottom:8px
+ }
+ body[data-screen=home] .home-avatar-stage>svg{
+   height:80%;width:auto;max-height:none;margin:0;filter:drop-shadow(0 5px 0 #0d132260)
+ }
+ .home-companion-picker{right:10px}
+ .home-companion-picker button{height:64px;width:66px}
+ .home-companion-picker button small{font-size:11px}
+ .home-hero .home-name{flex-basis:100%;font-size:26px;gap:12px;margin:3px 10px 10px}
+ .home-hero .home-level{font-size:16px;color:var(--accent)}
+ .home-hero>button{font-size:14px;min-height:38px;padding:7px 10px}
+ body[data-screen=home] #app .home-hero + .home-actions{
+   grid-column:2;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;
+ }
+ .home-actions button{grid-column:span 2;gap:4px;justify-content:center;padding:13px 15px;line-height:1.45;min-width:0}
+ .home-actions button strong{font-size:16px}
+ .home-actions button small{font-size:13px;line-height:1.45}
+ .home-actions button:is(:nth-child(2),:nth-child(3),:nth-child(4),:nth-child(5)){grid-column:span 3}
+ .home-actions button:is(:nth-child(2),:nth-child(3),:nth-child(4),:nth-child(5)) strong{font-size:18px;color:var(--accent)}
+ .home-actions button.home-primary{grid-column:1/-1;flex-direction:row;align-items:center;justify-content:space-between;padding:17px 22px;border:1px solid var(--accent)}
+ .home-actions .home-primary strong{font-size:21px;letter-spacing:.04em}
+ .home-actions .home-primary small{font-size:14px;font-weight:600}
+ body[data-screen=home] #app>.giftale-official-x-home,
+ body[data-screen=home] #app>.giftale-official-x-home+.pioneer-banner{grid-column:span 1;border:1px solid var(--panel-border);background:transparent;padding:12px 16px;font-size:14px}
+ body[data-screen=home] #app>.pioneer-banner:first-child{padding:9px 16px;background:color-mix(in srgb,var(--accent) 6%,var(--page));border-radius:7px}
+ .pioneer-banner:first-child strong{color:var(--accent);font-size:15px}
+ .pioneer-banner:first-child small{display:inline;margin-left:16px;font-size:13px}
+ .pioneer-banner button,.pioneer-banner a{font-size:14px;min-height:36px;padding-block:6px}
+ .giftale-beta-footer{font-size:13px;gap:14px}
+ body[data-screen=home] .renewal-private{display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:12px 18px;padding:10px;border-top:1px solid var(--panel-border)}
+ body[data-screen=home] .renewal-private button{margin:0;font-size:12px;min-height:34px}
+ /* Opening scene and spell reveal */
+ .pc-landscape{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated;pointer-events:none;z-index:-1}
+ body[data-screen=intro]{background:radial-gradient(ellipse at center,#314864,#101c2c 78%) fixed}
+ body[data-screen=intro] main{max-width:none}
+ body[data-screen=intro] .giftale-header{top:16px;right:22px}
+ body[data-screen=intro] .giftale-header #giftale-audio-button{background:#152339d9;border:1px solid #bba27088;color:#e7d8b3}
+ .giftale-title,.giftale-panel{background:transparent;position:relative;isolation:isolate;min-height:calc(100dvh - 54px)}
+ .giftale-title{gap:clamp(8px,1.55dvh,18px);background:#111e32;text-shadow:0 2px 5px #0a1022}
+ .giftale-title:before{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(ellipse 29% 60% at 50% 50%,#101a34cc 0%,#101a343a 72%,transparent)}
+ .giftale-title .pc-landscape{z-index:-2;object-fit:fill}
+ .giftale-title .giftale-monsters{display:none}
+ .giftale-title .giftale-kicker{font-size:14px;letter-spacing:.2em;color:#ffe0a5}
+ .giftale-title .giftale-logo{font-size:clamp(72px,13dvh,130px);line-height:1.05}
+ .giftale-title .giftale-scene{width:min(40vw,480px);padding:12px 0;gap:0;border-bottom:0}
+ .giftale-title .giftale-scene svg{max-height:17dvh;max-width:124px!important;filter:drop-shadow(0 5px #11172c7d)}
+ .giftale-title .giftale-copy{font-size:20px;color:#fff6dc}
+ .giftale-title .giftale-main-start{font-size:19px;box-shadow:0 3px #8b6b44}
+ .giftale-title small{color:#eee2cf;font-size:13px}
+ body[data-screen=intro] .giftale-beta-footer{color:#c5d0dd;margin:0;padding:15px}
+ body[data-screen=intro] .giftale-beta-footer a{color:#efcf8e}
+ #app .giftale-panel.gt-reveal{
+   width:min(100%,980px);margin:0 auto;display:grid;grid-template-columns:1fr 1.15fr;align-content:center;justify-items:stretch;
+   gap:14px 30px;padding:45px 25px
+ }
+ #app .gt-reveal h2{grid-column:1/-1;font-size:32px;margin:0 0 12px}
+ #app .gt-reveal .giftale-hero{grid-area:2/1/3/2;position:relative;isolation:isolate;display:grid;align-self:stretch;place-items:end center;padding:20px 0 40px;border:1px solid #b79b6e;overflow:hidden;border-radius:8px}
+ #app .gt-reveal .giftale-hero svg{width:194px;max-height:222px;filter:drop-shadow(0 5px 0 #10182b7a)}
+ #app .gt-reveal .renewal-spells{grid-area:2/2;width:100%;gap:10px}
+ #app .gt-reveal .renewal-spell{padding:14px;gap:8px 15px;text-align:left}
+ #app .gt-reveal .renewal-spell strong{font-size:18px}
+ #app .gt-reveal .renewal-spell small,#app .gt-reveal .gt-roll{font-size:14px}
+ #app .gt-reveal p{max-width:none;width:100%;font-size:15px}
+ #app .gt-reveal p:first-of-type{font-size:18px;color:#f3d6a0}
+ #app .gt-reveal p:last-of-type{font-size:14px}
+ #app .gt-reveal button{width:100%;min-height:50px}
+ #app .gt-reveal button:first-of-type{grid-area:4/2}
+ #app .gt-reveal button:last-of-type{grid-area:4/1}
+ /* Wardrobe preview and changing room */
+ body:is([data-screen=appearance],[data-screen=companionAppearance]) #app>.panel:has(.wardrobe-head){
+   display:grid;grid-template-columns:minmax(255px,33%) minmax(0,1fr);gap:12px 20px;padding:20px
+ }
+ .wardrobe-head.wardrobe-preview{grid-area:2/1/4/2;align-items:center;margin:0;background:radial-gradient(ellipse,#445d75,#18283d);border-color:var(--panel-border)}
+ .wardrobe-preview .wardrobe-avatar{width:min(100%,300px)}
+ .wardrobe-preview .wardrobe-avatar svg{width:100%;height:clamp(210px,42dvh,340px);max-width:none}
+ #app>.panel:has(.wardrobe-head)>h2{grid-area:1/1/2/-1;color:var(--accent)}
+ #app>.panel:has(.wardrobe-head)>button:last-child,.wardrobe-footer{grid-area:4/1}
+ .wardrobe-tabs{grid-area:2/2;grid-template-columns:repeat(5,1fr);margin:0}
+ .wardrobe-tabs button,.wardrobe-tabs .wardrobe-collection-jump,.wardrobe-part-card button{font-size:14px}
+ .wardrobe-items{grid-area:3/2/5/3;height:clamp(230px,100dvh - 336px,640px);padding:12px}
+ #app .wardrobe-part-name{font-size:15px}
+ body:is([data-screen=appearance],[data-screen=companionAppearance]) .joined-tabs{gap:10px}
+ body:is([data-screen=appearance],[data-screen=companionAppearance]) .joined-tabs button{display:flex;justify-content:center;align-items:center;gap:10px;font-size:15px}
+ body:is([data-screen=appearance],[data-screen=companionAppearance]) .joined-tabs svg{margin:0;width:48px!important}
+ body[data-screen=shop] .store-grid{grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px}
+ body[data-screen=themes] .theme-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+ body[data-screen=themes] .theme-swatch{height:80px}
+ body[data-screen=themes] .theme-option{font-size:16px}
+ body[data-screen=collection] #app{padding:0 12px 14px 0}
+ body[data-screen=collection] #app:has(.bestiary-note){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-content:start;align-items:start;gap:12px}
+ body[data-screen=collection] #app>:not(.bestiary-card){grid-column:1/-1}
+ body[data-screen=collection] #app>.bestiary-card{margin:0}
+ body[data-screen=collection] .bestiary-card summary{padding:12px}
+ body:not(:is([data-screen=battle],[data-screen=home],[data-screen=intro],[data-screen=dex],[data-screen=book],[data-screen=lab],[data-screen=companionMagic],[data-screen=companionTune],[data-screen=appearance],[data-screen=companionAppearance],[data-screen=collection],[data-screen=themes],[data-screen=shop],[data-screen=dungeon])) #app{max-width:800px;margin-inline:auto}
+ @media(max-width:1070px){
+   #giftale-sync-status{display:block;font-size:11px}
+   body:not([data-screen=intro]) .giftale-header h1{display:block;font-size:24px}
+   body[data-screen=home] #app{gap:12px;grid-template-columns:minmax(0,38%) minmax(0,1fr)}
+   .home-actions button{padding:10px}
+   .home-actions button small{font-size:12px}
+   .home-hero>button{font-size:13px;padding-inline:7px}
+ }
+ @media(max-height:660px){
+   #app .giftale-panel.gt-reveal{padding-block:18px 12px;gap:9px 24px}
+   #app .gt-reveal .renewal-spell{padding-block:8px}
+   #app .gt-reveal .giftale-hero{padding-block:15px}
+   #app .gt-reveal h2{font-size:28px;margin:0 0 6px}
+   #app .gt-reveal button{min-height:44px}
+ }
+ @media(max-height:760px){
+   body:not([data-screen=intro]):not([data-screen=battle]) main{padding-block:6px 10px}
+   body:not([data-screen=intro]):not([data-screen=battle]) .giftale-header{margin-bottom:10px;padding-bottom:5px}
+   body #stats .compact-stats{margin-bottom:10px;padding:6px 16px}
+   .home-actions button{padding-block:9px;gap:2px}
+   .giftale-title .giftale-scene{padding-block:2px}
+   .giftale-title .giftale-copy{font-size:17px}
+ }
+}

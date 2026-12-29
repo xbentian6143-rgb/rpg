@@ -1,0 +1,22 @@
+'use strict';
+const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
+const read=f=>fs.readFileSync(require('node:path').join(process.argv[2],f),'utf8'),game=read('game.js'),journey=read('core/first-journey.js'),onboarding=read('core/onboarding.js');
+let queued=[],dialog=null,saved=0,settled=0;
+const ctx=vm.createContext({screen:'battle',p:{giftaleIntro:'done',records:{}},b:{id:0,floor:0,turn:0,phase:'move'},guideOpen:false,guideQueue:queued,document:{querySelector:()=>dialog,body:{append(d){dialog=d}}},queueGuide:(title,body)=>queued.push([title,body]),esc:String,save(){saved++},showNextGuide(){settled++},giftaleWorkshopSpotlightSchedule(){}});
+vm.runInContext(onboarding+journey,ctx);
+ctx.giftaleCaveObjectiveGuide();
+assert.equal(queued.length,1);assert.equal(queued[0][0],'ダンジョンの攻略方法');
+ctx.giftaleCaveObjectiveGuide();assert.equal(queued.length,1,'queued guide is not duplicated');
+const events={},next={},d={setAttribute(){},querySelector:()=>next,addEventListener:(name,fn)=>events[name]=fn,showModal(){this.open=true},close(){this.open=false;events.close()},remove(){dialog=null}};
+const [title]=queued.shift();ctx.giftaleCaveObjectiveDialog(d,title);assert(d.open);assert.match(d.innerHTML,/ダンジョンは基本3階層/);assert.match(d.innerHTML,/次へ<\/button>/);assert.equal(ctx.guideOpen,true);assert.equal(ctx.p.guideSeen,undefined);
+ctx.giftaleCaveObjectiveGuide();assert.equal(queued.length,0,'open dialog is not duplicated');
+next.onclick();assert.equal(ctx.guideOpen,false);assert.equal(ctx.p.guideSeen.caveObjective,true);assert.equal(saved,1);assert.equal(settled,1);ctx.giftaleCaveObjectiveGuide();assert.equal(queued.length,0,'seen guide is not repeated');
+ctx.p={giftaleIntro:'done',records:{}};
+const base={...ctx.b};
+for(const overrides of [{tutorial:true},{party:[]},{done:true},{busy:true},{floor:1},{turn:1},{phase:'magic'},{id:1}]){ctx.b={...base,...overrides};ctx.giftaleCaveObjectiveGuide();assert.equal(queued.length,0)}
+ctx.b=base;ctx.screen='story';ctx.giftaleCaveObjectiveGuide();assert.equal(queued.length,0);
+ctx.screen='battle';ctx.p.records['grass-cave']=true;ctx.giftaleCaveObjectiveGuide();assert.equal(queued.length,0);
+assert.match(game,/screen='battle';floor\(\);render\(\);giftaleCaveObjectiveGuide\(\)/);
+assert.match(journey,/function giftaleJourneyResume\(\)[\s\S]*?giftaleCaveObjectiveGuide\(\)/);
+assert.doesNotMatch(game.slice(game.indexOf('function giftaleBattleGoalMarkup('),game.indexOf('function battleStage(')),/objective-intro/);
+console.log('First cave objective: first entry after battle render, explicit confirmation, resume, no repeat or story duplication.');

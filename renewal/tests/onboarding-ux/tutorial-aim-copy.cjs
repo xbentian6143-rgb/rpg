@@ -1,0 +1,22 @@
+'use strict';
+const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
+const game=fs.readFileSync(process.argv[2]+'/game.js','utf8');
+const cell=(x,y)=>({dataset:{tutorialCell:x+','+y}}),enemy=cell(3,2),other=cell(3,3),deck={},cast={},undo={},board={};
+let step='aim',legal=[enemy,other],attack=true,hits=new Set(['3,2','3,3']);
+const ctx=vm.createContext({screen:'battle',p:{},b:{tutorial:true,phase:'magic',selected:'spell',aim:{x:3,y:2},enemies:[{hp:30,x:3,y:2}]},giftaleTutorialGuideStep:()=>step,playerReach:()=>[{x:3,y:3}],giftaleTutorialNearestCell:(b,c)=>c[0],canCastSelected:()=>true,battleChar:()=>({}),giftaleCanCastAt:({x,y})=>legal.some(el=>el.dataset.tutorialCell===x+','+y),learningBattlePreview:(ch,b,spell,aim)=>({c:{attack},cells:aim&&hits.has(aim.x+','+aim.y)?[{x:3,y:2}]:[]}),document:{querySelector:()=>board,querySelectorAll:s=>s==='[data-tutorial-cell]'?[other,enemy]:s.includes('cast(b.selected)')?[cast]:s.includes('undoMove')?[undo]:[deck]}});
+vm.runInContext(game.slice(game.indexOf('function giftaleIntroSpotlightPlan('),game.indexOf('function giftaleWorkshopNavClear(')),ctx);
+step='move';let plan=ctx.giftaleIntroSpotlightPlan();assert.match(plan.msg,/^1\/3 移動\n/);assert.match(plan.msg,/緑色のマス/);
+step='spell';plan=ctx.giftaleIntroSpotlightPlan();assert.match(plan.msg,/^2\/3 魔法の選択\n/);
+step='aim';plan=ctx.giftaleIntroSpotlightPlan();assert.match(plan.msg,/^3\/3 発動地点の選択\n/);assert.equal(plan.preferred,enemy,'point directly at slime when legal');assert.match(plan.msg,/青いマスは選択中の魔法の射程内、オレンジのマスは効果範囲/);assert.match(plan.msg,/スライムをタップ/);assert.match(plan.msg,/「魔法発動」をタップ/);assert.match(plan.msg,/スライムをダブルタップ/);
+legal=[other];plan=ctx.giftaleIntroSpotlightPlan();assert.equal(plan.preferred,other);assert.match(plan.msg,/スライムがオレンジの範囲に入るマス/);assert.match(plan.msg,/選んだマスをダブルタップ/);
+hits.clear();plan=ctx.giftaleIntroSpotlightPlan();assert.match(plan.msg,/敵まで届かない/);
+legal=[];plan=ctx.giftaleIntroSpotlightPlan();assert.match(plan.msg,/別の魔法/);
+legal=[enemy,other];attack=false;plan=ctx.giftaleIntroSpotlightPlan();assert.match(plan.msg,/マスを選び/);assert.doesNotMatch(plan.msg,/スライムをタップ/);
+step='cast';attack=true;hits=new Set(['3,2','3,3']);plan=ctx.giftaleIntroSpotlightPlan();assert.equal(plan.preferred,enemy);assert(plan.targets.includes(cast));assert.match(plan.msg,/スライムをダブルタップ/);assert.match(plan.msg,/^3\/3 発動地点の選択\n/);
+ctx.b.aim={x:3,y:3};plan=ctx.giftaleIntroSpotlightPlan();assert.match(plan.msg,/選択したマスをダブルタップ/);
+hits.delete('3,3');plan=ctx.giftaleIntroSpotlightPlan();assert.match(plan.msg,/スライムが効果範囲内に含まれていません/);assert.equal(plan.preferred,enemy);assert(!plan.targets.includes(cast),'do not highlight cast when missing');assert(!plan.targets.includes(other));
+legal=[other];plan=ctx.giftaleIntroSpotlightPlan();assert.match(plan.msg,/移動取消で近づく/);assert(plan.targets.includes(undo));
+attack=false;plan=ctx.giftaleIntroSpotlightPlan();assert.match(plan.msg,/攻撃魔法を選んで/);assert(plan.targets.includes(deck));
+
+assert.match(game,/replaceAll\('ダブルタップ','ダブルクリック'\)\.replaceAll\('タップ','クリック'\)/);
+console.log('Intro aim/cast copy: direct slime, area targeting, healing, no range, and PC click wording.');

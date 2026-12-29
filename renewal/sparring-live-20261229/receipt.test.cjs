@@ -1,0 +1,11 @@
+const assert=require('node:assert/strict'),{prepare}=require('./sparring-receipt.js');
+const hero={level:10,xp:0,learning:{seed:11},uses:{fire:8},spellUses:{},records:{'demon-castle':{count:1}},companion:{seed:12,uses:{},spellUses:{}},extraCompanions:[{seed:13,uses:{},spellUses:{}}],wardrobe:{x:3},otherFutureField:{test:4}};
+const original=structuredClone(hero);
+const rec={id:'b087cde4-b6cd-4b25-89af-468ececc4afc',result:'win',xp:200,gp:10,memberKeys:['11','12','13'],deck:Array.from({length:3},()=>[{id:'learn-1-1',core:'fire'}]),uses:Array.from({length:3},()=>({'learn-1-1':2}))};
+const grant=(p,x)=>p.xp+=x;
+const x=prepare(hero,rec,grant);
+assert.deepEqual(hero,original);assert.equal(x.next.xp,200);assert.equal(x.next.uses.fire,10);assert.equal(x.next.companion.uses.fire,2);assert.equal(x.uses,6);assert.deepEqual(x.next.wardrobe,hero.wardrobe);assert.deepEqual(x.next.otherFutureField,hero.otherFutureField);assert.equal(x.next.sparringLiveV1.applied[rec.id],true);
+assert.equal(prepare(x.next,rec,grant).duplicate,true);assert.equal(prepare(hero,{...rec,acknowledged:true},grant).duplicate,true);
+assert.throws(()=>prepare(hero,{...rec,memberKeys:['11','12','14']},grant));assert.throws(()=>prepare(hero,{...rec,uses:[{'learn-1-1':-3},{},{}]},grant));
+let s=prepare(hero,{...rec,result:'surrender',xp:0,uses:[]},grant);assert.equal(s.next.xp,0);assert.equal(s.next.uses.fire,8);
+console.log('PASS: pure receipt, exactly-once marker, wrong member rejection, surrender, unrelated save fields preserved');

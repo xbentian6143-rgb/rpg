@@ -1,0 +1,5 @@
+const roleOf=s=>0,shapeOf=s=>s.shape??(s.f===2?2:0),rangeOf=s=>s.range??2;
+const dist=(a,b)=>Math.abs(a.x-b.x)+Math.abs(a.y-b.y);
+const inside=(x,y)=>x>=0&&x<7&&y>=0&&y<7;
+const directional=s=>[1,6,8].includes(shapeOf(s));
+function offsets(s,dir=[0,-1]){let r=shapeOf(s),m=Math.max(0,s.mods?.[2]||0),h=1+m,d=2+m,out=[],add=(x,y)=>out.push([x,y]);if(r===0)return [[0,0]];if(r===2){let q=1+Math.floor(m/2);for(let y=-q;y<=q;y++)for(let x=-q;x<=q;x++)add(x,y);if(m%2){add(q+1,0);add(-q-1,0);add(0,q+1);add(0,-q-1)}return out}if(r===1||r===6){for(let i=0;i<d;i++)for(let j=-(r===6?i:0);j<=(r===6?i:0);j++)add(dir[0]*i-dir[1]*j,dir[1]*i+dir[0]*j);return out}if(r===8){for(let j=-h;j<=h;j++)add(-dir[1]*j,dir[0]*j);return out}for(let y=-h;y<=h;y++)for(let x=-h;x<=h;x++){if(r===2||r===3&&Math.abs(x)+Math.abs(y)<=h||r===4&&(x===0||y===0)||r===5&&Math.abs(x)===Math.abs(y)||r===7&&Math.max(Math.abs(x),Math.abs(y))===h)add(x,y)}return out}

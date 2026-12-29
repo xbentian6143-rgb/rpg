@@ -1,0 +1,103 @@
+body.aw-theatre{min-height:100dvh;margin:0;padding:0 max(14px,env(safe-area-inset-right)) max(26px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left));background-attachment:fixed}
+.ag-head,.aw-theatre main{width:min(100%,1104px);margin:auto}
+.ag-head,.ag-title{display:flex;align-items:center;gap:10px}
+.ag-head{padding:8px 0;border-bottom:1px solid #a98b574f}
+.ag-brand{font:700 28px/1 Georgia,serif;letter-spacing:.04em;color:var(--aw-gold);text-decoration:none;margin-right:auto}
+.ag-head .aw-btn,.ag-head .aw-text{min-height:36px;font-size:14px;padding:6px 12px}
+.ag-title{justify-content:space-between;margin:18px 0}
+.ag-title h1{font:700 26px/1.5 "Yu Mincho","Hiragino Mincho ProN",serif;letter-spacing:.08em}
+.ag-layout{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(355px,1fr);gap:22px 36px;align-items:start}
+.ag-player{grid-area:1/1/3/2;min-width:0}
+.ag-player figure{min-width:0;position:relative;margin-inline:auto;width:100%}
+.ag-player figcaption{display:grid;gap:0;padding:16px 0 0;text-align:center}
+.ag-player figcaption p{color:#e2d7c2;font-size:16px}
+.ag-pick h2{font-size:16px;color:var(--aw-gold);margin:0 0 12px}
+#ag-list{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-bottom:10px}
+#ag-list button{position:relative;color:#ebedf5;display:flex;flex-direction:column;gap:3px;font-size:14px;font-weight:500;line-height:1.4;background:radial-gradient(ellipse 35px 30px at 50% 33%,color-mix(in srgb,var(--aw-tint) 17%,transparent),transparent),#14243b;border:1px solid #40536a;border-radius:6px;padding:10px 0 7px}
+#ag-list button .gt-glyph{width:30px;height:30px}
+#ag-list .ag-other{border-color:var(--aw-tint);background:#24324a}
+#ag-list button[aria-pressed=true]{color:var(--aw-gold);border-color:#f4d28d;box-shadow:inset 0 0 0 1px #f4d28d,0 0 10px #eec6761c;background:radial-gradient(ellipse 42px 40px at 50% 26%,color-mix(in srgb,var(--aw-tint) 32%,transparent),transparent),#20304a}
+.ag-study p{margin-top:10px}
+.ag-transport{padding:4px 0 0}
+#ag-time{width:100%;height:36px;display:block;cursor:pointer;appearance:none;-webkit-appearance:none;outline-offset:-2px;margin:0;background:linear-gradient(to right,#e7c680 var(--at),#42536e var(--at)) no-repeat center/100% 4px}
+#ag-time::-webkit-slider-thumb{appearance:none;width:15px;height:15px;background:#f4db9c;transform:rotate(45deg);border:2px solid #453920}
+#ag-time::-moz-range-thumb{width:13px;height:13px;background:#f4db9c;transform:rotate(45deg);border:2px solid #453920;border-radius:0}
+.ag-row{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:8px}
+.ag-row button{min-height:46px;padding-inline:4px}
+.ag-pair .ag-layout{grid-template-columns:1fr;gap:24px}
+.ag-pair #ag-films,.ag-pair #ag-examples{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.ag-side{margin-bottom:12px}
+.ag-side small{font-size:13px;min-width:3em}
+.ag-side b{font:700 16px Georgia}
+.ag-pair .ag-side{width:100%;background:#182841;border-color:#536581;color:var(--aw-ink)}
+.ag-pair .ag-side[aria-pressed=true]{color:var(--aw-gold);background:#2b3645;border-color:var(--aw-gold)}
+.ag-pair .aw-name{display:none}
+.ag-pair figcaption{padding-top:8px}
+.ag-pair .ag-player{grid-area:auto}
+.ag-pair .ag-transport{max-width:720px;margin:auto}
+.ag-pair .ag-pick{display:grid;grid-template-columns:minmax(0,1fr);gap:4px}
+.ag-pair #ag-list{grid-template-columns:repeat(15,minmax(0,1fr))}
+.ag-pair .ag-pick h2{margin-bottom:6px;display:flex;align-items:baseline;gap:6px;flex-wrap:wrap}
+.ag-pair .ag-pick h2::after{content:"効果音は選択中の側のみ";margin-left:auto;color:#bed0e7;font:400 13px/1.4 system-ui,sans-serif}
+.ag-pair.ag-muted .ag-pick h2::after{content:"消音中"}
+#ag-films{scroll-margin-top:12px}
+@media(max-width:920px){
+ .ag-layout{grid-template-columns:1fr;gap:20px}
+ .ag-player{grid-area:auto}
+ .ag-head,.aw-theatre main{width:min(100%,610px)}
+ .ag-brand{font-size:23px}
+ .ag-title{margin:12px 0}
+ .ag-title h1{font-size:21px;letter-spacing:.05em}
+ #ag-compare{font-size:14px;min-height:40px;padding-inline:12px}
+ #ag-list,.ag-pair #ag-list{grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+ #ag-list button{padding:7px 0 5px}
+ #ag-list button .gt-glyph{width:26px;height:26px}
+ .ag-pair .ag-layout{gap:16px}
+ .ag-pair #ag-films{gap:10px}
+ .ag-pair #ag-examples{grid-template-columns:1fr;gap:14px}
+ .ag-player figcaption{padding-top:10px}
+ .ag-pair figcaption{display:none}
+ .ag-pair .ag-side{padding:4px;gap:6px;margin-bottom:8px;font-size:14px}
+ .ag-side small{font-size:12px}
+ .ag-row button{font-size:14px}
+ .ag-player figcaption p{font-size:14px}
+ .ag-pick h2{font-size:15px;margin-bottom:8px}
+}
+@media(max-width:520px){
+ .ag-pair #ag-films{grid-template-columns:1fr;gap:9px}
+ .ag-pair figure{display:grid;grid-template-columns:min(72%,33dvh) minmax(0,1fr);gap:10px;align-items:stretch}
+ .ag-pair .ag-side{margin:0;grid-column:2;grid-row:1;display:flex;flex-direction:column;gap:4px;font-size:16px}
+ .ag-side .gt-glyph{width:26px;height:26px}
+ .ag-side small{font-size:13px}
+ .ag-pair .aw-stage{grid-area:1/1}
+ .ag-head{padding:5px 0}
+ .ag-head .aw-text,.ag-head .aw-btn{padding:6px 9px}
+}
+@media(min-width:921px) and (max-height:800px){
+ .ag-title{margin:10px 0 14px}
+ .ag-layout{gap:12px 28px}
+ .ag-player figure{max-width:calc(100dvh * 1.05)}
+ #ag-list button{padding:6px 0}
+ .ag-pick h2{margin-bottom:8px}
+}
+.ag-mode{display:flex;gap:6px;margin:-4px 0 15px}
+.ag-mode button{min-width:124px;min-height:40px;padding:7px 12px}
+.ag-primary .aw-stage{aspect-ratio:16/9}
+.ag-primary .aw-stage .fl-actor{width:36%;height:72%;bottom:8.5%;left:32%}
+.ag-primary.ag-pair #ag-list{grid-template-columns:repeat(5,minmax(0,1fr))}
+.ag-primary.ag-pair .ag-pick{width:min(100%,720px);margin:auto}
+@media(max-width:920px){
+ .ag-mode{margin:0 0 12px}
+ .ag-mode button{flex:1;font-size:14px}
+}
+
+@media(max-width:410px){
+ .ag-head{gap:4px}
+ .ag-head a.aw-btn,.ag-head button.aw-text{font-size:13px;padding:5px 6px}
+ .ag-head .ag-brand{font-size:21px}
+}
+@media(max-width:350px){
+ .ag-head{gap:2px}
+ .ag-head a.aw-btn,.ag-head button.aw-text{font-size:12px;padding:5px 4px}
+ .ag-head .ag-brand{font-size:18px}
+}

@@ -1,0 +1,10 @@
+.gh-spar-visit{width:100%;margin-top:14px!important;padding:13px!important;font-size:16px!important}
+dialog.giftale-spar-live-dialog{max-width:none!important;width:min(100vw,540px)!important;max-height:none!important;height:100dvh!important;border:0!important;padding:0!important;margin:auto!important;background:#111b23!important;overflow:hidden!important;box-shadow:0 18px 64px #0009}
+.giftale-spar-live-dialog::backdrop{background:#0a1219d9}
+.giftale-spar-live-dialog iframe{width:100%;height:100%;border:0;display:block}
+
+.gr-row-actions{display:flex;gap:7px;margin-top:9px}
+.gr-dialog .gr-row-actions>button{flex:1;min-width:0;font-size:13px;padding:8px 4px;white-space:normal}
+.gr-dialog .gr-row-actions .gh-spar-visit{margin:0!important;padding:8px 4px!important;font-size:13px!important;background:#d0ac63;color:#20190f;border-color:#eccc89;font-weight:750}
+.gr-dialog .gr-profile .gh-spar-visit{margin-top:12px!important}
+dialog.giftale-spar-live-dialog{width:min(100vw,620px)!important;background:#f4f1e9!important}

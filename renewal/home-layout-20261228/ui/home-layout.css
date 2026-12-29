@@ -1,0 +1,644 @@
+/* Home only. The browser's usable viewport is the layout budget, not a fixed
+   phone height; the portrait grows/shrinks before controls do. */
+#giftale-home-tools{display:none}
+body[data-screen=home] #giftale-home-tools:not([hidden]){display:flex;align-items:center;gap:3px}
+body[data-screen=home]{--gh-height:100dvh;--gh-line:color-mix(in srgb,var(--accent) 28%,var(--panel-border));--gh-gap:clamp(3px,1dvh,8px)}
+html[data-giftale-x-confirmed] body[data-screen=home]{--gh-height:var(--giftale-x-usable-height)}
+body[data-screen=home] #stats{display:none!important}
+body[data-screen=home] .giftale-header h1{font:700 27px/1 Georgia,serif;letter-spacing:-.035em;color:var(--accent);margin:0;white-space:nowrap}
+body[data-screen=home] #giftale-sync-status{font:500 11px/1.2 system-ui,sans-serif;letter-spacing:0;margin-top:3px}
+body[data-screen=home] .header-tools{gap:3px}
+body[data-screen=home] .giftale-header{min-height:46px;margin:0;gap:3px;flex:0 0 auto}
+.gh-icon{display:block;width:25px!important;height:25px!important;max-width:none!important;aspect-ratio:1;margin:0!important;flex:none}
+body[data-screen=home] .gh-action{color:var(--ink);border:0;background:transparent;box-shadow:none;min-width:0;min-height:44px;display:flex;position:relative;flex-direction:column;align-items:center;justify-content:center;gap:2px;margin:0;padding:3px 5px;border-radius:7px;font:600 13px/1.15 system-ui,sans-serif;white-space:nowrap}
+body[data-screen=home] .gh-action .gh-icon{color:var(--accent)}
+body[data-screen=home] .gh-action:active{background:color-mix(in srgb,var(--accent) 15%,transparent)}
+body[data-screen=home] .header-tools .gh-header-action{width:44px;height:44px;min-height:44px;padding:0;color:var(--accent)}
+body[data-screen=home] .gh-header-action .gh-icon{width:24px!important;height:24px!important}
+.gh-badge,body[data-screen=home] .gh-action .home-notice-badge{position:absolute;right:0;top:0;margin:0;min-width:19px;height:19px;padding:1px 4px;border-radius:10px;border:1px solid var(--page);background:#b94045;color:#fff!important;font:700 11px/16px system-ui;text-align:center;box-shadow:0 1px 4px #1117}
+.gh-badge[hidden],body[data-screen=home] .gh-action .home-notice-badge[hidden]{display:none!important}
+body[data-screen=home] .gh-reward-ready .gh-icon{filter:drop-shadow(0 0 5px #ffcf78b0)}
+/* Normal and X browsers both keep bottom navigation as a separate flex slot. */
+body[data-screen=home]{height:var(--gh-height);display:flex;flex-direction:column;overflow:hidden;min-height:0}
+body[data-screen=home]>main{width:100%;max-width:520px;height:auto;min-height:0;flex:1 1 0%;display:flex;flex-direction:column;overflow:hidden;padding:max(3px,env(safe-area-inset-top)) max(9px,env(safe-area-inset-right)) 0 max(9px,env(safe-area-inset-left));margin:0 auto}
+body[data-screen=home]>main>#app{display:flex!important;flex:1 1 0%;min-height:0;min-width:0;max-height:100%;overflow-y:auto!important;overflow-x:hidden!important;overscroll-behavior:contain;box-sizing:border-box;padding:0 0 4px!important;margin:0!important;scrollbar-width:thin}
+body[data-screen=home]>#nav{position:static!important;inset:auto!important;flex:0 0 auto;gap:3px;margin:0;min-height:54px;padding:3px max(6px,env(safe-area-inset-right)) calc(3px + env(safe-area-inset-bottom)) max(6px,env(safe-area-inset-left));background:var(--surface);border-top:1px solid var(--gh-line)}
+body[data-screen=home]>#nav .nav-item{font-size:12px;min-height:47px;padding:2px 3px;max-width:112px}
+body[data-screen=home]>#nav .nav-pixel{width:22px!important;height:22px!important}
+html[data-giftale-x-confirmed] body[data-screen=home]>main>#app{padding-bottom:4px!important;scroll-padding-block:4px}
+.gh-home{flex:1 1 auto;width:100%;min-width:0;min-height:min-content;display:grid;grid-template-rows:minmax(0,1fr) auto auto auto auto;gap:var(--gh-gap);align-content:stretch;align-items:stretch}
+.gh-hero{min-width:0;min-height:0;display:grid;grid-template-rows:minmax(0,1fr) auto;gap:var(--gh-gap)}
+body[data-screen=home] #app .gh-scene.home-avatar-stage{position:relative;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;isolation:isolate;overflow:hidden;min-height:150px;height:auto;width:100%;margin:0;padding:4px 50px 6px;border:1px solid var(--gh-line);border-radius:12px 12px 5px 5px;background:var(--surface);box-shadow:inset 0 0 24px #0003}
+.gh-scene>.gh-landscape{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;image-rendering:pixelated;z-index:-2;opacity:.85}
+.gh-scene-shade{position:absolute;inset:0;z-index:-1;background:linear-gradient(0deg,color-mix(in srgb,var(--page) 96%,transparent) 0%,color-mix(in srgb,var(--page) 78%,transparent) 17%,transparent 60%);pointer-events:none}
+body[data-screen=home] #app .gh-scene>svg{flex:1 1 0;display:block;min-height:64px;width:auto!important;height:0;max-height:100%;max-width:100%;aspect-ratio:1;margin:0 auto!important;filter:drop-shadow(0 4px 2px #10131c80);z-index:0}
+.gh-identity{width:100%;text-align:center;display:flex;flex-direction:column;justify-content:center;align-items:center;flex:0 0 auto;gap:1px;min-width:0;line-height:1.15}
+.gh-title{color:var(--accent);font-size:14px;line-height:1.2;font-weight:700;max-width:100%;overflow-wrap:anywhere;text-shadow:0 1px 4px var(--page)}
+.gh-name-row{display:flex;align-items:baseline;justify-content:center;gap:6px;max-width:100%}
+.gh-name-row h2{font-size:clamp(19px,5.5vw,24px);line-height:1.2;font-weight:750;color:var(--ink);margin:0;white-space:normal;overflow-wrap:anywhere}
+.gh-level{color:var(--accent);font-size:14px;font-weight:700;white-space:nowrap}
+.gh-magic-row{display:flex;align-items:center;justify-content:center;gap:5px;max-width:100%;height:28px}
+.gh-elements{display:flex;align-items:center;gap:4px;font-size:14px;font-weight:650;white-space:nowrap}
+.gh-elements>span{display:flex;align-items:center;gap:2px}
+.gh-elements :is(svg,img){margin:0!important;width:16px!important;height:16px!important}
+.gh-elements>b{font-size:12px;color:var(--muted)}
+body[data-screen=home] .gh-action.gh-talent-button{min-height:34px;padding:0 4px;flex-direction:row;font-size:12px;color:var(--accent);font-weight:600}
+.gh-talent-button .gh-icon{display:none}
+body[data-screen=home] .gh-scene .home-leader{position:absolute;top:8px;left:5px;transform:none;width:51px;z-index:2;display:flex;flex-direction:column;gap:3px;align-items:center}
+body[data-screen=home] .gh-scene :is(.home-leader-current,.home-leader-button){width:51px;min-height:44px;height:auto;gap:2px;padding:3px 2px;border:0;border-radius:5px;font-size:11px;color:var(--accent);background:color-mix(in srgb,var(--page) 46%,transparent);box-shadow:none}
+body[data-screen=home] .gh-scene .home-leader-button.locked{color:var(--ink)}
+body[data-screen=home] .gh-scene .home-leader-icon{font-size:18px}
+body[data-screen=home] .gh-scene .da-home-icon{height:22px;width:34px}
+.gh-party{display:flex;justify-content:center;gap:5px;min-height:50px;margin:0;padding:0 2px}
+body[data-screen=home] .gh-member{display:flex;align-items:center;justify-content:center;gap:3px;flex:1 1 0;min-width:0;max-width:125px;min-height:50px;border:1px solid transparent;border-radius:5px;background:transparent;padding:2px 4px;margin:0;position:relative;box-shadow:none;color:var(--ink)}
+body[data-screen=home] .gh-member.current{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 9%,transparent);opacity:1}
+.gh-member-art{position:relative;flex:none;display:flex;align-items:center;justify-content:center;width:35px;height:42px}
+.gh-member-art svg{display:block;width:35px!important;height:42px!important;max-width:35px!important;margin:0!important;filter:drop-shadow(0 2px 2px #1115)}
+.gh-member-name{font-size:12px;line-height:1.1;overflow-wrap:anywhere;min-width:0;max-width:100%;font-weight:600}
+.gh-crown{position:absolute;top:-3px;left:-2px;font-size:12px;color:var(--accent);text-shadow:0 1px 2px var(--page)}
+.gh-profile-actions,.gh-shortcuts{display:flex;align-items:stretch;justify-content:space-evenly;gap:2px;border-bottom:1px solid var(--gh-line);padding:0 0 2px}
+.gh-profile-actions .gh-action,.gh-shortcuts .gh-action{flex:1 1 0;max-width:120px}
+.gh-profile-actions .gh-icon{width:20px!important;height:20px!important}
+.gh-shortcuts .gh-icon{width:25px!important;height:25px!important}
+.gh-vitals{display:flex;align-items:center;justify-content:space-evenly;gap:4px;min-height:28px;padding:1px 3px;color:var(--ink);font-size:12px;line-height:1.15;border-bottom:1px solid var(--gh-line)}
+.gh-vitals>span{display:flex;gap:3px;align-items:baseline;white-space:nowrap;min-width:0}.gh-vitals small{font-size:11px;color:var(--muted)}
+.gh-vitals b{font-variant-numeric:tabular-nums;font-size:13px}
+.gh-exp{min-width:45px;max-width:94px;flex:1;display:grid;grid-template-columns:auto 1fr;align-items:center;column-gap:4px;row-gap:1px;font-size:10px;color:var(--muted)}
+.gh-exp progress{display:block;accent-color:var(--accent);width:100%;height:5px;margin:0!important}
+.gh-exp small{grid-column:1/-1;text-align:center;white-space:nowrap;font-size:10px}
+body[data-screen=home] #app .gh-explore.home-actions{display:block;margin:0;padding:0}
+body[data-screen=home] .gh-explore .home-primary{display:flex;align-items:center;justify-content:center;gap:4px;flex-direction:column;position:relative;width:100%;min-height:50px;margin:0;padding:6px 10px;line-height:1.12;background:var(--accent);color:var(--page);border:1px solid color-mix(in srgb,var(--ink) 30%,var(--accent));border-radius:8px;box-shadow:inset 0 1px 0 #fff5,0 2px 6px #0002;font-weight:750}
+body[data-screen=home] .gh-explore .home-primary>span{display:flex;align-items:baseline;justify-content:center;flex-wrap:wrap;gap:6px}
+body[data-screen=home] .gh-explore .home-primary strong{font-size:20px;line-height:1.15}
+body[data-screen=home] .gh-explore .home-primary small{font-size:11px;color:inherit!important;font-weight:600}
+body[data-screen=home] .gh-explore .home-primary .engagement-home-target{margin:0;font-size:11px;line-height:1.15;max-width:100%;overflow-wrap:anywhere;white-space:normal}
+.gh-menu-dialog{max-height:calc(100dvh - 24px);width:min(94vw,440px);overflow:auto;padding:13px;background:var(--surface)!important;border:1px solid var(--control-border);color:var(--ink)!important}
+.gh-menu-dialog>header{display:flex;align-items:center;justify-content:space-between;gap:8px;border-bottom:1px solid var(--gh-line,var(--panel-border));padding:0 0 8px;margin:0 0 5px}
+.gh-menu-dialog h2{margin:0;color:var(--accent);font-size:21px}
+.gh-menu-dialog .gh-close{width:44px;min-height:44px;padding:0;margin:0;font-size:24px;background:transparent;color:var(--ink);border-color:var(--panel-border)}
+.gh-menu-dialog .gh-menu-row{display:flex;width:100%;justify-content:space-between;align-items:center;text-align:left;margin:0;padding:10px 7px;border:0;border-bottom:1px solid var(--panel-border);border-radius:0;background:transparent;color:var(--ink);min-height:48px}
+.gh-menu-row strong{font-size:16px}.gh-menu-row small{display:block;color:var(--muted);font-size:13px;line-height:1.4}
+.gh-menu-extra{margin-top:12px}.gh-menu-extra .aw-memory{margin:0}.gh-menu-extra .gh-menu-link{display:block;padding:12px 4px;color:var(--accent);text-align:center;text-decoration:underline}
+@media (min-width:900px) and (min-height:520px){
+ body[data-screen=home]>main{max-width:1160px;padding:8px 24px}
+ body[data-screen=home] #app{justify-content:center}
+ .gh-home{max-width:640px;margin:0 auto}
+ body[data-screen=home] .giftale-header{display:grid;grid-template-columns:1fr auto 1fr;margin:0 0 8px;padding:0 0 5px}
+ body[data-screen=home] .giftale-header h1{display:block}
+ .gh-party{min-height:56px}.gh-member-art,.gh-member-art svg{width:42px!important;height:46px!important;max-width:42px!important}
+}
+@media (max-height:650px),(max-width:360px){
+ body[data-screen=home]{--gh-gap:3px}
+ body[data-screen=home] #app .gh-scene.home-avatar-stage{min-height:132px;padding:2px 46px 3px}
+ .gh-title{font-size:12px}.gh-name-row h2{font-size:19px}.gh-magic-row{height:24px}
+ .gh-member-name{font-size:11px}.gh-member-art,.gh-member-art svg{width:30px!important;height:36px!important;max-width:30px!important}
+ .gh-party{min-height:45px}body[data-screen=home] .gh-member{min-height:45px;padding:1px;gap:2px}
+ .gh-action .gh-icon{width:21px!important;height:21px!important}
+ .gh-profile-actions,.gh-shortcuts{padding-bottom:0}
+ body[data-screen=home] .gh-explore .home-primary{min-height:44px;padding:4px}
+ body[data-screen=home] .gh-explore .home-primary strong{font-size:18px}
+ .gh-vitals{gap:2px}.gh-vitals>span{gap:2px}
+ body[data-screen=home] .giftale-header h1{font-size:24px}
+}
+@media (max-width:340px){
+ body[data-screen=home] .header-tools .gh-header-action{width:40px;min-width:40px}
+ .gh-vitals b{font-size:12px}.gh-vitals small{font-size:10px}
+ .gh-member-name{font-size:10px}.gh-member-art,.gh-member-art svg{width:26px!important;height:34px!important;max-width:26px!important}
+}
+/* Very short/zoomed screens preserve access instead of clipping buttons. */
+/* Slots are sized for four real members; keep even long Japanese names on
+   one line (the complete name remains in the accessible label / title). */
+.gh-party{min-height:58px}
+body[data-screen=home] .gh-member{flex-direction:column;gap:0;min-height:58px;padding:1px 3px}
+.gh-member-art,.gh-member-art svg{width:34px!important;height:38px!important;max-width:34px!important}
+.gh-member-name{width:100%;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:12px;line-height:1.2}
+@media(max-height:650px),(max-width:360px){
+ .gh-party{min-height:49px}
+ body[data-screen=home] .gh-member{min-height:49px;padding:1px;gap:0}
+ .gh-member-art,.gh-member-art svg{width:29px!important;height:33px!important;max-width:29px!important}
+ .gh-member-name{font-size:11px}
+}
+/* Header claims don't crowd out the logo on the smallest screen. */
+@media(max-width:340px){
+ body[data-screen=home] .giftale-header h1{font-size:22px}
+ body[data-screen=home] .header-tools .gh-header-action{width:40px;min-width:40px}
+}
+body[data-screen=home] #v2-dev-reset-header{display:none}
+body[data-screen=home] .giftale-header #giftale-version:not(:empty){display:inline!important;font:600 10px/1.2 system-ui,sans-serif!important;color:var(--muted);letter-spacing:0}
+@media(max-width:340px){body[data-screen=home] .giftale-header #giftale-version:not(:empty){display:none!important}}
+/* Keep the side controls legible in both light and dark purchased themes. */
+body[data-screen=home] .gh-scene :is(.home-leader-current,.home-leader-button){background:color-mix(in srgb,var(--page) 90%,transparent)}
+
+/* Private home redesign — isolated to home and the existing dex/member screen. */
+.gh-hideout{--gh-gold:#e8c887;--gh-white:#fff2d9;color:var(--gh-white);position:relative;isolation:isolate;background-image:linear-gradient(180deg,#08172299,transparent 28%,transparent 53%,#081722cc 84%,#081722),var(--gh-bg);background-size:cover;background-position:center;border-radius:10px;overflow:hidden}
+body[data-screen=home]>main{max-width:600px;padding:0 0 0;margin:auto}
+body[data-screen=home] .giftale-header{position:relative;min-height:32px;background:var(--surface);padding:3px 10px;border:0;display:flex;justify-content:space-between}
+body[data-screen=home] .giftale-header h1{font-size:20px}
+body[data-screen=home] .header-tools .gh-header-action{width:42px;height:38px;min-height:38px;border:1px solid var(--panel-border);border-radius:8px}
+body[data-screen=home]>main>#app{padding:0!important}
+.gh-home.gh-hideout{display:flex;flex-direction:column;min-height:450px;flex:1;gap:0;border-radius:0;padding:12px 9px 9px;box-sizing:border-box}
+.gh-hud{position:relative;display:flex;justify-content:flex-start;z-index:2}
+.gh-profile-chip{display:flex!important;align-items:center;gap:8px;padding:4px 9px!important;margin:0!important;min-height:62px;border:1px solid #bcaa7a!important;border-radius:8px!important;background:#0a2028ce!important;color:#fff3dc!important;box-shadow:0 2px 5px #0006;text-align:left;max-width:76%}
+.gh-profile-chip>svg{width:49px!important;height:49px!important;flex:none;margin:0!important}
+.gh-profile-chip>span{display:grid;gap:2px;min-width:0}
+.gh-profile-chip strong{font-size:17px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gh-profile-chip small{color:#f0d794;font-size:12px;white-space:nowrap}
+.gh-profile-chip progress{width:100%;height:6px;accent-color:#b1d29b;margin:2px 0 0}
+.gh-side{position:absolute;top:16%;z-index:2;display:flex;flex-direction:column;gap:clamp(7px,1.7vh,16px);width:73px;align-items:center}
+.gh-side.left{left:6px}.gh-side.right{right:6px}
+body[data-screen=home] .gh-side .gh-action{width:100%;height:auto;min-height:52px;padding:0;gap:4px;color:#fff5df;text-shadow:0 1px 4px #000,0 1px 2px #000}
+body[data-screen=home] .gh-side .gh-action .gh-icon{box-sizing:content-box;background:#0d2835e8;border:1px solid #d5b97f;border-radius:10px;padding:10px;color:#eed199;box-shadow:inset 0 0 0 3px #fff2,0 3px 8px #0007;width:23px!important;height:23px!important}
+.gh-side .gh-action>span:not(.gh-badge):not(.home-notice-badge){white-space:normal;font-size:11px;line-height:1.1;text-align:center}
+.gh-side .gh-badge,.gh-side .home-notice-badge{right:8px!important}
+.gh-party-scene{display:flex;align-items:flex-end;justify-content:center;gap:0;margin:auto -2px 2px;z-index:1;min-height:100px;max-height:40%;flex:0 0 auto}
+body[data-screen=home] .gh-scene-member{flex:0 1 29%;min-width:0;max-width:31%;margin:0 -3px;padding:0!important;position:relative;background:none!important;border:none!important;box-shadow:none!important;color:#fff2dc!important;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:1px}
+body[data-screen=home] .gh-scene-member.leader{filter:brightness(1.1);order:0}
+.gh-party-scene[data-count="1"] .gh-scene-member{flex-basis:45%;max-width:45%}
+.gh-party-scene[data-count="4"] .gh-scene-member{flex-basis:26%;max-width:26%}
+.gh-scene-member>svg{display:block;width:100%!important;height:auto!important;max-height:clamp(90px,23dvh,190px)!important;margin:0!important;filter:drop-shadow(0 6px 3px #0009);image-rendering:pixelated}
+.gh-scene-member>span{font-size:clamp(11px,3.5vw,15px);white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis;text-shadow:0 1px 3px #000,0 1px 4px #000}
+.gh-scene-member>b{position:absolute;top:0;left:50%;transform:translateX(-50%);color:#ffe0a5;text-shadow:0 1px 3px #000;font-size:18px}
+.gh-adventure{z-index:2;text-align:center;padding:8px 12px 0;display:grid;gap:4px;max-width:460px;width:100%;margin:0 auto;box-sizing:border-box;text-shadow:0 1px 4px #000}
+.gh-next-chapter{font-size:13px;color:#f7d58d;font-weight:700}
+.gh-adventure h2{font-size:clamp(21px,6vw,30px);font-family:Georgia,'Yu Mincho',serif;color:#fff1d3;margin:0;line-height:1.18}
+.gh-progress{display:grid;grid-template-columns:repeat(15,1fr);gap:4px;margin:3px 8px 0}
+.gh-progress i{height:5px;border-radius:4px;background:#ffffff44}
+.gh-progress i.done{background:#f3d38c}
+.gh-adventure>small{font-size:12px;color:#f7ead4}
+body[data-screen=home] .gh-explore .home-primary{min-height:52px;border:3px double #fff0bf;background:linear-gradient(#f2d898,#d3ad65);color:#24303b;box-shadow:0 2px 6px #0009;border-radius:10px;text-shadow:none}
+.gh-adventure .engagement-home-target{display:block;font-size:11px;color:#e4d7c2;margin:0;min-height:0}
+.gm-hub{display:flex;flex-direction:column;gap:10px;min-height:650px;padding:14px 13px 16px;box-sizing:border-box;background-image:linear-gradient(180deg,#071721c5,#07172137 38%,#071721d9 72%,#071721),var(--gh-bg)}
+body[data-screen=dex] #app:has(.gm-hub){max-width:600px;margin:auto;padding:0!important}
+.gm-title{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #d4b77a88;padding-bottom:8px}
+.gm-title h2{margin:0;color:#fff1da;font-size:24px}
+.gm-title strong{font-size:14px;color:#f0cf87}
+.gm-tabs{display:flex;align-items:stretch;justify-content:center;gap:6px}
+.gm-tabs button{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;min-width:0;flex:1;max-width:124px;position:relative;padding:9px 2px 5px;margin:0!important;border:1px solid transparent;background:#0b25367a;color:#fff0d7;box-shadow:none;min-height:80px}
+.gm-tabs button.current{border-color:#f0cb77;background:#dbbe7e33}
+.gm-tabs button small{position:absolute;top:0;background:#d8ba7c;color:#17262c;border-radius:3px;padding:0 5px;font-size:10px}
+.gm-tabs button svg{height:54px!important;width:54px!important;margin:0!important}
+.gm-tabs button span{font-size:12px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gm-character{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:180px;gap:0;flex:1}
+.gm-character>svg{height:clamp(140px,24dvh,230px)!important;width:auto!important;max-width:90%!important;margin:0!important;filter:drop-shadow(0 6px 4px #0008)}
+.gm-identity{text-align:center;text-shadow:0 1px 4px #000;line-height:1.2}
+.gm-identity small{color:#f2d18c;font-size:13px}
+.gm-identity h2{color:#fff2d9;font-size:27px;margin:2px 0}
+.gm-elements{display:flex;justify-content:center;align-items:center;gap:7px;color:#d7e8c7;font-size:16px}
+.gm-elements span{display:flex;align-items:center;gap:3px}
+.gm-elements svg{width:20px!important;height:20px!important;margin:0!important}
+.gm-stats{display:grid;grid-template-columns:repeat(4,1fr);border-block:1px solid #d6b77a77;padding:9px 0;background:#0a20284d}
+.gm-stats>div{display:flex;flex-direction:column;align-items:center;gap:3px;border-right:1px solid #d6b77a55}
+.gm-stats>div:last-child{border:0}.gm-stats small{font-size:12px;color:#c6d4d5}.gm-stats strong{font-size:23px;color:#fff2d9}
+.gm-actions{display:grid;gap:7px}
+.gm-actions button{display:flex;align-items:center;justify-content:center;gap:5px;width:100%;min-height:45px;margin:0!important;color:#fff2d9;border:1px solid #bda46e88;background:#102b37e8;border-radius:8px;font-weight:700}
+.gm-actions button small{font-weight:400;font-size:11px;display:block;color:#cbdadc}
+.gm-pair{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.gm-pair .gh-action{font-size:14px;gap:6px}
+.gm-actions .gm-main{flex-direction:column;min-height:58px;background:linear-gradient(#f4d99a,#d2a95f);color:#233139;border:3px double #fff0bd}
+.gm-main strong{font-size:22px}.gm-actions .gm-main small{color:#58472f}
+.gm-actions .gh-icon{width:18px!important;height:18px!important}
+.theme-option .theme-swatch[data-swatch]{background-size:cover!important;background-position:center!important}
+.giftale-theme-sample[data-hideout] .theme-sample-hero{background-image:linear-gradient(#07172255,#07172299),var(--gh-preview-bg);background-size:cover;background-position:center;color:#fff2d9}
+.giftale-theme-sample[data-hideout] .theme-sample-hero :is(.theme-sample-heading,.theme-sample-kicker,.theme-sample-muted){color:#fff2d9;text-shadow:0 1px 4px #000}
+@media(min-width:900px) and (min-height:520px){body[data-screen=home]>main{max-width:620px}.gh-home.gh-hideout{max-width:none;margin:0}}
+@media(max-height:680px){.gh-home.gh-hideout{min-height:426px;padding-top:5px}.gh-profile-chip{min-height:50px}.gh-profile-chip>svg{width:40px!important;height:40px!important}.gh-side{top:17%;gap:4px;width:63px}body[data-screen=home] .gh-side .gh-action .gh-icon{padding:7px;width:20px!important;height:20px!important}.gh-party-scene{margin-top:auto}.gh-adventure{padding-top:0;gap:2px}.gh-adventure .engagement-home-target{font-size:10px}.gh-scene-member>svg{max-height:20dvh!important}.gm-hub{min-height:0}.gm-character>svg{height:150px!important}.gm-tabs button{min-height:64px}.gm-tabs button svg{height:43px!important;width:43px!important}}
+
+.theme-option .theme-swatch[data-swatch="classic"]{background-image:url("../media/hideouts/classic-pixel-thumb.webp")!important}
+.giftale-theme-sample[data-hideout="classic"]{--gh-preview-bg:url("../media/hideouts/classic-pixel.webp");--gm-preview-bg:url("../media/rooms/classic-pixel.webp")}
+.giftale-theme-sample.theme-mini[data-hideout="classic"]{--gh-preview-bg:url("../media/hideouts/classic-pixel-thumb.webp");--gm-preview-bg:url("../media/rooms/classic-pixel-thumb.webp")}
+
+.theme-option .theme-swatch[data-swatch="abyss"]{background-image:url("../media/hideouts/abyss-pixel-thumb.webp")!important}
+.giftale-theme-sample[data-hideout="abyss"]{--gh-preview-bg:url("../media/hideouts/abyss-pixel.webp");--gm-preview-bg:url("../media/rooms/abyss-pixel.webp")}
+.giftale-theme-sample.theme-mini[data-hideout="abyss"]{--gh-preview-bg:url("../media/hideouts/abyss-pixel-thumb.webp");--gm-preview-bg:url("../media/rooms/abyss-pixel-thumb.webp")}
+
+.theme-option .theme-swatch[data-swatch="stars"]{background-image:url("../media/hideouts/stars-pixel-thumb.webp")!important}
+.giftale-theme-sample[data-hideout="stars"]{--gh-preview-bg:url("../media/hideouts/stars-pixel.webp");--gm-preview-bg:url("../media/rooms/stars-pixel.webp")}
+.giftale-theme-sample.theme-mini[data-hideout="stars"]{--gh-preview-bg:url("../media/hideouts/stars-pixel-thumb.webp");--gm-preview-bg:url("../media/rooms/stars-pixel-thumb.webp")}
+
+.theme-option .theme-swatch[data-swatch="parchment"]{background-image:url("../media/hideouts/parchment-pixel-thumb.webp")!important}
+.giftale-theme-sample[data-hideout="parchment"]{--gh-preview-bg:url("../media/hideouts/parchment-pixel.webp");--gm-preview-bg:url("../media/rooms/parchment-pixel.webp")}
+.giftale-theme-sample.theme-mini[data-hideout="parchment"]{--gh-preview-bg:url("../media/hideouts/parchment-pixel-thumb.webp");--gm-preview-bg:url("../media/rooms/parchment-pixel-thumb.webp")}
+
+.theme-option .theme-swatch[data-swatch="sakura"]{background-image:url("../media/hideouts/sakura-pixel-thumb.webp")!important}
+.giftale-theme-sample[data-hideout="sakura"]{--gh-preview-bg:url("../media/hideouts/sakura-pixel.webp");--gm-preview-bg:url("../media/rooms/sakura-pixel.webp")}
+.giftale-theme-sample.theme-mini[data-hideout="sakura"]{--gh-preview-bg:url("../media/hideouts/sakura-pixel-thumb.webp");--gm-preview-bg:url("../media/rooms/sakura-pixel-thumb.webp")}
+
+.theme-option .theme-swatch[data-swatch="holy"]{background-image:url("../media/hideouts/holy-pixel-thumb.webp")!important}
+.giftale-theme-sample[data-hideout="holy"]{--gh-preview-bg:url("../media/hideouts/holy-pixel.webp");--gm-preview-bg:url("../media/rooms/holy-pixel.webp")}
+.giftale-theme-sample.theme-mini[data-hideout="holy"]{--gh-preview-bg:url("../media/hideouts/holy-pixel-thumb.webp");--gm-preview-bg:url("../media/rooms/holy-pixel-thumb.webp")}
+
+.theme-option .theme-swatch[data-swatch="forest"]{background-image:url("../media/hideouts/forest-pixel-thumb.webp")!important}
+.giftale-theme-sample[data-hideout="forest"]{--gh-preview-bg:url("../media/hideouts/forest-pixel.webp");--gm-preview-bg:url("../media/rooms/forest-pixel.webp")}
+.giftale-theme-sample.theme-mini[data-hideout="forest"]{--gh-preview-bg:url("../media/hideouts/forest-pixel-thumb.webp");--gm-preview-bg:url("../media/rooms/forest-pixel-thumb.webp")}
+
+.theme-option .theme-swatch[data-swatch="ocean"]{background-image:url("../media/hideouts/ocean-pixel-thumb.webp")!important}
+.giftale-theme-sample[data-hideout="ocean"]{--gh-preview-bg:url("../media/hideouts/ocean-pixel.webp");--gm-preview-bg:url("../media/rooms/ocean-pixel.webp")}
+.giftale-theme-sample.theme-mini[data-hideout="ocean"]{--gh-preview-bg:url("../media/hideouts/ocean-pixel-thumb.webp");--gm-preview-bg:url("../media/rooms/ocean-pixel-thumb.webp")}
+
+.theme-option .theme-swatch[data-swatch="flame"]{background-image:url("../media/hideouts/flame-pixel-thumb.webp")!important}
+.giftale-theme-sample[data-hideout="flame"]{--gh-preview-bg:url("../media/hideouts/flame-pixel.webp");--gm-preview-bg:url("../media/rooms/flame-pixel.webp")}
+.giftale-theme-sample.theme-mini[data-hideout="flame"]{--gh-preview-bg:url("../media/hideouts/flame-pixel-thumb.webp");--gm-preview-bg:url("../media/rooms/flame-pixel-thumb.webp")}
+
+.theme-option .theme-swatch[data-swatch="frost"]{background-image:url("../media/hideouts/frost-pixel-thumb.webp")!important}
+.giftale-theme-sample[data-hideout="frost"]{--gh-preview-bg:url("../media/hideouts/frost-pixel.webp");--gm-preview-bg:url("../media/rooms/frost-pixel.webp")}
+.giftale-theme-sample.theme-mini[data-hideout="frost"]{--gh-preview-bg:url("../media/hideouts/frost-pixel-thumb.webp");--gm-preview-bg:url("../media/rooms/frost-pixel-thumb.webp")}
+
+.theme-option .theme-swatch[data-swatch="clockwork"]{background-image:url("../media/hideouts/clockwork-pixel-thumb.webp")!important}
+.giftale-theme-sample[data-hideout="clockwork"]{--gh-preview-bg:url("../media/hideouts/clockwork-pixel.webp");--gm-preview-bg:url("../media/rooms/clockwork-pixel.webp")}
+.giftale-theme-sample.theme-mini[data-hideout="clockwork"]{--gh-preview-bg:url("../media/hideouts/clockwork-pixel-thumb.webp");--gm-preview-bg:url("../media/rooms/clockwork-pixel-thumb.webp")}
+
+.theme-option .theme-swatch[data-swatch="dream"]{background-image:url("../media/hideouts/dream-pixel-thumb.webp")!important}
+.giftale-theme-sample[data-hideout="dream"]{--gh-preview-bg:url("../media/hideouts/dream-pixel.webp");--gm-preview-bg:url("../media/rooms/dream-pixel.webp")}
+.giftale-theme-sample.theme-mini[data-hideout="dream"]{--gh-preview-bg:url("../media/hideouts/dream-pixel-thumb.webp");--gm-preview-bg:url("../media/rooms/dream-pixel-thumb.webp")}
+
+.theme-option .theme-swatch[data-swatch="aurora"]{background-image:url("../media/hideouts/aurora-pixel-thumb.webp")!important}
+.giftale-theme-sample[data-hideout="aurora"]{--gh-preview-bg:url("../media/hideouts/aurora-pixel.webp");--gm-preview-bg:url("../media/rooms/aurora-pixel.webp")}
+.giftale-theme-sample.theme-mini[data-hideout="aurora"]{--gh-preview-bg:url("../media/hideouts/aurora-pixel-thumb.webp");--gm-preview-bg:url("../media/rooms/aurora-pixel-thumb.webp")}
+
+@media(min-width:900px){.gh-home.gh-hideout{width:min(100%,620px);margin-inline:auto;max-width:620px}.gm-hub{width:min(100%,620px);margin-inline:auto}}
+
+/* Home HUD: level and experience only; the party illustration still opens
+   each member's profile. Both header icons remain direct, large tap targets. */
+body[data-screen=home] .gh-profile-chip{min-height:36px;min-width:114px;max-width:70%;padding:5px 9px!important;pointer-events:none}
+body[data-screen=home] .gh-profile-chip>span{width:100%;gap:2px}
+body[data-screen=home] .gh-profile-chip small{display:flex;align-items:baseline;gap:2px;font-size:12px}
+body[data-screen=home] .gh-profile-chip strong{font-size:16px;line-height:1.1}
+body[data-screen=home] .gh-profile-chip progress{margin:1px 0 0;height:5px}
+body[data-screen=home] #giftale-home-tools{gap:5px}
+
+/* Companion dossier, not another hideout: member selector, portrait flanked
+   by compact command rails, and a persistent stat / spell-management area. */
+.gm-hub{--gm-line:color-mix(in srgb,var(--accent) 31%,var(--panel-border));--gm-track:color-mix(in srgb,var(--surface) 68%,var(--page));display:flex;flex-direction:column;gap:8px;min-height:0;width:100%;max-width:620px;padding:9px 10px 12px;margin:0 auto;box-sizing:border-box;color:var(--ink);background:linear-gradient(160deg,color-mix(in srgb,var(--surface) 85%,var(--page)),var(--page) 74%);border:1px solid var(--gm-line);border-radius:8px;overflow:visible}
+.gm-title{padding:0 0 5px;border-color:var(--gm-line);min-height:30px;gap:8px;flex:none}
+.gm-title h2{font-size:21px;color:var(--accent)}
+.gm-title strong{font-size:12px;color:var(--accent);white-space:nowrap}
+.gm-level{display:grid;gap:3px;min-width:100px}
+.gm-level progress{height:4px;margin:0;accent-color:var(--accent)}
+.gm-tabs{gap:4px;flex:none;justify-content:stretch;max-width:100%}
+.gm-tabs button{flex:1 1 0;max-width:none;display:grid;grid-template-columns:30px minmax(0,1fr);justify-items:start;align-items:center;gap:3px;min-height:46px;padding:3px 5px 3px 3px;background:transparent;color:var(--muted);border:0;border-bottom:2px solid var(--panel-border);border-radius:4px 4px 0 0}
+.gm-tabs button.current{color:var(--ink);background:color-mix(in srgb,var(--accent) 10%,transparent);border:0;border-bottom:2px solid var(--accent)}
+.gm-tabs button svg{height:34px!important;width:30px!important}
+.gm-tabs button span{font-weight:650;font-size:12px;min-width:0;text-align:left}
+.gm-tabs button small{position:absolute;top:0;left:0;padding:0;background:transparent;color:var(--accent);font-size:12px;line-height:1}
+.gm-stage{display:grid;grid-template-columns:minmax(68px,1fr) minmax(0,2fr) minmax(68px,1fr);gap:5px;align-items:stretch;flex:1 0 auto;min-height:188px}
+.gm-rail{display:flex;flex-direction:column;justify-content:center;gap:3px;min-width:0}
+.gm-hub .gm-tool{display:flex;flex-direction:row;align-items:center;justify-content:flex-start;gap:5px;width:100%;min-width:0;min-height:44px;padding:4px 3px;margin:0;border:0;border-bottom:1px solid var(--panel-border);border-radius:3px;background:transparent;box-shadow:none;color:var(--ink);text-align:left;font-size:12px;font-weight:650;line-height:1.15;white-space:normal}
+.gm-tool .gh-icon{color:var(--accent);width:18px!important;height:18px!important;flex:none}
+.gm-tool span{min-width:0;overflow-wrap:anywhere}
+.gm-hub .gm-leader-current{color:var(--accent);font-weight:700;border-bottom-color:var(--gm-line)}
+.gm-character{position:relative;min-height:0;min-width:0;isolation:isolate;gap:0;display:grid;place-items:center;align-self:stretch;background:radial-gradient(ellipse at 50% 65%,color-mix(in srgb,var(--accent) 11%,transparent),transparent 65%);border-inline:1px solid var(--gm-line)}
+.gm-character:before{content:"";position:absolute;width:82%;height:15%;bottom:8%;border:1px solid var(--gm-line);border-radius:50%;background:color-mix(in srgb,var(--surface) 60%,transparent);z-index:-1}
+.gm-character>svg{display:block;height:auto!important;width:100%!important;max-width:210px!important;max-height:clamp(128px,28dvh,250px)!important;filter:drop-shadow(0 4px 2px #0006);margin:0!important;image-rendering:pixelated}
+.gm-identity{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:center;gap:2px 8px;line-height:1.16;text-shadow:none;border-top:1px solid var(--gm-line);padding-top:6px}
+.gm-identity small{color:var(--accent);font-size:13px;font-weight:650}
+.gm-identity h2{font-size:21px;color:var(--ink);margin:0;overflow-wrap:anywhere}
+.gm-elements{flex-basis:100%;gap:6px;color:var(--ink);font-size:13px;line-height:1.2}
+.gm-elements svg,.gm-elements img{width:17px!important;height:17px!important;margin:0!important}
+.gm-stats{flex:none;background:var(--gm-track);border-block:1px solid var(--gm-line);padding:5px 0}
+.gm-stats>div{gap:1px;border-color:var(--gm-line)}
+.gm-stats small{font-size:11px;color:var(--muted)}.gm-stats strong{font-size:19px;line-height:1.2;color:var(--ink);font-variant-numeric:tabular-nums}
+.gm-hub .gm-main{min-height:49px;display:flex;align-items:center;justify-content:center;gap:10px;margin:0;padding:5px 10px;width:100%;flex:none;border:1px solid var(--gm-line);background:var(--gm-track);color:var(--ink);border-radius:5px;text-align:left}
+.gm-main .gh-icon{color:var(--accent);width:24px!important;height:24px!important}
+.gm-main span{flex:1;min-width:0;display:grid;gap:2px}
+.gm-main strong{font-size:17px;line-height:1.15;color:var(--accent)}.gm-main small{font-size:11px;color:var(--muted);line-height:1.2}.gm-main>b{font-size:25px;color:var(--accent)}
+body[data-screen=dex]:has(#app>.gm-hub:only-child) #stats{display:none!important}
+@media(max-width:899px),(max-height:519px){
+ body[data-screen=dex]:has(#app>.gm-hub:only-child){--gm-height:100dvh;height:var(--gm-height);min-height:0;display:flex;flex-direction:column;overflow:hidden}
+ html[data-giftale-x-browser] body[data-screen=dex]:has(#app>.gm-hub:only-child){--gm-height:var(--giftale-x-usable-height,100dvh)}
+ body[data-screen=dex]:has(#app>.gm-hub:only-child)>main{width:100%;max-width:600px;min-height:0;height:auto;flex:1 1 0;display:flex;flex-direction:column;padding:max(3px,env(safe-area-inset-top)) 8px 0;margin:0 auto;overflow:hidden}
+ body[data-screen=dex]:has(#app>.gm-hub:only-child) .giftale-header{margin:0;min-height:42px;flex:0 0 auto;gap:3px}
+ body[data-screen=dex]:has(#app>.gm-hub:only-child) .giftale-header h1{font-size:22px;margin:0}
+ body[data-screen=dex]:has(#app>.gm-hub:only-child) #v2-dev-reset-header{display:none}
+ body[data-screen=dex]:has(#app>.gm-hub:only-child)>main>#app{width:100%;max-width:600px;display:flex!important;flex:1 1 0;min-height:0;overflow-y:auto!important;overflow-x:hidden!important;overscroll-behavior:contain;margin:0 auto;padding:0 0 4px!important;align-items:flex-start}
+ body[data-screen=dex]:has(#app>.gm-hub:only-child)>#nav{position:static!important;inset:auto!important;min-height:54px;flex:none;gap:3px;padding:3px 6px calc(3px + env(safe-area-inset-bottom));margin:0;background:var(--surface)}
+ body[data-screen=dex]:has(#app>.gm-hub:only-child)>#nav .nav-item{min-height:47px;padding:2px 3px;font-size:12px}
+ body[data-screen=dex]:has(#app>.gm-hub:only-child)>#nav .nav-pixel{width:22px!important;height:22px!important}
+ .gm-hub{min-height:min-content;flex:0 0 auto}
+}
+@media(max-height:720px),(max-width:360px){
+ .gm-hub{gap:4px;padding:6px 6px 7px}
+ .gm-stage{grid-template-columns:minmax(66px,1fr) minmax(0,1.75fr) minmax(66px,1fr);gap:3px;min-height:180px}
+ .gm-rail{gap:1px}.gm-hub .gm-tool{font-size:11px;padding:2px;gap:3px}
+ .gm-tool .gh-icon{width:16px!important;height:16px!important}
+ .gm-tabs button{grid-template-columns:24px minmax(0,1fr);padding:2px 3px;gap:2px;min-height:42px}
+ .gm-tabs button svg{width:24px!important;height:28px!important}.gm-tabs button span{font-size:11px}
+ .gm-title{min-height:27px;padding-bottom:3px}.gm-title h2{font-size:18px}
+ .gm-character>svg{max-height:175px!important}.gm-identity{padding-top:4px;gap:2px 6px}.gm-identity h2{font-size:18px}.gm-identity small{font-size:12px}
+ .gm-stats{padding:3px 0}.gm-stats strong{font-size:17px}
+ .gm-hub .gm-main{min-height:44px;padding:4px 8px}
+}
+@media (min-width:900px) and (min-height:520px){.gm-hub{padding:12px 18px}.gm-stage{min-height:240px}.gm-hub .gm-tool{font-size:14px;min-height:48px;padding:6px}.gm-tool .gh-icon{width:21px!important;height:21px!important}}
+
+/* For four members, put names under portraits so the names have the full tab width. */
+.gm-tabs[data-count="4"] button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;min-height:49px;padding:2px}
+.gm-tabs[data-count="4"] button svg{height:29px!important;width:29px!important}
+.gm-tabs[data-count="4"] button span{max-width:100%;text-align:center;font-size:11px}
+@media(max-height:620px) and (max-width:899px){
+ .gm-hub .gm-extra-short{display:none}
+ .gm-stage{min-height:136px}
+ .gm-character>svg{max-height:144px!important}
+ .gm-hub{gap:4px}
+ .gm-tabs[data-count="4"] button{min-height:43px}
+ .gm-tabs[data-count="4"] button svg{width:25px!important;height:25px!important}
+}
+@media(max-width:500px){
+ .gm-hub .gm-tool{flex-direction:column;justify-content:center;align-items:center;gap:2px;text-align:center;line-height:1.15}
+ .gm-hub .gm-tool span{max-width:100%;font-size:11px}
+}
+
+/* The selected hideout only determines artwork. The UI palette stays classic. */
+.gm-hub{background-color:var(--page);background-image:linear-gradient(180deg,#0c1926d8 0%,#0c192695 24%,#0c19265c 48%,#0c1926a8 75%,#0c1926e8 100%),var(--gm-bg);background-size:cover;background-position:center}
+.gm-rail{background:#101b28b8;border-radius:4px;padding:0 2px}
+.gm-tabs{background:#101b2880;border-radius:4px}
+.gm-title,.gm-identity,.gm-stats{text-shadow:0 1px 3px #09121f}
+.giftale-theme-sample[data-hideout] .theme-sample-hero,.giftale-theme-sample[data-hideout] .theme-sample-room{display:grid;place-items:end center;min-height:90px;background-size:cover;background-position:center;overflow:hidden;color:#fff2d9}
+.giftale-theme-sample[data-hideout] .theme-sample-room{background-image:linear-gradient(#07172233,#07172299),var(--gm-preview-bg)}
+.giftale-theme-sample[data-hideout] :is(.theme-sample-room,.theme-sample-hero) .theme-sample-heading{background:#0b1724c7;padding:3px 7px;border-radius:4px;color:#fff2d9;font-size:12px;text-shadow:0 1px 2px #000}
+.giftale-theme-sample.theme-mini[data-hideout] :is(.theme-sample-room,.theme-sample-hero){min-height:54px}
+.theme-option .theme-swatch[data-swatch]{height:clamp(54px,12vw,86px);border:1px solid var(--panel-border);background-color:var(--surface);color:transparent}
+
+.hideout-theme-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.hideout-theme-pair{display:grid;grid-template-columns:1fr 1fr;gap:3px;min-width:0}
+.hideout-theme-grid .theme-swatch{display:flex;align-items:flex-end;justify-content:center;min-width:0;height:clamp(52px,17vw,100px);background-size:cover!important;background-position:center!important;border-radius:4px}
+.hideout-theme-grid .theme-swatch small{color:#fff4de;background:#0e1926db;font-size:10px;line-height:1.2;padding:2px 4px;border-radius:3px}
+.hideout-theme-grid .theme-room-swatch{background-image:var(--room-swatch)!important}
+@media(min-width:700px){.hideout-theme-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+
+/* One navy bottom navigation palette for the four destinations; it does not
+   override desktop header navigation or disabled / spotlight behavior. */
+body:not([data-screen=intro])>#nav{background:var(--surface);border-top:1px solid var(--panel-border)}
+body:not([data-screen=intro])>#nav .nav-item{background:transparent;color:var(--muted)}
+body:not([data-screen=intro])>#nav .nav-item.current{background:var(--panel-border);color:var(--accent)}
+/* The only repeated visual element is the progress meter, not a second label. */
+.gh-adventure{gap:5px}
+.gh-next-chapter{font-size:clamp(14px,4vw,17px);line-height:1.28}
+.gh-progress{margin:0 8px 2px;grid-template-columns:repeat(var(--gh-progress-total,15),1fr)}
+/* The room occupies the full playable screen, not a bordered dossier card.
+   Maintain a natural scroll fallback only when the content physically cannot fit. */
+@media(max-width:899px),(max-height:519px){
+ body[data-screen=dex]:has(#app>.gm-hub:only-child)>main{padding:0}
+ body[data-screen=dex]:has(#app>.gm-hub:only-child) .giftale-header{flex:0 0 auto;margin:0;min-height:42px;padding:3px 10px;background:var(--surface)}
+ body[data-screen=dex]:has(#app>.gm-hub:only-child)>main>#app{align-items:stretch;overflow-y:auto!important;overflow-x:hidden!important;margin:0!important;padding:0!important;overscroll-behavior:contain}
+ .gm-hub{flex:1 0 auto;min-height:100%;max-width:none;margin:0}
+}
+.gm-hub{border:0;border-radius:0;background-image:linear-gradient(180deg,#0c19268c 0%,#0c192647 22%,#0c192619 45%,#0c192670 73%,#0c1926e8 100%),var(--gm-bg)}
+.gm-stage{flex:1 0 auto}
+.gm-character{border:0;background:none}
+.gm-character:before{display:none}
+.gm-rail{background:#101b288c;align-self:center}
+.gm-identity{align-items:center;text-shadow:0 1px 4px #000,0 1px 2px #000}
+.gm-name-row{display:inline-flex;align-items:center;justify-content:center;gap:3px;max-width:100%;min-width:0}
+.gm-name-row h2{min-width:0;overflow-wrap:anywhere}
+.gm-hub .gm-rename{background:#101b28b8;border:1px solid #d8be8170;border-radius:6px;color:var(--accent);display:grid;place-items:center;flex:0 0 34px;width:34px;height:34px;min-height:34px;margin:0;padding:0;box-shadow:none}
+.gm-rename .gh-icon{width:18px!important;height:18px!important}
+@media(max-height:620px){.gm-hub .gm-rename{height:30px;min-height:30px;flex-basis:30px;width:30px}.gm-rename .gh-icon{width:16px!important;height:16px!important}}
+@media(min-width:900px) and (min-height:520px){
+ .gm-hub{min-height:max(440px,calc(100dvh - 155px))}
+}
+
+/* Ground the portrait at the lower edge of the stage, where the room's
+   foreground floor is visible. The SVG has transparent padding beneath the
+   boots; position a soft contact shadow at its actual foot baseline. */
+.gm-character{place-items:end center;min-height:0}
+.gm-portrait{--gm-portrait-height:clamp(128px,28dvh,250px);width:min(100%,210px,calc(var(--gm-portrait-height) * 66 / 78));aspect-ratio:66/78;position:relative;isolation:isolate;align-self:end}
+.gm-portrait:before{content:"";position:absolute;left:50%;bottom:3.4%;transform:translateX(-50%);width:57%;height:9%;background:radial-gradient(ellipse closest-side,#100c0bc7 0%,#0e11176b 55%,transparent 100%);z-index:-1;pointer-events:none}
+.gm-portrait>svg{display:block;width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;margin:0!important;image-rendering:pixelated;filter:drop-shadow(0 1px 1px #0004)}
+/* Let the actual room art remain visible behind the status / magic controls. */
+.gm-hub{background-image:linear-gradient(180deg,#0c19268c 0%,#0c192647 22%,#0c192619 45%,#0c192642 74%,#0c192678 100%),var(--gm-bg)}
+.gm-stats{background:#101b284d;border-color:#e0c9977a;text-shadow:0 1px 3px #000,0 1px 2px #000}
+.gm-stats>div{border-color:#e0c99764}
+.gm-stats small{color:#e1e1e1}
+.gm-hub .gm-main{background:#101b2866;border-color:#e0c9979c;text-shadow:0 1px 3px #000;box-shadow:none}
+.gm-main small{color:#e1e1e1}
+@media(max-height:720px),(max-width:360px){.gm-portrait{--gm-portrait-height:175px}}
+@media(max-height:620px) and (max-width:899px){
+ .gm-portrait{--gm-portrait-height:136px}
+}
+/* On shorter portrait screens, shift the artwork's floor line upward so
+   the feet land on the foreground even with compact controls. */
+.gm-rail{align-self:end;margin-bottom:clamp(0px,calc((100dvh - 620px) * .125),24px)}
+@media(max-height:720px) and (orientation:portrait){
+ .gm-hub{background-size:100% 100%,auto 115%;background-position:center,center bottom}
+}
+@media(max-height:620px) and (orientation:portrait){
+ .gm-hub{background-size:100% 100%,auto 123%}
+}
+
+/* A stable identity row regardless of whether name editing is available.
+   Long titles/names can shorten visually rather than moving the portrait. */
+.gm-identity{--gm-name-height:34px;display:flex;flex-direction:column;flex:none;gap:2px}
+.gm-identity-line{width:100%;min-width:0;display:flex;justify-content:center;align-items:center;gap:7px;min-height:var(--gm-name-height)}
+.gm-identity-line>small{min-width:0;max-width:48%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gm-name-row{min-height:var(--gm-name-height);max-width:100%;min-width:0;flex:0 1 auto}
+.gm-name-row h2{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gm-elements{min-height:20px;flex-basis:auto;flex:none}
+/* Individual, more generously sized touch targets; visible gaps prevent
+   a tap from accidentally opening the neighboring action. */
+.gm-stage{grid-template-columns:minmax(76px,1fr) minmax(0,1.85fr) minmax(76px,1fr)}
+.gm-rail{--gm-tool-height:56px;gap:5px;padding:0;background:none;border-radius:0}
+.gm-hub .gm-tool{height:var(--gm-tool-height);min-height:var(--gm-tool-height);flex:none;gap:3px;border:1px solid #d9c18c72;border-radius:6px;background:#101b288c;padding:4px 3px;overflow:hidden}
+.gm-hub .gm-tool:not(.gm-leader-current):active{background:#26384bc7;border-color:var(--accent)}
+.gm-hub .gm-leader-current{background:#352b1f85;border-color:#e0c99783}
+.gm-tool .gh-icon{width:20px!important;height:20px!important}
+@media(max-width:500px){
+ .gm-hub .gm-tool span{font-size:12px;line-height:1.12}
+}
+@media(max-height:720px),(max-width:360px){
+ .gm-rail{--gm-tool-height:52px;gap:4px}
+ .gm-tool .gh-icon{width:19px!important;height:19px!important}
+ .gm-hub .gm-tool span{font-size:11px}
+}
+@media(max-height:620px) and (max-width:899px){
+ .gm-identity{--gm-name-height:30px}
+ .gm-rail{--gm-tool-height:49px;gap:3px}
+ .gm-hub .gm-tool{padding:2px 3px}
+ .gm-tool .gh-icon{width:18px!important;height:18px!important}
+ .gm-hub{gap:2px;padding:4px 6px 4px}
+ .gm-title{min-height:25px;padding-bottom:2px}
+ .gm-tabs button{min-height:40px}
+ .gm-tabs[data-count="4"] button{min-height:41px}
+ .gm-identity{padding-top:3px}
+ .gm-elements{min-height:18px}
+ .gm-stats{padding:2px 0}
+}
+
+
+/* Common chrome for the four principal tabs. */
+body:is([data-screen=home],[data-screen=dex],[data-screen=dungeon],[data-screen=shop]) .giftale-header{
+ position:relative;inset:auto;display:flex;align-items:center;justify-content:space-between;gap:4px;min-height:42px;height:auto;margin:0;padding:3px 10px;box-sizing:border-box;background:var(--surface);border:0;pointer-events:auto
+}
+body:is([data-screen=home],[data-screen=dex],[data-screen=dungeon],[data-screen=shop]) .giftale-header h1{
+ display:block;font:700 22px/1.15 Georgia,serif;letter-spacing:normal;color:var(--accent);min-width:0;max-width:none;white-space:normal;margin:0;text-shadow:none
+}
+body:is([data-screen=home],[data-screen=dex],[data-screen=dungeon],[data-screen=shop]) .giftale-header h1>small{font-size:12px;font-weight:400}
+body:is([data-screen=home],[data-screen=dex],[data-screen=dungeon],[data-screen=shop]) #giftale-sync-status{
+ display:block;font:500 11px/1.2 system-ui,sans-serif;letter-spacing:0;margin-top:2px;white-space:nowrap
+}
+body:is([data-screen=home],[data-screen=dex],[data-screen=dungeon],[data-screen=shop]) .header-tools{gap:4px}
+body:is([data-screen=home],[data-screen=dex],[data-screen=dungeon],[data-screen=shop]) .header-tools :is(#giftale-help-button,#giftale-audio-button){min-height:36px;border-radius:8px}
+body:is([data-screen=home],[data-screen=dex],[data-screen=dungeon],[data-screen=shop]) #v2-dev-reset-header{display:none}
+@media(max-width:899px),(max-height:519px){
+ body[data-screen=home]>main{padding:0}
+ body:is([data-screen=home],[data-screen=dex],[data-screen=dungeon],[data-screen=shop])>#nav{gap:3px;padding:3px max(6px,env(safe-area-inset-right)) calc(3px + env(safe-area-inset-bottom)) max(6px,env(safe-area-inset-left));min-height:54px}
+ body:is([data-screen=home],[data-screen=dex],[data-screen=dungeon],[data-screen=shop])>#nav .nav-item{font-size:12px;min-height:47px;padding:2px 3px;max-width:112px}
+ body:is([data-screen=home],[data-screen=dex],[data-screen=dungeon],[data-screen=shop])>#nav .nav-pixel{width:22px!important;height:22px!important}
+}
+@media(max-width:360px){
+ body:is([data-screen=home],[data-screen=dex],[data-screen=dungeon],[data-screen=shop]) .giftale-header h1{font-size:20px}
+ body:is([data-screen=home],[data-screen=dex],[data-screen=dungeon],[data-screen=shop]) .giftale-header h1>small{font-size:10px}
+}
+/* Full numeric party XP; reserve a conditional slot for magic-circle reward. */
+.gh-home.gh-hideout{min-height:100%;padding:8px 9px 8px;flex:1 0 auto}
+.gh-hud{justify-content:space-between;align-items:center;gap:6px;flex:none}
+.gh-profile-chip{min-height:0;max-width:68%;padding:0 3px!important;background:none!important;border:0!important;border-radius:0!important;box-shadow:none;text-shadow:0 1px 3px #000}
+.gh-profile-chip>span{width:clamp(132px,42vw,185px);gap:2px}
+.gh-profile-chip small{font-size:13px}
+.gh-profile-chip strong{font-size:17px}
+.gh-profile-chip progress{height:6px;margin:0}
+.gh-profile-chip .gh-xp-value{font-size:11px;color:#fff2db;font-variant-numeric:tabular-nums}
+body[data-screen=home] .gh-hud>.gh-action{min-height:44px;border:1px solid #d5b97f80;background:#102b37b3;padding:4px 8px}
+.gh-stage{display:grid;grid-template-columns:clamp(64px,20%,76px) minmax(0,1fr) clamp(64px,20%,76px);grid-template-rows:auto minmax(min-content,1fr);flex:1 0 auto;min-height:0;gap:4px;padding-top:4px}
+.gh-side{position:static;inset:auto;width:100%;gap:clamp(4px,1dvh,9px);grid-row:1;align-items:stretch}
+.gh-side.left{grid-column:1}
+.gh-side.right{grid-column:3}
+body[data-screen=home] .gh-side .gh-action{min-height:54px;gap:3px;flex:none}
+body[data-screen=home] .gh-side .gh-action .gh-icon{padding:7px;width:22px!important;height:22px!important}
+.gh-party-scene{grid-column:1/-1;grid-row:2;align-self:end;min-height:0;max-height:none;margin:0 -2px 2px}
+@media(max-height:680px),(max-width:360px){
+ .gh-home.gh-hideout{padding:5px 7px 6px}
+ .gh-stage{gap:2px;padding-top:3px}
+ .gh-side{gap:3px}
+ body[data-screen=home] .gh-side .gh-action{min-height:46px;gap:2px}
+ body[data-screen=home] .gh-side .gh-action .gh-icon{padding:5px;width:20px!important;height:20px!important}
+ .gh-profile-chip small{font-size:12px}.gh-profile-chip strong{font-size:15px}
+ .gh-profile-chip .gh-xp-value{font-size:10px}
+ .gh-scene-member>svg{max-height:clamp(70px,17dvh,130px)!important}
+}
+/* Short windows: use one XP label row plus the bar; shrink art first, not hit targets. */
+.gh-home.gh-hideout{overflow:visible}
+@media(max-height:680px),(max-width:360px){
+ .gh-profile-chip{min-height:0;padding:0 3px!important}
+ .gh-profile-chip>span{display:grid;grid-template-columns:auto auto;align-items:center;width:auto;gap:1px 7px}
+ .gh-profile-chip>span>small:first-child{grid-column:1;grid-row:1}
+ .gh-profile-chip .gh-xp-value{grid-column:2;grid-row:1;white-space:nowrap}
+ .gh-profile-chip progress{grid-column:1/-1;grid-row:2}
+ .gh-adventure{gap:2px;padding:0 8px}
+ .gh-adventure>small{font-size:11px;line-height:1.15}
+ .gh-next-chapter{font-size:13px;line-height:1.2}
+ body[data-screen=home] .gh-explore .home-primary{min-height:44px;padding:3px 6px}
+ .gh-progress{margin:0 8px 1px}
+}
+@media(max-height:620px){
+ .gh-scene-member>svg{max-height:56px!important}
+ .gh-scene-member>span{font-size:11px;line-height:1.2}
+ .gh-scene-member>b{font-size:13px}
+ .gh-stage{gap:0}
+ .gh-party-scene{margin-bottom:0}
+ .gh-home.gh-hideout{padding-block:4px}
+}
+/* Preserve the existing desktop header navigation layout on wide screens. */
+@media(min-width:900px) and (min-height:520px){
+ body[data-screen=home]>main{max-width:1160px;padding:12px 24px 0}
+ body:is([data-screen=home],[data-screen=dex],[data-screen=dungeon],[data-screen=shop]) .giftale-header{
+  display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:14px;position:sticky;top:0;z-index:21;padding:5px 8px 9px;border-bottom:1px solid var(--panel-border);margin:0 0 15px
+ }
+}
+
+
+/* The member's spellbook is the main action, distinct from the gold
+   exploration CTA. Keep an obvious read-only leader status beside it. */
+.gm-hub .gm-leader-current{
+ background:#101b2838;border:1px dashed #c9b58080;color:#f2dba5;box-shadow:none;cursor:default;
+}
+.gm-hub .gm-leader-current span{font-weight:700;line-height:1.1}
+.gm-hub .gm-main{
+ min-height:60px;padding:7px 10px;border:1px solid #c9b17d;border-radius:8px;
+ background:linear-gradient(135deg,#414a55f2,#303b49f2 60%,#252f3df2);color:#f8f2df;
+ box-shadow:inset 0 1px 0 #f3dca221,0 2px 6px #07132170;text-shadow:none;
+}
+.gm-main .gh-icon,.gm-main>b{color:#ecd39a}
+.gm-main strong{font-size:17px;font-weight:750;color:#fff6e6}
+.gm-main small{color:#d4d7db;font-size:11px}
+.gm-hub .gm-main:active{background:#252f3d;box-shadow:inset 0 1px 2px #07132190}
+@media(max-height:720px),(max-width:360px){
+ .gm-hub .gm-main{min-height:52px;padding:5px 8px;gap:7px}
+ .gm-main strong{font-size:15px}
+}
+@media(max-height:620px) and (max-width:899px){
+ .gm-hub .gm-main{min-height:49px;padding:4px 8px}
+}
+
+body[data-screen] .giftale-header #giftale-version[hidden]{display:none!important}
+
+/* X in-app Home only: use the measured usable height, not the layout-height
+   media query. Keep the adventure CTA and shared nav out of the stage's
+   overflow; ordinary Safari/Chrome retain the approved layout. */
+html:is([data-giftale-x-confirmed],[data-giftale-layout-reason="x_in_app"]) body[data-screen=home]{
+ --gh-height:var(--giftale-x-usable-height,100dvh);
+ height:var(--gh-height);max-height:var(--gh-height);min-height:0;overflow:hidden;
+}
+html:is([data-giftale-x-confirmed],[data-giftale-layout-reason="x_in_app"]) body[data-screen=home] .gh-home.gh-hideout{
+ flex:1 1 0%;min-height:0;height:100%;padding:5px 7px;overflow:hidden;gap:0;
+}
+html:is([data-giftale-x-confirmed],[data-giftale-layout-reason="x_in_app"]) body[data-screen=home] .gh-profile-chip>span{
+ display:grid;grid-template-columns:auto auto;align-items:center;width:auto;gap:1px 7px;
+}
+html:is([data-giftale-x-confirmed],[data-giftale-layout-reason="x_in_app"]) body[data-screen=home] .gh-profile-chip>span>small:first-child{grid-column:1;grid-row:1}
+html:is([data-giftale-x-confirmed],[data-giftale-layout-reason="x_in_app"]) body[data-screen=home] .gh-profile-chip .gh-xp-value{grid-column:2;grid-row:1;white-space:nowrap}
+html:is([data-giftale-x-confirmed],[data-giftale-layout-reason="x_in_app"]) body[data-screen=home] .gh-profile-chip progress{grid-column:1/-1;grid-row:2}
+html:is([data-giftale-x-confirmed],[data-giftale-layout-reason="x_in_app"]) body[data-screen=home] .gh-stage{
+ flex:1 1 0%;min-height:0;grid-template-columns:clamp(59px,18%,72px) minmax(0,1fr) clamp(59px,18%,72px);
+ grid-template-rows:minmax(184px,1fr);gap:3px;padding:3px 0 0;overflow-y:auto;overflow-x:hidden;
+}
+html:is([data-giftale-x-confirmed],[data-giftale-layout-reason="x_in_app"]) body[data-screen=home] .gh-side{gap:2px;justify-content:start;align-self:start}
+html:is([data-giftale-x-confirmed],[data-giftale-layout-reason="x_in_app"]) body[data-screen=home] .gh-side .gh-action{min-height:44px;gap:1px}
+html:is([data-giftale-x-confirmed],[data-giftale-layout-reason="x_in_app"]) body[data-screen=home] .gh-side .gh-action .gh-icon{padding:5px;width:19px!important;height:19px!important}
+html:is([data-giftale-x-confirmed],[data-giftale-layout-reason="x_in_app"]) body[data-screen=home] .gh-side .gh-action>span:not(.gh-badge):not(.home-notice-badge){font-size:11px;line-height:1.1}
+html:is([data-giftale-x-confirmed],[data-giftale-layout-reason="x_in_app"]) body[data-screen=home] .gh-party-scene{
+ grid-column:2;grid-row:1;align-self:end;min-height:0;max-height:none;margin:0;gap:1px;
+}
+html:is([data-giftale-x-confirmed],[data-giftale-layout-reason="x_in_app"]) body[data-screen=home] .gh-scene-member{
+ flex:1 1 0;max-width:50%;margin:0;
+}
+html:is([data-giftale-x-confirmed],[data-giftale-layout-reason="x_in_app"]) body[data-screen=home] .gh-party-scene[data-count="1"] .gh-scene-member{max-width:100%}
+html:is([data-giftale-x-confirmed],[data-giftale-layout-reason="x_in_app"]) body[data-screen=home] .gh-scene-member>svg{
+ width:min(100%,clamp(105px,calc(var(--gh-height) - 270px),180px))!important;
+ height:auto!important;max-height:none!important;
+}
+html:is([data-giftale-x-confirmed],[data-giftale-layout-reason="x_in_app"]) body[data-screen=home] .gh-scene-member>span{font-size:12px;line-height:1.2}
+/* With three or four adventurers, the two rails form two compact groups
+   above a full-width portrait row. This avoids squeezing four sprites
+   into the centre column. */
+html:is([data-giftale-x-confirmed],[data-giftale-layout-reason="x_in_app"]) body[data-screen=home] .gh-stage:is([data-party-count="3"],[data-party-count="4"]){
+ grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto minmax(102px,1fr);
+}
+html:is([data-giftale-x-confirmed],[data-giftale-layout-reason="x_in_app"]) body[data-screen=home] .gh-stage:is([data-party-count="3"],[data-party-count="4"]) .gh-side{
+ display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-row:1;gap:2px;align-items:start;
+}
+html:is([data-giftale-x-confirmed],[data-giftale-layout-reason="x_in_app"]) body[data-screen=home] .gh-stage:is([data-party-count="3"],[data-party-count="4"]) .gh-side.right{grid-column:2}
+html:is([data-giftale-x-confirmed],[data-giftale-layout-reason="x_in_app"]) body[data-screen=home] .gh-stage:is([data-party-count="3"],[data-party-count="4"]) .gh-party-scene{grid-column:1/-1;grid-row:2}
+html:is([data-giftale-x-confirmed],[data-giftale-layout-reason="x_in_app"]) body[data-screen=home] .gh-stage:is([data-party-count="3"],[data-party-count="4"]) .gh-scene-member>svg{
+ width:min(100%,clamp(78px,calc(var(--gh-height) - 330px),132px))!important;
+}
+html:is([data-giftale-x-confirmed],[data-giftale-layout-reason="x_in_app"]) body[data-screen=home] .gh-adventure{
+ flex:none;gap:2px;padding:3px 7px 0;
+}
+html:is([data-giftale-x-confirmed],[data-giftale-layout-reason="x_in_app"]) body[data-screen=home] .gh-adventure>small{font-size:11px;line-height:1.15}
+html:is([data-giftale-x-confirmed],[data-giftale-layout-reason="x_in_app"]) body[data-screen=home] .gh-next-chapter{font-size:13px;line-height:1.2}
+html:is([data-giftale-x-confirmed],[data-giftale-layout-reason="x_in_app"]) body[data-screen=home] .gh-explore .home-primary{min-height:44px;padding:3px 6px}
+html:is([data-giftale-x-confirmed],[data-giftale-layout-reason="x_in_app"]) body[data-screen=home] .gh-progress{margin:0 8px 1px}
+/* An exceptionally short X sheet may leave less than one rail's height.
+   Compact the side actions into two rows before resorting to scrolling. */
+html:is([data-giftale-x-confirmed],[data-giftale-layout-reason="x_in_app"]) body[data-screen=home] .gh-home.gh-hideout{container-type:size}
+@container (max-height:310px){
+ html:is([data-giftale-x-confirmed],[data-giftale-layout-reason="x_in_app"]) body[data-screen=home] .gh-stage:is([data-party-count="1"],[data-party-count="2"]){
+  grid-template-columns:clamp(98px,28%,112px) minmax(0,1fr) clamp(98px,28%,112px);grid-template-rows:minmax(126px,1fr);gap:1px;
+ }
+ html:is([data-giftale-x-confirmed],[data-giftale-layout-reason="x_in_app"]) body[data-screen=home] .gh-stage:is([data-party-count="1"],[data-party-count="2"]) .gh-side{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px}
+ html:is([data-giftale-x-confirmed],[data-giftale-layout-reason="x_in_app"]) body[data-screen=home] .gh-stage:is([data-party-count="1"],[data-party-count="2"]) .gh-scene-member>svg{width:min(100%,clamp(95px,calc(var(--gh-height) - 298px),150px))!important}
+}
+/* Portraits must stay within their grid row even when a member has a tall
+   wardrobe silhouette. The available row, not the full page, is the cap. */
+html:is([data-giftale-x-confirmed],[data-giftale-layout-reason="x_in_app"]) body[data-screen=home] .gh-stage:is([data-party-count="3"],[data-party-count="4"]) .gh-party-scene{align-self:stretch}
+html:is([data-giftale-x-confirmed],[data-giftale-layout-reason="x_in_app"]) body[data-screen=home] .gh-stage:is([data-party-count="3"],[data-party-count="4"]) .gh-scene-member{height:100%;max-height:100%}
+html:is([data-giftale-x-confirmed],[data-giftale-layout-reason="x_in_app"]) body[data-screen=home] .gh-stage:is([data-party-count="3"],[data-party-count="4"]) .gh-scene-member>svg{max-height:calc(100% - 16px)!important;flex:0 1 auto;min-height:0}

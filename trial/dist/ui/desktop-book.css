@@ -1,0 +1,214 @@
+/* Keep the two pages of the spellbook side by side. The workshop's
+   spotlight still uses #app as its single coordinate space. */
+@media (min-width: 900px) and (min-height: 520px) {
+  body:is([data-screen=book],[data-screen=companionMagic]) #app:has(> #learn-book-results) {
+    display:grid;
+    grid-template-columns:minmax(390px,43%) minmax(0,1fr);
+    grid-template-rows:auto auto auto auto 1fr;
+    column-gap:clamp(14px,1.6vw,24px);
+    align-items:start;
+    padding-block:4px 14px;
+  }
+  body:is([data-screen=book],[data-screen=companionMagic]) #app > .joined-tabs {
+    grid-area:1/1/2/-1;
+    gap:10px;
+    margin:0 2px 14px;
+  }
+  body:is([data-screen=book],[data-screen=companionMagic]) #app > .joined-tabs button {
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:10px;
+    min-width:0;
+    padding:6px 12px;
+    font-size:15px;
+    font-weight:650;
+  }
+  body:is([data-screen=book],[data-screen=companionMagic]) #app > .joined-tabs button svg {
+    flex:none;
+    width:46px!important;
+    height:52px!important;
+    margin:0!important;
+  }
+  body:is([data-screen=book],[data-screen=companionMagic]) #app > .joined-tabs button.current {
+    background:color-mix(in srgb,var(--accent) 11%,var(--surface));
+    outline:1px solid var(--accent);
+    border-color:var(--accent);
+  }
+  body[data-screen=companionMagic] #app > .joined-tabs + h2 {
+    grid-area:2/1/3/-1;
+    margin:0 0 12px;
+  }
+  body:is([data-screen=book],[data-screen=companionMagic]) #app > .panel {
+    margin:0;
+    padding:14px;
+  }
+  body:is([data-screen=book],[data-screen=companionMagic]) #app > .panel:has(.book-deck-heading) {
+    grid-area:3/1/6/2;
+    position:sticky;
+    top:calc(var(--pc-sticky-top,0px) + 10px);
+    align-self:start;
+  }
+  body.giftale-spotlight-active[data-screen=book] #app > .panel:has(.book-deck-heading) {
+    position:static;
+  }
+  body:is([data-screen=book],[data-screen=companionMagic]) #app .book-deck-heading {
+    margin-bottom:12px;
+  }
+  body:is([data-screen=book],[data-screen=companionMagic]) #app h2 {
+    margin:0;
+    font-size:18px;
+    color:var(--accent);
+  }
+  body:is([data-screen=book],[data-screen=companionMagic]) #app :is(.panel button,input) {
+    min-height:38px;
+    padding:6px 10px;
+    font-size:14px;
+  }
+  body:is([data-screen=book],[data-screen=companionMagic]) #app .battle-deck {
+    gap:12px 8px;
+    margin:0;
+  }
+  body:is([data-screen=book],[data-screen=companionMagic]) #app .battle-deck .gt-card {
+    min-height:108px;
+    gap:4px;
+    padding:8px 4px!important;
+    justify-content:start;
+  }
+  body:is([data-screen=book],[data-screen=companionMagic]) #app .battle-deck .gt-card svg.gt-glyph {
+    width:28px!important;
+    height:28px!important;
+    margin:0;
+  }
+  body:is([data-screen=book],[data-screen=companionMagic]) #app .battle-deck .gt-card .gt-chip {
+    font-size:12px;
+    top:10px;
+  }
+  body:is([data-screen=book],[data-screen=companionMagic]) #app .battle-deck .gt-card strong {
+    font-size:14px;
+    line-height:1.35;
+  }
+  body:is([data-screen=book],[data-screen=companionMagic]) #app .battle-deck .gt-card small {
+    font-size:13px;
+    line-height:1.4;
+    font-variant-numeric:tabular-nums;
+  }
+  body:is([data-screen=book],[data-screen=companionMagic]) #app .battle-deck > .battle-spell {
+    min-height:108px;
+    background:transparent!important;
+    color:var(--muted)!important;
+    border:1px dashed var(--control-border);
+    border-radius:6px;
+    font-size:14px;
+  }
+  body:is([data-screen=book],[data-screen=companionMagic]) #app .battle-deck [data-workshop-action=remove] {
+    color:var(--muted);
+    min-height:34px;
+    padding:4px;
+    border-color:var(--panel-border);
+  }
+
+  /* The search panel is absent in the guided workshop. */
+  body:is([data-screen=book],[data-screen=companionMagic]) #app > .panel:has(#learn-book-search) {
+    grid-area:3/2;
+    display:grid;
+    grid-template-columns:minmax(0,.95fr) minmax(0,1.05fr);
+    gap:10px 16px;
+    align-items:center;
+    margin-bottom:16px;
+    font-size:14px;
+  }
+  body:is([data-screen=book],[data-screen=companionMagic]) #app > .panel:has(#learn-book-search) > button {
+    grid-area:1/2;
+    justify-self:end;
+  }
+  body:is([data-screen=book],[data-screen=companionMagic]) #app > .panel:has(#learn-book-search) > div:first-of-type {
+    grid-column:1/-1;
+  }
+  body:is([data-screen=book],[data-screen=companionMagic]) #app > .panel:has(#learn-book-search) > :is(label,div) {
+    min-width:0;
+    margin:0!important;
+    font-weight:600;
+  }
+  body:is([data-screen=book],[data-screen=companionMagic]) #app > .panel:has(#learn-book-search) .row button {
+    flex:0 0 auto;
+    font-weight:500;
+  }
+  body:is([data-screen=book],[data-screen=companionMagic]) #app > .panel:has(#learn-book-search) .row button[aria-pressed=true] {
+    border-color:var(--accent);
+    background:var(--accent);
+    color:var(--page);
+    font-weight:700;
+  }
+  body:is([data-screen=book],[data-screen=companionMagic]) #app > .panel:has(#learn-book-search) .row:last-child svg {
+    margin:0 3px 0 0;
+  }
+  body:is([data-screen=book],[data-screen=companionMagic]) #app #learn-book-search {
+    display:block;
+    margin-top:7px;
+    background:var(--page);
+    font-weight:400;
+  }
+  body:is([data-screen=book],[data-screen=companionMagic]) #app #learn-book-search::placeholder {color:var(--muted)}
+  body:is([data-screen=book],[data-screen=companionMagic]) #app > h2:has(+ #learn-book-results) {
+    grid-area:4/2;
+    margin-bottom:8px;
+  }
+  body:is([data-screen=book],[data-screen=companionMagic]) #learn-book-results {
+    grid-area:5/2;
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(min(100%,245px),1fr));
+    gap:12px;
+    min-width:0;
+  }
+  body:is([data-screen=book],[data-screen=companionMagic]) #learn-book-results > p {
+    grid-column:1/-1;
+    margin:0;
+    font-size:14px;
+  }
+  body:is([data-screen=book],[data-screen=companionMagic]) #learn-book-results .spell-book-card {
+    display:flex;
+    flex-direction:column;
+    gap:6px;
+    padding:14px;
+    margin:0;
+  }
+  body:is([data-screen=book],[data-screen=companionMagic]) #learn-book-results .spell-book-card p {
+    margin:0;
+    font-size:14px;
+    line-height:1.55;
+  }
+  body:is([data-screen=book],[data-screen=companionMagic]) #learn-book-results .spell-book-actions {
+    margin-top:auto;
+    padding-top:6px;
+    gap:8px;
+  }
+
+  /* Keep choice and comparison visible together, including for companions. */
+  body:is([data-screen=lab],[data-screen=companionTune]) #app > .panel:has(.tune-editor) {
+    padding:clamp(14px,1.6vw,22px);
+    margin:6px 0;
+  }
+  #app .tune-editor {max-width:680px;margin:0 auto;gap:10px;padding-bottom:0}
+  #app .tune-heading h2 {font-size:21px}
+  #app .tune-heading .muted {font-size:14px}
+  #app .tune-heading > button {min-width:90px;font-size:15px}
+  #app .gt-choice-heading h3 {font-size:17px}
+  #app .gt-options {gap:10px}
+  #app .gt-options .renewal-option strong {font-size:16px}
+  #app .gt-preview .tune-comparison {padding:8px 14px}
+  #app .tune-editor .tune-save {font-size:16px}
+  #app .tune-comparison :is(th,td) {padding-block:8px}
+  #app .tune-comparison th,#app .tune-effects {font-size:14px}
+  #app .tune-comparison .tune-new {font-size:18px}
+  body[data-world=frost] #app .tune-editor {--tune-good:#23683c;--tune-bad:#a22f2b}
+  @media (max-height:830px) {
+    #app .tune-editor {gap:7px}
+    #app .tune-comparison :is(th,td) {padding-block:5px}
+    #app .gt-tune-help {line-height:1.4;padding-block:8px}
+  }
+  @media (max-height:620px) {
+    body:is([data-screen=book],[data-screen=companionMagic]) #app > .panel:has(.book-deck-heading) {position:static}
+    #app .gt-options .renewal-option {padding-block:8px!important}
+  }
+}

@@ -1,0 +1,25 @@
+body dialog.tower-unlock{
+ --page:#1b283a;--ink:#fbf2de;--accent:#f0d28d;--panel-border:#b99a61;
+ box-sizing:border-box;width:min(92vw,438px);padding:0;max-height:90vh;max-height:90dvh;
+ border-radius:16px;overflow:auto;overscroll-behavior:contain;text-align:left
+}
+.tower-unlock .tower-art{display:block;width:100%;height:auto;image-rendering:pixelated;border-bottom:1px solid #947953}
+.tower-content{padding:14px 18px 0}
+.tower-kicker{display:flex;align-items:center;justify-content:center;gap:12px;font-size:14px;letter-spacing:.13em;font-weight:700;color:#f4d799}
+.tower-kicker::before,.tower-kicker::after{content:"";height:1px;width:34px;background:#b99a61}
+body dialog.tower-unlock h2{margin:4px 0 12px;text-align:center;color:#ffedc0;font:bold clamp(22px,6.4vw,27px)/1.38 serif;letter-spacing:.05em;outline:none}
+body dialog.tower-unlock p{font-size:16px;line-height:1.6;margin:8px 0;text-wrap:pretty}
+.tower-content strong{color:#f5d698}
+.tower-floors{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;margin:13px 0 0;gap:4px 0;color:#f3d492;border-top:1px solid #526073;padding-top:10px}
+.tower-floors b{padding:0 12px;font-size:15px;line-height:1.4}
+.tower-floors b+b{border-left:1px solid #8d8166}
+body dialog.tower-unlock .tower-note,body dialog.tower-unlock .tower-loot{font-size:14px;color:#d7e3ed}
+body dialog.tower-unlock .tower-loot{margin:6px 0 0;text-align:center;text-wrap:balance}
+.tower-actions{padding:12px 18px 16px}
+body dialog.tower-unlock button.primary{min-height:46px;width:100%;margin:0;font-size:16px}
+@media(max-width:360px),(max-height:700px){
+ .tower-content{padding:10px 13px 0}
+ .tower-actions{padding:10px 13px 12px}
+ body dialog.tower-unlock p{margin:6px 0;line-height:1.5}
+ .tower-floors b{padding:0 9px}
+}

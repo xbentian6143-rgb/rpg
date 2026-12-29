@@ -1,0 +1,181 @@
+/* The co-op roster stays in the normal game shell on mobile and desktop. */
+.coop-party {
+ --gold:var(--accent,#f5d495);
+ --deep:#152436;
+ grid-column:1/-1;
+ min-width:0;
+ margin:10px auto 18px;
+ font-size:14px;
+ line-height:1.55;
+}
+.coop-party :is(h2,h3,p) {margin:0}
+.coop-party :is(.coop-team,.coop-intro,.coop-detail,.coop-pick) {
+ padding:12px;
+ border-radius:14px;
+ background:var(--surface);
+ border:1px solid var(--panel-border);
+ min-width:0;
+}
+.coop-party :is(.coop-gold,h3,.coop-team>small,.coop-intro>small,.coop-intro>h2) {color:var(--gold)}
+.coop-party small {font-size:12px;line-height:1.45}
+.coop-party .coop-actions {display:flex;gap:8px;align-items:stretch}
+#app .coop-party button {
+ padding:7px 9px;
+ line-height:1.4;
+ font-size:14px;
+ min-width:0;
+ min-height:44px;
+ margin:0;
+}
+.coop-actions button {flex:1}
+#app .coop-party button.primary {
+ background:linear-gradient(#f7e1ad,#e8c782);
+ color:#162338;
+ border:1px solid #f6deb1;
+ font-weight:700;
+ font-size:16px;
+ flex:2.7;
+}
+.coop-party button:not(:disabled):focus-visible {outline:2px solid #90d1ff;outline-offset:2px}
+.coop-party button:disabled {cursor:default}
+.coop-party .coop-notice {padding:8px 10px;background:var(--deep);color:#f6d294;border-radius:8px}
+.coop-party .coop-intro,.coop-party .coop-detail {
+ max-width:510px;
+ margin:0 auto;
+ border-color:#b49762;
+ background:linear-gradient(155deg,#23384f,#111e31);
+ color:#fff1da;
+ --gold:#f7d38e;
+}
+.coop-party .coop-intro {padding:15px}
+.coop-party .coop-intro>small {
+ display:flex;gap:12px;justify-content:center;align-items:center;
+ font-weight:bold;letter-spacing:.15em;
+}
+.coop-intro>small::before,.coop-intro>small::after,.coop-list h3::after {
+ content:"";background:linear-gradient(90deg,#c5a57088,transparent);height:1px;flex:1;
+}
+.coop-intro>small::before {transform:scaleX(-1)}
+.coop-party .coop-intro h2 {text-align:center;font-size:clamp(18px,5.35vw,23px);margin:7px auto 12px}
+.coop-intro .coop-scene {border-radius:9px;border:1px solid #d5b57799;margin-bottom:15px}
+.coop-party .coop-intro p {font-size:15px;line-height:1.75;margin-bottom:12px}
+.coop-intro .coop-actions {margin-top:17px}
+.coop-team h2,.coop-spells h3 {display:flex;align-items:center;justify-content:space-between;gap:8px;margin:4px 0 8px}
+.coop-team h2 span {font-size:15px;color:var(--gold);font-variant-numeric:tabular-nums}
+.coop-slots,.coop-grid {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.coop-party .coop-team p {font-size:13px;margin:9px 0}
+.coop-slot {
+ display:flex;align-items:center;flex-direction:column;justify-content:space-between;
+ padding:5px;gap:3px;background:var(--deep);color:#ffefd3;border-radius:9px;
+ text-align:center;min-height:100px;
+}
+.coop-slot>small {display:grid;align-items:center;color:#f4d497;min-height:38px}
+.coop-slot strong {font-size:13px}
+#app .coop-slot button {width:100%;font-size:13px;min-height:38px;padding:5px;color:var(--ink)}
+.coop-empty {justify-content:center;background:transparent;border:1px dashed var(--control-border);color:var(--muted)}
+.coop-empty span {font-size:24px}
+.coop-avatar {display:block;min-width:0}
+#app .coop-slot .coop-avatar svg {height:56px;width:auto;aspect-ratio:58/66}
+.coop-list h3 {display:flex;align-items:center;gap:12px;margin:17px 0 9px}
+.coop-grid {grid-template-columns:repeat(2,minmax(0,1fr))}
+.coop-party .coop-pick {padding:10px;display:flex;flex-direction:column;gap:9px}
+.coop-profile {display:grid;grid-template-columns:40% minmax(0,1fr);align-items:center;gap:5px}
+.coop-profile small {display:block;font-size:11px;color:var(--muted)}
+.coop-profile strong {display:block;font-size:16px;line-height:1.35;margin:3px 0}
+.coop-profile .coop-avatar {
+ background:radial-gradient(ellipse at 50% 72%,#ddd5a932,transparent 72%);
+ align-self:center;
+}
+#app .coop-profile .coop-avatar svg {width:100%;aspect-ratio:58/66;height:auto}
+.coop-attrs,.coop-attrs span {display:flex;align-items:center;gap:4px;flex-wrap:wrap}
+.coop-attrs span {font-size:13px;flex-wrap:nowrap;gap:2px}
+#app .coop-attrs .gt-glyph {width:17px;height:17px;margin:0}
+.coop-skills {
+ display:flex;align-items:baseline;gap:6px;padding-top:7px;
+ border-top:1px solid var(--panel-border);
+ font-size:13px;line-height:1.45;
+}
+.coop-skills small {font-weight:700;color:var(--gold);flex:none}
+.coop-pick .coop-actions {margin-top:auto;flex-wrap:wrap}
+#app .coop-pick .coop-actions button {font-size:13px;padding:5px;flex:1 0 65px}
+.coop-party .coop-detail {display:grid;gap:12px;padding:13px}
+.coop-detail .coop-profile {grid-template-columns:78px minmax(0,1fr);gap:12px}
+.coop-detail .coop-profile strong {font-size:20px}
+.coop-detail .coop-profile small,.coop-spells h3 small {color:#c0cfe4;font-weight:400;font-size:12px}
+.coop-detail .coop-skills {font-size:14px;border-color:#aebfd54d}
+.coop-detail .coop-actions button:first-child {flex:1.35}
+.coop-spells h2 {font-size:17px;color:var(--gold)}
+.coop-spells>p {font-size:14px;margin:5px 0 12px}
+.coop-guided {
+ padding:10px;
+ background:linear-gradient(160deg,#e4c78216,#f3dd9204);
+ border:1px solid #cda963;
+ border-radius:11px;
+}
+.coop-spell {background:#112136;border:1px solid #586d85;border-radius:9px}
+.coop-spell+.coop-spell {margin-top:6px}
+.coop-spell summary {
+ display:grid;grid-template-columns:24px minmax(0,1fr) auto auto;align-items:center;gap:5px;
+ padding:9px 8px;cursor:pointer;
+}
+.coop-spell summary::-webkit-details-marker {display:none}
+.coop-spell summary::after {
+ content:"";width:6px;height:6px;border:solid #e2cfac;border-width:0 1.5px 1.5px 0;
+ transform:rotate(45deg);margin:0 3px 3px;
+}
+.coop-spell[open] summary::after {transform:rotate(-135deg);margin:3px 3px 0}
+.coop-spell[open] {border-color:#edcb86}
+.coop-spell summary>span {display:contents}
+.coop-spell summary strong {line-height:1.3}
+.coop-spell summary small {grid-row:2;grid-column:1/-1;color:#d2def1;font-variant-numeric:tabular-nums}
+.coop-effect {
+ display:grid;grid-template-columns:48px minmax(0,1fr);gap:9px;
+ margin:0 9px;padding:9px 0;border-top:1px solid #586d85;font-size:13px;
+}
+.coop-effect p {line-height:1.5;margin-top:4px}
+@media(max-width:360px) {
+ .coop-party .coop-pick {padding:7px}
+ .coop-party .coop-grid {gap:5px}
+ .coop-party .coop-profile small {font-size:10px}
+ #app .coop-party .coop-actions button {font-size:13px;padding:6px 4px}
+ .coop-party .coop-guided {padding:7px}
+ .coop-spell summary small {font-size:11px}
+}
+@media(min-width:900px) and (min-height:520px) {
+ .coop-layout {display:grid;grid-template-columns:minmax(325px,37%) minmax(0,1fr);gap:24px;align-items:start}
+ .coop-team {position:sticky;top:0}
+ .coop-list h3:first-child {margin-top:0}
+ .coop-grid {gap:12px}
+ .coop-party :is(.coop-team,.coop-pick,.coop-intro,.coop-detail) {padding:16px}
+ .coop-pick .coop-profile {grid-template-columns:74px minmax(0,1fr);gap:10px}
+ .coop-profile small {font-size:13px}
+ .coop-profile strong {font-size:18px}
+ .coop-pick .coop-skills {font-size:14px}
+ .coop-party .coop-detail {max-width:635px}
+ .coop-spell summary {grid-template-columns:24px minmax(0,1fr) auto auto auto;gap:9px}
+ .coop-spell summary small {grid-row:1;grid-column:3}
+ .coop-effect {font-size:14px}
+}
+
+/* Optional follow-up beneath the clear screen's main actions. */
+.coop-requests {
+ display:grid;
+ gap:8px;
+ margin-top:16px;
+ padding-top:12px;
+ border-top:1px solid var(--panel-border,#596579);
+ text-align:left;
+}
+.coop-requests h3 {margin:0;font-size:15px;color:var(--accent,#edce8c)}
+.coop-requests p {margin:0;font-size:13px;line-height:1.55}
+.coop-requests>div {
+ display:flex;align-items:center;justify-content:space-between;gap:9px;
+ font-size:14px;line-height:1.5;
+}
+.coop-requests>div>span {min-width:0;overflow-wrap:anywhere}
+.coop-requests>div>span+span {font-size:13px;color:var(--accent,#edce8c)}
+body .coop-requests>div>button {
+ flex:none;width:auto;max-width:65%;margin:0;min-height:44px;
+ padding:7px 12px;font-size:14px;line-height:1.45;
+}
+.coop-requests button:disabled {cursor:default;opacity:.75}

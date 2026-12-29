@@ -1,0 +1,10 @@
+'use strict';
+const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
+let appended=[],sounds=0,created=0;
+const makeNode=()=>({attributes:{},children:{},setAttribute(k,v){this.attributes[k]=v},querySelector(k){return this.children[k]??={}},addEventListener(){},remove(){this.removed=true}});
+const ctx=vm.createContext({document:{createElement(){created++;return makeNode()},body:{append(n){appended.push(n)}}},giftaleAudio:{sample(){sounds++}}});
+vm.runInContext(fs.readFileSync(process.argv[2]+'/ui/sound-stage.js','utf8')+'\nglobalThis.api=giftaleSoundStage;',ctx);
+const b=ctx.api.stairs(1,2);assert.equal(created,1);assert.equal(appended[0],b);assert.equal(b.className,'giftale-cinema stairs');assert.equal(b.attributes.role,'status');assert.equal(b.attributes['aria-live'],'polite');assert.match(b.innerHTML,/階層クリア！/);assert.match(b.innerHTML,/次の階層へ/);assert.equal(b.children['[data-floor-from]'].textContent,'1F');assert.equal(b.children['[data-floor-to]'].textContent,'2F');
+assert.equal(sounds,0,'existing battle audio handles the floor clear');b.remove();assert(b.removed);const tower=ctx.api.stairs(98,99);assert.equal(tower.children['[data-floor-to]'].textContent,'99F');
+const css=fs.readFileSync(process.argv[2]+'/ui/sound-stage.css','utf8');assert.match(css,/\.giftale-cinema\.stairs\{background:/);assert.match(css,/clamp\(30px,8\.4vw,48px\)/);assert.match(css,/prefers-reduced-motion:reduce.*stairs-banner/);
+console.log('Full-screen stair cut-in: accessible live status, correct labels, scheduler-owned lifetime, reduced motion.');

@@ -1,0 +1,180 @@
+/* Board dimensions depend only on the viewport, never on the phase, number
+   of combatants, selected spell or feedback. A second click stays on target. */
+@media (min-width:900px) and (min-height:520px){
+ body[data-screen=battle] main{
+   --arena:clamp(336px,min(100vw - 600px,100dvh - 218px),658px);
+   --gutter:clamp(10px,1.15vw,18px);
+   max-width:min(1390px,calc(var(--arena) + 770px));padding:0 14px
+ }
+ body[data-screen=battle] #app{scrollbar-color:var(--control-border) transparent}
+ .pc-battle{
+   display:grid;grid-template-columns:minmax(0,1fr) var(--arena) minmax(0,1.32fr);
+   grid-template-rows:auto auto auto;gap:14px var(--gutter);
+   margin:clamp(0px,calc((100dvh - var(--arena) - 216px) / 2),72px) auto 0;
+   padding:4px 3px 8px;font-variant-numeric:tabular-nums;
+ }
+ body[data-screen=battle] #app h2.gt-battle-title{
+   grid-column:1/-1;gap:10px;align-items:center;border-bottom:1px solid var(--panel-border);
+   font-size:21px;margin:0;padding:0 0 10px;color:var(--accent);line-height:1.35
+ }
+ .gt-battle-title .pc-pixel{width:23px;height:23px}
+ body[data-screen=battle] #app h2.gt-battle-title select,body[data-screen=battle] #app h2.gt-battle-title .compact-help{
+   padding:5px 8px;width:auto;min-height:37px;min-width:38px;font-size:15px;color:var(--ink);background:var(--surface)
+ }
+ .pc-box{
+   display:flex;flex-direction:column;align-self:stretch;min-width:0;
+   gap:9px;padding:clamp(11px,1.12vw,18px);border:1px solid var(--panel-border);border-radius:10px;
+   background:color-mix(in srgb,var(--surface) 75%,var(--page));box-shadow:0 6px 18px #0611251a;
+ }
+ .pc-box h3{font-size:16px;color:var(--accent);margin:0 0 2px;line-height:1.5;display:flex;align-items:center;gap:10px;letter-spacing:.05em}
+ .pc-box h3::after{content:"";flex:1;height:1px;background:color-mix(in srgb,var(--accent) 30%,transparent)}
+ .pc-party h3:not(:first-child){margin-top:12px}
+ .pc-member{
+   position:relative;display:grid;grid-template-columns:clamp(45px,4.4vw,68px) minmax(0,1fr);
+   align-items:center;gap:0 9px;padding:10px 10px 10px 6px;
+   border-radius:7px;border:1px solid var(--panel-border);background:var(--page);text-align:left;line-height:1.3
+ }
+ .pc-member:disabled{opacity:1;cursor:default}
+ .pc-member.pc-current{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 8%,var(--page))}
+ .pc-member:enabled:hover,.pc-skills .gt-card:enabled:hover{border-color:var(--accent)!important}
+ .pc-member .pc-portrait{grid-area:1/1/2/2;display:flex;align-self:end;align-items:end}
+ .pc-member .pc-portrait svg{width:100%;height:auto;margin:auto;filter:drop-shadow(0 2px #0d142846)}
+ .pc-info{grid-area:1/2/3/3;min-width:0}
+ .pc-person{display:flex;align-items:baseline;justify-content:space-between;gap:4px;margin-bottom:6px}
+ .pc-person strong{font-size:15px;line-height:1.25}
+ .pc-person small{font-size:12px;color:var(--muted);white-space:nowrap}
+ .pc-bars{display:grid;gap:5px}
+ .pc-bars>div{font-size:13px!important}
+ .pc-bars>div>div{height:5px!important;margin-top:2px}
+ .pc-state{grid-area:2/1/3/2;text-align:center;align-self:start;color:var(--muted);font-size:11px;white-space:nowrap}
+ .pc-current .pc-state{font-weight:bold;color:var(--accent)}
+ .pc-effects{font-size:13px}
+ .pc-party .battle-enemies{grid-template-columns:1fr;gap:7px;margin:0}
+ .pc-party .enemy-card{background:color-mix(in srgb,var(--surface) 32%,var(--page));border-color:var(--panel-border);padding:8px;gap:8px;border-radius:6px}
+ .pc-party .enemy-thumb{width:38px;flex:0 0 38px}
+ .pc-party .enemy-info{gap:5px 4px;align-items:baseline}
+ .pc-party .enemy-info strong{font-size:14px;line-height:1.3}
+ .pc-party .enemy-info>span{font-size:12px}
+ .pc-party .enemy-info>div:last-child span,.pc-party .enemy-info small{font-size:11px;grid-column:1/-1}
+ .pc-party .enemy-hp{height:5px}
+ .pc-field{align-self:start;display:flex;flex-direction:column;gap:10px;min-width:0}
+ body[data-screen=battle] #app .pc-field .battle-stage{
+   width:100%;padding:6px;border-radius:8px;border:1px solid #998765;background:#101c2c;
+   box-shadow:inset 0 0 0 2px #172338,0 6px 22px #070c1b47
+ }
+ body[data-screen=battle] #app .pc-field .battle-board{
+   width:100%;aspect-ratio:1;grid-template-rows:repeat(7,minmax(0,1fr));gap:2px;margin:0
+ }
+ .pc-field .battle-board>button{border-radius:4px;align-self:stretch;width:100%;height:100%;box-shadow:none}
+ .pc-field .battle-board>button:hover,.pc-field .battle-board>button:focus-visible{
+   outline:2px solid #ffeaab!important;outline-offset:-3px;filter:brightness(1.14)
+ }
+ .pc-field .battle-board .giftale-trajectory{max-width:none;max-height:none}
+ .pc-field .battle-board>button>small,.pc-field .battle-board .enemy-number{
+   font-size:clamp(10px,1vw,14px)!important;padding:1px 3px;font-weight:700;line-height:1.15;min-width:15px;text-shadow:1px 1px #101622
+ }
+ .pc-field .battle-board [data-resistance-badge]{font-size:clamp(12px,1.15vw,17px)!important}
+ body[data-screen=battle] #app .pc-field .phase-actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:0}
+ body[data-screen=battle] #app .pc-field .phase-actions button,.pc-field .stairs-next{
+   font-size:15px;padding:7px 4px;line-height:1.4;min-width:0;min-height:50px;text-wrap:balance
+ }
+ body[data-screen=battle] #app .pc-field .phase-actions button:first-child:enabled,.pc-field .stairs-next,.pc-result button{
+   background:#efd297;color:#16243a;border-color:#ffe5b8;font-weight:750
+ }
+ body[data-screen=battle] #app .pc-field .move-phase-actions button{padding-block:3px;line-height:1.2}
+ .pc-field .pc-cost{display:block;font-size:12px;margin-top:2px;font-weight:500;white-space:nowrap}
+ #app .pc-field .pc-result{padding:4px 8px;display:flex;justify-content:space-between;align-items:center;gap:10px;margin:0}
+ .pc-field .pc-result h2{margin:0;font-size:18px}
+ .pc-result p{font-size:13px;flex:1;margin:0}
+ .pc-field .pc-result button{font-size:14px;min-height:40px}
+ .pc-skills{align-self:stretch;gap:12px}
+ .pc-summary{font-size:15px;line-height:1.5}
+ .pc-summary>p:first-child{color:var(--accent);font-size:18px!important;font-weight:700;margin:0 0 7px}
+ .pc-summary>p small{font-size:14px;font-weight:500;margin-left:6px;color:var(--muted)}
+ .pc-summary>p.pc-note{font-size:15px;margin:0;line-height:1.7}
+ .pc-summary .gt-target{font-size:15px!important;line-height:1.65;margin:0;background:#10213a;color:#f6ecd7;border-radius:6px;padding:9px 12px}
+ .pc-summary .gt-target .gt-chip{font-size:13px}
+ .pc-summary .gt-target .gt-aim-detail{font-size:14px;color:#c3dae7}
+ .pc-summary .gt-target>span[style]{white-space:nowrap;font-size:13px}
+ .pc-summary.pc-guidance{border:2px solid #efcf8e;padding:14px;border-radius:7px;background:#273853;color:#fbefcd;line-height:1.6;font-weight:650}
+ .pc-skills h3 small{font-weight:500;color:var(--muted);font-size:13px;letter-spacing:0}
+ .pc-skills .battle-deck{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:0}
+ body[data-screen=battle] #app .pc-skills .gt-card{
+   min-height:clamp(102px,14dvh,136px);gap:4px;padding:7px 3px!important;border-radius:7px;
+   background:radial-gradient(ellipse 50px 35px at 50% 24%,color-mix(in srgb,var(--gt-glow) 25%,transparent),transparent),#101f35!important
+ }
+ #app .pc-skills .battle-deck .gt-card .gt-chip{top:9px;left:7px;font-size:12px}
+ #app .pc-skills .battle-deck .gt-card strong{font-size:15px;line-height:1.35}
+ #app .pc-skills .battle-deck .gt-card small{font-size:13px;line-height:1.42}
+ #app .pc-skills .battle-deck .gt-card svg.gt-glyph{width:30px!important;height:30px!important;margin:0}
+ #app .pc-skills .battle-deck button.gt-card[aria-pressed=true]{
+   border-color:#ffe299;box-shadow:inset 0 0 0 1px #f5c973,0 0 8px #ffc65445
+ }
+ #app .pc-skills .pc-preview .gt-card{border-color:#51647c}
+ .pc-skills .spell-spotlight-inline{margin:0;font-size:14px;padding:11px}
+ .pc-party .spell-spotlight-explanation{font-size:14px;line-height:1.5;padding:10px;margin:0}
+ .pc-party .spell-spotlight-explanation p{margin:0 0 5px}
+ .pc-party .spell-spotlight-explanation p:last-child{margin-bottom:0}
+ .pc-box{max-height:max(calc(var(--arena) + 60px),calc(100dvh - 163px));overflow:auto;scrollbar-width:thin;scrollbar-color:var(--control-border) transparent}
+ .pc-box>*{flex-shrink:0}
+ .pc-member{min-height:0}
+ .pc-summary .gt-chip{margin-right:4px}
+ .pc-squad{gap:6px;padding:10px}
+ .pc-squad .pc-member{padding:6px;grid-template-columns:46px minmax(0,1fr)}
+ .pc-squad .pc-bars{gap:2px}
+ .pc-squad .pc-person{margin-bottom:3px}
+ .pc-squad .pc-bars>div{font-size:12px!important}
+ .pc-squad .enemy-card{padding:5px;gap:6px}
+ .pc-squad .enemy-thumb{width:29px;flex-basis:29px}
+ .pc-squad h3:not(:first-child){margin-top:4px}
+ .pc-recent p{font-size:14px;color:var(--muted);border-bottom:1px solid var(--panel-border);padding-bottom:7px}
+ .pc-battle-foot{
+   grid-column:1/-1;display:grid;grid-template-columns:1fr minmax(270px,33%);align-items:center;
+   gap:16px;padding:9px 12px 9px 16px;background:var(--surface);border:1px solid var(--panel-border);border-radius:8px
+ }
+ .pc-message{font-size:14px;line-height:1.35;overflow-wrap:anywhere;max-height:2.7em;overflow-y:auto}
+ .pc-battle-foot .battle-utilities{gap:8px}
+ body[data-screen=battle] #app .pc-battle-foot .battle-utilities button{font-size:14px;min-height:38px}
+ @media(max-width:1120px),(max-height:730px) {
+   body[data-screen=battle] main{--arena:clamp(336px,min(100vw - 561px,100dvh - 194px),580px);padding-inline:9px}
+   .pc-battle{gap:10px;margin-top:4px}
+   .pc-box{padding:9px;gap:7px;max-height:max(calc(var(--arena) + 54px),calc(100dvh - 145px))}
+   .pc-party .spell-spotlight-explanation{font-size:13px}
+   .pc-squad .pc-member{padding-block:4px}
+   .pc-squad{gap:4px}
+   .pc-member{padding:7px 8px 7px 3px;gap:0 5px;grid-template-columns:44px minmax(0,1fr)}
+   .pc-person{margin-bottom:3px}.pc-state{font-size:10px}
+   .pc-party .enemy-card{padding:5px;gap:6px}
+   .pc-party .enemy-thumb{width:29px;flex-basis:29px}
+   .pc-party .enemy-info strong{font-size:13px}
+   .pc-party .enemy-info>span{font-size:11px}
+   .pc-party h3:not(:first-child){margin-top:4px}
+   .pc-summary .gt-target{padding:7px;font-size:14px!important}
+   .pc-summary>p:first-child{font-size:16px!important;margin-bottom:4px}
+   .pc-summary .gt-target>span[style]{font-size:12px}
+   .pc-skills .battle-deck{gap:6px}
+   body[data-screen=battle] #app .pc-skills .gt-card{min-height:94px;gap:2px}
+   #app .pc-skills .battle-deck .gt-card strong{font-size:13px}
+   #app .pc-skills .battle-deck .gt-card small{font-size:12px}
+   #app .pc-skills .battle-deck .gt-card svg.gt-glyph{width:25px!important;height:25px!important}
+   #app .pc-skills .battle-deck .gt-card .gt-chip{font-size:11px;top:7px;left:5px}
+   body[data-screen=battle] #app .pc-field .phase-actions button{font-size:14px;min-height:46px}
+   .pc-field{gap:8px}
+   .pc-field .stairs-next{min-height:46px}
+   #app .pc-field .pc-result{padding-block:2px}
+   .pc-battle-foot{padding:6px 10px}
+ }
+ @media(max-height:620px){
+   .pc-battle{margin:0;gap:7px 10px}
+   body[data-screen=battle] #app h2.gt-battle-title{font-size:17px;padding-bottom:4px}
+   .pc-skills .battle-deck{gap:4px}
+   body[data-screen=battle] #app .pc-skills .gt-card{min-height:78px;padding-block:4px!important;gap:1px}
+   #app .pc-skills .battle-deck .gt-card svg.gt-glyph{width:21px!important;height:21px!important}
+   .pc-summary .gt-target{line-height:1.4;padding:5px 7px}
+   .pc-summary .gt-target .gt-aim-detail,.pc-summary>p.pc-note{font-size:12px}
+   .pc-skills{gap:4px;padding:6px;max-height:calc(100dvh - 123px)}
+   .pc-skills h3{font-size:14px;margin:0}
+   #app .pc-skills .battle-deck .gt-card small{line-height:1.25}
+   .pc-skills .pc-summary>p:first-child{font-size:15px!important;margin:0}
+ }
+}

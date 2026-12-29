@@ -1,0 +1,162 @@
+/* Battle colours and keyframes come from the same sheets as the game. */
+.cast-theatre main{max-width:none;padding:0}
+.cast-layout{display:grid;grid-template-columns:minmax(0,1.82fr) minmax(316px,1fr);gap:clamp(24px,3vw,44px);align-items:start}
+.cast-player,.cast-lane{min-width:0}
+.cast-player{width:min(100%,max(520px,calc(200dvh - 760px)));margin:auto}
+#cast-forms,#cast-boards,.cast-options,#cast-speed,.cast-timeline{display:grid;align-items:center;gap:8px}
+#cast-forms{grid-template-columns:repeat(5,minmax(0,1fr));margin-bottom:14px}
+#cast-forms button,.cast-options button{padding:5px;min-height:39px}
+#cast-forms button:not([aria-pressed=true]),.cast-options button:not([aria-pressed=true]){background:#13223a;border-color:#465973;color:#dce5f2}
+#cast-boards{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:start}
+.cast-single #cast-boards{grid-template-columns:minmax(0,1fr);max-width:min(100%,max(300px,calc(100dvh - 392px)),420px);margin:auto}
+.cast-lane{text-align:center;container-type:inline-size}
+button.cast-side{position:relative;width:100%;min-height:44px;margin-bottom:8px;gap:8px;padding:4px 10px;line-height:1.2;font-size:17px;border-color:#52657d;background:linear-gradient(110deg,#182942,transparent),color-mix(in srgb,var(--aw-tint) 11%,#142137)}
+.cast-side b,#ag-list b{font:700 12px Georgia,serif;color:#c0ccde;position:absolute;top:50%;left:12px;transform:translateY(-50%)}
+.cast-side b{font-size:17px}
+.cast-side .gt-glyph{height:26px;width:26px}
+.cast-lane .cast-side[aria-pressed=true]{background:linear-gradient(110deg,#22354c,transparent),color-mix(in srgb,var(--aw-tint) 20%,#182945);color:var(--aw-gold);box-shadow:inset 0 0 0 1px var(--aw-gold);border-color:var(--aw-gold)}
+.cast-side[aria-pressed=true] b,#ag-list button[aria-pressed=true] b{color:var(--aw-gold)}
+.cast-lane .battle-board{margin:0;width:100%;aspect-ratio:1;gap:2px;border-radius:5px;isolation:isolate;grid-template-rows:repeat(7,minmax(0,1fr));background:#0a1220}
+.cast-cell{position:relative;min-width:0;min-height:0;overflow:hidden;border-radius:4px;line-height:1;display:grid;place-items:center}
+.cast-cell .cell-fx{display:grid;place-items:center}
+.cast-cell .enemy-number,.cast-cell small{position:absolute;left:1px;bottom:0;padding:1px 2px;font-weight:600;font-size:9px;color:white;border-radius:2px;background:#101b30ce;text-shadow:0 1px #071222}
+.cast-cell .enemy-number{top:0;bottom:auto}
+.cast-cell .damage-fx{font-size:clamp(10px,4.8cqw,19px);line-height:1.15}
+.cast-cell .giftale-heal-number{font-size:clamp(7px,2.9cqw,12px)}
+.cast-lane .cast-spell{color:#f7edd7;margin:8px 0 0;font-size:15px;line-height:1.45;min-height:1.45em}
+@container (max-width:270px){
+ .cast-cell .enemy-number,.cast-cell small{display:none}
+ .cast-cell{border-radius:2px}
+ .cast-lane .battle-board{gap:1px}
+ .cast-cell .avatar-marker{height:3px;border:0;bottom:0}
+ .cast-cell .attack-source{inset:1px;border-width:1px}
+ .cast-cell .grid-avatar{inset:0}
+ .cast-cell .grid-avatar svg{height:97%!important}
+ .cast-lane .cast-spell{font-size:clamp(11px,7.5cqw,14px)}
+}
+.cast-transport{margin:3px auto 0}
+.cast-timeline{grid-template-columns:2.2em 1fr 4em;gap:14px;color:#ebd29b;font-size:14px;font-weight:600}
+#ag-time{padding:0;min-height:40px;border:0;touch-action:pan-y}
+#cast-seconds{font-size:13px;text-align:right;color:#d1dcec;font-variant-numeric:tabular-nums}
+.cast-options{grid-template-columns:2.3fr 1fr;gap:14px;margin-top:10px}
+#cast-speed{grid-template-columns:repeat(3,1fr);gap:5px}
+.cast-options button{min-height:40px;font-size:14px;font-weight:500;white-space:nowrap}
+.cast-options button[aria-pressed=true]{background:#2b3545;border-color:#edce8d;color:#ffdd9a;font-weight:700}
+.cast-heading{display:flex;align-items:baseline;justify-content:space-between;margin:6px 0 15px}
+.cast-heading h2{margin:0;font-size:17px}
+.cast-heading small{font-size:13px;color:#ccdbed}
+#ag-list button{gap:4px;min-height:60px;padding-block:11px 8px}
+#ag-list b{left:5px;top:4px;font-size:12px;transform:none}
+#ag-list .ag-other b{color:var(--aw-tint)}
+#ag-list button:disabled{opacity:.32;cursor:default}
+.ag-pick .cast-help{margin:12px 0 0;font-size:13px;line-height:1.7;color:#bdcadb}
+@media(max-width:920px){
+ .cast-layout{grid-template-columns:minmax(0,1fr);gap:14px}
+ .cast-theatre .ag-head,.cast-theatre main{width:min(100%,610px)}
+ .cast-player{width:100%}
+ #cast-boards{gap:10px}
+ .cast-heading{margin:0 0 8px}
+ .cast-heading h2{font-size:15px}
+ #ag-list button{min-height:54px;gap:2px;padding:6px 0 4px;font-size:13px}
+ .cast-single #cast-boards{max-width:min(100%,46dvh,385px)}
+}
+@media(max-width:520px){
+ body.cast-theatre{padding-inline:max(11px,env(safe-area-inset-left)) max(11px,env(safe-area-inset-right))}
+ .ag-title{margin:9px 0}
+ .ag-title h1{font-size:20px}
+ #cast-forms{gap:5px;margin-bottom:9px}
+ #cast-forms button{min-height:38px;font-size:14px}
+ button.cast-side{margin-bottom:7px;min-height:40px;font-size:16px}
+ #cast-boards{gap:8px}
+ .cast-side b{left:9px;font-size:15px}
+ .cast-transport{margin:0}
+ .cast-timeline{font-size:13px;gap:9px}
+ .cast-options{margin-top:7px;gap:8px}
+ .cast-options button{font-size:13px;min-height:38px}
+ .ag-row{gap:6px}
+ .ag-row button{min-height:44px}
+ .cast-lane .cast-spell{margin-top:5px}
+ #ag-list button .gt-glyph{width:25px;height:25px}
+ .cast-help{font-size:12px}
+}
+@media(max-width:350px){
+ .ag-title h1{font-size:18px}
+ .cast-options button{font-size:12px}
+ #ag-list b{font-size:10px;left:3px}
+ #cast-loop{gap:4px}
+ .cast-side b{left:7px}
+}
+#cast-loop svg{width:17px;height:17px;margin:0;flex:none}
+#cast-boards{scroll-margin-top:8px}
+.cast-theatre .ag-head #ag-mute[aria-pressed=true]{color:#f9d390;background:#2b3647;border-color:#ab9161}
+@media(max-width:520px){
+ #ag-list button{min-height:51px;padding:5px 0 4px;gap:1px}
+ .cast-layout{gap:12px}
+ .cast-heading{margin:0 0 6px}
+}
+/* The combat damage float travels 12px. Let it clear a thumbnail-sized tile. */
+@container (max-width:270px){
+ .cast-cell:has(.damage-fx){overflow:visible}
+ .cast-cell .damage-fx{width:max-content;max-width:none;left:50%;translate:-50% 0;white-space:nowrap;font-variant-numeric:tabular-nums}
+ .cast-cell .giftale-heal-number{font-size:8px;top:60%}
+}
+
+/* Side-by-side impact studies use the game's live SVG marks. */
+.cast-theatre [hidden]{display:none!important}
+.cast-theatre .ag-title h1{margin-right:auto}
+.cast-theatre .ag-title button{white-space:nowrap}
+#cast-toggle{color:var(--aw-gold);border-color:#b8985f}
+#cast-toggle[aria-pressed=true]{color:#13223a}
+.shape-head,#shape-list button{display:grid;grid-template-columns:24% 38% 38%;gap:0;width:100%}
+.shape-head{color:#dec18c;text-align:center;font-size:13px;letter-spacing:.05em;margin:4px auto 7px}
+#shape-list{display:grid;gap:5px}
+#shape-list button{font-size:14px;min-height:54px;font-weight:500;padding:5px 0;background:#13223a;border-color:#394e68;border-radius:6px}
+#shape-list span{display:flex;align-items:center;justify-content:flex-start;gap:6px;white-space:nowrap;padding-left:9px;min-width:0;line-height:1.3}
+#shape-list span+span{border-left:1px solid #3d4e68}
+#shape-list span:first-child{color:#f5e4c4;font-weight:650}
+#shape-list button[aria-pressed=true]{background:linear-gradient(110deg,#283b51,#1a2c46);border-color:#f3cf89;box-shadow:inset 3px 0 #edcb89;color:#fff2d7}
+#shape-list button:disabled{cursor:default;opacity:.38}
+#shape-list svg.gt-glyph{height:34px;width:34px}
+#shape-list span:first-child svg{height:25px;width:25px}
+#cast-variants{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:10px auto 0}
+#cast-variants button{min-height:39px;padding:5px 2px;font-size:14px}
+#cast-variants button[aria-pressed=true]{border-color:var(--aw-gold);background:#2b3545;color:var(--aw-gold)}
+.shape-mode .cast-side strong{font-size:clamp(13px,8cqw,17px)}
+.shape-mode #cast-audio{color:#ead3ad}
+@media(max-width:410px),(min-width:921px) and (max-width:1030px){
+ #shape-list span{font-size:13px;gap:4px;padding-left:6px}
+ #shape-list svg.gt-glyph{width:31px;height:31px}
+ #shape-list span:first-child svg{width:22px;height:22px}
+ #shape-list button{min-height:49px}
+}
+@media(max-width:520px){
+ .cast-theatre .ag-title{gap:6px}
+ .cast-theatre .ag-title button{font-size:13px;min-height:38px;padding:5px 8px}
+ .cast-theatre .ag-title h1{letter-spacing:.03em;font-size:clamp(16px,5vw,20px)}
+ .shape-mode .cast-side{padding-inline:14px 2px;gap:4px}
+ .shape-mode .cast-side b{left:7px}
+ .shape-mode #cast-variants{margin-top:7px}
+ #cast-variants button{font-size:13px;min-height:37px}
+}
+@media(max-width:360px){
+ #shape-list span{padding-left:4px;gap:3px;font-size:12px}
+ #shape-list svg.gt-glyph{width:27px;height:27px}
+ .cast-theatre .ag-title button{padding-inline:5px;font-size:12px}
+ .shape-mode .cast-side .gt-glyph{height:21px;width:21px}
+}
+
+/* A dot marks the live combat selection without changing the A/B columns. */
+#shape-list span.live-mark{color:#ffe4ab}
+#shape-list span.live-mark::after{content:"";width:5px;height:5px;background:#f1ca7a;transform:rotate(45deg);flex:none;margin-left:1px}
+#cast-variants :is([data-match="diff"],[data-match="prev"]){grid-column:1/-1}
+#cast-variants button:has(svg){min-height:48px;gap:4px;font-size:14px}
+#cast-variants svg.gt-glyph{width:30px;height:30px}
+@media(max-width:410px),(min-width:921px) and (max-width:1030px){
+ #shape-list span.live-mark::after{width:4px;height:4px;margin-left:0}
+ #cast-variants button:has(svg){font-size:13px}
+ #cast-variants svg.gt-glyph{width:24px;height:24px}
+}
+@media(max-width:360px){
+ #cast-variants button:has(svg){font-size:12px;gap:2px}
+ #shape-list span.live-mark{gap:2px}
+}

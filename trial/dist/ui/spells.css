@@ -1,0 +1,87 @@
+/* The label never changes state. The gold double edge alone marks the chosen card. */
+svg.gt-glyph{vertical-align:middle;display:inline-block;width:20px;height:20px;flex:none;pointer-events:none;shape-rendering:crispEdges}
+.gt-chip{display:inline-flex;align-items:center;justify-content:center;gap:4px;width:max-content;height:16px;font:700 10.5px/1 system-ui,sans-serif;letter-spacing:.02em;color:var(--hue);text-shadow:none;vertical-align:middle;white-space:nowrap}
+.gt-chip:before{display:block;content:"";width:3px;height:100%;border-radius:1px;background:var(--hue)}
+#app .battle-deck .gt-card{
+ position:relative;min-width:0;min-height:75px;flex:1;gap:2px;text-align:center;align-items:center;
+ background:#112138!important;
+ background:radial-gradient(ellipse 33px 22px at 50% 16px,color-mix(in srgb,var(--gt-glow) 19%,transparent),transparent),#112138!important;
+ border:1px solid #88754f;border-radius:5px;color:#f5edd8!important;padding:5px 2px!important;
+ font-family:system-ui,sans-serif;line-height:1.2;letter-spacing:0;box-shadow:none;
+}
+#app .battle-deck button.gt-card[aria-pressed="true"]{border-color:#ffe28a;box-shadow:inset 0 0 0 1px #ffca52ce,0 0 5px #ffc45060}
+#app .battle-deck .gt-card:disabled{opacity:.62}
+#app .battle-deck .gt-card .gt-chip{position:absolute;left:5px;top:6px}
+#app .battle-deck .gt-card strong,#app .battle-deck .gt-card small{max-width:100%;white-space:normal;overflow:visible;text-overflow:clip;line-height:1.22;letter-spacing:0;text-wrap:balance;overflow-wrap:anywhere}
+#app .battle-deck .gt-card strong{color:#f5edd8;font-size:clamp(10px,2.85vw,12px);font-weight:700}
+#app .battle-deck .gt-card small{color:#c5d2df;font-size:clamp(10px,2.67vw,11px);font-weight:500}
+#app .battle-deck .gt-card svg.gt-glyph{width:20px!important;height:20px!important;display:block}
+#app .battle-deck .gt-card .gt-ward-note{display:block;color:#d6c5ff;font:inherit;line-height:1.3;letter-spacing:-.035em;white-space:normal;word-break:keep-all;overflow-wrap:normal}
+@media(max-width:350px){#app .battle-deck .gt-card .gt-ward-note{letter-spacing:-.04em}}
+.battle-stage .gt-chip{vertical-align:top;margin:0 4px 0 0;height:14px}
+.battle-stage .gt-aim-detail{font-size:11px;line-height:1.4;color:#d1e6ee}
+#app .renewal-spell svg.gt-glyph{height:40px!important;width:40px!important;margin:1px 0 3px 6px}
+#app .spell-book-card-title svg.gt-glyph,.tune-heading svg.gt-glyph{width:26px;height:26px}
+.bestiary-resistance svg.gt-glyph{width:16px;height:16px}
+.battle-board svg.gt-glyph{width:91%!important;height:91%!important;max-width:100%;max-height:100%;filter:drop-shadow(0 0 2px #fff8);animation:giftaleSymbolPulse calc(.34s / var(--battle-speed,1)) ease-out both}
+.celebrate-art>svg.gt-glyph{height:80px;width:80px;filter:drop-shadow(0 0 8px #cfeeff55)}
+@media (prefers-reduced-motion:reduce){.battle-board svg.gt-glyph{animation:none}}
+@media(max-width:360px){
+ #app .battle-deck .gt-card .gt-chip{left:3px;gap:2px;font-size:10px}
+ #app .battle-deck .gt-card strong,#app .battle-deck .gt-card small{letter-spacing:-.04em}
+}
+body[data-screen=battle] #app h2.gt-battle-title{display:flex;align-items:center;gap:4px;font-size:clamp(12px,3.65vw,15px);color:#edd49d}
+.gt-battle-title span{flex:1;min-width:0}
+.gt-battle-title select,.gt-battle-title .compact-help{flex-shrink:0;margin:0}
+body[data-screen=battle] #app h2.gt-battle-title select{width:52px;min-width:0;padding-inline:3px}
+body[data-screen=battle] #app .phase-actions button,body[data-screen=battle] #app .battle-utilities button{
+ background:#112138;color:#f5edd8;border:1px solid #88754f;border-radius:6px;font-weight:600
+}
+body[data-screen=battle] #app .phase-actions button:first-child{border-color:#e8c686;background:#20344c;color:#ffde93}
+body[data-screen=battle] #app .phase-actions button:disabled{color:#b8c2ce;border-color:#63616a}
+body[data-screen=battle] .gt-target{min-height:44px}
+body[data-screen=battle] #app .battle-stage .gt-target{line-height:1.28}
+body[data-screen=battle] #app .gt-card{min-height:72px}
+@media(max-width:350px){
+ body[data-screen=battle] #app .gt-target{font-size:11px!important}
+ body[data-screen=battle] #app .gt-aim-detail{font-size:10px}
+}
+#app .giftale-panel.gt-reveal{padding:24px clamp(14px,4vw,24px);gap:12px}
+#app .gt-reveal .giftale-hero svg{width:clamp(74px,12vh,110px)}
+#app .gt-reveal .renewal-spells{width:min(100%,380px);min-width:0;margin:2px auto}
+#app .gt-reveal .renewal-spell{display:grid;grid-template-columns:40px 1fr;align-items:center;gap:5px 10px;padding:10px 12px;background:#102138cc;border:1px solid #867853;border-radius:6px}
+#app .gt-reveal .renewal-spell svg.gt-glyph{margin:0;float:none}
+#app .gt-reveal .renewal-spell small{color:#bdcddf;white-space:normal}
+#app .gt-reveal p{line-height:1.6;font-size:14px}
+#app .gt-reveal button{padding:12px 18px;min-height:44px}
+#app .gt-reveal button:last-child{background:transparent;color:#efd39b;border-color:#917d52}
+.gt-roll{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;justify-content:center;grid-column:1/-1;font:600 12px/1.45 system-ui,sans-serif}
+.gt-roll>span{white-space:nowrap}
+.gt-reveal .gt-roll{color:#f2dcab;justify-content:start}
+.celebrate-frame .gt-roll{color:#f4d79b;border-top:1px solid #bea16b55;padding:9px 0 3px;margin-bottom:9px}
+.battle-board svg.gt-glyph.fx-void{animation-name:giftaleCollapse}
+.battle-board svg.gt-glyph.fx-buff{animation-name:giftaleRise}
+.battle-board svg.gt-glyph.fx-debuff{animation-name:giftaleSink}
+@media(prefers-reduced-motion:reduce){.battle-board svg.gt-glyph[class]{animation:none}}
+
+/* The fine field curves need antialiasing. At deck size, emphasize the
+   two foci and the plasma without changing the row height or other spells. */
+svg.gt-glyph[data-core="magnet"]{shape-rendering:geometricPrecision}
+:is(.gt-card,.bestiary-resistance,.aw-entry,.tune-heading,.spell-book-card-title) .mf-lobe{stroke-width:1.95}
+:is(.gt-card,.bestiary-resistance,.aw-entry,.tune-heading,.spell-book-card-title) .mf-return{stroke-width:1.65}
+:is(.gt-card,.bestiary-resistance,.aw-entry,.tune-heading,.spell-book-card-title) .mf-arc{stroke-width:3.8}
+:is(.gt-card,.bestiary-resistance,.aw-entry,.tune-heading,.spell-book-card-title) .mf-core{stroke-width:1.85}
+:is(.gt-card,.bestiary-resistance,.aw-entry,.tune-heading,.spell-book-card-title) .mf-top{stroke-width:1.1}
+:is(.gt-card,.bestiary-resistance,.aw-entry,.tune-heading,.spell-book-card-title) .mf-pole{r:3.15px}
+:is(.gt-card,.bestiary-resistance,.aw-entry,.tune-heading,.spell-book-card-title) .mf-dot{r:1.75px}
+@media(max-width:899px),(max-height:519px){
+ #app .battle-deck .gt-card svg.gt-glyph[data-core="magnet"]{width:24px!important;height:24px!important;margin-block:-2px}
+}
+
+/* At 20px the bright strand carries the shape by itself. */
+svg.gt-glyph[data-core="sound"]{shape-rendering:geometricPrecision}
+:is(.gt-card,.bestiary-resistance,.aw-entry,.tune-heading,.spell-book-card-title) .sw-detail{display:none}
+:is(.gt-card,.bestiary-resistance,.aw-entry,.tune-heading,.spell-book-card-title) .sw-edge{stroke-width:9.27}
+:is(.gt-card,.bestiary-resistance,.aw-entry,.tune-heading,.spell-book-card-title) .sw-shade{stroke-width:7.43}
+:is(.gt-card,.bestiary-resistance,.aw-entry,.tune-heading,.spell-book-card-title) .sw-rose{stroke-width:5.33}
+:is(.gt-card,.bestiary-resistance,.aw-entry,.tune-heading,.spell-book-card-title) .sw-core{stroke-width:2.83}

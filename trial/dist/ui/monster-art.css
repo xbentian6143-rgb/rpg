@@ -1,0 +1,44 @@
+/* Shared across live combat, the story, the two theatres and the field guide. */
+svg.gt-beast {display:block; aspect-ratio:1; overflow:visible; margin:0; pointer-events:none}
+.battle-board .giftale-unit > svg.gt-beast,
+.battle-board button:has(.enemy-number) .giftale-unit > svg.gt-beast{
+ width:100%!important; height:100%!important; max-width:100%; max-height:100%;
+}
+:is(.battle-board,.enemy-thumb,.bestiary-art,.awd-foe) .gt-beast image{
+ filter:brightness(1.08) saturate(1.04);
+}
+:is(.battle-board,.enemy-thumb,.bestiary-art,.monster-slot) .gt-beast-dark image{
+ filter:brightness(1.26) saturate(1.09) drop-shadow(0 -1.6px 1px #bedaff88);
+}
+/* The top line belongs to resistance once a target is selected. */
+.battle-board :is(button,.tile):has(> [data-resistance-badge]) .giftale-unit > svg.gt-beast{
+ height:78%!important;align-self:end;
+}
+.battle-board button:has(> .giftale-unit > .gt-beast) > small{
+ font-variant-numeric:tabular-nums;line-height:1.08;padding:0 1px;
+ text-shadow:0 1px 1px #0b1120;background:#111a29e6!important;
+}
+/* Keep low faces clear of the bottom left HP label when a spell is aimed. */
+.battle-board :is(button,.tile):has(> [data-resistance-badge]) .giftale-unit > svg.gt-beast:is([data-monster$="wolf"],[data-monster$="spider"],[data-monster="fire_lizard"],[data-monster="tower_50"]){
+ height:88%!important;transform:translateY(-6%);
+}
+@media(max-height:650px) and (max-width:899px){
+ .battle-board :is(button,.tile):has(> [data-resistance-badge]) .giftale-unit > svg.gt-beast{
+  transform:translateY(-8%);
+ }
+ .battle-board :is(button,.tile):has(> .giftale-unit > .gt-beast) > [data-resistance-badge]{
+  top:0!important;line-height:1.02!important;font-size:9px!important
+ }
+ .battle-board :is(button,.tile):has(> .giftale-unit > .gt-beast) > small{line-height:1}
+}
+body[data-screen=collection] .bestiary-card[open] .bestiary-art{
+ width:clamp(68px,21vw,90px);height:clamp(68px,21vw,90px)
+}
+body[data-screen=collection] .bestiary-card[open] .bestiary-art svg.gt-beast{
+ width:95%!important;height:95%!important;max-width:none!important;max-height:none!important
+}
+@media(max-resolution:1.49dppx){
+ :is(.battle-board,.enemy-thumb,.bestiary-art,.awd-foe,.giftale-monsters) .gt-beast image{
+  image-rendering:auto!important;
+ }
+}

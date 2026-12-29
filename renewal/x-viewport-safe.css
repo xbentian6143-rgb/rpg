@@ -1,0 +1,86 @@
+/* A modest, stable top inset on ordinary phones only. Shrink it before
+   overflowing the game; X keeps the compact battle layout untouched. */
+@media (max-width:899px) and (min-height:650px) {
+ html:not([data-giftale-x-browser]) body[data-screen=battle] #app {
+  display:flex;flex-direction:column;
+ }
+ html:not([data-giftale-x-browser]) body[data-screen=battle] #app::before {
+  content:"";display:block;min-height:0;
+  flex:0 1 clamp(0px,calc((var(--giftale-x-usable-height,100dvh) - 630px)*.65),64px);
+ }
+ html:not([data-giftale-x-browser]) body[data-screen=battle] #app > * {
+  flex-shrink:0;
+ }
+}
+/* On mobile, X's own bottom sheet consumes space. Keep the scene and text
+   compact and reserve a non-scrolling row for the progression controls. */
+@media (max-width:819px) {
+ html body[data-screen=battle] dialog.aw-film[open] {
+  box-sizing:border-box;inset:0 0 auto!important;margin:0!important;
+  height:var(--giftale-x-usable-height,100dvh)!important;
+  max-height:var(--giftale-x-usable-height,100dvh)!important;
+  padding:6px 12px 8px!important;justify-content:flex-start;
+  overflow:hidden!important;
+ }
+ html body[data-screen=battle] dialog.aw-film[open] header {flex:none;min-height:34px}
+ html body[data-screen=battle] dialog.aw-film[open] header button {
+  min-height:34px!important;padding:4px 8px!important;
+ }
+ html body[data-screen=battle] dialog.aw-film[open] .aw-hold {
+  width:min(100%,440px);margin:4px auto 0!important;
+  min-height:0;flex:0 1 auto;display:grid;
+  grid-template-columns: minmax(0,1fr);
+  grid-template-rows:minmax(0,1fr) auto;
+  gap:6px;padding:0;align-items:start;overflow:hidden;
+ }
+ html body[data-screen=battle] dialog.aw-film[open] .aw-subject {
+  display:grid;min-height:0;gap:4px;overflow:auto;
+ }
+ /* Use the actual available height rather than an arbitrary 240px cap.
+    Reading reserves more height for the longest prose; the reveal can be larger. */
+ html body[data-screen=battle] dialog.aw-film[open] .aw-stage {
+  width:min(100%,440px,max(150px,calc((var(--giftale-x-usable-height,500px) - 180px)*1.6)));
+  grid-row:auto;
+ }
+ html body[data-screen=battle] dialog.aw-film[open] .aw-reading .aw-stage {
+  width:min(100%,440px,max(150px,calc((var(--giftale-x-usable-height,500px) - 270px)*1.6)));
+ }
+ html body[data-screen=battle] dialog.aw-film[open] .aw-caption,
+ html body[data-screen=battle] dialog.aw-film[open] .aw-reading .aw-caption {
+  min-height:0;gap:3px;align-content:start;
+ }
+ html body[data-screen=battle] dialog.aw-film[open] .aw-caption p {
+  max-width:none;font-size:clamp(14px,calc(var(--giftale-x-usable-height,500px)*.0295),16px);line-height:1.4;letter-spacing:0;text-wrap:wrap;
+ }
+ html body[data-screen=battle] dialog.aw-film[open] .aw-reading h2 {
+  font-size:clamp(19px,calc(var(--giftale-x-usable-height,500px)*.043),24px);line-height:1.35;margin:5px 0 0;
+ }
+ html body[data-screen=battle] dialog.aw-film[open] .aw-buttons {
+  grid-column:1;gap:6px;align-self:end;
+ }
+ html body[data-screen=battle] dialog.aw-film[open] .aw-buttons button {
+  min-height:44px;padding:5px 9px;font-size:15px;
+ }
+ html body[data-screen=battle] dialog.aw-film[open] .aw-summary {
+  grid-template-rows:auto minmax(0,1fr) auto;
+ }
+ html body[data-screen=battle] dialog.aw-film[open] .aw-summary .aw-stage {display:none}
+ html body[data-screen=battle] dialog.aw-film[open] .aw-summary .aw-gained {
+  min-height:0;overflow:auto;gap:6px;
+ }
+ html body[data-screen=battle] dialog.aw-film[open] .aw-summary .aw-spell {
+  padding:8px;gap:5px;
+ }
+}
+
+/* Short viewports: use the vertical budget to cap the board and enemy rail
+   before the casting controls run out of space. Keep the original board on
+   taller screens and the original desktop grid. */
+@media(max-width:899px) {
+ html[data-giftale-x-browser] body[data-screen=battle] #app .battle-top {
+  grid-template-columns:minmax(0,1fr) minmax(0,min(68%,max(150px,calc(var(--giftale-x-usable-height,550px) - 205px))));
+ }
+ html[data-giftale-x-browser] body[data-screen=battle] #app .battle-rail {
+  max-height:max(150px,calc(var(--giftale-x-usable-height,550px) - 205px));
+ }
+}

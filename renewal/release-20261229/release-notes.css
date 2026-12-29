@@ -1,0 +1,20 @@
+.giftale-inbox-tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:0 0 14px}
+.giftale-inbox-tabs button{width:100%;min-height:44px;padding:8px 6px;font-size:15px;line-height:1.35}
+.giftale-inbox-tabs button[aria-pressed="true"]{background:linear-gradient(180deg,#f0d8a1,#caa05d);color:#1a2533;border-color:#ffe6ac;font-weight:700}
+.giftale-release-entry{margin-bottom:12px}
+.giftale-release-entry header{display:flex;flex-direction:column;align-items:flex-start;gap:4px;margin-bottom:14px}
+.giftale-release-entry header small{color:inherit;opacity:.8;font-size:13px}
+.giftale-release-entry h3{font-size:18px;line-height:1.4;margin:0;color:var(--gold,#f0d49a)}
+.giftale-release-entry h4{font-size:15px;color:var(--gold,#f0d49a);margin:14px 0 6px}
+.giftale-release-entry ul{padding-inline-start:1.2em;margin:0;font-size:14px;line-height:1.65}
+.giftale-release-entry li+li{margin-top:6px}
+.giftale-release-entry section+section{margin-top:12px;padding-top:2px;border-top:1px solid rgba(229,203,151,.23)}
+
+/* Independent release-note unread marker; the regular mail count takes precedence
+   on the common home icon when both have unread entries. */
+.giftale-inbox-tabs button{position:relative}
+.giftale-update-dot{display:inline-block;position:absolute;top:5px;right:6px;width:10px;height:10px;min-width:10px;border:1px solid #ffe3d7;border-radius:50%;background:#dc4a4d;box-shadow:0 1px 4px #1117;pointer-events:none}
+body[data-screen=home] .gh-action .giftale-update-home-dot{position:absolute;top:2px;right:8px;width:13px;height:13px;min-width:13px;margin:0;padding:0;z-index:1}
+#giftale-personal-notice .home-notice-badge:not([hidden]) + .giftale-update-home-dot{display:none}
+
+.notice-ticket-gift{display:flex;align-items:center;flex-wrap:wrap;gap:10px;padding:12px;border:1px solid var(--accent);border-radius:10px}.notice-ticket-gift>img{flex:none;object-fit:contain}.notice-ticket-gift>div{flex:1;min-width:130px}.notice-ticket-gift small{display:block;margin-top:4px;color:var(--muted)}.notice-ticket-gift>button{width:100%;margin:0}.notice-ticket-claimed{color:var(--accent);font-weight:700}

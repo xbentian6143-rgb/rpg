@@ -1,0 +1,62 @@
+/* Intro uses the same shared palette as the default adventure theme.
+   Keep the title/awakening artwork and the in-game theme selectors intact. */
+body:not([data-screen]), body[data-screen=intro] {
+  --page:#142238;
+  --surface:#203149;
+  --panel-border:#53647a;
+  --control-border:#66788f;
+  --ink:#f4ecdd;
+  --muted:#bac9d8;
+  --accent:#efcf8e;
+  --primary:#a88a50;
+  --battle-light:#405064;
+  --battle-dark:#142238;
+}
+body .v2-beta a, body .giftale-title .v2-beta a {
+  color:var(--accent);
+}
+body .v2-beta button {
+  min-height:44px;
+  padding:8px 12px;
+  background:var(--surface)!important;
+  color:var(--ink)!important;
+  border:1px solid var(--control-border)!important;
+  border-radius:9px;
+}
+body .v2-beta button:focus-visible, body dialog .giftale-recovery-link:focus-visible {
+  outline:2px solid var(--accent);
+  outline-offset:2px;
+}
+body dialog .giftale-recovery-link {
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  text-align:center;
+  min-height:44px;
+  margin:8px 0;
+  padding:4px 8px;
+  color:var(--accent);
+  text-underline-offset:3px;
+}
+body dialog.giftale-share-dialog button[data-native] {
+  color:var(--page)!important;
+  -webkit-text-fill-color:var(--page)!important;
+  background:var(--accent)!important;
+  border-color:var(--accent)!important;
+}
+body #giftale-ga-preferences {
+  background:var(--page)!important;
+  color:var(--ink)!important;
+  border-color:var(--control-border)!important;
+}
+body #giftale-ga-preferences a { color:var(--accent)!important; }
+body #giftale-ga-preferences button {
+  background:var(--surface)!important;
+  color:var(--ink)!important;
+  border-color:var(--control-border)!important;
+}
+body #giftale-ga-preferences button:last-child {
+  background:var(--accent)!important;
+  color:var(--page)!important;
+  border-color:var(--accent)!important;
+}

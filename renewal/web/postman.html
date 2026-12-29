@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="ja"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<title>町の配達員｜Giftale 着せ替え見本</title>
+<link rel="stylesheet" href="ui/aura.css">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#192431;color:#f7edd8;font:15px/1.6 system-ui,sans-serif}
+main{max-width:500px;margin:auto;padding:18px 16px 36px}
+header{display:flex;align-items:center;justify-content:space-between;font-size:13px;color:#d6d5c7;border-bottom:1px solid #7f7157;padding-bottom:9px}
+header b{font:700 25px Georgia,serif;color:#eed18e}
+section{text-align:center;margin-top:18px}
+small{font-size:13px;color:#d8c193;letter-spacing:.08em}
+h1{font:700 26px/1.4 serif;letter-spacing:.08em;margin:2px 0;color:#fff1d4}
+#doll{display:grid;place-items:center;background:radial-gradient(ellipse closest-side,#35423e,transparent);padding:6px 0}
+#doll svg{width:min(53vw,214px)!important}
+.controls{display:flex;justify-content:center;gap:9px;margin:0 0 20px}
+button{min-height:44px;font:inherit;font-weight:600;font-size:14px;padding:7px 14px;color:#ebeadf;background:#273442;border:1px solid #576777;border-radius:8px;cursor:pointer}
+button[aria-pressed=true]{color:#f4d99c;background:#414437;border-color:#978762}
+#parts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 6px;border-top:1px solid #566169;padding-top:17px}
+#parts span{display:block;text-align:center;font-size:clamp(11px,3.3vw,14px)}
+#parts svg{display:block;height:44px;width:48px;margin:0 auto 6px}
+footer{text-align:center;color:#c1cccf;font-size:12px;margin-top:22px}
+a{display:block;color:#f0d597;min-height:44px;padding:12px;text-underline-offset:4px;font-size:15px}
+</style></head>
+<body><main>
+<header><b>Giftale</b>着せ替え見本</header>
+<section>
+<small>リリースキャンペーン</small>
+<h1>町の配達員</h1>
+<div id="doll" role="img" aria-label="町の配達員の着用例"></div>
+<div class="controls"><button id="switch-look">モデルを変更</button><button id="toggle" aria-pressed="true">風の便り ON</button></div>
+<div id="parts"></div>
+</section>
+<footer>このページではセーブや特典の受け取りは行いません。<a href="./">開発版で遊ぶ</a></footer>
+</main>
+<script src="data/definitions.js"></script><script src="core/learning.js"></script><script src="core/endgame.js"></script>
+<script src="core/wardrobe-slots.js"></script><script src="core/store.js"></script><script src="core/story-wardrobe.js"></script><script src="core/pioneer.js"></script>
+<script src="ui/gear-light.js"></script><script src="ui/portrait-art.js"></script><script src="ui/aura-art.js"></script><script src="ui/academy.js"></script><script src="ui/avatars.js"></script><script src="ui/horizon.js"></script>
+<script>
+(()=>{
+ const byId=id=>document.getElementById(id);
+ const looks=[527,8573,931,9957].map(seed=>starPreview(avatarData(seed)));
+ let index=0,aura=true;
+ function paint(){
+  const hero=looks[index];
+  byId('doll').innerHTML=avatarSVG({...hero,aura:aura?starID:0});
+  byId('parts').innerHTML=starParts.map(([k,v,n])=>'<span>'+wardrobePartSVG(hero,k,v)+n+'</span>').join('');
+  byId('toggle').setAttribute('aria-pressed',String(aura));
+  byId('toggle').textContent='風の便り '+(aura?'ON':'OFF');
+ }
+ byId('toggle').onclick=()=>{aura=!aura;paint()};
+ byId('switch-look').onclick=()=>{index=(index+1)%looks.length;paint()};
+ paint();
+})();
+</script></body></html>

@@ -1,0 +1,43 @@
+/* Spellbook • choose a technique's targeting form before applying a tune. */
+#app .gt-art-forms {
+ display:grid;gap:7px;min-width:0;padding-block:9px;
+ border-block:1px solid var(--panel-border);
+}
+#app .gt-art-heading {display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+#app .gt-art-heading h3 {font-size:15px;margin:0}
+#app .gt-art-heading small,#app .gt-art-later {color:var(--muted);font-size:12px}
+#app .gt-art-buttons {display:grid;gap:6px;grid-template-columns:repeat(auto-fit,minmax(77px,1fr))}
+#app .gt-art-buttons button {
+ display:grid;align-content:center;justify-items:center;gap:2px;
+ min-width:0;min-height:50px;padding:5px 2px!important;margin:0;
+ color:var(--ink);background:var(--page);font-size:14px;line-height:1.3;
+ border:1px solid var(--panel-border)!important;border-radius:8px;
+ box-shadow:none;touch-action:manipulation;
+}
+#app .gt-art-buttons button small {font-size:11px;font-weight:600;color:var(--muted)}
+#app .gt-art-buttons button[aria-pressed=true] {
+ color:var(--accent);border-color:var(--accent)!important;
+ background:color-mix(in srgb,var(--accent) 15%,var(--page));
+ box-shadow:inset 0 0 0 1px var(--accent);
+}
+#app .gt-art-buttons button[aria-pressed=true] small {color:inherit}
+#app .gt-art-buttons button:focus-visible {outline:2px solid var(--accent);outline-offset:2px}
+#app .gt-art-target,#app .gt-art-later {display:flex;flex-wrap:wrap;gap:1px 8px;line-height:1.45;margin:0}
+#app .gt-art-target {font-size:13px}
+#app .gt-art-target b {color:var(--tune-good);font-size:12px;align-self:center}
+#app .gt-art-later span {white-space:nowrap}
+#app .tune-comparison .gt-art-compare td:not(.tune-arrow) {font-size:clamp(12px,3.5vw,14px)}
+#app .tune-comparison .gt-art-compare .tune-new {color:var(--accent)}
+@media (max-width:440px){
+ #app .gt-art-buttons:has(> :nth-child(4):last-child) {grid-template-columns:repeat(2,minmax(0,1fr))}
+ #app .gt-art-buttons:has(> :nth-child(5)) {grid-template-columns:repeat(3,minmax(0,1fr))}
+ #app .tune-comparison:has(.gt-art-compare) th:first-child {width:37%}
+ #app .tune-comparison:has(.gt-art-compare) thead th:nth-child(2),
+ #app .tune-comparison:has(.gt-art-compare) thead th:nth-child(4) {width:27%}
+ #app .tune-comparison:has(.gt-art-compare) thead th:nth-child(3) {width:9%}
+}
+@media (min-width:820px){
+ #app .gt-art-heading h3 {font-size:17px}
+ #app .gt-art-buttons button {font-size:16px}
+ #app .gt-art-target {font-size:14px}
+}
