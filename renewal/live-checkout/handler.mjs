@@ -39,6 +39,19 @@ export function createCheckoutHandler({url,key,signing,rpc,getUser,stripe,verify
    await rpc('bind',null,data);
    return s;
  }
+ // Only Stripe-confirmed expired and unpaid sessions may release the pending slot.
+ async function expireUnpaid(o,origin,uid){
+   let s=await ensureSession(o,origin);
+   const check=x=>{const d=sessionData(x);if(d.order!==o.id||d.amount!==o.amount||(o.session_id&&d.session!==o.session_id))throw Error('order mismatch');return d};
+   check(s);
+   if(s.status==='open'&&s.payment_status==='unpaid'){
+     try{s=await stripe.checkout.sessions.expire(s.id)}catch{s=await stripe.checkout.sessions.retrieve(s.id)}
+   }
+   const d=check(s);
+   if(s.status!=='expired'||s.payment_status!=='unpaid')return false;
+   const closed=await rpc('confirm_expired',uid,d);
+   return closed?.status==='expired';
+ }
  async function webhook(req,origin,sig){
    if(!ready)return respond(origin,{error:'not configured'},503);
    let ev;try{ev=await verifyEvent(await req.text(),sig,signing)}catch{return respond(origin,{error:'signature'},400)}
@@ -87,19 +100,42 @@ export function createCheckoutHandler({url,key,signing,rpc,getUser,stripe,verify
    try{
      if(typeof body.op==='string'&&body.op.startsWith('membership_')&&membership)return respond(origin,await membership.request(body,uid));
      if(body.op==='ready')return respond(origin,{ready:saleReady});
-     if(body.op==='summary')return respond(origin,{...(await rpc('summary',uid)),linked:true,ready:saleReady});
-     if(body.op==='catalog')return respond(origin,{products:saleReady?await rpc('catalog',uid):[],ready:saleReady});
-     if(body.op==='history')return respond(origin,{orders:await rpc('history',uid)});
+     if(body.op==='summary'){
+       const q=await rpc('summary',uid);
+       if(q?.initializing)return respond(origin,{owned:[],counts:{},linked:true,ready:false,initializing:true});
+       return respond(origin,{...q,linked:true,ready:saleReady});
+     }
+     if(body.op==='catalog'){
+       const q=saleReady?await rpc('catalog',uid):[];
+       return respond(origin,{products:Array.isArray(q)?q:[],ready:saleReady&&!q?.initializing});
+     }
+     if(body.op==='history'){
+       const q=await rpc('history',uid);
+       return respond(origin,{orders:Array.isArray(q)?q:[],initializing:!!q?.initializing});
+     }
      if(!ready)return respond(origin,{error:'決済の準備中です'},503);
      if(body.op==='start'){
        if(!saleReady)return respond(origin,{error:'販売開始までお待ちください'},503);
        if(typeof body.product!=='string'||!Number.isInteger(body.expected_amount)||body.expected_amount<50||body.expected_amount>100000||!Number.isSafeInteger(body.quantity??1)||(body.quantity??1)<1||!['full','complete'].includes(body.purchase_mode??'full'))
          return respond(origin,{error:'invalid product'},400);
-       const o=await rpc('start',uid,{product:body.product,expected_amount:body.expected_amount,quantity:body.quantity??1,purchase_mode:body.purchase_mode??'full'});
-       if(o.product_id!==body.product||o.amount!==body.expected_amount||(o.quantity??1)!==(body.quantity??1)||(o.purchase_mode??'full')!==(body.purchase_mode??'full'))return respond(origin,{order:publicOrder(o),error:'別の未完了注文があります'},409);
-       const s=await ensureSession(o,origin);
-       if(sessionData(s).order!==o.id||s.amount_total!==o.amount)throw Error('order mismatch');
-       return respond(origin,{order:publicOrder(o),url:s.status==='open'&&s.payment_status==='unpaid'?s.url:null});
+       const args={product:body.product,expected_amount:body.expected_amount,quantity:body.quantity??1,purchase_mode:body.purchase_mode??'full'};
+       const matches=o=>o.product_id===args.product&&o.amount===args.expected_amount&&(o.quantity??1)===args.quantity&&(o.purchase_mode??'full')===args.purchase_mode;
+       let o=await rpc('start',uid,args);
+       if(!matches(o)){
+         if(!await expireUnpaid(o,origin,uid))return respond(origin,{order:publicOrder(o),error:'以前の注文の決済結果を確認中です。少し待ってから再度お試しください。'},409);
+         o=await rpc('start',uid,args);
+         if(!matches(o))return respond(origin,{order:publicOrder(o),error:'別の購入手続きが進行中です。もう一度お試しください。'},409);
+       }
+       let session=await ensureSession(o,origin);
+       if(sessionData(session).order!==o.id||session.amount_total!==o.amount)throw Error('order mismatch');
+       if(session.status==='expired'&&session.payment_status==='unpaid'){
+         if(!await expireUnpaid(o,origin,uid))return respond(origin,{order:publicOrder(o),error:'以前の注文の決済結果を確認中です。'},409);
+         o=await rpc('start',uid,args);
+         if(!matches(o))return respond(origin,{order:publicOrder(o),error:'別の購入手続きが進行中です。もう一度お試しください。'},409);
+         session=await ensureSession(o,origin);
+         if(sessionData(session).order!==o.id||session.amount_total!==o.amount)throw Error('order mismatch');
+       }
+       return respond(origin,{order:publicOrder(o),url:session.status==='open'&&session.payment_status==='unpaid'?session.url:null});
      }
      if(body.op==='status'||body.op==='cancel'){
        if(body.order!=null&&!validId(body.order))return respond(origin,{error:'invalid order'},400);

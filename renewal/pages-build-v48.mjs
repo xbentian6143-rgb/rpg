@@ -54,3 +54,7 @@ execFileSync(process.execPath,[resolve(here,'notice-popup-tracking/test.cjs'),ou
 // Only after all earlier release checks: change raid/story drops and the raid copy equip limit.
 const {applyWardrobeDrops}=await import('./wardrobe-drop-20261228.mjs');applyWardrobeDrops(out);
 execFileSync(process.execPath,[resolve(here,'wardrobe-drop-20261228.test.cjs'),out],{env,stdio:'inherit'});
+
+// Isolated payment and ranking hotfix notes; no integrated feature changes.
+const {applyHotfixNotes}=await import('./hotfix-20261230/apply.mjs');applyHotfixNotes(out);
+execFileSync(process.execPath,[resolve(here,'hotfix-20261230/test.mjs')],{env,stdio:'inherit'});
