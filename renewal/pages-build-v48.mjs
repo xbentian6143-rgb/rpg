@@ -61,3 +61,7 @@ execFileSync(process.execPath,[resolve(here,'raid-levels-20261229/test.cjs'),out
 execFileSync(process.execPath,[resolve(here,'raid-levels-20261229/sparring.test.cjs')],{env,stdio:'inherit'});
 
 execFileSync(process.execPath,[resolve(here,'raid-levels-20261229/sparring-turn-order.test.cjs')],{env,stdio:'inherit'});
+
+// Final UI overlay: apply after all game-script overlays, including live sparring if enabled.
+const {applyHomeOnboarding}=await import('./home-onboarding-20261230/apply.mjs');applyHomeOnboarding(out);
+execFileSync(process.execPath,[resolve(here,'home-onboarding-20261230/test.cjs'),out],{env,stdio:'inherit'});
