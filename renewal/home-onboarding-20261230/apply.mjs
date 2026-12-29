@@ -13,10 +13,13 @@ export function applyHomeOnboarding(out){
  let game=read(active[1]);
  function once(before,after){if(game.split(before).length!==2)throw Error('Home onboarding source anchor mismatch: '+before.slice(0,70));game=game.replace(before,()=>after)}
  once("p.tutorialCompleteV2=true;p.workshopNextHintV1=true;","p.tutorialCompleteV2=true;p.workshopNextHintV1=true;giftaleHomeTutorial.begin(p);");
+ once("p.guideSeen.home=true;learnBookMode='all';giftaleTuneReturn='';screen='home';","p.guideSeen.home=true;learnBookMode='all';giftaleTuneReturn='';screen='book';");
+ once("screen=s;render();if(s==='dungeon'","giftaleHomeTutorial.arriveHome(s);screen=s;render();if(s==='dungeon'");
+ once("function render(){if(giftaleReading)return;","function render(){if(giftaleReading)return;giftaleHomeTutorial.beforeRender();");
  once("queueGuide('チュートリアル完了！',{tutorialAdventure:true});","giftaleHomeTutorial.schedule();");
  once("if(body?.tutorialAdventure){","if(body?.homeTutorial){giftaleHomeTutorial.open(d,body);return}if(body?.tutorialAdventure){");
  once("if(!guideQueue.length){giftaleScheduleAutoStairs();","if(!guideQueue.length){giftaleHomeTutorial.schedule();giftaleScheduleAutoStairs();");
- once("k==='shop'?'data-engagement-nav-shop ':'')","k==='shop'?'data-engagement-nav-shop ':k==='dungeon'?'data-home-tutorial-explore ':'')");
+ once("k==='shop'?'data-engagement-nav-shop ':'')","k==='shop'?'data-engagement-nav-shop ':k==='dungeon'?'data-home-tutorial-explore ':k==='home'?('data-home-tutorial-home '+(screen==='home'?'aria-current=\"page\" ':'')):'')");
  once("giftaleHome.mount();","giftaleHome.mount();giftaleHomeTutorial.schedule();");
  const js=asset('guide.js'),css=asset('guide.css');
  put(dest,game);put('ui/home-tutorial-20261230.js',js);put('ui/home-tutorial-20261230.css',css);

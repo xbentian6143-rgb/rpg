@@ -1,11 +1,19 @@
-.giftale-home-tutorial{width:min(88vw,380px);box-sizing:border-box;text-align:center;padding:22px 20px}
-.giftale-home-tutorial h2{font-size:1.15rem;margin:0 0 12px;color:#f6dca2}
-.giftale-home-tutorial p{line-height:1.8;margin:0 0 18px;text-align:left;overflow-wrap:anywhere}
-.giftale-home-tutorial button{width:100%;min-height:44px}
-.giftale-home-tutorial.home-tutorial-anchored{position:fixed;margin:0;inset:auto;max-height:calc(100dvh - 28px);overflow:auto}
-.giftale-home-tutorial.home-tutorial-anchored::backdrop{background:transparent;backdrop-filter:none;-webkit-backdrop-filter:none}
-.giftale-home-tutorial-ring{position:fixed;box-sizing:border-box;z-index:2147483000;pointer-events:none;border:2px solid #f9d58b;border-radius:12px;box-shadow:0 0 0 200vmax #07111bc7,0 0 12px 2px #ffcf70;animation:home-tutorial-pulse 1.5s ease-in-out infinite}
-@keyframes home-tutorial-pulse{50%{border-color:#fff5cf}}
+.giftale-home-tour{position:fixed;inset:0;z-index:2147483000;pointer-events:none;overflow:hidden;isolation:isolate}
+.home-tour-mask,.home-tour-outline,.home-tour-arrow,.home-tour-bubble{position:fixed;box-sizing:border-box}
+.home-tour-mask{border-radius:11px;box-shadow:0 0 0 200vmax #050b13c9;border:1px solid #e9c77e;z-index:0}
+.home-tour-outline{border:2px solid #f9d58b;border-radius:11px;box-shadow:0 0 12px #ffcf7070;z-index:1}
+.home-tour-bubble{pointer-events:auto;z-index:3;background:#1b2839;border:1px solid #dfbf80;border-radius:12px;color:#fff4dd;padding:12px 14px;box-shadow:0 4px 18px #0009;text-align:left;font-size:15px;line-height:1.5;overflow:auto}
+.home-tour-bubble strong{display:block;color:#f5d396;font-size:16px;line-height:1.35;margin-bottom:6px}
+.home-tour-bubble p{margin:0;line-height:1.5;overflow-wrap:anywhere}
+.home-tour-bubble button{display:block;min-height:44px;margin:9px 0 0 auto;padding:4px 17px;font-size:15px;min-width:72px}
+.home-tour-arrow{z-index:2;width:3px;transform:translateX(-50%);background:#f6d394;box-shadow:0 0 4px #0008}
+.home-tour-arrow:after{content:'';position:absolute;left:50%;transform:translateX(-50%);width:0;height:0;top:-1px;border-left:8px solid transparent;border-right:8px solid transparent;border-bottom:12px solid #f6d394}
+.home-tour-arrow.down:after{top:auto;bottom:-1px;border-bottom:0;border-top:12px solid #f6d394}
+.giftale-home-tour[data-stage="1"] .home-tour-mask,.giftale-home-tour[data-stage="1"] .home-tour-arrow{display:none}
+.giftale-home-tour[data-stage="1"] .home-tour-outline{border-color:#efcf8b;box-shadow:inset 0 0 10px #f7d58b55}
+.giftale-home-tour[data-stage="1"] .home-tour-bubble{padding:10px 11px;font-size:14px;background:#1b2839f5}
+.giftale-home-tour[data-stage="1"] .home-tour-bubble strong{font-size:15px}
+.giftale-home-tour[data-stage="1"] .home-tour-bubble button{margin-top:7px}
 .giftale-home-tutorial-finish{position:fixed;z-index:10000;top:45%;left:50%;transform:translate(-50%,-50%);width:max-content;max-width:calc(100vw - 28px);box-sizing:border-box;text-align:center;padding:15px 24px;border:1px solid #e7bd78;border-radius:10px;color:#fff0c8;background:#182331f2;box-shadow:0 5px 30px #0008;font-weight:bold;pointer-events:none;animation:home-tutorial-finish 2.3s ease both}
 @keyframes home-tutorial-finish{0%{opacity:0;transform:translate(-50%,-43%)}10%,82%{opacity:1;transform:translate(-50%,-50%)}100%{opacity:0}}
-@media(prefers-reduced-motion:reduce){.giftale-home-tutorial-ring,.giftale-home-tutorial-finish{animation:none}}
+@media(prefers-reduced-motion:reduce){.giftale-home-tutorial-finish{animation:none}}
