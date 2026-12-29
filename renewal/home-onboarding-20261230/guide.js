@@ -40,7 +40,8 @@ const giftaleHomeTutorial=(()=>{
    const w=document.documentElement.clientWidth,h=window.visualViewport?.height||document.documentElement.clientHeight;
    const width=d.offsetWidth,height=d.offsetHeight;
    const left=Math.max(8,Math.min(w-width-8,r.left+r.width/2-width/2));
-   const top=Math.max(8,Math.min(h-height-8,r.top-height-18));
+   const above=r.top-height-18,below=r.top+r.height+18;
+   const top=above>=8?above:Math.max(8,Math.min(h-height-8,below));
    Object.assign(d.style,{left:left+'px',top:top+'px'});
   }
   function paint(){
