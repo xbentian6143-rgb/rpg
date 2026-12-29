@@ -82,16 +82,52 @@ function fxUnit(f,x,y){return giftaleArtUnit(f,x,y)}
 function fxDuration(f){return learningImpactDuration(f)}
 function fxSound(f,speed){try{sparAudioBattle.fx=f;giftaleAudio.observe(f?sparAudioBattle:null,speed)}catch(e){console.warn("Sparring effect sound",e)}}
 function close(){fxSound(null,1);if(dialog?.open)dialog.close()}
-function makeDialog(index){target=index;owner=p;battleToken=null;dialog=document.createElement('dialog');dialog.className='giftale-spar-live-dialog';dialog.setAttribute('aria-label',index?'模擬戦':'模擬戦の記録');let f=document.createElement('iframe');f.src='sparring/index.html?ui=live-20261229&'+(index?'opponent='+index:'record=1');f.title=index?'旅団の拠点・模擬戦':'模擬戦の記録';dialog.append(f);dialog.addEventListener('cancel',e=>e.preventDefault());dialog.addEventListener('close',()=>{dialog.remove();dialog=null;target=null;targetKey=null;owner=null;battleToken=null;rivalSnapshot=null;render();document.querySelector('.gr-dialog[open]')?.dispatchEvent(new Event('giftale-sparring-return'))},{once:true});document.body.append(dialog);dialog.showModal()}
-function connectionError(e){console.warn('Sparring server',e);const d=document.querySelector('.gr-dialog');if(d){let note=d.querySelector('[data-spar-server-error]');if(!note){note=document.createElement('p');note.dataset.sparServerError='';note.className='gr-status';note.setAttribute('role','alert');d.querySelector('.gr-body').prepend(note)}note.textContent=e.message||'模擬戦サーバーに接続できません。'} }
+// Keep the current ranking visible behind an immediate modal. The same
+// dialog becomes the visit frame; never expose an empty iframe while loading.
+function visitLoading(){
+ const d=document.createElement('dialog');d.className='giftale-spar-visit-loading';d.setAttribute('aria-label','拠点へ移動中です');
+ d.innerHTML='<div class="spar-visit-loading-panel" role="status" aria-live="polite"><span class="spar-visit-spinner" aria-hidden="true"></span><strong>拠点へ移動中です…</strong><small>相手の旅団の情報を取得しています。</small></div>';
+ d.addEventListener('cancel',e=>e.preventDefault());document.body.append(d);d.showModal();return d;
+}
+function makeDialog(index,loading=null){
+ target=index;owner=p;battleToken=null;
+ const d=loading||document.createElement('dialog');dialog=d;d.className='giftale-spar-live-dialog';d.setAttribute('aria-label',index?'模擬戦':'模擬戦の記録');
+ const f=document.createElement('iframe');f.title=index?'旅団の拠点・模擬戦':'模擬戦の記録';
+ let timer=null,frameError=null;
+ if(loading){
+  d.dataset.visitLoading='true';
+  const fail=()=>{if(dialog===d&&d.open){frameError=Error('拠点の表示に失敗しました。通信状況を確認して再試行してください。');d.close()}};
+  timer=setTimeout(fail,20000);
+  f.addEventListener('load',()=>{
+   if(dialog!==d||!d.open)return;
+   if(!valid()||!f.contentDocument?.querySelector('#app .gh-visitor')){fail();return;}
+   clearTimeout(timer);timer=null;d.querySelector('.spar-visit-loading-panel')?.remove();delete d.dataset.visitLoading;
+  },{once:true});
+ }
+ f.src='sparring/index.html?ui=live-20261229&'+(index?'opponent='+index:'record=1');
+ d.append(f);d.addEventListener('cancel',e=>e.preventDefault());
+ d.addEventListener('close',()=>{clearTimeout(timer);d.remove();if(dialog!==d)return;dialog=null;target=null;targetKey=null;owner=null;battleToken=null;rivalSnapshot=null;render();if(frameError)connectionError(frameError);else document.querySelector('.gr-dialog[open]')?.dispatchEvent(new Event('giftale-sparring-return'))},{once:true});
+ if(!loading){document.body.append(d);d.showModal()}
+}
+function connectionError(e){console.warn('Sparring server',e);const d=document.querySelector('.gr-dialog[open]');if(d){let note=d.querySelector('[data-spar-server-error]');if(!note){note=document.createElement('p');note.dataset.sparServerError='';note.className='gr-status';note.setAttribute('role','alert');d.querySelector('.gr-body').prepend(note)}note.textContent=e.message||'模擬戦サーバーに接続できません。';note.scrollIntoView({block:'nearest'})} }
 
 async function open(key){
  if(!/^[a-f0-9]{64}$/.test(key)||!unlocked()||!['home','dungeon'].includes(screen)||dialog||opening)return;
- opening=true;const original=p;try{
-  await refresh();
-  const data=await api('visit',{id:crypto.randomUUID(),rival:key});
-  if(p!==original)return;setRemote(data);rivalSnapshot=data.opponent;targetKey=key;portraitCache.clear();makeDialog(1);
- }catch(e){connectionError(e)}finally{opening=false}
+ opening=true;const original=p,login=giftaleCloudUser,client=giftaleCloudClient,ranking=document.querySelector('.gr-dialog[open]');
+ let loading=null,timer=null,expired=false;
+ const current=()=>!expired&&p===original&&login===giftaleCloudUser&&client===giftaleCloudClient&&active()&&unlocked()&&['home','dungeon'].includes(screen)&&ranking?.open&&loading?.open;
+ try{
+  loading=visitLoading();
+  const request=(async()=>{
+   await refresh();
+   if(!current())throw authError();
+   return api('visit',{id:crypto.randomUUID(),rival:key});
+  })();
+  const timeout=new Promise((_,reject)=>{timer=setTimeout(()=>{expired=true;reject(Error('拠点の読み込みに時間がかかっています。通信状況を確認して再試行してください。'))},25000)});
+  const data=await Promise.race([request,timeout]);
+  if(!current())return;
+  setRemote(data);rivalSnapshot=data.opponent;targetKey=key;portraitCache.clear();makeDialog(1,loading);loading=null;
+ }catch(e){connectionError(e)}finally{clearTimeout(timer);if(loading){if(loading.open)loading.close();loading.remove()}opening=false}
 }
 async function record(){if(dialog||opening||!unlocked()||!['home','dungeon'].includes(screen))return;opening=true;try{await refresh();makeDialog(0)}catch(e){connectionError(e)}finally{opening=false}}
 function valid(){return dialog?.open&&owner===p&&unlocked()&&active()}
@@ -139,14 +175,17 @@ async function refresh(){
  const original=p;
  const task=(async()=>{
   let data=await api('status');if(p!==original)throw authError();setRemote(data);
-  const pending=ledger().pending;
+  const pending=p.sparringLiveV1?.pending;let recovered=false;
   if(pending?.complete){
    let answer=await api('receipt',{id:pending.id});
    if(!answer.receipt)answer=await syncTrace(pending.id,pending.trace);
-   if(answer.receipt)await applyReceipt(answer.receipt);
+   if(answer.receipt){await applyReceipt(answer.receipt);recovered=true}
   }
-  for(const id of data.pending||[]){if(p!==original)throw authError();const v=await api('receipt',{id});if(v.receipt)await applyReceipt(v.receipt)}
-  data=await api('status');setRemote(data);return data;
+  for(const id of data.pending||[]){if(p!==original)throw authError();const v=await api('receipt',{id});if(v.receipt){await applyReceipt(v.receipt);recovered=true}}
+  // The first status is already authoritative if recovery made no changes.
+  // Preserve the fresh status read after any receipt application.
+  if(recovered){data=await api('status');setRemote(data)}
+  return data;
  })();recovering=task;
  try{return await task}finally{if(recovering===task)recovering=null}
 }
