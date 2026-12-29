@@ -58,3 +58,7 @@ execFileSync(process.execPath,[resolve(here,'wardrobe-drop-20261228.test.cjs'),o
 // Isolated payment and ranking hotfix notes; no integrated feature changes.
 const {applyHotfixNotes}=await import('./hotfix-20261230/apply.mjs');applyHotfixNotes(out);
 execFileSync(process.execPath,[resolve(here,'hotfix-20261230/test.mjs')],{env,stdio:'inherit'});
+
+// Checkout preparation UI only, after all existing release checks and notes.
+const {applyCheckoutPreparation}=await import('./checkout-preparation/apply.mjs');applyCheckoutPreparation(out);
+execFileSync(process.execPath,[resolve(here,'checkout-preparation/test.mjs')],{env,stdio:'inherit'});
