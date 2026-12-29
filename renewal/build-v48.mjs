@@ -99,6 +99,7 @@ put('sw.js',"self.addEventListener('install',e=>e.waitUntil(self.skipWaiting()))
 put('robots.txt','User-agent: *\nDisallow: /recovery\nDisallow: /beta-rescue/\n');
 put('404.html','<!doctype html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Giftale</title><p>ページが見つかりません。</p><a href="/">Giftale に戻る</a></html>');
 const {applyFormalUiPolish}=await import('./formal-ui-polish.mjs');applyFormalUiPolish(out);
+const {applyPcLayoutAudit}=await import('./pc-layout-audit.mjs');applyPcLayoutAudit(out);
 const paymentsLive=process.env.GIFTALE_RELEASE_PAYMENTS==='live';
 cpSync(join(here,'web/tokushoho.html'),join(out,'tokushoho.html'));
 if(paymentsLive){
