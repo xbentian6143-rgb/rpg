@@ -54,3 +54,8 @@ execFileSync(process.execPath,[resolve(here,'notice-popup-tracking/test.cjs'),ou
 // Only after all earlier release checks: change raid/story drops and the raid copy equip limit.
 const {applyWardrobeDrops}=await import('./wardrobe-drop-20261228.mjs');applyWardrobeDrops(out);
 execFileSync(process.execPath,[resolve(here,'wardrobe-drop-20261228.test.cjs'),out],{env,stdio:'inherit'});
+
+// Targeted raid tiers and symmetric emission-ray fix; all existing release tests run first.
+const {applyRaidLevels}=await import('./raid-levels-20261229/apply.mjs');applyRaidLevels(out);
+execFileSync(process.execPath,[resolve(here,'raid-levels-20261229/test.cjs'),out],{env,stdio:'inherit'});
+execFileSync(process.execPath,[resolve(here,'raid-levels-20261229/sparring.test.cjs')],{env,stdio:'inherit'});
