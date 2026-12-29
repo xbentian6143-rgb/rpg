@@ -2,8 +2,8 @@
 (()=>{'use strict';
 const esc=s=>String(s??'').replace(/[&<>"']/g,k=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[k]));
 const date=()=>new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Tokyo'}).format(new Date()),clone=x=>structuredClone(x);
-let dialog=null,battleToken=null,target=null,targetKey=null,owner=null,remote=null,remoteOwner=null,rivalSnapshot=null,opening=false,recovering=null;
-const active=()=>!!(giftaleCloudReady&&!giftaleCloudConflict&&!giftaleResetting&&!giftalePlayPaused&&!giftaleRestorePending()&&v2DeviceCurrent()&&giftaleCloudClient&&giftaleCloudUser);
+let dialog=null,battleToken=null,target=null,targetKey=null,owner=null,remote=null,remoteOwner=null,remoteLogin=null,rivalSnapshot=null,opening=false,recovering=null;
+const active=()=>!!(giftaleCloudReady&&!giftaleCloudConflict&&!giftaleResetting&&!giftaleFlowActive&&!giftaleReading&&!giftaleDrawPending()&&!giftalePlayPaused&&!giftaleRestorePending()&&v2DeviceCurrent()&&giftaleCloudClient&&giftaleCloudUser);
 function authError(){return Error('クラウド同期済みの端末で再度お試しください。')}
 async function api(op,body={}){
  if(!active())throw authError();
@@ -28,12 +28,12 @@ function safeSave(){
  if(giftaleLocalFailed||!active())throw authError();
 }
 function ledger(){return p.sparringLiveV1??={applied:{},pending:null}}
-function localGP(){return remoteOwner===p?Math.max(0,Number(remote?.gp)||0):0;}
+function localGP(){return remoteOwner===p&&remoteLogin===giftaleCloudUser?Math.max(0,Number(remote?.gp)||0):0;}
 function setRemote(value){
- if(value&&Array.isArray(value.history)){remote=value;remoteOwner=p;}return remote;
+ if(value&&Array.isArray(value.history)){remote=value;remoteOwner=p;remoteLogin=giftaleCloudUser;}return remote;
 }
 function getRecord(){
- const data=remoteOwner===p&&remote?clone(remote):{gp:0,xp:0,visits:{},history:[],matchTotals:{},uses:{},coreUses:{},daily:{day:date(),opponents:[],count:0},incoming:null};
+ const data=remoteOwner===p&&remoteLogin===giftaleCloudUser&&remote?clone(remote):{gp:0,xp:0,visits:{},history:[],matchTotals:{},uses:{},coreUses:{},daily:{day:date(),opponents:[],count:0},incoming:null};
  if(targetKey)data.daily.opponents=data.daily.opponents.includes(targetKey)?[1]:[];
  return data;
 }
@@ -86,7 +86,7 @@ function fxUnit(f,x,y){return giftaleArtUnit(f,x,y)}
 function fxDuration(f){return learningImpactDuration(f)}
 function fxSound(f,speed){try{sparAudioBattle.fx=f;giftaleAudio.observe(f?sparAudioBattle:null,speed)}catch(e){console.warn("Sparring effect sound",e)}}
 function close(){fxSound(null,1);if(dialog?.open)dialog.close()}
-function makeDialog(index){target=index;owner=p;battleToken=null;dialog=document.createElement('dialog');dialog.className='giftale-spar-live-dialog';dialog.setAttribute('aria-label',index?'模擬戦':'模擬戦の記録');let f=document.createElement('iframe');f.src='sparring/index.html?ui=18&'+(index?'opponent='+index:'record=1');f.title=index?'旅団の拠点・模擬戦':'模擬戦の記録';dialog.append(f);dialog.addEventListener('cancel',e=>e.preventDefault());dialog.addEventListener('close',()=>{dialog.remove();dialog=null;target=null;targetKey=null;owner=null;battleToken=null;rivalSnapshot=null;render();document.querySelector('.gr-dialog[open]')?.dispatchEvent(new Event('giftale-sparring-return'))},{once:true});document.body.append(dialog);dialog.showModal()}
+function makeDialog(index){target=index;owner=p;battleToken=null;dialog=document.createElement('dialog');dialog.className='giftale-spar-live-dialog';dialog.setAttribute('aria-label',index?'模擬戦':'模擬戦の記録');let f=document.createElement('iframe');f.src='sparring/index.html?ui=live-20261229&'+(index?'opponent='+index:'record=1');f.title=index?'旅団の拠点・模擬戦':'模擬戦の記録';dialog.append(f);dialog.addEventListener('cancel',e=>e.preventDefault());dialog.addEventListener('close',()=>{dialog.remove();dialog=null;target=null;targetKey=null;owner=null;battleToken=null;rivalSnapshot=null;render();document.querySelector('.gr-dialog[open]')?.dispatchEvent(new Event('giftale-sparring-return'))},{once:true});document.body.append(dialog);dialog.showModal()}
 function connectionError(e){console.warn('Sparring server',e);const d=document.querySelector('.gr-dialog');if(d){let note=d.querySelector('[data-spar-server-error]');if(!note){note=document.createElement('p');note.dataset.sparServerError='';note.className='gr-status';note.setAttribute('role','alert');d.querySelector('.gr-body').prepend(note)}note.textContent=e.message||'模擬戦サーバーに接続できません。'} }
 
 async function open(key){
@@ -103,7 +103,7 @@ function withPortraits(snapshot,fallback){return {...snapshot,chars:snapshot.cha
 function rivalPortraits(s){return {...s,chars:s.chars.map((c,i)=>({...c,portrait:visitorPortrait(1,i)}))}}
 async function begin(index){
  if(!valid()||index!==1||!targetKey||battleToken)return null;
- const original=p,expectedRevision=await syncSave(),id=crypto.randomUUID(),party=scene();
+ const original=p,expectedRevision=await syncSave(),id=crypto.randomUUID(),party=scene();if(p!==original||!valid())throw authError();
  const info=await api('begin',{id,rival:targetKey,expectedRevision});
  if(!valid()||p!==original||!info.party||!info.opponent)return null;
  rivalSnapshot=info.opponent;portraitCache.clear();
@@ -165,5 +165,5 @@ async function settle(id,result){
  setRemote(await api('status'));battleToken=null;
  return {reward:{xp:r.xp,gp:r.gp,uses:(r.uses||[]).reduce((n,v)=>n+Object.values(v).reduce((a,b)=>a+b,0),0)},data:getRecord()};
 }
-window.GiftaleSparring={online:true,localGP,visitButton,open,record,close,begin,settle,action,refresh,unlocked,needsVisitHelp:()=>valid()&&window.GiftaleGuildOnboarding?.needsVisitHelp(),markVisitHelp:()=>{if(valid())window.GiftaleGuildOnboarding?.markVisitHelp()},visitorMarkup,visitorPortrait,visitorIdentity,roomBackground:giftaleHome.roomBackground,cardFace,battleGround,setView,playSound,fxCell,fxOverlay,fxUnit,fxDuration,fxSound,ownParty:()=>valid()?scene():null,getRecord,getIncomingRecord:()=>remoteOwner===p?remote?.incoming:null,publicVisitCount:()=>null,getOpponent:()=>rivalSnapshot?rivalPortraits(rivalSnapshot):null};
+window.GiftaleSparring={online:true,localGP,visitButton,open,record,close,begin,settle,action,refresh,unlocked,needsVisitHelp:()=>valid()&&window.GiftaleGuildOnboarding?.needsVisitHelp(),markVisitHelp:()=>{if(valid())window.GiftaleGuildOnboarding?.markVisitHelp()},visitorMarkup,visitorPortrait,visitorIdentity,roomBackground:giftaleHome.roomBackground,cardFace,battleGround,setView,playSound,fxCell,fxOverlay,fxUnit,fxDuration,fxSound,ownParty:()=>valid()?scene():null,getRecord,getIncomingRecord:()=>remoteOwner===p&&remoteLogin===giftaleCloudUser?remote?.incoming:null,publicVisitCount:()=>null,getOpponent:()=>rivalSnapshot?rivalPortraits(rivalSnapshot):null};
 })();
