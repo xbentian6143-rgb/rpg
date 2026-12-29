@@ -59,3 +59,5 @@ execFileSync(process.execPath,[resolve(here,'wardrobe-drop-20261228.test.cjs'),o
 const {applyRaidLevels}=await import('./raid-levels-20261229/apply.mjs');applyRaidLevels(out);
 execFileSync(process.execPath,[resolve(here,'raid-levels-20261229/test.cjs'),out],{env,stdio:'inherit'});
 execFileSync(process.execPath,[resolve(here,'raid-levels-20261229/sparring.test.cjs')],{env,stdio:'inherit'});
+
+execFileSync(process.execPath,[resolve(here,'raid-levels-20261229/sparring-turn-order.test.cjs')],{env,stdio:'inherit'});
