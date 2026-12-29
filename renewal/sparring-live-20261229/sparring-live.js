@@ -61,10 +61,6 @@ function visitorIdentity(index,j){
  if(!valid()||index!==target)return null;
  return {guild:rivalSnapshot.guild,title:titleEntry(rivalSnapshot.chars[j]?.title)?.name||''};
 }
-function visitorMarkup(index,theme){
- if(!valid()||index!==target||!rivalSnapshot)return '';
- return giftaleHome.markup({visitor:true,theme,guildName:rivalSnapshot.guild,members:rivalSnapshot.chars.map((m,j)=>({index:j,name:m.name,leader:j===0,avatar:'<img class="spar-portrait" src="'+esc(visitorPortrait(index,j))+'" alt="" draggable="false">'}))});
-}
 function cardFace(s,ch){
  const adjusted={...s};
  // Display the actual sparring heal amount instead of a misleading exploration value.
@@ -165,5 +161,5 @@ async function settle(id,result){
  setRemote(await api('status'));battleToken=null;
  return {reward:{xp:r.xp,gp:r.gp,uses:(r.uses||[]).reduce((n,v)=>n+Object.values(v).reduce((a,b)=>a+b,0),0)},data:getRecord()};
 }
-window.GiftaleSparring={online:true,localGP,visitButton,open,record,close,begin,settle,action,refresh,unlocked,needsVisitHelp:()=>valid()&&window.GiftaleGuildOnboarding?.needsVisitHelp(),markVisitHelp:()=>{if(valid())window.GiftaleGuildOnboarding?.markVisitHelp()},visitorMarkup,visitorPortrait,visitorIdentity,roomBackground:giftaleHome.roomBackground,cardFace,battleGround,setView,playSound,fxCell,fxOverlay,fxUnit,fxDuration,fxSound,ownParty:()=>valid()?scene():null,getRecord,getIncomingRecord:()=>remoteOwner===p&&remoteLogin===giftaleCloudUser?remote?.incoming:null,publicVisitCount:()=>null,getOpponent:()=>rivalSnapshot?rivalPortraits(rivalSnapshot):null};
+window.GiftaleSparring={online:true,localGP,visitButton,open,record,close,begin,settle,action,refresh,unlocked,needsVisitHelp:()=>valid()&&window.GiftaleGuildOnboarding?.needsVisitHelp(),markVisitHelp:()=>{if(valid())window.GiftaleGuildOnboarding?.markVisitHelp()},visitorPortrait,visitorIdentity,roomBackground:giftaleHome.roomBackground,cardFace,battleGround,setView,playSound,fxCell,fxOverlay,fxUnit,fxDuration,fxSound,ownParty:()=>valid()?scene():null,getRecord,getIncomingRecord:()=>remoteOwner===p&&remoteLogin===giftaleCloudUser?remote?.incoming:null,publicVisitCount:()=>null,getOpponent:()=>rivalSnapshot?rivalPortraits(rivalSnapshot):null};
 })();

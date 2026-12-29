@@ -22,5 +22,16 @@ const unlock=bridge.slice(bridge.indexOf('function unlocked('),bridge.indexOf('f
 const scope=vm.createContext({});vm.runInContext(unlock,scope);
 assert(!scope.unlocked({records:{}},2));assert(!scope.unlocked({records:{'demon-castle':true}},1));
 assert(scope.unlocked({records:{'demon-castle':{count:1}}},2));
+
+assert(!bridge.includes('visitorMarkup'));assert(!ui.includes('visitorMarkup'));
+const visit=ui.slice(ui.indexOf('function visit(){'),ui.indexOf('function attrLabel'));
+const visitScope=vm.createContext({parties:[{level:4},{guild:'QA rival',theme:'abyss',level:5,chars:[{name:'A'},{name:'B'},{name:'C'}]}],opponent:1,starting:false,serverError:'',refreshRecord(){},themeKey:t=>t,esc:x=>String(x),portrait:()=>'/portrait',visitStats:()=>'<p>stats</p>',btn:(t,a,off)=>'<button data-action="'+a+'"'+(off?' disabled':'')+'>'+t+'</button>'});
+vm.runInContext(visit,visitScope);
+const view=visitScope.visit();
+assert(view.includes('QA rival')&&view.includes('模擬戦する')&&view.includes('相手の詳細')&&view.includes('data-action="list"')&&view.includes('data-action="detail"'));
+assert(!/undefined|onclick|giftaleHome\.|設定|ショップ/.test(view));
+visitScope.starting=true;assert.match(visitScope.visit(),/data-action="start" disabled/);
+visitScope.starting=false;visitScope.serverError='通信失敗';assert(visitScope.visit().includes('通信失敗'));
+
 assert.equal(JSON.parse(read('release-version.json')).version,h.match(/name="giftale-release-version" content="([a-f0-9]+)"/)[1]);
 console.log('PASS integrated render diff; existing game/auth/saves unchanged; real auth transport, server replay, 2-3 unlock, same-origin-only frame, no fixture/territory/offline settlement, script versions.');

@@ -46,9 +46,8 @@ function visitStats(p){
  '<div class="spar-daily"><div><small>本日のギルドPt獲得枠</small><strong>'+daily+' / 3</strong></div><div class="spar-daily-track" aria-label="'+daily+'回使用済み">'+Array.from({length:3},(_,i)=>'<i class="'+(i<daily?'used':'')+'"></i>').join('')+'</div><small>'+ (daily>=3?'本日の獲得枠は終了（経験値は獲得可能）':used?'この旅団との本日の対象戦は完了':'残り '+(3-daily)+' 回')+'</small></div></section>';
 }
 function visit(){
- refreshRecord();let p=parties[opponent],shared=bridge?.visitorMarkup(opponent,p.theme);
- if(shared)return shared.replace('</section>',visitStats(p)+(serverError?'<p class="spar-record-empty" role="alert">'+esc(serverError)+'</p>':'')+'</section>');
- return '<section class="gh-home gh-hideout gh-visitor" style="--gh-bg:url(../media/hideouts/'+themeKey(p.theme)+'-pixel.webp)"><div class="gh-hud">'+btn('‹ 戻る','list',false,'class="gh-visit-back"')+'<strong class="gh-visit-name">'+esc(p.guild)+'</strong></div><div class="gh-stage"><div class="gh-side right">'+btn('相手の詳細','all-details',false,'class="gh-action"')+'</div><div class="gh-party-scene" data-count="3">'+[1,0,2].map(j=>'<button class="gh-scene-member" data-action="detail" data-index="'+j+'"><img class="spar-portrait" src="'+esc(portrait(p,j))+'" alt=""><span>'+esc(p.chars[j].name)+'</span></button>').join('')+'</div></div><div class="gh-adventure"><div class="home-actions gh-explore">'+btn('<strong>模擬戦する</strong>','start',false,'class="home-primary"')+'</div></div>'+visitStats(p)+'</section>';
+ refreshRecord();let p=parties[opponent];
+ return '<section class="gh-home gh-hideout gh-visitor" aria-label="訪問先の拠点" style="--gh-bg:url(../media/hideouts/'+themeKey(p.theme)+'-pixel.webp)"><div class="gh-hud">'+btn('‹ 戻る','list',false,'class="gh-visit-back"')+'<strong class="gh-visit-name">'+esc(p.guild)+'</strong></div><div class="gh-stage"><div class="gh-side right">'+btn('相手の詳細','all-details',false,'class="gh-action"')+'</div><div class="gh-party-scene" data-count="3">'+[1,0,2].map(j=>'<button class="gh-scene-member" data-action="detail" data-index="'+j+'"><img class="spar-portrait" src="'+esc(portrait(p,j))+'" alt=""><span>'+esc(p.chars[j].name)+'</span></button>').join('')+'</div></div><div class="gh-adventure"><div class="home-actions gh-explore">'+btn(starting?'<strong>準備中…</strong>':'<strong>模擬戦する</strong>','start',starting,'class="home-primary"')+'</div></div>'+visitStats(p)+(serverError?'<p class="spar-record-empty" role="alert">'+esc(serverError)+'</p>':'')+'</section>';
 }
 
 function attrLabel(c){return (c.attributes||[]).map(x=>'<span>'+icon(x)+esc(attrs[x]||x)+'</span>').join(' × ')}
@@ -215,10 +214,10 @@ function showOpponentIntro(){
 }
 function start(){void startOnline()}
 async function startOnline(){
- if(starting||screen==='battle'||screen==='pending')return;starting=true;serverError='';
+ if(starting||screen==='battle'||screen==='pending')return;starting=true;serverError='';render();
  try{const info=await bridge.begin(opponent);if(!info)throw Error('戦闘を開始できませんでした。');battleId=info.id;parties[0]=info.party;parties[opponent]=info.opponent;clearTimeout(aiTimer);aiTimer=null;clearOpponentIntro();animationOrder=null;recordTab='outgoing';popup=null; battle=window.GiftaleSparReplay.initial(info.party,parties[opponent],info.seed);screen='battle';busy=true;castNotice=null;fxFrame=null;castPlan=null;animation++;resetSelection();render();app.scrollTop=0;showOpponentIntro()}
- catch(e){serverError=e.message||'模擬戦サーバーに接続できません。';render()}
- finally{starting=false}
+ catch(e){serverError=e.message||'模擬戦サーバーに接続できません。'}
+ finally{starting=false;if(screen==='visit')render()}
 }
 function nav(s){clearTimeout(aiTimer);aiTimer=null;clearOpponentIntro();animationOrder=null;animation++;fxFrame=null;castPlan=null;castNotice=null;bridge?.fxSound(null,speed);busy=false;popup=null;screen=s;render();app.scrollTop=0}
 function cast(){let u=chosen();if(!busy&&phase==='magic'&&u&&validAim())void animateCast({id:u.id,pos:{...currentMove()},index:spell,aim:{...aim}})}
