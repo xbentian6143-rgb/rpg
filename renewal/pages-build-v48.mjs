@@ -62,6 +62,24 @@ execFileSync(process.execPath,[resolve(here,'raid-levels-20261229/sparring.test.
 
 execFileSync(process.execPath,[resolve(here,'raid-levels-20261229/sparring-turn-order.test.cjs')],{env,stdio:'inherit'});
 
-// Final UI overlay: apply after all game-script overlays, including live sparring if enabled.
+// Preserve the independent deployed hotfix contracts, then integrate both
+// the previous history entry and checkout preparation with the new shop.
+execFileSync(process.execPath,[resolve(here,'hotfix-20261230/test.mjs')],{env,stdio:'inherit'});
+execFileSync(process.execPath,[resolve(here,'checkout-preparation/test.mjs')],{env,stdio:'inherit'});
+execFileSync(process.execPath,[resolve(here,'live-checkout/checkout-hotfix.test.mjs')],{env,stdio:'inherit'});
+execFileSync(process.execPath,[resolve(here,'release-20261229/test.cjs'),out],{env,stdio:'inherit'});
+const {applyReleaseComponents}=await import('./release-20261229/apply.mjs');
+const publishedAt=new Date().toLocaleDateString('sv-SE',{timeZone:'Asia/Tokyo'});
+applyReleaseComponents(out,{publishedAt});
+const {applySparringLive}=await import('./sparring-live-20261229/apply.mjs');applySparringLive(out);
+execFileSync(process.execPath,[resolve(here,'sparring-live-20261229/receipt.test.cjs')],{env,stdio:'inherit'});
+execFileSync(process.execPath,[resolve(here,'sparring-live-20261229/integration.test.cjs'),out],{env,stdio:'inherit'});
+const {applyCombinedCheckoutAndHistory,finalizeCombinedEntry}=await import('./combined-release-20261230/apply.mjs');
+applyCombinedCheckoutAndHistory(out);
+
+// Final UI overlay: apply after all game-script overlays, including live sparring.
 const {applyHomeOnboarding}=await import('./home-onboarding-20261230/apply.mjs');applyHomeOnboarding(out);
 execFileSync(process.execPath,[resolve(here,'home-onboarding-20261230/test.cjs'),out],{env,stdio:'inherit'});
+
+finalizeCombinedEntry(out);
+execFileSync(process.execPath,[resolve(here,'combined-release-20261230/test.cjs'),out],{env,stdio:'inherit'});

@@ -1,0 +1,8 @@
+dialog.giftale-checkout-preparing{width:min(92vw,400px);text-align:center;padding:28px 20px}
+dialog.giftale-checkout-preparing .giftale-custom-title{margin:16px 0 10px}
+dialog.giftale-checkout-preparing .giftale-custom-message{text-align:center}
+.giftale-checkout-spinner{display:block;width:36px;height:36px;box-sizing:border-box;border:3px solid #657385;border-top-color:#f6d58e;border-radius:50%;margin:0 auto;animation:giftale-checkout-spin .85s linear infinite}
+.giftale-checkout-spinner[hidden],dialog.giftale-checkout-preparing button[hidden]{display:none}
+dialog.giftale-checkout-preparing button{margin-top:20px;width:100%;min-height:44px}
+@keyframes giftale-checkout-spin{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.giftale-checkout-spinner{animation:none}}
