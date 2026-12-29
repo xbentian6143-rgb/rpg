@@ -1,0 +1,7 @@
+.gr-header-actions{display:flex;align-items:center;gap:6px;flex:none}
+.gr-header-actions button{min-width:38px;min-height:36px}
+.guild-guide-highlight{outline:3px solid #ffe5a0!important;outline-offset:2px!important;box-shadow:0 0 15px #ffcf76bb!important}
+.guild-guide-bubble{position:fixed;z-index:10020;width:min(280px,calc(100vw - 16px));box-sizing:border-box;padding:12px 14px;background:#27394f;color:#fff0ce;border:1px solid #f5d08a;border-radius:12px;box-shadow:0 10px 28px #111a2ab0;font-size:15px;line-height:1.55;text-align:left}
+.guild-guide-bubble p{margin:0 0 8px}
+.guild-guide-bubble button{min-height:34px;padding:4px 14px;color:#fff0ce;border:1px solid #98a5b4;border-radius:7px;background:#3d4e61;cursor:pointer}
+.gr-dialog .gr-row-actions .gh-spar-locked{opacity:.85;color:#c0c7ce;border-color:#788493;background:#253449}
