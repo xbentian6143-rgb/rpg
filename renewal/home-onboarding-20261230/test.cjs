@@ -10,6 +10,10 @@ assert(game.includes("if(body?.homeTutorial){giftaleHomeTutorial.open(d,body);re
 assert(!game.includes("queueGuide('チュートリアル完了！',{tutorialAdventure:true});"));
 assert(game.includes('data-home-tutorial-home')&&game.includes('aria-current="page"'));
 assert(html.indexOf('ui/home-tutorial-20261230.js')<html.indexOf('game-home-onboarding-20261230-v1.js'));
+const fit=fs.readFileSync(out+'/ui/home-fit-20261230.css','utf8');
+assert(html.includes('ui/home-fit-20261230.css?v='));
+assert(fit.includes('body[data-screen=home]>main>#app:has(>.gh-home.gh-hideout:only-child)'));
+assert(fit.includes('overflow:clip!important')&&fit.includes('min-height:0')&&fit.includes('@container giftale-home-fit'));
 const css=fs.readFileSync(out+'/ui/home-tutorial-20261230.css','utf8');
 assert(css.includes('[data-stage="1"] .home-tour-mask')&&css.includes('display:none'));
 let frames=[],timers=[],saved=[],continued=0,moved=0,queued=[],els=[],listeners={};

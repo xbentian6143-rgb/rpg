@@ -21,11 +21,12 @@ export function applyHomeOnboarding(out){
  once("if(!guideQueue.length){giftaleScheduleAutoStairs();","if(!guideQueue.length){giftaleHomeTutorial.schedule();giftaleScheduleAutoStairs();");
  once("k==='shop'?'data-engagement-nav-shop ':'')","k==='shop'?'data-engagement-nav-shop ':k==='dungeon'?'data-home-tutorial-explore ':k==='home'?('data-home-tutorial-home '+(screen==='home'?'aria-current=\"page\" ':'')):'')");
  once("giftaleHome.mount();","giftaleHome.mount();giftaleHomeTutorial.schedule();");
- const js=asset('guide.js'),css=asset('guide.css');
- put(dest,game);put('ui/home-tutorial-20261230.js',js);put('ui/home-tutorial-20261230.css',css);
+ const js=asset('guide.js'),css=asset('guide.css'),fit=asset('home-fit.css');
+ put(dest,game);put('ui/home-tutorial-20261230.js',js);put('ui/home-tutorial-20261230.css',css);put('ui/home-fit-20261230.css',fit);
  html=html.replace(active[0],'<script src="ui/home-tutorial-20261230.js?v='+sha(js).slice(0,12)+'"></script><script id="giftale-game-script" src="'+dest+'?v='+sha(game).slice(0,12)+'"></script>');
  if(!html.includes('</head>'))throw Error('Missing head');
  html=html.replace('</head>','<link rel="stylesheet" href="ui/home-tutorial-20261230.css?v='+sha(css).slice(0,12)+'"></head>');
+ html=html.replace('</body>','<link rel="stylesheet" href="ui/home-fit-20261230.css?v='+sha(fit).slice(0,12)+'"></body>');
  const version=sha(html).slice(0,16);
  html=html.replace(/(<meta name="giftale-release-version" content=")[a-f0-9]+"/,'$1'+version+'"');
  put('index.html',html);put('release-version.json',JSON.stringify({version})+'\n');
