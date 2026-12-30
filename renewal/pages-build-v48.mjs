@@ -69,7 +69,8 @@ execFileSync(process.execPath,[resolve(here,'checkout-preparation/test.mjs')],{e
 execFileSync(process.execPath,[resolve(here,'live-checkout/checkout-hotfix.test.mjs')],{env,stdio:'inherit'});
 execFileSync(process.execPath,[resolve(here,'release-20261229/test.cjs'),out],{env,stdio:'inherit'});
 const {applyReleaseComponents}=await import('./release-20261229/apply.mjs');
-const publishedAt=new Date().toLocaleDateString('sv-SE',{timeZone:'Asia/Tokyo'});
+// Freeze the date of the already published 2026-12-30 hotfix and telemetry.
+const publishedAt='2026-12-30';
 applyReleaseComponents(out,{publishedAt});
 const {applySparringLive}=await import('./sparring-live-20261229/apply.mjs');applySparringLive(out);
 execFileSync(process.execPath,[resolve(here,'sparring-live-20261229/receipt.test.cjs')],{env,stdio:'inherit'});

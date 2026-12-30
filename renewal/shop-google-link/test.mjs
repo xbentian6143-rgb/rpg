@@ -14,12 +14,12 @@ const ctx=vm.createContext({
  giftaleDialog:{ask:async()=>{ask++;hook?.();return allow}},
  giftaleAccountDialog:async()=>{calls++},
  storeGuestOriginalQuantityMarkup:()=> 'original quantity',
- storeGuestOriginalShopPage:()=>'<h2>ショップ</h2>original',
+ storeGuestOriginalShopPage:()=>'<div class="shop-heading"><h2>ショップ</h2></div><div class="shop-category-tabs">original</div>',
 });
 vm.runInContext(helper,ctx);
 const item={kind:'bundle',for_sale:true,price_yen:600,checkout_available:false};
 assert(ctx.storeQuantityMarkup(item).includes('Google連携して購入する'));
-assert(ctx.storeShopPage().includes('購入にはGoogle連携が必要です'));
+assert(ctx.storeShopPage().includes('</div><section class="panel"><strong>購入にはGoogle連携が必要です'));
 assert.equal(JSON.parse(ctx.storeGuestPurchaseButton({...item,kind:'theme'},'pay')).disabled,false);
 assert.equal(ctx.storeGuestProductEligible({...item,for_sale:false}),false);
 assert.equal(ctx.storeGuestProductEligible({...item,kind:'theme',owned:true}),false);
@@ -46,6 +46,9 @@ if(root){
   assert.equal(from(next),from(old),name);
  }
  const html=read('index.html');assert.equal(html,read('notice-check-20261225-v3.html'));
+ const notes=read('data/release-notes.js');
+ assert(notes.includes('shop-google-link-20261230'));
+ assert(html.includes('src="data/release-notes.js?v='+createHash('sha256').update(notes).digest('hex').slice(0,12)+'"'));
  assert(html.includes('src="core/store-shop-google-link-v1.js?v='+createHash('sha256').update(next).digest('hex').slice(0,12)+'"'));
 }
 console.log('PASS guest CTA, linked and unready paths, unavailable products, cancel, owner-change and current-adventure linking');

@@ -34,5 +34,5 @@ function storeQuantityMarkup(x){
 function storeShopPage(...args){
  const html=storeGuestOriginalShopPage(...args);
  if(!storeGuestLinkEligible())return html;
- return html.replace('<h2>ショップ</h2>','<h2>ショップ</h2><section class="panel"><strong>購入にはGoogle連携が必要です</strong><p class="muted">今の冒険をGoogleに連携すると、衣装や拠点テーマを購入できます。試着は未連携でも利用できます。</p>'+storeGuestLinkButton()+'</section>');
+ return html.replace('</div><div class="shop-category-tabs"','</div><section class="panel"><strong>購入にはGoogle連携が必要です</strong><p class="muted">今の冒険をGoogleに連携すると、衣装や拠点テーマを購入できます。試着は未連携でも利用できます。</p>'+storeGuestLinkButton()+'</section><div class="shop-category-tabs"');
 }
