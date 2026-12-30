@@ -1,0 +1,5 @@
+# Guest checkout guidance
+
+Base: production release 04a3514. Confirmed guests see an actionable Google-link CTA on the shop and available clothing/theme details. Linked/unconfirmed/unready/closed-sale paths preserve checkout guards. The prompt opens the existing current-adventure account dialog; no new OAuth flow, Stripe call, save mutation, telemetry change or DB migration. X WebView may reject OAuth; do not promise automatic cross-browser save transfer.
+
+Verification: complete pinned production build and existing save/checkout/co-op/ranking checks passed; original store asset hash matches 7dd0bc144194. Actual isolated browser preview using the generated shop, custom dialog and existing account dialog verified guest CTA, cancel, existing account dialog, mock link start, theme detail and linked purchase markup. Mock identity and no network or real payment. Real X WebView OAuth is not re-tested; its existing flow remains identical. Added separate release note, preserved already-published history timestamps.
