@@ -90,3 +90,7 @@ const {applyCheckoutTelemetry}=await import('./checkout-telemetry/apply.mjs');
 applyCheckoutTelemetry(out,{publishedAt});
 execFileSync(process.execPath,[resolve(here,'checkout-telemetry/test.mjs'),out,'--final'],{env,stdio:'inherit'});
 
+
+// Add guest-link purchase CTA only after all checkout diagnostic regression checks.
+const {applyShopGoogleLink}=await import('./shop-google-link/apply.mjs');applyShopGoogleLink(out);
+execFileSync(process.execPath,[resolve(here,'shop-google-link/test.mjs'),out],{env,stdio:'inherit'});
