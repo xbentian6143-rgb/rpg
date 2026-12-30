@@ -85,13 +85,35 @@ function close(){fxSound(null,1);if(dialog?.open)dialog.close()}
 function makeDialog(index){target=index;owner=p;battleToken=null;dialog=document.createElement('dialog');dialog.className='giftale-spar-live-dialog';dialog.setAttribute('aria-label',index?'模擬戦':'模擬戦の記録');let f=document.createElement('iframe');f.src='sparring/index.html?ui=live-20261229&'+(index?'opponent='+index:'record=1');f.title=index?'旅団の拠点・模擬戦':'模擬戦の記録';dialog.append(f);dialog.addEventListener('cancel',e=>e.preventDefault());dialog.addEventListener('close',()=>{dialog.remove();dialog=null;target=null;targetKey=null;owner=null;battleToken=null;rivalSnapshot=null;render();document.querySelector('.gr-dialog[open]')?.dispatchEvent(new Event('giftale-sparring-return'))},{once:true});document.body.append(dialog);dialog.showModal()}
 function connectionError(e){console.warn('Sparring server',e);const d=document.querySelector('.gr-dialog');if(d){let note=d.querySelector('[data-spar-server-error]');if(!note){note=document.createElement('p');note.dataset.sparServerError='';note.className='gr-status';note.setAttribute('role','alert');d.querySelector('.gr-body').prepend(note)}note.textContent=e.message||'模擬戦サーバーに接続できません。'} }
 
-async function open(key){
+// The ranking button starts a network operation before the visit iframe exists.
+function visitPreparation(button){
+ const old=button?.textContent,wasDisabled=button?.disabled,oldBusy=button?.getAttribute('aria-busy');
+ const loading=document.createElement('dialog');
+ loading.className='giftale-spar-prepare';
+ loading.setAttribute('aria-label','拠点訪問の準備中です');
+ loading.innerHTML='<div role="status" aria-live="polite"><span class="gh-spar-spinner" aria-hidden="true"></span><strong>拠点訪問の準備中です…</strong><small>旅団の情報を取得しています。</small></div>';
+ loading.addEventListener('cancel',e=>e.preventDefault());
+ let finished=false;
+ const finish=()=>{if(finished)return;finished=true;if(loading.open)loading.close();loading.remove();
+  if(button){button.textContent=old;button.disabled=wasDisabled;if(oldBusy===null)button.removeAttribute('aria-busy');else button.setAttribute('aria-busy',oldBusy)}
+ };
+ try{
+  if(button){button.disabled=true;button.textContent='準備中…';button.setAttribute('aria-busy','true')}
+  document.body.append(loading);loading.showModal();
+ }catch(e){finish();throw e}
+ return finish;
+}
+async function open(key,button){
  if(!/^[a-f0-9]{64}$/.test(key)||!unlocked()||!['home','dungeon'].includes(screen)||dialog||opening)return;
- opening=true;const original=p;try{
+ opening=true;const original=p;let finish=()=>{};
+ try{
+  finish=visitPreparation(button);
   await refresh();
   const data=await api('visit',{id:crypto.randomUUID(),rival:key});
-  if(p!==original)return;setRemote(data);rivalSnapshot=data.opponent;targetKey=key;portraitCache.clear();makeDialog(1);
- }catch(e){connectionError(e)}finally{opening=false}
+  if(p!==original)return;setRemote(data);rivalSnapshot=data.opponent;targetKey=key;portraitCache.clear();
+  finish();makeDialog(1);
+ }catch(e){connectionError(e);if(button?.isConnected){const note=document.querySelector('.gr-dialog [data-spar-server-error]');note?.scrollIntoView({block:'nearest'})}}
+ finally{finish();opening=false}
 }
 async function record(){if(dialog||opening||!unlocked()||!['home','dungeon'].includes(screen))return;opening=true;try{await refresh();makeDialog(0)}catch(e){connectionError(e)}finally{opening=false}}
 function valid(){return dialog?.open&&owner===p&&unlocked()&&active()}

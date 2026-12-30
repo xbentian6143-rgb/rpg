@@ -8,3 +8,13 @@ dialog.giftale-spar-live-dialog{max-width:none!important;width:min(100vw,540px)!
 .gr-dialog .gr-row-actions .gh-spar-visit{margin:0!important;padding:8px 4px!important;font-size:13px!important;background:#d0ac63;color:#20190f;border-color:#eccc89;font-weight:750}
 .gr-dialog .gr-profile .gh-spar-visit{margin-top:12px!important}
 dialog.giftale-spar-live-dialog{width:min(100vw,620px)!important;background:#f4f1e9!important}
+
+/* Visit-loading feedback: native modal stays above the ranking, with no
+   change to the existing visit request or battle transaction. */
+dialog.giftale-spar-prepare{box-sizing:border-box;width:min(88vw,330px);max-width:330px;padding:24px 16px;border:1px solid #d9bf87;border-radius:14px;background:#182635;color:#fff1d3;text-align:center;box-shadow:0 12px 48px #0009}
+dialog.giftale-spar-prepare::backdrop{background:#080f18a8}
+.giftale-spar-prepare [role=status]{display:flex;flex-direction:column;align-items:center;gap:12px}
+.giftale-spar-prepare small{color:#d0d9e2}
+.gh-spar-spinner{width:30px;height:30px;border:3px solid #ffffff30;border-top-color:#e8ca85;border-radius:50%;animation:gh-spar-spin .8s linear infinite}
+@keyframes gh-spar-spin{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.gh-spar-spinner{animation:none}}

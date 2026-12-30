@@ -2,11 +2,14 @@
    Reserve the header, story action and navigation; let the portrait row
    absorb changes in the usable viewport. Nested dialogs, and exceptional
    extra panels (e.g. recruitment/developer controls) keep their own scrolling. */
+/* Keep the viewport scroll container available to native modal dialogs.
+   On iOS a root overflow lock can survive opening/closing a sheet.
+   Only the dashboard itself needs to be clipped, not the document root. */
 html:has(body[data-screen=home] #app>.gh-home.gh-hideout:only-child){
- overflow:hidden;overscroll-behavior:none
+ overflow-y:auto;overscroll-behavior:auto
 }
 body[data-screen=home]:has(#app>.gh-home.gh-hideout:only-child){
- max-height:var(--gh-height,100dvh);overflow:hidden;overscroll-behavior:none
+ max-height:var(--gh-height,100dvh);overflow:clip;overscroll-behavior:auto
 }
 body[data-screen=home]>main>#app:has(>.gh-home.gh-hideout:only-child){
  flex:1 1 0%;min-height:0;overflow:hidden!important;overflow:clip!important;
