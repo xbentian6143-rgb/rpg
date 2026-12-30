@@ -42,7 +42,7 @@ if(root){
  assert.equal(next,patchShop(old));
  new vm.Script(next);
  for(const name of ['storeBuy','storeStripeCall','storeStripeRedirect','storeMembershipJoin']){
-  const from=s=>{const i=s.indexOf('function '+name+'(');assert(i>=0);const rest=s.slice(i);const end=rest.slice(1).search(/\n(?:async )?function /);return rest.slice(0,end<0?rest.length:end+1)};
+  const from=s=>{const i=s.indexOf('function '+name+'(');assert(i>=0);const end=s.indexOf('\n}',i);assert(end>i,name);return s.slice(i,end+2)};
   assert.equal(from(next),from(old),name);
  }
  const html=read('index.html');assert.equal(html,read('notice-check-20261225-v3.html'));
