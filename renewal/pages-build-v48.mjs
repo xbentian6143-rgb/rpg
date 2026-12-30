@@ -83,3 +83,8 @@ execFileSync(process.execPath,[resolve(here,'home-onboarding-20261230/test.cjs')
 
 finalizeCombinedEntry(out);
 execFileSync(process.execPath,[resolve(here,'combined-release-20261230/test.cjs'),out],{env,stdio:'inherit'});
+
+// Add separate, non-blocking checkout diagnostics after the frozen release contracts.
+const {applyCheckoutTelemetry}=await import('./checkout-telemetry/apply.mjs');
+applyCheckoutTelemetry(out);
+execFileSync(process.execPath,[resolve(here,'checkout-telemetry/test.mjs'),out,'--final'],{env,stdio:'inherit'});
