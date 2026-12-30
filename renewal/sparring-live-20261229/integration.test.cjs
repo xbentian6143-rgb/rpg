@@ -35,4 +35,3 @@ visitScope.starting=false;visitScope.serverError='通信失敗';assert(visitScop
 
 assert.equal(JSON.parse(read('release-version.json')).version,h.match(/name="giftale-release-version" content="([a-f0-9]+)"/)[1]);
 console.log('PASS integrated render diff; existing game/auth/saves unchanged; real auth transport, server replay, 2-3 unlock, same-origin-only frame, no fixture/territory/offline settlement, script versions.');
-require('node:child_process').execFileSync(process.execPath,[path.join(__dirname,'visit-loading.test.cjs'),root],{stdio:'inherit'});

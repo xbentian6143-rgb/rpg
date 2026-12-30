@@ -91,10 +91,13 @@ console.log('PASS real checkout and dialog code: confirm, explicit cancel, dismi
 if(process.argv.includes('--final')){
  const html=read('index.html');assert.equal(html,read('notice-check-20261225-v3.html'));
  assert.equal(JSON.parse(read('release-version.json')).version,html.match(/name="giftale-release-version" content="([a-f0-9]+)"/)[1]);
- for(const asset of ['core/custom-dialog-checkout-telemetry-v1.js','core/store-checkout-telemetry-v1.js','core/checkout-telemetry-v1.js']){
+ for(const asset of ['core/custom-dialog-checkout-telemetry-v1.js','core/store-checkout-telemetry-v1.js','core/checkout-telemetry-v1.js','data/release-notes.js']){
   const bytes=read(asset),hash=createHash('sha256').update(bytes).digest('hex').slice(0,12);
   assert(html.includes('src="'+asset+'?v='+hash+'"'));
  }
  assert.equal(read('core/store-checkout-telemetry-v1.js'),store);assert.equal(read('core/custom-dialog-checkout-telemetry-v1.js'),dialog);
- console.log('PASS active script hashes and both release entries.');
+ const notes=vm.runInNewContext(read('data/release-notes.js')+'\n giftaleReleaseNotes');
+ assert.equal(notes[0].id,'checkout-telemetry-20261230');assert.match(notes[0].publishedAt,/^\d{4}-\d{2}-\d{2}$/);
+ assert(notes.some(x=>x.id==='hotfix-20261230'));assert(notes.some(x=>x.id==='sparring-20261229'));assert.equal(new Set(notes.map(x=>x.id)).size,notes.length);
+ console.log('PASS active script hashes, both release entries and preserved update history.');
 }

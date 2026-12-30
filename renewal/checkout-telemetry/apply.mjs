@@ -39,7 +39,8 @@ export function patchStore(s){
  for(const [a,b] of changes)s=once(s,a,b);
  new Function(s);return s;
 }
-export function applyCheckoutTelemetry(out){
+export function applyCheckoutTelemetry(out,{publishedAt=new Date().toLocaleDateString('sv-SE',{timeZone:'Asia/Tokyo'})}={}){
+ if(!/^\d{4}-\d{2}-\d{2}$/.test(publishedAt))throw Error('Invalid release date');
  const read=f=>readFileSync(join(out,f),'utf8'),write=(f,s)=>writeFileSync(join(out,f),s);
  const formerDialog='core/custom-dialog-20261226-v1.js',newDialog='core/custom-dialog-checkout-telemetry-v1.js';
  const formerStore='core/store-combined-20261230-v1.js',newStore='core/store-checkout-telemetry-v1.js';
@@ -52,6 +53,11 @@ export function applyCheckoutTelemetry(out){
  html=once(html,ref(formerStore,oldStore),ref(newStore,store));
  const tag='<script '+ref(newStore,store);
  html=once(html,tag,'<script '+ref(asset,script)+'></script>'+tag);
+ const note='data/release-notes.js',original=read(note);
+ if(!original.includes('hotfix-20261230')||!original.includes('sparring-20261229')||original.includes('checkout-telemetry-20261230'))throw Error('Checkout history baseline mismatch');
+ const item={id:'checkout-telemetry-20261230',publishedAt,title:'購入手続きの改善',sections:[{heading:'不具合調査・計測の改善',items:['購入手続きが途中で止まる場合の原因を確認しやすくしました。']}]};
+ const notes=original+'\ngiftaleReleaseNotes.unshift('+JSON.stringify(item)+');\n';
+ new Function(notes);html=once(html,ref(note,original),ref(note,notes));write(note,notes);
  const version=sha(html).slice(0,16);
  if(!/<meta name="giftale-release-version" content="[a-f0-9]+">/.test(html))throw Error('Missing entry version');
  html=html.replace(/(<meta name="giftale-release-version" content=")[a-f0-9]+"/,'$1'+version+'"');

@@ -74,6 +74,7 @@ applyReleaseComponents(out,{publishedAt});
 const {applySparringLive}=await import('./sparring-live-20261229/apply.mjs');applySparringLive(out);
 execFileSync(process.execPath,[resolve(here,'sparring-live-20261229/receipt.test.cjs')],{env,stdio:'inherit'});
 execFileSync(process.execPath,[resolve(here,'sparring-live-20261229/integration.test.cjs'),out],{env,stdio:'inherit'});
+execFileSync(process.execPath,[resolve(here,'sparring-live-20261229/visit-prep.test.cjs')],{env,stdio:'inherit'});
 const {applyCombinedCheckoutAndHistory,finalizeCombinedEntry}=await import('./combined-release-20261230/apply.mjs');
 applyCombinedCheckoutAndHistory(out);
 
@@ -86,5 +87,6 @@ execFileSync(process.execPath,[resolve(here,'combined-release-20261230/test.cjs'
 
 // Add separate, non-blocking checkout diagnostics after the frozen release contracts.
 const {applyCheckoutTelemetry}=await import('./checkout-telemetry/apply.mjs');
-applyCheckoutTelemetry(out);
+applyCheckoutTelemetry(out,{publishedAt});
 execFileSync(process.execPath,[resolve(here,'checkout-telemetry/test.mjs'),out,'--final'],{env,stdio:'inherit'});
+
