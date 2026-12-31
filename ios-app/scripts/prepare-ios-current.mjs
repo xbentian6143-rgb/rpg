@@ -98,6 +98,7 @@ try {
   if(!/^(?:(?:core|data|ui|storage|territory|chapter6-battle)\/)?[\w-]+\.(?:js|css)$/.test(file)||!statSync(join(web,file)).isFile())throw Error('Non-local code resource: '+file);
   let s=read(file);
   if(file===game){
+   s=one(s,"shop:['商品の閲覧と試着ができます。購入の可否はショップの表示をご確認ください。','今の衣装に合わせて試着しても、実際の装備は変わりません。','足元は下衣と靴のセットです。耳飾りは眼鏡や首飾りと一緒につけられます。']","shop:['自分のキャラクターに着せる装備や装飾、拠点のデザインテーマ、月額パスの内容確認と購入ができます。','課金内容は本編の強さとは何も関係がありません。あくまで、見た目が変わるだけなので、キャラクターに愛着が出てきたら検討をお願いします。']",'Japanese shop help');
    s=one(s,webGuard,iosGuard,'game origin guard');
    s=one(s,'const giftaleProduction=true;','const giftaleProduction=false;','production flag');
    s=one(s,/const giftaleSupabaseUrl="[^"]+";/,'const giftaleSupabaseUrl='+JSON.stringify(cloud?devUrl:'')+';','cloud URL');
@@ -161,6 +162,11 @@ try {
   if(/core\/ga4-/.test(file))s=one(s,"PROD=location.origin==='https://giftale.games'","PROD=false",'analytics gate');
   // Native-only changes to the generated copy. The version-pinned Web sources
   // and live saves/payment flow remain entirely untouched.
+  if(file==='ui/awake-journey-viewport-20261227-v1.js'){
+   if(s.split('魔法を確かめる').length!==4)throw Error('Unexpected awakening CTA baseline');
+   s=s.replaceAll('魔法を確かめる','新習得した魔法を確認する');
+   s=one(s,"discovery.append(name+'に目覚めた');","discovery.append(name+'属性に目覚めた');",'awakening result label');
+  }
   if(file==='ui/x-browser-guide-20261227-v2.js'){
    s=one(s,'function layoutReason(input={},usableHeight=0) {','function layoutReason(input={},usableHeight=0) { if(window.GiftaleIOS)return \'normal\';','native X layout exclusion');
   }
