@@ -18,7 +18,7 @@
      const same=()=>{const x=context();return x.ready&&x.userId===c.userId&&x.characterId===c.characterId};
      while(giftaleCloudBusy&&same()&&Date.now()<deadline)await sleep(100);
      if(!same()||giftaleCloudBusy)throw Error('クラウド同期を確認してください。');
-     await giftaleCloudFlush();
+     if(!giftaleCloudLastOK)await giftaleCloudFlush();
      if(!same()||!giftaleCloudLastOK)throw Error('クラウド同期の完了後に、もう一度お試しください。');
    },
    call:characterId=>giftaleCloudClient.rpc('giftale_territory_stage1_join',{p_character_id:characterId})
