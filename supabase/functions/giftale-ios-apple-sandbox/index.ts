@@ -15,6 +15,17 @@ const headers = { "Content-Type": "application/json", "Cache-Control": "no-store
   "Access-Control-Allow-Methods": "POST, OPTIONS", "Vary": "Origin" };
 const response = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers });
 let run: ReturnType<typeof createSandboxHandler> | null = null;
+// Log only bounded diagnostic categories; never receipt, JWT, user, product,
+// token, transaction ID, stack trace or arbitrary exception text.
+const safeReasons = new Set(["invalid_request","invalid_signed_data","wrong_app_or_environment","invalid_transaction_id","missing_account_token","invalid_product","invalid_product_type","unsupported_ownership","invalid_quantity","invalid_dates","invalid_expiry","invalid_revocation","wrong_notification_app","authentication_required","invalid_purchase","transaction_mismatch","invalid_intent","invalid_redemption","unsupported_operation","sandbox_request_rejected"]);
+function diagnostic(error: unknown) {
+  const e = error as { message?: string; status?: number; name?: string; cause?: { name?: string; code?: string } };
+  const reason = typeof e?.message === "string" && safeReasons.has(e.message) ? e.message : "other";
+  const status = typeof e?.status === "number" && Number.isInteger(e.status) && e.status >= 0 && e.status <= 99 ? e.status : null;
+  const kind = e?.name === "TypeError" ? "type_error" : e?.name === "VerificationException" ? "verification_exception" : "other";
+  const cause = e?.cause?.name === "TypeError" ? "type_error" : e?.cause?.name === "AbortError" ? "abort" : "other";
+  console.warn(JSON.stringify({event:"giftale_apple_sandbox_rejected",reason,status,kind,cause}));
+}
 Deno.serve(async req => {
   if (!enabled || !key) return response({error:"sandbox_disabled"}, 503);
   const origin = req.headers.get("origin");
@@ -51,6 +62,7 @@ Deno.serve(async req => {
     if (body && typeof body === "object" && !body.op && typeof body.signedPayload === "string") body.op = "notification";
     return response(await run(body,req.headers.get("authorization")));
   } catch (error) {
+    diagnostic(error);
     // Do not log JWTs, account tokens, signed payloads or database details.
     // Apple retries notifications on non-2xx; transient failures must not be acknowledged.
     const auth=error instanceof Error&&error.message==="authentication_required";
