@@ -17,7 +17,12 @@ export function normalizeVerifiedTransaction(t){
   const kind=Object.hasOwn(types,t.type)?types[t.type]:null;requireValue(kind,'invalid_product_type');
   requireValue(t.inAppOwnershipType==='PURCHASED','unsupported_ownership');
   requireValue(Number.isInteger(t.quantity)&&t.quantity>=1&&t.quantity<=10&&(kind==='consumable'||t.quantity===1),'invalid_quantity');
-  requireValue(date(t.purchaseDate)&&date(t.signedDate)&&t.purchaseDate<=t.signedDate,'invalid_dates');
+  // Purchase and signing times are independently issued by Apple and have
+  // different semantics. Preserve both authenticated timestamps; ordering is
+  // not an entitlement or replay check. Reject invalid/far-future dates.
+  const latest=Date.now()+5*60*1000;
+  requireValue(date(t.purchaseDate)&&t.purchaseDate<=latest,'invalid_purchase_date');
+  requireValue(date(t.signedDate)&&t.signedDate<=latest,'invalid_signed_date');
   requireValue(kind==='subscription'?date(t.expiresDate)&&t.expiresDate>t.purchaseDate:t.expiresDate==null,'invalid_expiry');
   requireValue(t.revocationDate==null||date(t.revocationDate),'invalid_revocation');
   return {transactionId:t.transactionId,originalTransactionId:t.originalTransactionId,appAccountToken:t.appAccountToken.toLowerCase(),productId:t.productId,kind,quantity:t.quantity,purchasedAt:new Date(t.purchaseDate).toISOString(),signedAt:new Date(t.signedDate).toISOString(),expiresAt:t.expiresDate==null?null:new Date(t.expiresDate).toISOString(),revokedAt:t.revocationDate==null?null:new Date(t.revocationDate).toISOString()};
