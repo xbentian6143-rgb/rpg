@@ -45,7 +45,7 @@ const mime={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=u
   }
   const after=await page.evaluate(()=>({save:localStorage.getItem('giftale-v2-save-v1'),theme:localStorage.getItem('rpg-theme-world')}));
   assert.deepEqual(after,before,'preview must not write save or theme');
-  await detail.getByRole('button',{name:'閉じる',exact:true}).click();
+  await detail.locator('button.shop-detail-close').click();
   await page.evaluate(()=>{screen='themes';document.getElementById('app').innerHTML=giftaleThemePage()});
   assert.equal(await page.locator('.theme-option').count(),13);
   assert.equal(await page.locator('.theme-option .theme-background-tile').count(),39);
