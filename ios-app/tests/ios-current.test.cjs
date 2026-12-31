@@ -186,6 +186,8 @@ test('Apple purchase lab is explicitly opted in and not present in the normal Te
  if(optedIn){
   assert.equal(build.cloud,true);assert.ok(existsSync(join(dir,'apple-sandbox-shop.mjs')));
   assert.match(read(build.sourceStore),/return window.GiftaleAppleSandbox.summary\(\)/);
+  assert.match(read(build.sourceStore),/window\.GiftaleAppleSandbox\.redeem\(x\.id,request,owner\)/);
+  assert.doesNotMatch(read(build.sourceStore).match(/async function storeRedeemSeries\(\)\{[\s\S]*?\n\}\nfunction storeMembershipUseTheme/)[0],/storeStripe(?:Dev|Call)/);
   assert.match(read(build.sourceGame),/v2DevKey\('rpg-theme-'\+k\)/);
   assert.match(read(build.sourceStore),/v2DevKey\('rpg-theme-world'\)/);
   assert.match(read('apple-sandbox-panel.mjs'),/await storeRefresh\(true\)/);
