@@ -29,6 +29,9 @@ window.giftaleGAMark=function(stage){`);
    const viewportStep=({'次へ':'story','鼓動に耳を澄ます':'heartbeat','演出をスキップ':'play','魔法を確かめる':'revealed','新しい魔法で道を開く':'result','新しい魔法で戦う':'result'})[label];
    if(viewportStep)giftaleXBrowser.checkAwakening(d,next,viewportStep);
   }`);
+ if(awake.split('魔法を確かめる').length!==4)throw Error('Unexpected awakening CTA baseline');
+ awake=awake.replaceAll('魔法を確かめる','新習得した魔法を確認する');
+ awake=once(awake,"discovery.append(name+'に目覚めた');","discovery.append(name+'属性に目覚めた');");
  const mappings=[
  ['ui/x-browser-guide-20261227-v1.js','ui/x-browser-guide-20261227-v2.js',source('x-viewport-safe-guide.js')],
  ['ui/x-browser-guide-20261227-v1.css','ui/x-browser-guide-20261227-v2.css',read('ui/x-browser-guide-20261227-v1.css').replaceAll('html[data-giftale-x-browser]',scoped)],
