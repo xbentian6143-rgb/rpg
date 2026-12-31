@@ -112,3 +112,12 @@ try{
  applyThemeFeedback(out);
  execFileSync(process.execPath,[resolve(here,'theme-background-feedback/test.mjs'),out,baseline],{env,stdio:'inherit'});
 }finally{rmSync(baseline,{recursive:true,force:true})}
+
+// Refresh only public brand artwork after every preceding release check.
+const brandBaseline=mkdtempSync(resolve(tmpdir(),'giftale-brand-baseline-'));
+try{
+ cpSync(out,brandBaseline,{recursive:true});
+ const {applyBrandRefresh}=await import('./brand-refresh-20261231/apply.mjs');
+ applyBrandRefresh(out);
+ execFileSync(process.execPath,[resolve(here,'brand-refresh-20261231/test.mjs'),out,brandBaseline],{stdio:'inherit'});
+}finally{rmSync(brandBaseline,{recursive:true,force:true})}
