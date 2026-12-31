@@ -20,7 +20,7 @@ const response = (body: unknown, status = 200) => new Response(JSON.stringify(bo
 let run: ReturnType<typeof createSandboxHandler> | null = null;
 // Log only bounded diagnostic categories; never receipt, JWT, user, product,
 // token, transaction ID, stack trace or arbitrary exception text.
-const safeReasons = new Set(["invalid_request","invalid_signed_data","wrong_app_or_environment","invalid_transaction_id","missing_account_token","invalid_product","invalid_product_type","unsupported_ownership","invalid_quantity","invalid_dates","invalid_expiry","invalid_revocation","wrong_notification_app","authentication_required","invalid_purchase","transaction_mismatch","invalid_intent","invalid_redemption","unsupported_operation","sandbox_request_rejected"]);
+const safeReasons = new Set(["invalid_request","invalid_signed_data","wrong_app_or_environment","invalid_transaction_id","missing_account_token","invalid_product","invalid_product_type","unsupported_ownership","invalid_quantity","invalid_dates","invalid_purchase_date","invalid_signed_date","invalid_expiry","invalid_revocation","wrong_notification_app","authentication_required","invalid_purchase","transaction_mismatch","invalid_intent","invalid_redemption","unsupported_operation","sandbox_request_rejected"]);
 function diagnostic(error: unknown) {
   const e = error as { message?: string; status?: number; name?: string; cause?: { name?: string; code?: string } };
   const reason = typeof e?.message === "string" && safeReasons.has(e.message) ? e.message : "other";
