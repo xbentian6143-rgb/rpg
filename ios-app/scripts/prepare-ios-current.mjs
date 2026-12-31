@@ -207,6 +207,11 @@ try {
  const {applyThemeFeedback}=await import('../../renewal/theme-background-feedback/apply.mjs');
  applyThemeFeedback(out,{native:true});
  execFileSync(process.execPath,[join(repo,'renewal/theme-background-feedback/test.mjs'),out,themeBaseline],{stdio:'inherit'});
+ // Apply the exact shared brand assets after native isolation and theme checks.
+ const brandBaseline=join(stage,'brand-baseline');cpSync(out,brandBaseline,{recursive:true});
+ const {applyBrandRefresh}=await import('../../renewal/brand-refresh-20261231/apply.mjs');
+ applyBrandRefresh(out,{native:true});
+ execFileSync(process.execPath,[join(repo,'renewal/brand-refresh-20261231/test.mjs'),out,brandBaseline],{stdio:'inherit'});
  if(existsSync(join(out,'sw.js')))throw Error('Unexpected service worker');
  console.log('Prepared current Web release '+expectedVersion+' for isolated iPhone testing. '+(cloud?'Development cloud only; no payments.':'No cloud or payments.'));
 } catch(err) {
