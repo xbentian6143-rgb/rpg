@@ -22,3 +22,8 @@ jobs:
           GIFTALE_RELEASE_PAYMENTS: live
           GIFTALE_V2_PUBLISHABLE_KEY: sb_publishable_T95oYroS5M_CJO7nXVRX0Q_1AXpNjMj
         run: node renewal/pages-build-v48.mjs
+      - name: Browser verification with network isolated
+        run: |
+          npm install --prefix "$RUNNER_TEMP/stage1-browser" playwright@1.51.1 --no-audit --no-fund
+          "$RUNNER_TEMP/stage1-browser/node_modules/.bin/playwright" install chromium
+          NODE_PATH="$RUNNER_TEMP/stage1-browser/node_modules" node renewal/territory-stage1/browser.test.cjs release-v48-dist
