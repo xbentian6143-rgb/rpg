@@ -1,1 +1,2910 @@
-{"edition":"giftale-v2","schemaVersion":1,"account":{"id":null},"entitlements":{"extraCharacterSlots":0,"cosmetics":[]},"settings":{"theme":"default","world":"classic","magic":"classic"},"activeCharacterId":"stage1-browser-fixture","characters":{"stage1-browser-fixture":{"id":"stage1-browser-fixture","progress":{"g":[0.4260131234030499,0.19061359508870035,0.14289597417135017,0.24047730733689957],"t":{"0":[92,64,77,36],"1":[89,76,98,92],"2":[26,10,12,67],"3":[97,39,5,41],"4":[14,44,9,22],"12":[88,20,94,41],"13":[38,13,36,75],"14":[30,77,14,27],"23":[11,17,45,76],"24":[42,97,74,2],"34":[91,91,85,40],"123":[42,74,37,37],"124":[16,84,78,3],"134":[27,75,80,13],"234":[39,58,88,78],"01":[60,81,38,80],"02":[47,82,99,2],"03":[90,64,46,96],"04":[35,32,93,70],"012":[83,97,36,6],"013":[9,60,100,29],"014":[57,35,80,80],"023":[53,35,13,60],"024":[63,38,51,6],"034":[15,67,11,78],"@dash":[79,62,43,18],"@heal":[91,62,73,99],"@mana":[67,23,69,59],"@pull":[61,60,39,81],"@push":[86,90,25,68],"@root":[32,30,73,69],"@seal":[23,6,10,63],"@slow":[41,80,15,24],"@swap":[64,46,75,35],"@wall":[18,57,59,18],"@weak":[91,83,95,53],"@blind":[91,4,96,50],"@block":[29,4,24,53],"@boost":[88,50,74,94],"@break":[23,42,5,49],"@clean":[97,12,52,93],"@erode":[54,80,6,58],"@evade":[86,31,41,98],"@guard":[52,98,46,79],"@regen":[71,33,4,8],"@mpbuff":[76,28,98,30],"@shield":[27,2,71,70],"@nullify":[40,86,80,82],"@reflect":[21,22,44,19],"@movebuff":[0,3,96,86],"@manaregen":[56,59,48,26],"@rangebuff":[68,74,49,30],"@effectbuff":[99,59,47,81]},"hp":332,"mp":214,"xp":36794,"arts":["evade","shield","effectbuff"],"deck":[],"seen":{"wolf":{"hp":405,"kills":203},"golem":{"hp":2536,"kills":29},"slime":{"hp":378,"kills":246},"goblin":{"hp":459,"kills":189},"spider":{"hp":486,"kills":196},"星狼":{"hp":2425,"kills":33},"氷狼":{"hp":375,"kills":2},"sea_king":{"hp":281,"kills":1},"影蜘蛛":{"hp":1901,"kills":27},"星界兵":{"hp":864,"kills":9},"月光鳥":{"hp":1800,"kills":11},"石像兵":{"hp":1800,"kills":7},"虚空竜":{"hp":2481,"kills":36},"骸骨兵":{"hp":488,"kills":3},"魔導兵":{"hp":2262,"kills":38},"黒騎士":{"hp":2213,"kills":41},"demon_king":{"hp":1080,"kills":1},"sky_dragon":{"hp":975,"kills":2},"fire_lizard":{"hp":2250,"kills":4},"forest_lord":{"hp":72,"kills":1},"sea_serpent":{"hp":2163,"kills":31},"demon_knight":{"hp":450,"kills":11},"flame_dragon":{"hp":255,"kills":1},"storm_knight":{"hp":2250,"kills":24},"thunder_bird":{"hp":1800,"kills":62},"water_spirit":{"hp":67,"kills":2},"忘却の王":{"hp":3300,"kills":1},"flame_soldier":{"hp":1945,"kills":32},"ancient_dragon":{"hp":750,"kills":6},"双極の魔獣":{"hp":12487,"kills":2},"境界の魔王":{"hp":4590,"kills":1},"幻影の魔王":{"hp":1575,"kills":1},"星界の巨人":{"hp":3150,"kills":1},"月影の魔王":{"hp":2550,"kills":1},"灼角の焔竜":{"hp":16000,"kills":1},"白銀の巨人":{"hp":1875,"kills":1},"終焉の魔王":{"hp":2250,"kills":1},"翠嵐の翼獣":{"hp":15000,"kills":1},"双星の守護竜":{"hp":1125,"kills":1},"岩殻の地晶竜":{"hp":19000,"kills":1},"岩殻の守塔獣":{"hp":2679,"kills":2},"星喰いの魔竜":{"hp":5943,"kills":0},"深淵の海晶竜":{"hp":14000,"kills":1},"潮鱗の守塔獣":{"hp":1216,"kills":2},"炎角の守塔獣":{"hp":699,"kills":2},"虚空の守護竜":{"hp":3510,"kills":1},"轟雷の天角獣":{"hp":15500,"kills":6},"雷牙の守塔獣":{"hp":3625,"kills":2},"風羽の守塔獣":{"hp":1877,"kills":2}},"uses":{},"level":47,"power":172,"active":["0","1","2","3","4","24","123"],"spells":[],"defense":234,"history":[],"records":{"sky-tower":{"turn":20,"count":1,"level":35},"twin-fort":{"turn":20,"count":1,"level":35},"void-gate":{"turn":20,"count":1,"level":35},"grass-cave":{"turn":20,"count":1,"level":35},"star-waste":{"turn":20,"count":1,"level":35},"world-tree":{"turn":20,"count":1,"level":35},"flame-ruins":{"turn":20,"count":1,"level":35},"pack-forest":{"turn":20,"count":1,"level":35},"silver-city":{"turn":20,"count":1,"level":35},"demon-castle":{"turn":20,"count":1,"level":35},"phantom-maze":{"turn":20,"count":1,"level":35},"moon-corridor":{"turn":20,"count":1,"level":35},"deep-sea-temple":{"turn":20,"count":1,"level":35},"union-sanctuary":{"turn":20,"count":1,"level":35},"forgotten-palace":{"turn":20,"count":1,"level":35},"guild-trial-swarm":{"turn":20,"count":1,"level":35}},"auraAuto":false,"learning":{"arts":["@heal","@mana","@boost","@evade","@cure","@pull","@push","@blind"],"seed":1296011245,"active":["water","plant"],"spells":[{"id":"learn-1-0","core":"water","form":"basic","level":1,"reach":"ranged","shape":"point","stats":{"area":0,"range":5,"duration":0,"strength":1,"efficiency":3},"budget":12,"target":"enemy"},{"id":"learn-1-1","core":"water","form":"emission","level":1,"shape":"fan","stats":{"area":2,"range":0,"duration":0,"strength":1,"efficiency":2},"budget":10,"target":"enemy"},{"id":"learn-1-2","core":"@heal","form":"basic","level":1,"shape":"point","stats":{"area":0,"range":0,"duration":0,"strength":1,"efficiency":2},"budget":10,"target":"self"},{"id":"learn-2-4","core":"plant","form":"basic","level":2,"reach":"ranged","shape":"point","stats":{"area":0,"range":1,"duration":1,"strength":1,"efficiency":3},"budget":11,"target":"enemy"},{"id":"learn-2-3","core":"@mana","form":"basic","level":2,"shape":"point","stats":{"area":0,"range":0,"duration":0,"strength":2,"efficiency":7},"budget":12,"target":"self"},{"id":"learn-3-5","core":"plant","form":"aura","level":3,"shape":"square","stats":{"area":1,"range":0,"duration":1,"strength":0,"efficiency":3},"budget":12,"target":"enemy"},{"id":"learn-4-6","core":"plant","form":"basic","level":4,"reach":"ranged","shape":"point","stats":{"area":0,"range":3,"duration":1,"strength":0,"efficiency":2},"budget":11,"target":"enemy"},{"id":"learn-5-7","core":"@cure","form":"basic","level":5,"shape":"point","stats":{"area":0,"range":3,"duration":0,"strength":5,"efficiency":2},"budget":15,"target":"ally","artForm":"basic","fixedArtForm":true},{"id":"learn-5-8","core":"water","form":"emission","level":5,"shape":"line","stats":{"area":3,"range":0,"duration":0,"strength":4,"efficiency":4},"budget":16,"target":"enemy"},{"id":"learn-7-9","core":"water","form":"area","level":7,"shape":"square","stats":{"area":4,"range":3,"duration":0,"strength":1,"efficiency":8},"budget":22,"target":"enemy"},{"id":"learn-8-10","core":"@cure","form":"area","level":8,"shape":"square","stats":{"area":4,"range":2,"duration":0,"strength":1,"efficiency":5},"budget":18,"target":"ally","artForm":"area","fixedArtForm":true},{"id":"learn-9-11","core":"@push","form":"aura","level":9,"shape":"cross","stats":{"area":4,"range":0,"duration":0,"strength":2,"efficiency":5},"budget":18,"target":"enemy","artForm":"aura","fixedArtForm":true},{"id":"learn-9-12","core":"water","form":"emission","level":9,"shape":"line","stats":{"area":3,"range":0,"duration":0,"strength":2,"efficiency":5},"budget":15,"target":"enemy"},{"id":"learn-11-13","core":"water","form":"basic","level":11,"reach":"ranged","shape":"point","stats":{"area":0,"range":5,"duration":0,"strength":7,"efficiency":3},"budget":18,"target":"enemy"},{"id":"learn-11-14","core":"@cure","form":"aura","level":11,"shape":"diamond","stats":{"area":4,"range":0,"duration":0,"strength":3,"efficiency":4},"budget":17,"target":"ally","artForm":"aura","fixedArtForm":true},{"id":"learn-12-15","core":"@push","form":"basic","level":12,"shape":"point","stats":{"area":0,"range":5,"duration":0,"strength":6,"efficiency":4},"budget":20,"target":"enemy","artForm":"basic","fixedArtForm":true},{"id":"learn-13-16","core":"water","form":"basic","level":13,"reach":"ranged","shape":"point","stats":{"area":0,"range":3,"duration":0,"strength":6,"efficiency":8},"budget":20,"target":"enemy"},{"id":"learn-15-17","core":"water","form":"area","level":15,"shape":"cross","stats":{"area":3,"range":3,"duration":0,"strength":3,"efficiency":1},"budget":16,"target":"enemy"},{"id":"learn-18-18","core":"water","form":"emission","level":18,"shape":"line","stats":{"area":2,"range":0,"duration":0,"strength":6,"efficiency":6},"budget":19,"target":"enemy"},{"id":"learn-21-19","core":"@evade","form":"area","level":21,"shape":"cross","stats":{"area":1,"range":5,"duration":0,"strength":5,"efficiency":4},"budget":21,"target":"ally","artForm":"area","fixedArtForm":true},{"id":"learn-21-20","core":"plant","form":"aura","level":21,"shape":"cross","stats":{"area":1,"range":0,"duration":3,"strength":5,"efficiency":7},"budget":23,"target":"enemy"},{"id":"learn-24-21","core":"plant","form":"basic","level":24,"reach":"ranged","shape":"point","stats":{"area":0,"range":5,"duration":3,"strength":4,"efficiency":6},"budget":23,"target":"enemy"},{"id":"learn-24-22","core":"@evade","form":"basic","level":24,"shape":"point","stats":{"area":0,"range":5,"duration":2,"strength":1,"efficiency":7},"budget":20,"target":"ally","artForm":"basic","fixedArtForm":true},{"id":"learn-27-23","core":"water","form":"area","level":27,"shape":"diamond","stats":{"area":4,"range":4,"duration":0,"strength":5,"efficiency":4},"budget":23,"target":"enemy"},{"id":"learn-27-24","core":"@evade","form":"emission","level":27,"shape":"fan","stats":{"area":3,"range":0,"duration":2,"strength":6,"efficiency":8},"budget":25,"target":"ally","artForm":"emission","fixedArtForm":true},{"id":"learn-30-25","core":"water","form":"basic","level":30,"reach":"ranged","shape":"point","stats":{"area":0,"range":5,"duration":0,"strength":7,"efficiency":8},"budget":23,"target":"enemy"},{"id":"learn-33-26","core":"plant","form":"basic","level":33,"reach":"ranged","shape":"point","stats":{"area":0,"range":2,"duration":5,"strength":2,"efficiency":7},"budget":21,"target":"enemy"},{"id":"learn-36-27","core":"plant","form":"basic","level":36,"reach":"melee","shape":"point","stats":{"area":0,"range":0,"duration":5,"strength":6,"efficiency":6},"budget":22,"target":"enemy"},{"id":"learn-38-28","core":"@boost","form":"aura","level":38,"shape":"cross","stats":{"area":4,"range":0,"duration":2,"strength":6,"efficiency":3},"budget":21,"target":"ally","artForm":"aura","fixedArtForm":true},{"id":"learn-39-29","core":"plant","form":"aura","level":39,"shape":"diamond","stats":{"area":2,"range":0,"duration":5,"strength":5,"efficiency":7},"budget":26,"target":"enemy"},{"id":"learn-41-30","core":"@boost","form":"basic","level":41,"shape":"point","stats":{"area":0,"range":5,"duration":2,"strength":4,"efficiency":6},"budget":22,"target":"ally","artForm":"basic","fixedArtForm":true},{"id":"learn-42-31","core":"plant","form":"basic","level":42,"reach":"melee","shape":"point","stats":{"area":0,"range":0,"duration":5,"strength":8,"efficiency":7},"budget":25,"target":"enemy"},{"id":"learn-45-32","core":"plant","form":"aura","level":45,"shape":"cross","stats":{"area":4,"range":0,"duration":5,"strength":4,"efficiency":6},"budget":26,"target":"enemy"}],"tuning":{"learn-2-3":{"delta":{"strength":2,"efficiency":-2},"shape":"point"},"learn-5-7":{"delta":{"strength":-3,"efficiency":3},"shape":"point","artForm":"basic"},"learn-7-9":{"delta":{"area":-4,"strength":4},"shape":"square"},"learn-11-14":{"delta":{"area":-4,"efficiency":4},"shape":"diamond","artForm":"aura"},"learn-12-15":{"delta":{"range":-4,"efficiency":4},"shape":"point","artForm":"basic"},"learn-13-16":{"delta":{"strength":4,"efficiency":-4},"shape":"point"},"learn-24-22":{"delta":{"strength":4,"efficiency":-4},"shape":"point","artForm":"basic"},"learn-30-25":{"delta":{"strength":2,"efficiency":-2},"shape":"point"},"learn-33-26":{"delta":{"strength":4,"efficiency":-4},"shape":"point"},"learn-38-28":{"delta":{"area":-4,"efficiency":4},"shape":"cross","artForm":"aura"}},"talents":{"ice":[38,53,12,49],"dark":[20,41,39,5],"fire":[16,26,0,72],"lava":[32,38,97,26],"life":[7,23,39,27],"time":[4,41,66,90],"void":[54,89,61,9],"wind":[79,74,90,54],"@cure":[62,42,54,18],"@heal":[25,78,47,50],"@mana":[29,1,24,99],"@pull":[25,94,63,29],"@push":[65,65,79,57],"@slow":[42,19,9,27],"@swap":[18,45,26,74],"blast":[2,46,10,63],"earth":[10,5,57,93],"light":[36,88,97,70],"plant":[37,14,94,43],"sound":[59,45,40,22],"space":[21,90,60,39],"water":[47,60,56,52],"@blind":[70,43,69,60],"@boost":[47,99,35,56],"@erode":[89,56,6,78],"@evade":[43,76,69,88],"magnet":[70,23,50,25],"poison":[100,43,20,5],"@mpbuff":[3,33,12,68],"crystal":[93,9,81,34],"gravity":[74,54,2,87],"thunder":[86,62,49,16],"@movebuff":[99,61,52,50],"@rangebuff":[12,14,1,49],"@teamboost":[11,39,16,78],"@teamguard":[90,95,33,11]},"version":1,"artTalents":{"@cure":{"forms":{"area":{"strength":73},"aura":{"strength":18},"basic":{"strength":94}},"order":["basic","area","aura"],"metric":"strength"},"@pull":{"forms":{"aura":{"strength":16},"basic":{"strength":23},"emission":{"strength":36}},"order":["basic","emission","aura"],"metric":"strength"},"@push":{"forms":{"aura":{"strength":43},"basic":{"strength":86}},"order":["basic","aura"],"metric":"strength"},"@blind":{"forms":{"area":{"strength":96},"basic":{"strength":15},"emission":{"strength":98}},"order":["basic","area","emission"],"metric":"strength"},"@boost":{"forms":{"aura":{"strength":81},"basic":{"strength":13}},"order":["basic","aura"],"metric":"strength"},"@evade":{"forms":{"area":{"strength":14},"basic":{"strength":51},"emission":{"strength":64}},"order":["basic","area","emission"],"metric":"strength"}},"formTalents":{"plant":{"area":{"power":1,"effect":null},"aura":{"power":43,"effect":null},"melee":{"power":38,"effect":null},"ranged":{"power":92,"effect":null},"emission":{"power":10,"effect":null}},"water":{"area":{"power":33,"effect":null},"aura":{"power":14,"effect":null},"melee":{"power":24,"effect":null},"ranged":{"power":91,"effect":null},"emission":{"power":75,"effect":null}}},"talentRules":4,"fixedArtForms":true,"magicRevision":2,"balanceVersion":2,"discoveryIntro":1,"processedLevel":47,"renewalPrimary":"water","renewalVersion":2,"artReplacements":{},"nextSpellSerial":33,"renewalSecondary":"plant","attackFormsVersion":2,"promotedArtsVersion":1,"renewalOpeningVersion":3,"learningScheduleVersion":4},"mapOrder":true,"companion":{"name":"訓練仲間1","past":"街道沿いの宿屋で旅人を迎える仕事をしていた","runs":59,"seed":1791751806,"uses":{},"hobby":"木彫りが得意","clears":{"raid-fire":true,"raid-wind":true,"sky-tower":true,"twin-fort":true,"void-gate":true,"raid-earth":true,"raid-water":true,"star-waste":true,"world-tree":true,"flame-ruins":true,"silver-city":true,"demon-castle":true,"phantom-maze":true,"raid-thunder":true,"moon-corridor":true,"deep-sea-temple":true,"tower-party-003":true,"tower-party-006":true,"tower-party-009":true,"tower-party-010":true,"tower-party-013":true,"tower-party-016":true,"tower-party-019":true,"tower-party-020":true,"tower-party-023":true,"tower-party-026":true,"tower-party-029":true,"tower-party-030":true,"tower-party-033":true,"tower-party-036":true,"tower-party-039":true,"tower-party-040":true,"tower-party-043":true,"tower-party-046":true,"tower-party-049":true,"tower-party-050":true,"tower-party-053":true,"tower-party-056":true,"tower-party-059":true,"tower-party-060":true,"tower-party-063":true,"tower-party-066":true,"tower-party-069":true,"union-sanctuary":true,"forgotten-palace":true,"guild-trial-swarm":true},"joined":3,"motive":"遠い土地に残る伝承の真相を確かめたいと考えている","auraAuto":false,"magicAuto":false,"profileV2":true,"spellUses":{},"starSpell":{"core":"lava","form":"basic","level":32,"reach":"ranged","shape":"point","stats":{"area":0,"range":5,"duration":4,"strength":8,"efficiency":2},"budget":24,"target":"enemy"},"titleAuto":false,"appearance":{"hat":204,"aura":5,"brow":0,"cape":204,"eyes":"#425c66","face":3,"hair":11,"held":204,"skin":"#f2c9a5","mouth":2,"style":2,"gender":"女","outfit":44,"earring":0,"palette":3,"eyeShape":0,"footwear":"#554564","freckles":false,"accessory":0,"hairColor":"#8d4938"},"manualDeck":["learn-18-17","learn-30-24","learn-7-10","learn-33-26","learn-21-19","learn-21-18"],"memberKind":"companion","description":"街道沿いの宿屋で旅人を迎える仕事をしていた。穏やかで思慮深く、困っている人を放っておけない。木彫りが得意。遠い土地に残る伝承の真相を確かめたいと考えている。","journeyRole":"apprentice","magicTuning":{"learn-1-2":{"delta":{"strength":1,"efficiency":-1},"shape":"point"},"learn-11-13":{"delta":{"area":-3,"strength":3},"shape":"diamond"},"learn-21-18":{"delta":{"area":-3,"efficiency":3},"shape":"line","artForm":"emission"},"learn-21-19":{"delta":{"area":-4,"strength":4},"shape":"diamond"},"learn-30-24":{"delta":{"strength":-3,"efficiency":3},"shape":"line"}},"palaceSpell":{"core":"lava","form":"emission","level":28,"shape":"fan","stats":{"area":2,"range":0,"duration":5,"strength":1,"efficiency":6},"budget":21,"target":"enemy"},"personality":"穏やかで思慮深く、困っている人を放っておけない","secondLevel":28,"talentRules":4,"auraUnlocked":[5,24,9301,70],"unreadSpells":["learn-38-28","learn-39-29","learn-41-30","learn-42-31","learn-44-32","learn-45-33","learn-47-34"],"fixedArtForms":true,"joinedChapter":1,"titleEquipped":"","titleUnlocked":["v5-0-balanced","v5-1-thunder-sweep","bond-story","world-tree-arrival","v5-2-thunder-sweep","bond-raids","bond-tower50"],"secondAwakened":true,"bondAchievements":{"raids":["raid-fire","raid-wind","raid-earth","raid-thunder","raid-water"],"story":true,"tower":69,"friends":{}},"journeyCandidate":true,"attackFormsVersion":2,"titleSchemaVersion":5,"auraOwnershipVersion":2,"learnedCoreCelebrated":["thunder","@heal","@mana","@guard","@push","@supply","lava","@manaregen"],"memberIdentityVersion":1,"learningScheduleVersion":4,"renewalCandidateVersion":3},"guideSeen":{"dex":true,"book":true,"home":true,"shop":true,"inbox":true,"story":true,"battle":true,"themes":true,"dungeon":true,"coopTurn":true,"tutorial":true,"coopIntro":true,"appearance":true,"coopDetail":true,"friendParty":true,"companionAppearance":true},"returnMap":{"guess":["crystal","void"],"honors":[{"line":"元気だった魔物が、たった一撃だよ。信じられるかい？","name":"グランレス","cores":["water","plant"],"title":"翠泉の一閃","titleId":"v5-1-plant-water-heavy","appearance":{"hat":0,"aura":2,"brow":1,"cape":0,"eyes":"#425c66","face":0,"hair":2,"held":1,"skin":"#bc855e","mouth":1,"style":0,"gender":"男","outfit":32,"earring":2,"palette":7,"eyeShape":3,"footwear":"#ded9cb","freckles":false,"accessory":0,"hairColor":"#382b28"}},{"line":"ひとつの魔法で、何匹もの魔物がいっぺんに倒れたんだ。","name":"オリシナ","cores":["thunder","lava"],"title":"迅雷の掃討者","titleId":"v5-1-thunder-sweep","appearance":{"hat":0,"aura":5,"brow":0,"cape":0,"eyes":"#425c66","face":3,"hair":11,"held":0,"skin":"#f2c9a5","mouth":2,"style":2,"gender":"女","outfit":0,"earring":0,"palette":3,"eyeShape":0,"footwear":"#344c78","freckles":false,"accessory":0,"hairColor":"#8d4938"}},{"line":"一歩踏み込んだと思ったら、もう目の前の魔物に魔法が届いていたよ。","name":"カロリラ","cores":["wind","blast"],"title":"爆裂の魔闘士","titleId":"v5-1-blast-melee","appearance":{"hat":0,"aura":24,"brow":2,"cape":0,"eyes":"#67513d","face":2,"hair":3,"held":0,"skin":"#f2c9a5","mouth":3,"style":1,"gender":"女","outfit":0,"earring":0,"palette":3,"eyeShape":3,"footwear":"#344c78","freckles":true,"accessory":0,"hairColor":"#8d4938"}}],"awakenedHere":true},"roadBegun":true,"spellUses":{},"storyRead":{"1":true,"2":true,"3":true,"4":true,"5":true},"titleAuto":false,"avatarName":"訓練テスト","growthTier":1,"memberKind":"protagonist","bookVersion":1,"coreVersion":1,"endgameLoot":{},"nextSpellId":1,"auraUnlocked":[2,24,9301,37,70,67],"avatarGender":"男","giftaleIntro":"done","introGuideV1":{"cast":true},"learningDeck":["learn-30-25","learn-24-21","learn-5-7","learn-38-28","learn-2-3","learn-18-18"],"unreadSpells":["learn-36-27","learn-39-29","learn-45-32"],"soloTowerBest":69,"titleEquipped":"","titleUnlocked":["v5-0-ranged","v5-1-plant-water-heavy","world-tree-arrival","bond-story","v5-2-plant-water-ranged","bond-raids","bond-tower50","v5-600-plant-water-heavy","v5-3-plant-water-ranged"],"extraCompanions":[{"name":"訓練仲間2","past":"街道沿いの宿屋で旅人を迎える仕事をしていた","runs":48,"seed":2150798154,"uses":{},"hobby":"古い歌を覚えるのが得意","clears":{"raid-fire":true,"raid-wind":true,"twin-fort":true,"void-gate":true,"raid-earth":true,"raid-water":true,"star-waste":true,"world-tree":true,"silver-city":true,"phantom-maze":true,"raid-thunder":true,"moon-corridor":true,"tower-party-013":true,"tower-party-016":true,"tower-party-019":true,"tower-party-020":true,"tower-party-023":true,"tower-party-026":true,"tower-party-029":true,"tower-party-030":true,"tower-party-033":true,"tower-party-036":true,"tower-party-039":true,"tower-party-040":true,"tower-party-043":true,"tower-party-046":true,"tower-party-049":true,"tower-party-050":true,"tower-party-053":true,"tower-party-056":true,"tower-party-059":true,"tower-party-060":true,"tower-party-063":true,"tower-party-066":true,"tower-party-069":true,"union-sanctuary":true,"forgotten-palace":true},"joined":23,"motive":"自分の力で誰かを守れるようになりたいと願っている","auraAuto":false,"magicAuto":false,"profileV2":true,"spellUses":{},"titleAuto":false,"appearance":{"hat":211,"aura":31,"brow":2,"cape":211,"eyes":"#67513d","face":2,"hair":3,"held":211,"skin":"#f2c9a5","mouth":3,"style":1,"gender":"女","outfit":51,"earring":0,"palette":3,"eyeShape":3,"footwear":"#b36e66","freckles":true,"accessory":0,"hairColor":"#8d4938"},"manualDeck":["learn-27-22","learn-2-3","learn-24-21","learn-3-5","learn-21-19","learn-36-25"],"memberKind":"companion","description":"街道沿いの宿屋で旅人を迎える仕事をしていた。穏やかで思慮深く、困っている人を放っておけない。古い歌を覚えるのが得意。自分の力で誰かを守れるようになりたいと願っている。","journeyRole":"veteran","magicTuning":{"learn-3-5":{"delta":{"strength":3,"efficiency":-3},"shape":"fan"},"learn-24-21":{"delta":{"range":-4,"efficiency":4},"shape":"diamond","artForm":"area"},"learn-33-24":{"delta":{"range":-4,"efficiency":4},"shape":"cross"},"learn-36-25":{"delta":{"range":1,"efficiency":-1},"shape":"ring"}},"personality":"穏やかで思慮深く、困っている人を放っておけない","talentRules":4,"auraUnlocked":[24,9301,31,70],"unreadSpells":["learn-39-26","learn-42-27","learn-45-28"],"fixedArtForms":true,"joinedChapter":3,"titleEquipped":"","titleUnlocked":["v5-0-melee","v5-1-blast-melee","bond-story","world-tree-arrival","bond-raids","v5-2-blast-heavy","bond-tower50"],"bondAchievements":{"raids":["raid-fire","raid-wind","raid-earth","raid-thunder","raid-water"],"story":true,"tower":69,"friends":{}},"journeyCandidate":true,"attackFormsVersion":2,"titleSchemaVersion":5,"auraOwnershipVersion":2,"learnedCoreCelebrated":["wind","@heal","@mana","blast","@guard","@evade","@cure"],"memberIdentityVersion":1,"learningScheduleVersion":4,"renewalCandidateVersion":3}],"spellIdsVersion":1,"spellWorkshopV1":{"tuned":true,"viewed":true,"equipped":true,"spellIds":["learn-2-4"],"dismissed":true,"equippedId":"learn-2-4","renewalVersion":3},"avatarAppearance":{"hat":201,"aura":2,"brow":1,"cape":201,"eyes":"#425c66","face":0,"hair":2,"held":201,"skin":"#bc855e","mouth":1,"style":0,"gender":"男","outfit":41,"earring":0,"palette":7,"eyeShape":3,"footwear":"#a26d49","freckles":false,"accessory":0,"hairColor":"#382b28"},"bondAchievements":{"raids":["raid-fire","raid-wind","raid-earth","raid-thunder","raid-water"],"story":true,"tower":69,"friends":{}},"firstCaveGuideV1":{"hit":true,"dexSeen":true,"logSeen":true},"recordIdsVersion":1,"renewalFirstTune":{"id":"learn-2-4","name":"ヴァインボール","option":"射程重視型（消費MPと交換）"},"renewalIntroTune":true,"baseGrowthVersion":3,"mainCompanionSeed":2150798154,"renewalFirstClear":{"core":"water","tune":"射程重視型（消費MPと交換）","turn":4,"level":2,"spell":"ヴァインボール","second":"plant","firstAt":1797840645519},"serverDrawVersion":1,"storyWardrobeLoot":{},"storyWardrobePity":{},"postClearGuideSeen":{"home":true},"titleSchemaVersion":5,"tutorialCompleteV2":true,"companionCandidates":[{"name":"エルグラン","past":"神殿で古い記録を整理する仕事をしていた","seed":3927398624,"hobby":"古い歌を覚えるのが得意","motive":"まだ誰も見たことのない景色を探している","profileV2":true,"appearance":{"hat":0,"brow":1,"cape":0,"eyes":"#393239","face":2,"hair":7,"held":0,"skin":"#f2c9a5","mouth":3,"style":0,"gender":"男","outfit":0,"earring":0,"palette":6,"eyeShape":2,"footwear":"#344c78","freckles":false,"accessory":0,"hairColor":"#c4c5ce"},"description":"好奇心旺盛で、知らないことには夢中になる。神殿で古い記録を整理する仕事をしていた。古い歌を覚えるのが得意で、まだ誰も見たことのない景色を探している。","personality":"好奇心旺盛で、知らないことには夢中になる","talentRules":4,"fixedArtForms":true,"journeyCandidate":true,"attackFormsVersion":2,"renewalCandidateVersion":3},{"name":"オリシナ","past":"街道沿いの宿屋で旅人を迎える仕事をしていた","seed":1791751806,"hobby":"木彫りが得意","motive":"遠い土地に残る伝承の真相を確かめたいと考えている","profileV2":true,"appearance":{"hat":0,"aura":0,"brow":0,"cape":0,"eyes":"#425c66","face":3,"hair":11,"held":0,"skin":"#f2c9a5","mouth":2,"style":2,"gender":"女","outfit":0,"earring":0,"palette":3,"eyeShape":0,"footwear":"#344c78","freckles":false,"accessory":0,"hairColor":"#8d4938"},"description":"街道沿いの宿屋で旅人を迎える仕事をしていた。穏やかで思慮深く、困っている人を放っておけない。木彫りが得意。遠い土地に残る伝承の真相を確かめたいと考えている。","personality":"穏やかで思慮深く、困っている人を放っておけない","talentRules":4,"fixedArtForms":true,"journeyCandidate":true,"attackFormsVersion":2,"renewalCandidateVersion":3},{"name":"ダリデル","past":"鍛冶屋の家で育ち、幼い頃から道具の手入れを任されていた","seed":1674421077,"hobby":"小さな動物の世話が好き","motive":"失われた魔法の秘密を解き明かしたいと思っている","profileV2":true,"appearance":{"hat":0,"brow":1,"cape":0,"eyes":"#67513d","face":0,"hair":1,"held":0,"skin":"#e0ac82","mouth":1,"style":1,"gender":"男","outfit":0,"earring":0,"palette":7,"eyeShape":1,"footwear":"#344c78","freckles":false,"accessory":0,"hairColor":"#8d4938"},"description":"小さな動物の世話が好き。鍛冶屋の家で育ち、幼い頃から道具の手入れを任されていた。口数は少ないが、周囲の小さな変化によく気づく。失われた魔法の秘密を解き明かしたいと思っている。","personality":"口数は少ないが、周囲の小さな変化によく気づく","talentRules":4,"fixedArtForms":true,"journeyCandidate":true,"attackFormsVersion":2,"renewalCandidateVersion":3}],"resistanceKnowledge":{"wolf":{"lava":100,"wind":80,"blast":100,"plant":120,"water":100,"thunder":100},"golem":{"ice":100,"lava":100,"blast":100,"plant":100,"water":0,"thunder":0},"slime":{"ice":100,"lava":100,"wind":100,"blast":100,"plant":100,"water":100,"thunder":100},"goblin":{"lava":100,"wind":120,"blast":100,"plant":100,"water":80,"thunder":100},"spider":{"lava":100,"wind":150,"blast":100,"plant":80,"water":150,"thunder":150},"星狼":{"ice":150,"lava":100,"wind":120,"blast":100,"plant":100,"sound":150,"water":120,"thunder":60},"氷狼":{"blast":100,"water":80,"thunder":120},"sea_king":{"plant":35,"thunder":300},"影蜘蛛":{"ice":120,"wind":100,"blast":100,"plant":80,"water":120,"thunder":120},"星界兵":{"lava":100,"wind":120,"blast":100,"plant":100,"water":80,"thunder":80},"月光鳥":{"wind":60,"blast":100,"plant":100,"water":80,"thunder":120},"石像兵":{"lava":100,"blast":180,"plant":150,"water":150,"thunder":80},"虚空竜":{"ice":100,"lava":100,"blast":100,"plant":100,"water":120,"thunder":100},"骸骨兵":{"blast":180,"plant":100,"water":100},"魔導兵":{"lava":100,"wind":100,"blast":100,"plant":100,"water":150,"thunder":120},"黒騎士":{"lava":100,"blast":120,"plant":100,"sound":100,"water":80,"thunder":150},"demon_king":{"plant":100,"water":35,"thunder":80},"sky_dragon":{"blast":100,"plant":35,"water":150,"thunder":80},"fire_lizard":{"blast":100,"plant":80,"water":150,"thunder":100},"forest_lord":{"water":100},"sea_serpent":{"lava":80,"wind":100,"blast":100,"plant":120,"water":60,"thunder":180},"demon_knight":{"blast":100,"plant":100,"water":80,"thunder":120},"flame_dragon":{"plant":55,"water":200},"storm_knight":{"lava":100,"blast":120,"plant":100,"water":150,"thunder":35},"thunder_bird":{"lava":100,"wind":80,"blast":100,"plant":80,"sound":120,"water":120,"thunder":35},"water_spirit":{"water":300,"thunder":100},"忘却の王":{"blast":180,"plant":100,"water":120,"thunder":80},"flame_soldier":{"lava":35,"wind":100,"blast":80,"plant":60,"water":180,"thunder":80},"ancient_dragon":{"blast":100,"plant":100,"water":120,"thunder":120},"双極の魔獣":{"lava":35,"wind":240,"blast":80,"plant":60,"water":35,"thunder":180},"境界の魔王":{"lava":150,"blast":80,"plant":100,"water":100,"thunder":100},"幻影の魔王":{"plant":100,"water":80,"thunder":120},"星界の巨人":{"blast":150,"water":120},"月影の魔王":{"blast":100,"plant":100,"water":80,"thunder":60},"灼角の焔竜":{"lava":100,"blast":100,"plant":100,"water":200},"白銀の巨人":{"blast":150,"plant":80,"water":80,"thunder":150},"終焉の魔王":{"blast":100,"plant":100,"water":80,"thunder":60},"翠嵐の翼獣":{"lava":100,"blast":100,"plant":100,"water":100,"thunder":100},"双星の守護竜":{"blast":100,"plant":100,"thunder":60},"岩殻の地晶竜":{"lava":100,"blast":100,"plant":100,"water":100,"thunder":100},"岩殻の守塔獣":{"blast":180,"plant":150,"water":150},"深淵の海晶竜":{"lava":100,"blast":100,"plant":100,"water":35},"潮鱗の守塔獣":{"blast":100,"plant":120,"water":35,"thunder":240},"炎角の守塔獣":{"ice":240,"plant":60,"water":240,"thunder":80},"虚空の守護竜":{"lava":100,"blast":100,"plant":100,"thunder":80},"轟雷の天角獣":{"lava":100,"blast":100,"plant":100,"water":100,"thunder":35},"雷牙の守塔獣":{"lava":100,"blast":100,"plant":100,"water":150,"thunder":35},"風羽の守塔獣":{"lava":100,"wind":35,"blast":100,"plant":80,"water":120,"thunder":80}},"auraOwnershipVersion":2,"companionCandidates4":[{"name":"エドエル","past":"鍛冶屋の家で育ち、幼い頃から道具の手入れを任されていた","seed":3246753338,"hobby":"小さな動物の世話が好き","motive":"遠い土地に残る伝承の真相を確かめたいと考えている","profileV2":true,"appearance":{"hat":0,"brow":0,"cape":0,"eyes":"#393239","face":1,"hair":0,"held":0,"skin":"#bc855e","mouth":2,"style":3,"gender":"男","outfit":0,"earring":0,"palette":1,"eyeShape":0,"footwear":"#344c78","freckles":false,"accessory":0,"hairColor":"#c4c5ce"},"description":"おおらかで、失敗しても気持ちを切り替えるのが早い。鍛冶屋の家で育ち、幼い頃から道具の手入れを任されていた。小さな動物の世話が好きで、遠い土地に残る伝承の真相を確かめたいと考えている。","personality":"おおらかで、失敗しても気持ちを切り替えるのが早い","talentRules":4,"fixedArtForms":true,"journeyCandidate":true,"attackFormsVersion":2,"renewalCandidateVersion":3},{"name":"カロリラ","past":"街道沿いの宿屋で旅人を迎える仕事をしていた","seed":2150798154,"hobby":"古い歌を覚えるのが得意","motive":"自分の力で誰かを守れるようになりたいと願っている","profileV2":true,"appearance":{"hat":0,"aura":0,"brow":2,"cape":0,"eyes":"#67513d","face":2,"hair":3,"held":0,"skin":"#f2c9a5","mouth":3,"style":1,"gender":"女","outfit":0,"earring":0,"palette":3,"eyeShape":3,"footwear":"#344c78","freckles":true,"accessory":0,"hairColor":"#8d4938"},"description":"街道沿いの宿屋で旅人を迎える仕事をしていた。穏やかで思慮深く、困っている人を放っておけない。古い歌を覚えるのが得意。自分の力で誰かを守れるようになりたいと願っている。","personality":"穏やかで思慮深く、困っている人を放っておけない","talentRules":4,"fixedArtForms":true,"journeyCandidate":true,"attackFormsVersion":2,"renewalCandidateVersion":3},{"name":"エルト","past":"旅商人の一行と各地を巡りながら育った","seed":369842915,"hobby":"珍しい石を集めるのが趣味","motive":"失われた魔法の秘密を解き明かしたいと思っている","profileV2":true,"appearance":{"hat":0,"brow":1,"cape":0,"eyes":"#67513d","face":3,"hair":2,"held":0,"skin":"#895b43","mouth":0,"style":2,"gender":"男","outfit":0,"earring":0,"palette":7,"eyeShape":1,"footwear":"#344c78","freckles":false,"accessory":0,"hairColor":"#c4c5ce"},"description":"珍しい石を集めるのが趣味。旅商人の一行と各地を巡りながら育った。口数は少ないが、周囲の小さな変化によく気づく。失われた魔法の秘密を解き明かしたいと思っている。","personality":"口数は少ないが、周囲の小さな変化によく気づく","talentRules":4,"fixedArtForms":true,"journeyCandidate":true,"attackFormsVersion":2,"renewalCandidateVersion":3}],"storyWardrobeVersion":4,"learnedCoreCelebrated":["water","@heal","plant","@mana","@cure","@push","@evade","@boost"],"memberIdentityVersion":1,"bondStoryRewardPresented":true,"worldTreeRewardPresented":true,"postClearManagementVersion":1,"resistanceKnowledgeVersion":3,"guildName":"訓練テスト旅団"},"appearance":{}}}}
+{
+  "edition": "giftale-v2",
+  "schemaVersion": 1,
+  "account": {
+    "id": null
+  },
+  "entitlements": {
+    "extraCharacterSlots": 0,
+    "cosmetics": []
+  },
+  "settings": {
+    "theme": "default",
+    "world": "classic",
+    "magic": "classic"
+  },
+  "activeCharacterId": "stage1-browser-fixture",
+  "characters": {
+    "stage1-browser-fixture": {
+      "id": "stage1-browser-fixture",
+      "progress": {
+        "g": [
+          0.4260131234030499,
+          0.19061359508870035,
+          0.14289597417135017,
+          0.24047730733689957
+        ],
+        "t": {
+          "0": [
+            92,
+            64,
+            77,
+            36
+          ],
+          "1": [
+            89,
+            76,
+            98,
+            92
+          ],
+          "2": [
+            26,
+            10,
+            12,
+            67
+          ],
+          "3": [
+            97,
+            39,
+            5,
+            41
+          ],
+          "4": [
+            14,
+            44,
+            9,
+            22
+          ],
+          "12": [
+            88,
+            20,
+            94,
+            41
+          ],
+          "13": [
+            38,
+            13,
+            36,
+            75
+          ],
+          "14": [
+            30,
+            77,
+            14,
+            27
+          ],
+          "23": [
+            11,
+            17,
+            45,
+            76
+          ],
+          "24": [
+            42,
+            97,
+            74,
+            2
+          ],
+          "34": [
+            91,
+            91,
+            85,
+            40
+          ],
+          "123": [
+            42,
+            74,
+            37,
+            37
+          ],
+          "124": [
+            16,
+            84,
+            78,
+            3
+          ],
+          "134": [
+            27,
+            75,
+            80,
+            13
+          ],
+          "234": [
+            39,
+            58,
+            88,
+            78
+          ],
+          "01": [
+            60,
+            81,
+            38,
+            80
+          ],
+          "02": [
+            47,
+            82,
+            99,
+            2
+          ],
+          "03": [
+            90,
+            64,
+            46,
+            96
+          ],
+          "04": [
+            35,
+            32,
+            93,
+            70
+          ],
+          "012": [
+            83,
+            97,
+            36,
+            6
+          ],
+          "013": [
+            9,
+            60,
+            100,
+            29
+          ],
+          "014": [
+            57,
+            35,
+            80,
+            80
+          ],
+          "023": [
+            53,
+            35,
+            13,
+            60
+          ],
+          "024": [
+            63,
+            38,
+            51,
+            6
+          ],
+          "034": [
+            15,
+            67,
+            11,
+            78
+          ],
+          "@dash": [
+            79,
+            62,
+            43,
+            18
+          ],
+          "@heal": [
+            91,
+            62,
+            73,
+            99
+          ],
+          "@mana": [
+            67,
+            23,
+            69,
+            59
+          ],
+          "@pull": [
+            61,
+            60,
+            39,
+            81
+          ],
+          "@push": [
+            86,
+            90,
+            25,
+            68
+          ],
+          "@root": [
+            32,
+            30,
+            73,
+            69
+          ],
+          "@seal": [
+            23,
+            6,
+            10,
+            63
+          ],
+          "@slow": [
+            41,
+            80,
+            15,
+            24
+          ],
+          "@swap": [
+            64,
+            46,
+            75,
+            35
+          ],
+          "@wall": [
+            18,
+            57,
+            59,
+            18
+          ],
+          "@weak": [
+            91,
+            83,
+            95,
+            53
+          ],
+          "@blind": [
+            91,
+            4,
+            96,
+            50
+          ],
+          "@block": [
+            29,
+            4,
+            24,
+            53
+          ],
+          "@boost": [
+            88,
+            50,
+            74,
+            94
+          ],
+          "@break": [
+            23,
+            42,
+            5,
+            49
+          ],
+          "@clean": [
+            97,
+            12,
+            52,
+            93
+          ],
+          "@erode": [
+            54,
+            80,
+            6,
+            58
+          ],
+          "@evade": [
+            86,
+            31,
+            41,
+            98
+          ],
+          "@guard": [
+            52,
+            98,
+            46,
+            79
+          ],
+          "@regen": [
+            71,
+            33,
+            4,
+            8
+          ],
+          "@mpbuff": [
+            76,
+            28,
+            98,
+            30
+          ],
+          "@shield": [
+            27,
+            2,
+            71,
+            70
+          ],
+          "@nullify": [
+            40,
+            86,
+            80,
+            82
+          ],
+          "@reflect": [
+            21,
+            22,
+            44,
+            19
+          ],
+          "@movebuff": [
+            0,
+            3,
+            96,
+            86
+          ],
+          "@manaregen": [
+            56,
+            59,
+            48,
+            26
+          ],
+          "@rangebuff": [
+            68,
+            74,
+            49,
+            30
+          ],
+          "@effectbuff": [
+            99,
+            59,
+            47,
+            81
+          ]
+        },
+        "hp": 332,
+        "mp": 214,
+        "xp": 36794,
+        "arts": [
+          "evade",
+          "shield",
+          "effectbuff"
+        ],
+        "deck": [],
+        "seen": {
+          "wolf": {
+            "hp": 405,
+            "kills": 203
+          },
+          "golem": {
+            "hp": 2536,
+            "kills": 29
+          },
+          "slime": {
+            "hp": 378,
+            "kills": 246
+          },
+          "goblin": {
+            "hp": 459,
+            "kills": 189
+          },
+          "spider": {
+            "hp": 486,
+            "kills": 196
+          },
+          "星狼": {
+            "hp": 2425,
+            "kills": 33
+          },
+          "氷狼": {
+            "hp": 375,
+            "kills": 2
+          },
+          "sea_king": {
+            "hp": 281,
+            "kills": 1
+          },
+          "影蜘蛛": {
+            "hp": 1901,
+            "kills": 27
+          },
+          "星界兵": {
+            "hp": 864,
+            "kills": 9
+          },
+          "月光鳥": {
+            "hp": 1800,
+            "kills": 11
+          },
+          "石像兵": {
+            "hp": 1800,
+            "kills": 7
+          },
+          "虚空竜": {
+            "hp": 2481,
+            "kills": 36
+          },
+          "骸骨兵": {
+            "hp": 488,
+            "kills": 3
+          },
+          "魔導兵": {
+            "hp": 2262,
+            "kills": 38
+          },
+          "黒騎士": {
+            "hp": 2213,
+            "kills": 41
+          },
+          "demon_king": {
+            "hp": 1080,
+            "kills": 1
+          },
+          "sky_dragon": {
+            "hp": 975,
+            "kills": 2
+          },
+          "fire_lizard": {
+            "hp": 2250,
+            "kills": 4
+          },
+          "forest_lord": {
+            "hp": 72,
+            "kills": 1
+          },
+          "sea_serpent": {
+            "hp": 2163,
+            "kills": 31
+          },
+          "demon_knight": {
+            "hp": 450,
+            "kills": 11
+          },
+          "flame_dragon": {
+            "hp": 255,
+            "kills": 1
+          },
+          "storm_knight": {
+            "hp": 2250,
+            "kills": 24
+          },
+          "thunder_bird": {
+            "hp": 1800,
+            "kills": 62
+          },
+          "water_spirit": {
+            "hp": 67,
+            "kills": 2
+          },
+          "忘却の王": {
+            "hp": 3300,
+            "kills": 1
+          },
+          "flame_soldier": {
+            "hp": 1945,
+            "kills": 32
+          },
+          "ancient_dragon": {
+            "hp": 750,
+            "kills": 6
+          },
+          "双極の魔獣": {
+            "hp": 12487,
+            "kills": 2
+          },
+          "境界の魔王": {
+            "hp": 4590,
+            "kills": 1
+          },
+          "幻影の魔王": {
+            "hp": 1575,
+            "kills": 1
+          },
+          "星界の巨人": {
+            "hp": 3150,
+            "kills": 1
+          },
+          "月影の魔王": {
+            "hp": 2550,
+            "kills": 1
+          },
+          "灼角の焔竜": {
+            "hp": 16000,
+            "kills": 1
+          },
+          "白銀の巨人": {
+            "hp": 1875,
+            "kills": 1
+          },
+          "終焉の魔王": {
+            "hp": 2250,
+            "kills": 1
+          },
+          "翠嵐の翼獣": {
+            "hp": 15000,
+            "kills": 1
+          },
+          "双星の守護竜": {
+            "hp": 1125,
+            "kills": 1
+          },
+          "岩殻の地晶竜": {
+            "hp": 19000,
+            "kills": 1
+          },
+          "岩殻の守塔獣": {
+            "hp": 2679,
+            "kills": 2
+          },
+          "星喰いの魔竜": {
+            "hp": 5943,
+            "kills": 0
+          },
+          "深淵の海晶竜": {
+            "hp": 14000,
+            "kills": 1
+          },
+          "潮鱗の守塔獣": {
+            "hp": 1216,
+            "kills": 2
+          },
+          "炎角の守塔獣": {
+            "hp": 699,
+            "kills": 2
+          },
+          "虚空の守護竜": {
+            "hp": 3510,
+            "kills": 1
+          },
+          "轟雷の天角獣": {
+            "hp": 15500,
+            "kills": 6
+          },
+          "雷牙の守塔獣": {
+            "hp": 3625,
+            "kills": 2
+          },
+          "風羽の守塔獣": {
+            "hp": 1877,
+            "kills": 2
+          }
+        },
+        "uses": {},
+        "level": 47,
+        "power": 172,
+        "active": [
+          "0",
+          "1",
+          "2",
+          "3",
+          "4",
+          "24",
+          "123"
+        ],
+        "spells": [],
+        "defense": 234,
+        "history": [],
+        "records": {
+          "sky-tower": {
+            "turn": 20,
+            "count": 1,
+            "level": 35
+          },
+          "twin-fort": {
+            "turn": 20,
+            "count": 1,
+            "level": 35
+          },
+          "void-gate": {
+            "turn": 20,
+            "count": 1,
+            "level": 35
+          },
+          "grass-cave": {
+            "turn": 20,
+            "count": 1,
+            "level": 35
+          },
+          "star-waste": {
+            "turn": 20,
+            "count": 1,
+            "level": 35
+          },
+          "world-tree": {
+            "turn": 20,
+            "count": 1,
+            "level": 35
+          },
+          "flame-ruins": {
+            "turn": 20,
+            "count": 1,
+            "level": 35
+          },
+          "pack-forest": {
+            "turn": 20,
+            "count": 1,
+            "level": 35
+          },
+          "silver-city": {
+            "turn": 20,
+            "count": 1,
+            "level": 35
+          },
+          "demon-castle": {
+            "turn": 20,
+            "count": 1,
+            "level": 35
+          },
+          "phantom-maze": {
+            "turn": 20,
+            "count": 1,
+            "level": 35
+          },
+          "moon-corridor": {
+            "turn": 20,
+            "count": 1,
+            "level": 35
+          },
+          "deep-sea-temple": {
+            "turn": 20,
+            "count": 1,
+            "level": 35
+          },
+          "union-sanctuary": {
+            "turn": 20,
+            "count": 1,
+            "level": 35
+          },
+          "forgotten-palace": {
+            "turn": 20,
+            "count": 1,
+            "level": 35
+          },
+          "guild-trial-swarm": {
+            "turn": 20,
+            "count": 1,
+            "level": 35
+          }
+        },
+        "auraAuto": false,
+        "learning": {
+          "arts": [
+            "@heal",
+            "@mana",
+            "@boost",
+            "@evade",
+            "@cure",
+            "@pull",
+            "@push",
+            "@blind"
+          ],
+          "seed": 1296011245,
+          "active": [
+            "water",
+            "plant"
+          ],
+          "spells": [
+            {
+              "id": "learn-1-0",
+              "core": "water",
+              "form": "basic",
+              "level": 1,
+              "reach": "ranged",
+              "shape": "point",
+              "stats": {
+                "area": 0,
+                "range": 5,
+                "duration": 0,
+                "strength": 1,
+                "efficiency": 3
+              },
+              "budget": 12,
+              "target": "enemy"
+            },
+            {
+              "id": "learn-1-1",
+              "core": "water",
+              "form": "emission",
+              "level": 1,
+              "shape": "fan",
+              "stats": {
+                "area": 2,
+                "range": 0,
+                "duration": 0,
+                "strength": 1,
+                "efficiency": 2
+              },
+              "budget": 10,
+              "target": "enemy"
+            },
+            {
+              "id": "learn-1-2",
+              "core": "@heal",
+              "form": "basic",
+              "level": 1,
+              "shape": "point",
+              "stats": {
+                "area": 0,
+                "range": 0,
+                "duration": 0,
+                "strength": 1,
+                "efficiency": 2
+              },
+              "budget": 10,
+              "target": "self"
+            },
+            {
+              "id": "learn-2-4",
+              "core": "plant",
+              "form": "basic",
+              "level": 2,
+              "reach": "ranged",
+              "shape": "point",
+              "stats": {
+                "area": 0,
+                "range": 1,
+                "duration": 1,
+                "strength": 1,
+                "efficiency": 3
+              },
+              "budget": 11,
+              "target": "enemy"
+            },
+            {
+              "id": "learn-2-3",
+              "core": "@mana",
+              "form": "basic",
+              "level": 2,
+              "shape": "point",
+              "stats": {
+                "area": 0,
+                "range": 0,
+                "duration": 0,
+                "strength": 2,
+                "efficiency": 7
+              },
+              "budget": 12,
+              "target": "self"
+            },
+            {
+              "id": "learn-3-5",
+              "core": "plant",
+              "form": "aura",
+              "level": 3,
+              "shape": "square",
+              "stats": {
+                "area": 1,
+                "range": 0,
+                "duration": 1,
+                "strength": 0,
+                "efficiency": 3
+              },
+              "budget": 12,
+              "target": "enemy"
+            },
+            {
+              "id": "learn-4-6",
+              "core": "plant",
+              "form": "basic",
+              "level": 4,
+              "reach": "ranged",
+              "shape": "point",
+              "stats": {
+                "area": 0,
+                "range": 3,
+                "duration": 1,
+                "strength": 0,
+                "efficiency": 2
+              },
+              "budget": 11,
+              "target": "enemy"
+            },
+            {
+              "id": "learn-5-7",
+              "core": "@cure",
+              "form": "basic",
+              "level": 5,
+              "shape": "point",
+              "stats": {
+                "area": 0,
+                "range": 3,
+                "duration": 0,
+                "strength": 5,
+                "efficiency": 2
+              },
+              "budget": 15,
+              "target": "ally",
+              "artForm": "basic",
+              "fixedArtForm": true
+            },
+            {
+              "id": "learn-5-8",
+              "core": "water",
+              "form": "emission",
+              "level": 5,
+              "shape": "line",
+              "stats": {
+                "area": 3,
+                "range": 0,
+                "duration": 0,
+                "strength": 4,
+                "efficiency": 4
+              },
+              "budget": 16,
+              "target": "enemy"
+            },
+            {
+              "id": "learn-7-9",
+              "core": "water",
+              "form": "area",
+              "level": 7,
+              "shape": "square",
+              "stats": {
+                "area": 4,
+                "range": 3,
+                "duration": 0,
+                "strength": 1,
+                "efficiency": 8
+              },
+              "budget": 22,
+              "target": "enemy"
+            },
+            {
+              "id": "learn-8-10",
+              "core": "@cure",
+              "form": "area",
+              "level": 8,
+              "shape": "square",
+              "stats": {
+                "area": 4,
+                "range": 2,
+                "duration": 0,
+                "strength": 1,
+                "efficiency": 5
+              },
+              "budget": 18,
+              "target": "ally",
+              "artForm": "area",
+              "fixedArtForm": true
+            },
+            {
+              "id": "learn-9-11",
+              "core": "@push",
+              "form": "aura",
+              "level": 9,
+              "shape": "cross",
+              "stats": {
+                "area": 4,
+                "range": 0,
+                "duration": 0,
+                "strength": 2,
+                "efficiency": 5
+              },
+              "budget": 18,
+              "target": "enemy",
+              "artForm": "aura",
+              "fixedArtForm": true
+            },
+            {
+              "id": "learn-9-12",
+              "core": "water",
+              "form": "emission",
+              "level": 9,
+              "shape": "line",
+              "stats": {
+                "area": 3,
+                "range": 0,
+                "duration": 0,
+                "strength": 2,
+                "efficiency": 5
+              },
+              "budget": 15,
+              "target": "enemy"
+            },
+            {
+              "id": "learn-11-13",
+              "core": "water",
+              "form": "basic",
+              "level": 11,
+              "reach": "ranged",
+              "shape": "point",
+              "stats": {
+                "area": 0,
+                "range": 5,
+                "duration": 0,
+                "strength": 7,
+                "efficiency": 3
+              },
+              "budget": 18,
+              "target": "enemy"
+            },
+            {
+              "id": "learn-11-14",
+              "core": "@cure",
+              "form": "aura",
+              "level": 11,
+              "shape": "diamond",
+              "stats": {
+                "area": 4,
+                "range": 0,
+                "duration": 0,
+                "strength": 3,
+                "efficiency": 4
+              },
+              "budget": 17,
+              "target": "ally",
+              "artForm": "aura",
+              "fixedArtForm": true
+            },
+            {
+              "id": "learn-12-15",
+              "core": "@push",
+              "form": "basic",
+              "level": 12,
+              "shape": "point",
+              "stats": {
+                "area": 0,
+                "range": 5,
+                "duration": 0,
+                "strength": 6,
+                "efficiency": 4
+              },
+              "budget": 20,
+              "target": "enemy",
+              "artForm": "basic",
+              "fixedArtForm": true
+            },
+            {
+              "id": "learn-13-16",
+              "core": "water",
+              "form": "basic",
+              "level": 13,
+              "reach": "ranged",
+              "shape": "point",
+              "stats": {
+                "area": 0,
+                "range": 3,
+                "duration": 0,
+                "strength": 6,
+                "efficiency": 8
+              },
+              "budget": 20,
+              "target": "enemy"
+            },
+            {
+              "id": "learn-15-17",
+              "core": "water",
+              "form": "area",
+              "level": 15,
+              "shape": "cross",
+              "stats": {
+                "area": 3,
+                "range": 3,
+                "duration": 0,
+                "strength": 3,
+                "efficiency": 1
+              },
+              "budget": 16,
+              "target": "enemy"
+            },
+            {
+              "id": "learn-18-18",
+              "core": "water",
+              "form": "emission",
+              "level": 18,
+              "shape": "line",
+              "stats": {
+                "area": 2,
+                "range": 0,
+                "duration": 0,
+                "strength": 6,
+                "efficiency": 6
+              },
+              "budget": 19,
+              "target": "enemy"
+            },
+            {
+              "id": "learn-21-19",
+              "core": "@evade",
+              "form": "area",
+              "level": 21,
+              "shape": "cross",
+              "stats": {
+                "area": 1,
+                "range": 5,
+                "duration": 0,
+                "strength": 5,
+                "efficiency": 4
+              },
+              "budget": 21,
+              "target": "ally",
+              "artForm": "area",
+              "fixedArtForm": true
+            },
+            {
+              "id": "learn-21-20",
+              "core": "plant",
+              "form": "aura",
+              "level": 21,
+              "shape": "cross",
+              "stats": {
+                "area": 1,
+                "range": 0,
+                "duration": 3,
+                "strength": 5,
+                "efficiency": 7
+              },
+              "budget": 23,
+              "target": "enemy"
+            },
+            {
+              "id": "learn-24-21",
+              "core": "plant",
+              "form": "basic",
+              "level": 24,
+              "reach": "ranged",
+              "shape": "point",
+              "stats": {
+                "area": 0,
+                "range": 5,
+                "duration": 3,
+                "strength": 4,
+                "efficiency": 6
+              },
+              "budget": 23,
+              "target": "enemy"
+            },
+            {
+              "id": "learn-24-22",
+              "core": "@evade",
+              "form": "basic",
+              "level": 24,
+              "shape": "point",
+              "stats": {
+                "area": 0,
+                "range": 5,
+                "duration": 2,
+                "strength": 1,
+                "efficiency": 7
+              },
+              "budget": 20,
+              "target": "ally",
+              "artForm": "basic",
+              "fixedArtForm": true
+            },
+            {
+              "id": "learn-27-23",
+              "core": "water",
+              "form": "area",
+              "level": 27,
+              "shape": "diamond",
+              "stats": {
+                "area": 4,
+                "range": 4,
+                "duration": 0,
+                "strength": 5,
+                "efficiency": 4
+              },
+              "budget": 23,
+              "target": "enemy"
+            },
+            {
+              "id": "learn-27-24",
+              "core": "@evade",
+              "form": "emission",
+              "level": 27,
+              "shape": "fan",
+              "stats": {
+                "area": 3,
+                "range": 0,
+                "duration": 2,
+                "strength": 6,
+                "efficiency": 8
+              },
+              "budget": 25,
+              "target": "ally",
+              "artForm": "emission",
+              "fixedArtForm": true
+            },
+            {
+              "id": "learn-30-25",
+              "core": "water",
+              "form": "basic",
+              "level": 30,
+              "reach": "ranged",
+              "shape": "point",
+              "stats": {
+                "area": 0,
+                "range": 5,
+                "duration": 0,
+                "strength": 7,
+                "efficiency": 8
+              },
+              "budget": 23,
+              "target": "enemy"
+            },
+            {
+              "id": "learn-33-26",
+              "core": "plant",
+              "form": "basic",
+              "level": 33,
+              "reach": "ranged",
+              "shape": "point",
+              "stats": {
+                "area": 0,
+                "range": 2,
+                "duration": 5,
+                "strength": 2,
+                "efficiency": 7
+              },
+              "budget": 21,
+              "target": "enemy"
+            },
+            {
+              "id": "learn-36-27",
+              "core": "plant",
+              "form": "basic",
+              "level": 36,
+              "reach": "melee",
+              "shape": "point",
+              "stats": {
+                "area": 0,
+                "range": 0,
+                "duration": 5,
+                "strength": 6,
+                "efficiency": 6
+              },
+              "budget": 22,
+              "target": "enemy"
+            },
+            {
+              "id": "learn-38-28",
+              "core": "@boost",
+              "form": "aura",
+              "level": 38,
+              "shape": "cross",
+              "stats": {
+                "area": 4,
+                "range": 0,
+                "duration": 2,
+                "strength": 6,
+                "efficiency": 3
+              },
+              "budget": 21,
+              "target": "ally",
+              "artForm": "aura",
+              "fixedArtForm": true
+            },
+            {
+              "id": "learn-39-29",
+              "core": "plant",
+              "form": "aura",
+              "level": 39,
+              "shape": "diamond",
+              "stats": {
+                "area": 2,
+                "range": 0,
+                "duration": 5,
+                "strength": 5,
+                "efficiency": 7
+              },
+              "budget": 26,
+              "target": "enemy"
+            },
+            {
+              "id": "learn-41-30",
+              "core": "@boost",
+              "form": "basic",
+              "level": 41,
+              "shape": "point",
+              "stats": {
+                "area": 0,
+                "range": 5,
+                "duration": 2,
+                "strength": 4,
+                "efficiency": 6
+              },
+              "budget": 22,
+              "target": "ally",
+              "artForm": "basic",
+              "fixedArtForm": true
+            },
+            {
+              "id": "learn-42-31",
+              "core": "plant",
+              "form": "basic",
+              "level": 42,
+              "reach": "melee",
+              "shape": "point",
+              "stats": {
+                "area": 0,
+                "range": 0,
+                "duration": 5,
+                "strength": 8,
+                "efficiency": 7
+              },
+              "budget": 25,
+              "target": "enemy"
+            },
+            {
+              "id": "learn-45-32",
+              "core": "plant",
+              "form": "aura",
+              "level": 45,
+              "shape": "cross",
+              "stats": {
+                "area": 4,
+                "range": 0,
+                "duration": 5,
+                "strength": 4,
+                "efficiency": 6
+              },
+              "budget": 26,
+              "target": "enemy"
+            }
+          ],
+          "tuning": {
+            "learn-2-3": {
+              "delta": {
+                "strength": 2,
+                "efficiency": -2
+              },
+              "shape": "point"
+            },
+            "learn-5-7": {
+              "delta": {
+                "strength": -3,
+                "efficiency": 3
+              },
+              "shape": "point",
+              "artForm": "basic"
+            },
+            "learn-7-9": {
+              "delta": {
+                "area": -4,
+                "strength": 4
+              },
+              "shape": "square"
+            },
+            "learn-11-14": {
+              "delta": {
+                "area": -4,
+                "efficiency": 4
+              },
+              "shape": "diamond",
+              "artForm": "aura"
+            },
+            "learn-12-15": {
+              "delta": {
+                "range": -4,
+                "efficiency": 4
+              },
+              "shape": "point",
+              "artForm": "basic"
+            },
+            "learn-13-16": {
+              "delta": {
+                "strength": 4,
+                "efficiency": -4
+              },
+              "shape": "point"
+            },
+            "learn-24-22": {
+              "delta": {
+                "strength": 4,
+                "efficiency": -4
+              },
+              "shape": "point",
+              "artForm": "basic"
+            },
+            "learn-30-25": {
+              "delta": {
+                "strength": 2,
+                "efficiency": -2
+              },
+              "shape": "point"
+            },
+            "learn-33-26": {
+              "delta": {
+                "strength": 4,
+                "efficiency": -4
+              },
+              "shape": "point"
+            },
+            "learn-38-28": {
+              "delta": {
+                "area": -4,
+                "efficiency": 4
+              },
+              "shape": "cross",
+              "artForm": "aura"
+            }
+          },
+          "talents": {
+            "ice": [
+              38,
+              53,
+              12,
+              49
+            ],
+            "dark": [
+              20,
+              41,
+              39,
+              5
+            ],
+            "fire": [
+              16,
+              26,
+              0,
+              72
+            ],
+            "lava": [
+              32,
+              38,
+              97,
+              26
+            ],
+            "life": [
+              7,
+              23,
+              39,
+              27
+            ],
+            "time": [
+              4,
+              41,
+              66,
+              90
+            ],
+            "void": [
+              54,
+              89,
+              61,
+              9
+            ],
+            "wind": [
+              79,
+              74,
+              90,
+              54
+            ],
+            "@cure": [
+              62,
+              42,
+              54,
+              18
+            ],
+            "@heal": [
+              25,
+              78,
+              47,
+              50
+            ],
+            "@mana": [
+              29,
+              1,
+              24,
+              99
+            ],
+            "@pull": [
+              25,
+              94,
+              63,
+              29
+            ],
+            "@push": [
+              65,
+              65,
+              79,
+              57
+            ],
+            "@slow": [
+              42,
+              19,
+              9,
+              27
+            ],
+            "@swap": [
+              18,
+              45,
+              26,
+              74
+            ],
+            "blast": [
+              2,
+              46,
+              10,
+              63
+            ],
+            "earth": [
+              10,
+              5,
+              57,
+              93
+            ],
+            "light": [
+              36,
+              88,
+              97,
+              70
+            ],
+            "plant": [
+              37,
+              14,
+              94,
+              43
+            ],
+            "sound": [
+              59,
+              45,
+              40,
+              22
+            ],
+            "space": [
+              21,
+              90,
+              60,
+              39
+            ],
+            "water": [
+              47,
+              60,
+              56,
+              52
+            ],
+            "@blind": [
+              70,
+              43,
+              69,
+              60
+            ],
+            "@boost": [
+              47,
+              99,
+              35,
+              56
+            ],
+            "@erode": [
+              89,
+              56,
+              6,
+              78
+            ],
+            "@evade": [
+              43,
+              76,
+              69,
+              88
+            ],
+            "magnet": [
+              70,
+              23,
+              50,
+              25
+            ],
+            "poison": [
+              100,
+              43,
+              20,
+              5
+            ],
+            "@mpbuff": [
+              3,
+              33,
+              12,
+              68
+            ],
+            "crystal": [
+              93,
+              9,
+              81,
+              34
+            ],
+            "gravity": [
+              74,
+              54,
+              2,
+              87
+            ],
+            "thunder": [
+              86,
+              62,
+              49,
+              16
+            ],
+            "@movebuff": [
+              99,
+              61,
+              52,
+              50
+            ],
+            "@rangebuff": [
+              12,
+              14,
+              1,
+              49
+            ],
+            "@teamboost": [
+              11,
+              39,
+              16,
+              78
+            ],
+            "@teamguard": [
+              90,
+              95,
+              33,
+              11
+            ]
+          },
+          "version": 1,
+          "artTalents": {
+            "@cure": {
+              "forms": {
+                "area": {
+                  "strength": 73
+                },
+                "aura": {
+                  "strength": 18
+                },
+                "basic": {
+                  "strength": 94
+                }
+              },
+              "order": [
+                "basic",
+                "area",
+                "aura"
+              ],
+              "metric": "strength"
+            },
+            "@pull": {
+              "forms": {
+                "aura": {
+                  "strength": 16
+                },
+                "basic": {
+                  "strength": 23
+                },
+                "emission": {
+                  "strength": 36
+                }
+              },
+              "order": [
+                "basic",
+                "emission",
+                "aura"
+              ],
+              "metric": "strength"
+            },
+            "@push": {
+              "forms": {
+                "aura": {
+                  "strength": 43
+                },
+                "basic": {
+                  "strength": 86
+                }
+              },
+              "order": [
+                "basic",
+                "aura"
+              ],
+              "metric": "strength"
+            },
+            "@blind": {
+              "forms": {
+                "area": {
+                  "strength": 96
+                },
+                "basic": {
+                  "strength": 15
+                },
+                "emission": {
+                  "strength": 98
+                }
+              },
+              "order": [
+                "basic",
+                "area",
+                "emission"
+              ],
+              "metric": "strength"
+            },
+            "@boost": {
+              "forms": {
+                "aura": {
+                  "strength": 81
+                },
+                "basic": {
+                  "strength": 13
+                }
+              },
+              "order": [
+                "basic",
+                "aura"
+              ],
+              "metric": "strength"
+            },
+            "@evade": {
+              "forms": {
+                "area": {
+                  "strength": 14
+                },
+                "basic": {
+                  "strength": 51
+                },
+                "emission": {
+                  "strength": 64
+                }
+              },
+              "order": [
+                "basic",
+                "area",
+                "emission"
+              ],
+              "metric": "strength"
+            }
+          },
+          "formTalents": {
+            "plant": {
+              "area": {
+                "power": 1,
+                "effect": null
+              },
+              "aura": {
+                "power": 43,
+                "effect": null
+              },
+              "melee": {
+                "power": 38,
+                "effect": null
+              },
+              "ranged": {
+                "power": 92,
+                "effect": null
+              },
+              "emission": {
+                "power": 10,
+                "effect": null
+              }
+            },
+            "water": {
+              "area": {
+                "power": 33,
+                "effect": null
+              },
+              "aura": {
+                "power": 14,
+                "effect": null
+              },
+              "melee": {
+                "power": 24,
+                "effect": null
+              },
+              "ranged": {
+                "power": 91,
+                "effect": null
+              },
+              "emission": {
+                "power": 75,
+                "effect": null
+              }
+            }
+          },
+          "talentRules": 4,
+          "fixedArtForms": true,
+          "magicRevision": 2,
+          "balanceVersion": 2,
+          "discoveryIntro": 1,
+          "processedLevel": 47,
+          "renewalPrimary": "water",
+          "renewalVersion": 2,
+          "artReplacements": {},
+          "nextSpellSerial": 33,
+          "renewalSecondary": "plant",
+          "attackFormsVersion": 2,
+          "promotedArtsVersion": 1,
+          "renewalOpeningVersion": 3,
+          "learningScheduleVersion": 4
+        },
+        "mapOrder": true,
+        "companion": {
+          "name": "訓練仲間1",
+          "past": "街道沿いの宿屋で旅人を迎える仕事をしていた",
+          "runs": 59,
+          "seed": 1791751806,
+          "uses": {},
+          "hobby": "木彫りが得意",
+          "clears": {
+            "raid-fire": true,
+            "raid-wind": true,
+            "sky-tower": true,
+            "twin-fort": true,
+            "void-gate": true,
+            "raid-earth": true,
+            "raid-water": true,
+            "star-waste": true,
+            "world-tree": true,
+            "flame-ruins": true,
+            "silver-city": true,
+            "demon-castle": true,
+            "phantom-maze": true,
+            "raid-thunder": true,
+            "moon-corridor": true,
+            "deep-sea-temple": true,
+            "tower-party-003": true,
+            "tower-party-006": true,
+            "tower-party-009": true,
+            "tower-party-010": true,
+            "tower-party-013": true,
+            "tower-party-016": true,
+            "tower-party-019": true,
+            "tower-party-020": true,
+            "tower-party-023": true,
+            "tower-party-026": true,
+            "tower-party-029": true,
+            "tower-party-030": true,
+            "tower-party-033": true,
+            "tower-party-036": true,
+            "tower-party-039": true,
+            "tower-party-040": true,
+            "tower-party-043": true,
+            "tower-party-046": true,
+            "tower-party-049": true,
+            "tower-party-050": true,
+            "tower-party-053": true,
+            "tower-party-056": true,
+            "tower-party-059": true,
+            "tower-party-060": true,
+            "tower-party-063": true,
+            "tower-party-066": true,
+            "tower-party-069": true,
+            "union-sanctuary": true,
+            "forgotten-palace": true,
+            "guild-trial-swarm": true
+          },
+          "joined": 3,
+          "motive": "遠い土地に残る伝承の真相を確かめたいと考えている",
+          "auraAuto": false,
+          "magicAuto": false,
+          "profileV2": true,
+          "spellUses": {},
+          "starSpell": {
+            "core": "lava",
+            "form": "basic",
+            "level": 32,
+            "reach": "ranged",
+            "shape": "point",
+            "stats": {
+              "area": 0,
+              "range": 5,
+              "duration": 4,
+              "strength": 8,
+              "efficiency": 2
+            },
+            "budget": 24,
+            "target": "enemy"
+          },
+          "titleAuto": false,
+          "appearance": {
+            "hat": 204,
+            "aura": 5,
+            "brow": 0,
+            "cape": 204,
+            "eyes": "#425c66",
+            "face": 3,
+            "hair": 11,
+            "held": 204,
+            "skin": "#f2c9a5",
+            "mouth": 2,
+            "style": 2,
+            "gender": "女",
+            "outfit": 44,
+            "earring": 0,
+            "palette": 3,
+            "eyeShape": 0,
+            "footwear": "#554564",
+            "freckles": false,
+            "accessory": 0,
+            "hairColor": "#8d4938"
+          },
+          "manualDeck": [
+            "learn-18-17",
+            "learn-30-24",
+            "learn-7-10",
+            "learn-33-26",
+            "learn-21-19",
+            "learn-21-18"
+          ],
+          "memberKind": "companion",
+          "description": "街道沿いの宿屋で旅人を迎える仕事をしていた。穏やかで思慮深く、困っている人を放っておけない。木彫りが得意。遠い土地に残る伝承の真相を確かめたいと考えている。",
+          "journeyRole": "apprentice",
+          "magicTuning": {
+            "learn-1-2": {
+              "delta": {
+                "strength": 1,
+                "efficiency": -1
+              },
+              "shape": "point"
+            },
+            "learn-11-13": {
+              "delta": {
+                "area": -3,
+                "strength": 3
+              },
+              "shape": "diamond"
+            },
+            "learn-21-18": {
+              "delta": {
+                "area": -3,
+                "efficiency": 3
+              },
+              "shape": "line",
+              "artForm": "emission"
+            },
+            "learn-21-19": {
+              "delta": {
+                "area": -4,
+                "strength": 4
+              },
+              "shape": "diamond"
+            },
+            "learn-30-24": {
+              "delta": {
+                "strength": -3,
+                "efficiency": 3
+              },
+              "shape": "line"
+            }
+          },
+          "palaceSpell": {
+            "core": "lava",
+            "form": "emission",
+            "level": 28,
+            "shape": "fan",
+            "stats": {
+              "area": 2,
+              "range": 0,
+              "duration": 5,
+              "strength": 1,
+              "efficiency": 6
+            },
+            "budget": 21,
+            "target": "enemy"
+          },
+          "personality": "穏やかで思慮深く、困っている人を放っておけない",
+          "secondLevel": 28,
+          "talentRules": 4,
+          "auraUnlocked": [
+            5,
+            24,
+            9301,
+            70
+          ],
+          "unreadSpells": [
+            "learn-38-28",
+            "learn-39-29",
+            "learn-41-30",
+            "learn-42-31",
+            "learn-44-32",
+            "learn-45-33",
+            "learn-47-34"
+          ],
+          "fixedArtForms": true,
+          "joinedChapter": 1,
+          "titleEquipped": "",
+          "titleUnlocked": [
+            "v5-0-balanced",
+            "v5-1-thunder-sweep",
+            "bond-story",
+            "world-tree-arrival",
+            "v5-2-thunder-sweep",
+            "bond-raids",
+            "bond-tower50"
+          ],
+          "secondAwakened": true,
+          "bondAchievements": {
+            "raids": [
+              "raid-fire",
+              "raid-wind",
+              "raid-earth",
+              "raid-thunder",
+              "raid-water"
+            ],
+            "story": true,
+            "tower": 69,
+            "friends": {}
+          },
+          "journeyCandidate": true,
+          "attackFormsVersion": 2,
+          "titleSchemaVersion": 5,
+          "auraOwnershipVersion": 2,
+          "learnedCoreCelebrated": [
+            "thunder",
+            "@heal",
+            "@mana",
+            "@guard",
+            "@push",
+            "@supply",
+            "lava",
+            "@manaregen"
+          ],
+          "memberIdentityVersion": 1,
+          "learningScheduleVersion": 4,
+          "renewalCandidateVersion": 3
+        },
+        "guideSeen": {
+          "dex": true,
+          "book": true,
+          "home": true,
+          "shop": true,
+          "inbox": true,
+          "story": true,
+          "battle": true,
+          "themes": true,
+          "dungeon": true,
+          "coopTurn": true,
+          "tutorial": true,
+          "coopIntro": true,
+          "appearance": true,
+          "coopDetail": true,
+          "friendParty": true,
+          "companionAppearance": true
+        },
+        "returnMap": {
+          "guess": [
+            "crystal",
+            "void"
+          ],
+          "honors": [
+            {
+              "line": "元気だった魔物が、たった一撃だよ。信じられるかい？",
+              "name": "グランレス",
+              "cores": [
+                "water",
+                "plant"
+              ],
+              "title": "翠泉の一閃",
+              "titleId": "v5-1-plant-water-heavy",
+              "appearance": {
+                "hat": 0,
+                "aura": 2,
+                "brow": 1,
+                "cape": 0,
+                "eyes": "#425c66",
+                "face": 0,
+                "hair": 2,
+                "held": 1,
+                "skin": "#bc855e",
+                "mouth": 1,
+                "style": 0,
+                "gender": "男",
+                "outfit": 32,
+                "earring": 2,
+                "palette": 7,
+                "eyeShape": 3,
+                "footwear": "#ded9cb",
+                "freckles": false,
+                "accessory": 0,
+                "hairColor": "#382b28"
+              }
+            },
+            {
+              "line": "ひとつの魔法で、何匹もの魔物がいっぺんに倒れたんだ。",
+              "name": "オリシナ",
+              "cores": [
+                "thunder",
+                "lava"
+              ],
+              "title": "迅雷の掃討者",
+              "titleId": "v5-1-thunder-sweep",
+              "appearance": {
+                "hat": 0,
+                "aura": 5,
+                "brow": 0,
+                "cape": 0,
+                "eyes": "#425c66",
+                "face": 3,
+                "hair": 11,
+                "held": 0,
+                "skin": "#f2c9a5",
+                "mouth": 2,
+                "style": 2,
+                "gender": "女",
+                "outfit": 0,
+                "earring": 0,
+                "palette": 3,
+                "eyeShape": 0,
+                "footwear": "#344c78",
+                "freckles": false,
+                "accessory": 0,
+                "hairColor": "#8d4938"
+              }
+            },
+            {
+              "line": "一歩踏み込んだと思ったら、もう目の前の魔物に魔法が届いていたよ。",
+              "name": "カロリラ",
+              "cores": [
+                "wind",
+                "blast"
+              ],
+              "title": "爆裂の魔闘士",
+              "titleId": "v5-1-blast-melee",
+              "appearance": {
+                "hat": 0,
+                "aura": 24,
+                "brow": 2,
+                "cape": 0,
+                "eyes": "#67513d",
+                "face": 2,
+                "hair": 3,
+                "held": 0,
+                "skin": "#f2c9a5",
+                "mouth": 3,
+                "style": 1,
+                "gender": "女",
+                "outfit": 0,
+                "earring": 0,
+                "palette": 3,
+                "eyeShape": 3,
+                "footwear": "#344c78",
+                "freckles": true,
+                "accessory": 0,
+                "hairColor": "#8d4938"
+              }
+            }
+          ],
+          "awakenedHere": true
+        },
+        "roadBegun": true,
+        "spellUses": {},
+        "storyRead": {
+          "1": true,
+          "2": true,
+          "3": true,
+          "4": true,
+          "5": true
+        },
+        "titleAuto": false,
+        "avatarName": "訓練テスト",
+        "growthTier": 1,
+        "memberKind": "protagonist",
+        "bookVersion": 1,
+        "coreVersion": 1,
+        "endgameLoot": [],
+        "nextSpellId": 1,
+        "auraUnlocked": [
+          2,
+          24,
+          9301,
+          37,
+          70,
+          67
+        ],
+        "avatarGender": "男",
+        "giftaleIntro": "done",
+        "introGuideV1": {
+          "cast": true
+        },
+        "learningDeck": [
+          "learn-30-25",
+          "learn-24-21",
+          "learn-5-7",
+          "learn-38-28",
+          "learn-2-3",
+          "learn-18-18"
+        ],
+        "unreadSpells": [
+          "learn-36-27",
+          "learn-39-29",
+          "learn-45-32"
+        ],
+        "soloTowerBest": 69,
+        "titleEquipped": "",
+        "titleUnlocked": [
+          "v5-0-ranged",
+          "v5-1-plant-water-heavy",
+          "world-tree-arrival",
+          "bond-story",
+          "v5-2-plant-water-ranged",
+          "bond-raids",
+          "bond-tower50",
+          "v5-600-plant-water-heavy",
+          "v5-3-plant-water-ranged"
+        ],
+        "extraCompanions": [
+          {
+            "name": "訓練仲間2",
+            "past": "街道沿いの宿屋で旅人を迎える仕事をしていた",
+            "runs": 48,
+            "seed": 2150798154,
+            "uses": {},
+            "hobby": "古い歌を覚えるのが得意",
+            "clears": {
+              "raid-fire": true,
+              "raid-wind": true,
+              "twin-fort": true,
+              "void-gate": true,
+              "raid-earth": true,
+              "raid-water": true,
+              "star-waste": true,
+              "world-tree": true,
+              "silver-city": true,
+              "phantom-maze": true,
+              "raid-thunder": true,
+              "moon-corridor": true,
+              "tower-party-013": true,
+              "tower-party-016": true,
+              "tower-party-019": true,
+              "tower-party-020": true,
+              "tower-party-023": true,
+              "tower-party-026": true,
+              "tower-party-029": true,
+              "tower-party-030": true,
+              "tower-party-033": true,
+              "tower-party-036": true,
+              "tower-party-039": true,
+              "tower-party-040": true,
+              "tower-party-043": true,
+              "tower-party-046": true,
+              "tower-party-049": true,
+              "tower-party-050": true,
+              "tower-party-053": true,
+              "tower-party-056": true,
+              "tower-party-059": true,
+              "tower-party-060": true,
+              "tower-party-063": true,
+              "tower-party-066": true,
+              "tower-party-069": true,
+              "union-sanctuary": true,
+              "forgotten-palace": true
+            },
+            "joined": 23,
+            "motive": "自分の力で誰かを守れるようになりたいと願っている",
+            "auraAuto": false,
+            "magicAuto": false,
+            "profileV2": true,
+            "spellUses": {},
+            "titleAuto": false,
+            "appearance": {
+              "hat": 211,
+              "aura": 31,
+              "brow": 2,
+              "cape": 211,
+              "eyes": "#67513d",
+              "face": 2,
+              "hair": 3,
+              "held": 211,
+              "skin": "#f2c9a5",
+              "mouth": 3,
+              "style": 1,
+              "gender": "女",
+              "outfit": 51,
+              "earring": 0,
+              "palette": 3,
+              "eyeShape": 3,
+              "footwear": "#b36e66",
+              "freckles": true,
+              "accessory": 0,
+              "hairColor": "#8d4938"
+            },
+            "manualDeck": [
+              "learn-27-22",
+              "learn-2-3",
+              "learn-24-21",
+              "learn-3-5",
+              "learn-21-19",
+              "learn-36-25"
+            ],
+            "memberKind": "companion",
+            "description": "街道沿いの宿屋で旅人を迎える仕事をしていた。穏やかで思慮深く、困っている人を放っておけない。古い歌を覚えるのが得意。自分の力で誰かを守れるようになりたいと願っている。",
+            "journeyRole": "veteran",
+            "magicTuning": {
+              "learn-3-5": {
+                "delta": {
+                  "strength": 3,
+                  "efficiency": -3
+                },
+                "shape": "fan"
+              },
+              "learn-24-21": {
+                "delta": {
+                  "range": -4,
+                  "efficiency": 4
+                },
+                "shape": "diamond",
+                "artForm": "area"
+              },
+              "learn-33-24": {
+                "delta": {
+                  "range": -4,
+                  "efficiency": 4
+                },
+                "shape": "cross"
+              },
+              "learn-36-25": {
+                "delta": {
+                  "range": 1,
+                  "efficiency": -1
+                },
+                "shape": "ring"
+              }
+            },
+            "personality": "穏やかで思慮深く、困っている人を放っておけない",
+            "talentRules": 4,
+            "auraUnlocked": [
+              24,
+              9301,
+              31,
+              70
+            ],
+            "unreadSpells": [
+              "learn-39-26",
+              "learn-42-27",
+              "learn-45-28"
+            ],
+            "fixedArtForms": true,
+            "joinedChapter": 3,
+            "titleEquipped": "",
+            "titleUnlocked": [
+              "v5-0-melee",
+              "v5-1-blast-melee",
+              "bond-story",
+              "world-tree-arrival",
+              "bond-raids",
+              "v5-2-blast-heavy",
+              "bond-tower50"
+            ],
+            "bondAchievements": {
+              "raids": [
+                "raid-fire",
+                "raid-wind",
+                "raid-earth",
+                "raid-thunder",
+                "raid-water"
+              ],
+              "story": true,
+              "tower": 69,
+              "friends": {}
+            },
+            "journeyCandidate": true,
+            "attackFormsVersion": 2,
+            "titleSchemaVersion": 5,
+            "auraOwnershipVersion": 2,
+            "learnedCoreCelebrated": [
+              "wind",
+              "@heal",
+              "@mana",
+              "blast",
+              "@guard",
+              "@evade",
+              "@cure"
+            ],
+            "memberIdentityVersion": 1,
+            "learningScheduleVersion": 4,
+            "renewalCandidateVersion": 3
+          }
+        ],
+        "spellIdsVersion": 1,
+        "spellWorkshopV1": {
+          "tuned": true,
+          "viewed": true,
+          "equipped": true,
+          "spellIds": [
+            "learn-2-4"
+          ],
+          "dismissed": true,
+          "equippedId": "learn-2-4",
+          "renewalVersion": 3
+        },
+        "avatarAppearance": {
+          "hat": 201,
+          "aura": 2,
+          "brow": 1,
+          "cape": 201,
+          "eyes": "#425c66",
+          "face": 0,
+          "hair": 2,
+          "held": 201,
+          "skin": "#bc855e",
+          "mouth": 1,
+          "style": 0,
+          "gender": "男",
+          "outfit": 41,
+          "earring": 0,
+          "palette": 7,
+          "eyeShape": 3,
+          "footwear": "#a26d49",
+          "freckles": false,
+          "accessory": 0,
+          "hairColor": "#382b28"
+        },
+        "bondAchievements": {
+          "raids": [
+            "raid-fire",
+            "raid-wind",
+            "raid-earth",
+            "raid-thunder",
+            "raid-water"
+          ],
+          "story": true,
+          "tower": 69,
+          "friends": {}
+        },
+        "firstCaveGuideV1": {
+          "hit": true,
+          "dexSeen": true,
+          "logSeen": true
+        },
+        "recordIdsVersion": 1,
+        "renewalFirstTune": {
+          "id": "learn-2-4",
+          "name": "ヴァインボール",
+          "option": "射程重視型（消費MPと交換）"
+        },
+        "renewalIntroTune": true,
+        "baseGrowthVersion": 3,
+        "mainCompanionSeed": 2150798154,
+        "renewalFirstClear": {
+          "core": "water",
+          "tune": "射程重視型（消費MPと交換）",
+          "turn": 4,
+          "level": 2,
+          "spell": "ヴァインボール",
+          "second": "plant",
+          "firstAt": 1797840645519
+        },
+        "serverDrawVersion": 1,
+        "storyWardrobeLoot": [],
+        "storyWardrobePity": {},
+        "postClearGuideSeen": {
+          "home": true
+        },
+        "titleSchemaVersion": 5,
+        "tutorialCompleteV2": true,
+        "companionCandidates": [
+          {
+            "name": "エルグラン",
+            "past": "神殿で古い記録を整理する仕事をしていた",
+            "seed": 3927398624,
+            "hobby": "古い歌を覚えるのが得意",
+            "motive": "まだ誰も見たことのない景色を探している",
+            "profileV2": true,
+            "appearance": {
+              "hat": 0,
+              "brow": 1,
+              "cape": 0,
+              "eyes": "#393239",
+              "face": 2,
+              "hair": 7,
+              "held": 0,
+              "skin": "#f2c9a5",
+              "mouth": 3,
+              "style": 0,
+              "gender": "男",
+              "outfit": 0,
+              "earring": 0,
+              "palette": 6,
+              "eyeShape": 2,
+              "footwear": "#344c78",
+              "freckles": false,
+              "accessory": 0,
+              "hairColor": "#c4c5ce"
+            },
+            "description": "好奇心旺盛で、知らないことには夢中になる。神殿で古い記録を整理する仕事をしていた。古い歌を覚えるのが得意で、まだ誰も見たことのない景色を探している。",
+            "personality": "好奇心旺盛で、知らないことには夢中になる",
+            "talentRules": 4,
+            "fixedArtForms": true,
+            "journeyCandidate": true,
+            "attackFormsVersion": 2,
+            "renewalCandidateVersion": 3
+          },
+          {
+            "name": "オリシナ",
+            "past": "街道沿いの宿屋で旅人を迎える仕事をしていた",
+            "seed": 1791751806,
+            "hobby": "木彫りが得意",
+            "motive": "遠い土地に残る伝承の真相を確かめたいと考えている",
+            "profileV2": true,
+            "appearance": {
+              "hat": 0,
+              "aura": 0,
+              "brow": 0,
+              "cape": 0,
+              "eyes": "#425c66",
+              "face": 3,
+              "hair": 11,
+              "held": 0,
+              "skin": "#f2c9a5",
+              "mouth": 2,
+              "style": 2,
+              "gender": "女",
+              "outfit": 0,
+              "earring": 0,
+              "palette": 3,
+              "eyeShape": 0,
+              "footwear": "#344c78",
+              "freckles": false,
+              "accessory": 0,
+              "hairColor": "#8d4938"
+            },
+            "description": "街道沿いの宿屋で旅人を迎える仕事をしていた。穏やかで思慮深く、困っている人を放っておけない。木彫りが得意。遠い土地に残る伝承の真相を確かめたいと考えている。",
+            "personality": "穏やかで思慮深く、困っている人を放っておけない",
+            "talentRules": 4,
+            "fixedArtForms": true,
+            "journeyCandidate": true,
+            "attackFormsVersion": 2,
+            "renewalCandidateVersion": 3
+          },
+          {
+            "name": "ダリデル",
+            "past": "鍛冶屋の家で育ち、幼い頃から道具の手入れを任されていた",
+            "seed": 1674421077,
+            "hobby": "小さな動物の世話が好き",
+            "motive": "失われた魔法の秘密を解き明かしたいと思っている",
+            "profileV2": true,
+            "appearance": {
+              "hat": 0,
+              "brow": 1,
+              "cape": 0,
+              "eyes": "#67513d",
+              "face": 0,
+              "hair": 1,
+              "held": 0,
+              "skin": "#e0ac82",
+              "mouth": 1,
+              "style": 1,
+              "gender": "男",
+              "outfit": 0,
+              "earring": 0,
+              "palette": 7,
+              "eyeShape": 1,
+              "footwear": "#344c78",
+              "freckles": false,
+              "accessory": 0,
+              "hairColor": "#8d4938"
+            },
+            "description": "小さな動物の世話が好き。鍛冶屋の家で育ち、幼い頃から道具の手入れを任されていた。口数は少ないが、周囲の小さな変化によく気づく。失われた魔法の秘密を解き明かしたいと思っている。",
+            "personality": "口数は少ないが、周囲の小さな変化によく気づく",
+            "talentRules": 4,
+            "fixedArtForms": true,
+            "journeyCandidate": true,
+            "attackFormsVersion": 2,
+            "renewalCandidateVersion": 3
+          }
+        ],
+        "resistanceKnowledge": {
+          "wolf": {
+            "lava": 100,
+            "wind": 80,
+            "blast": 100,
+            "plant": 120,
+            "water": 100,
+            "thunder": 100
+          },
+          "golem": {
+            "ice": 100,
+            "lava": 100,
+            "blast": 100,
+            "plant": 100,
+            "water": 0,
+            "thunder": 0
+          },
+          "slime": {
+            "ice": 100,
+            "lava": 100,
+            "wind": 100,
+            "blast": 100,
+            "plant": 100,
+            "water": 100,
+            "thunder": 100
+          },
+          "goblin": {
+            "lava": 100,
+            "wind": 120,
+            "blast": 100,
+            "plant": 100,
+            "water": 80,
+            "thunder": 100
+          },
+          "spider": {
+            "lava": 100,
+            "wind": 150,
+            "blast": 100,
+            "plant": 80,
+            "water": 150,
+            "thunder": 150
+          },
+          "星狼": {
+            "ice": 150,
+            "lava": 100,
+            "wind": 120,
+            "blast": 100,
+            "plant": 100,
+            "sound": 150,
+            "water": 120,
+            "thunder": 60
+          },
+          "氷狼": {
+            "blast": 100,
+            "water": 80,
+            "thunder": 120
+          },
+          "sea_king": {
+            "plant": 35,
+            "thunder": 300
+          },
+          "影蜘蛛": {
+            "ice": 120,
+            "wind": 100,
+            "blast": 100,
+            "plant": 80,
+            "water": 120,
+            "thunder": 120
+          },
+          "星界兵": {
+            "lava": 100,
+            "wind": 120,
+            "blast": 100,
+            "plant": 100,
+            "water": 80,
+            "thunder": 80
+          },
+          "月光鳥": {
+            "wind": 60,
+            "blast": 100,
+            "plant": 100,
+            "water": 80,
+            "thunder": 120
+          },
+          "石像兵": {
+            "lava": 100,
+            "blast": 180,
+            "plant": 150,
+            "water": 150,
+            "thunder": 80
+          },
+          "虚空竜": {
+            "ice": 100,
+            "lava": 100,
+            "blast": 100,
+            "plant": 100,
+            "water": 120,
+            "thunder": 100
+          },
+          "骸骨兵": {
+            "blast": 180,
+            "plant": 100,
+            "water": 100
+          },
+          "魔導兵": {
+            "lava": 100,
+            "wind": 100,
+            "blast": 100,
+            "plant": 100,
+            "water": 150,
+            "thunder": 120
+          },
+          "黒騎士": {
+            "lava": 100,
+            "blast": 120,
+            "plant": 100,
+            "sound": 100,
+            "water": 80,
+            "thunder": 150
+          },
+          "demon_king": {
+            "plant": 100,
+            "water": 35,
+            "thunder": 80
+          },
+          "sky_dragon": {
+            "blast": 100,
+            "plant": 35,
+            "water": 150,
+            "thunder": 80
+          },
+          "fire_lizard": {
+            "blast": 100,
+            "plant": 80,
+            "water": 150,
+            "thunder": 100
+          },
+          "forest_lord": {
+            "water": 100
+          },
+          "sea_serpent": {
+            "lava": 80,
+            "wind": 100,
+            "blast": 100,
+            "plant": 120,
+            "water": 60,
+            "thunder": 180
+          },
+          "demon_knight": {
+            "blast": 100,
+            "plant": 100,
+            "water": 80,
+            "thunder": 120
+          },
+          "flame_dragon": {
+            "plant": 55,
+            "water": 200
+          },
+          "storm_knight": {
+            "lava": 100,
+            "blast": 120,
+            "plant": 100,
+            "water": 150,
+            "thunder": 35
+          },
+          "thunder_bird": {
+            "lava": 100,
+            "wind": 80,
+            "blast": 100,
+            "plant": 80,
+            "sound": 120,
+            "water": 120,
+            "thunder": 35
+          },
+          "water_spirit": {
+            "water": 300,
+            "thunder": 100
+          },
+          "忘却の王": {
+            "blast": 180,
+            "plant": 100,
+            "water": 120,
+            "thunder": 80
+          },
+          "flame_soldier": {
+            "lava": 35,
+            "wind": 100,
+            "blast": 80,
+            "plant": 60,
+            "water": 180,
+            "thunder": 80
+          },
+          "ancient_dragon": {
+            "blast": 100,
+            "plant": 100,
+            "water": 120,
+            "thunder": 120
+          },
+          "双極の魔獣": {
+            "lava": 35,
+            "wind": 240,
+            "blast": 80,
+            "plant": 60,
+            "water": 35,
+            "thunder": 180
+          },
+          "境界の魔王": {
+            "lava": 150,
+            "blast": 80,
+            "plant": 100,
+            "water": 100,
+            "thunder": 100
+          },
+          "幻影の魔王": {
+            "plant": 100,
+            "water": 80,
+            "thunder": 120
+          },
+          "星界の巨人": {
+            "blast": 150,
+            "water": 120
+          },
+          "月影の魔王": {
+            "blast": 100,
+            "plant": 100,
+            "water": 80,
+            "thunder": 60
+          },
+          "灼角の焔竜": {
+            "lava": 100,
+            "blast": 100,
+            "plant": 100,
+            "water": 200
+          },
+          "白銀の巨人": {
+            "blast": 150,
+            "plant": 80,
+            "water": 80,
+            "thunder": 150
+          },
+          "終焉の魔王": {
+            "blast": 100,
+            "plant": 100,
+            "water": 80,
+            "thunder": 60
+          },
+          "翠嵐の翼獣": {
+            "lava": 100,
+            "blast": 100,
+            "plant": 100,
+            "water": 100,
+            "thunder": 100
+          },
+          "双星の守護竜": {
+            "blast": 100,
+            "plant": 100,
+            "thunder": 60
+          },
+          "岩殻の地晶竜": {
+            "lava": 100,
+            "blast": 100,
+            "plant": 100,
+            "water": 100,
+            "thunder": 100
+          },
+          "岩殻の守塔獣": {
+            "blast": 180,
+            "plant": 150,
+            "water": 150
+          },
+          "深淵の海晶竜": {
+            "lava": 100,
+            "blast": 100,
+            "plant": 100,
+            "water": 35
+          },
+          "潮鱗の守塔獣": {
+            "blast": 100,
+            "plant": 120,
+            "water": 35,
+            "thunder": 240
+          },
+          "炎角の守塔獣": {
+            "ice": 240,
+            "plant": 60,
+            "water": 240,
+            "thunder": 80
+          },
+          "虚空の守護竜": {
+            "lava": 100,
+            "blast": 100,
+            "plant": 100,
+            "thunder": 80
+          },
+          "轟雷の天角獣": {
+            "lava": 100,
+            "blast": 100,
+            "plant": 100,
+            "water": 100,
+            "thunder": 35
+          },
+          "雷牙の守塔獣": {
+            "lava": 100,
+            "blast": 100,
+            "plant": 100,
+            "water": 150,
+            "thunder": 35
+          },
+          "風羽の守塔獣": {
+            "lava": 100,
+            "wind": 35,
+            "blast": 100,
+            "plant": 80,
+            "water": 120,
+            "thunder": 80
+          }
+        },
+        "auraOwnershipVersion": 2,
+        "companionCandidates4": [
+          {
+            "name": "エドエル",
+            "past": "鍛冶屋の家で育ち、幼い頃から道具の手入れを任されていた",
+            "seed": 3246753338,
+            "hobby": "小さな動物の世話が好き",
+            "motive": "遠い土地に残る伝承の真相を確かめたいと考えている",
+            "profileV2": true,
+            "appearance": {
+              "hat": 0,
+              "brow": 0,
+              "cape": 0,
+              "eyes": "#393239",
+              "face": 1,
+              "hair": 0,
+              "held": 0,
+              "skin": "#bc855e",
+              "mouth": 2,
+              "style": 3,
+              "gender": "男",
+              "outfit": 0,
+              "earring": 0,
+              "palette": 1,
+              "eyeShape": 0,
+              "footwear": "#344c78",
+              "freckles": false,
+              "accessory": 0,
+              "hairColor": "#c4c5ce"
+            },
+            "description": "おおらかで、失敗しても気持ちを切り替えるのが早い。鍛冶屋の家で育ち、幼い頃から道具の手入れを任されていた。小さな動物の世話が好きで、遠い土地に残る伝承の真相を確かめたいと考えている。",
+            "personality": "おおらかで、失敗しても気持ちを切り替えるのが早い",
+            "talentRules": 4,
+            "fixedArtForms": true,
+            "journeyCandidate": true,
+            "attackFormsVersion": 2,
+            "renewalCandidateVersion": 3
+          },
+          {
+            "name": "カロリラ",
+            "past": "街道沿いの宿屋で旅人を迎える仕事をしていた",
+            "seed": 2150798154,
+            "hobby": "古い歌を覚えるのが得意",
+            "motive": "自分の力で誰かを守れるようになりたいと願っている",
+            "profileV2": true,
+            "appearance": {
+              "hat": 0,
+              "aura": 0,
+              "brow": 2,
+              "cape": 0,
+              "eyes": "#67513d",
+              "face": 2,
+              "hair": 3,
+              "held": 0,
+              "skin": "#f2c9a5",
+              "mouth": 3,
+              "style": 1,
+              "gender": "女",
+              "outfit": 0,
+              "earring": 0,
+              "palette": 3,
+              "eyeShape": 3,
+              "footwear": "#344c78",
+              "freckles": true,
+              "accessory": 0,
+              "hairColor": "#8d4938"
+            },
+            "description": "街道沿いの宿屋で旅人を迎える仕事をしていた。穏やかで思慮深く、困っている人を放っておけない。古い歌を覚えるのが得意。自分の力で誰かを守れるようになりたいと願っている。",
+            "personality": "穏やかで思慮深く、困っている人を放っておけない",
+            "talentRules": 4,
+            "fixedArtForms": true,
+            "journeyCandidate": true,
+            "attackFormsVersion": 2,
+            "renewalCandidateVersion": 3
+          },
+          {
+            "name": "エルト",
+            "past": "旅商人の一行と各地を巡りながら育った",
+            "seed": 369842915,
+            "hobby": "珍しい石を集めるのが趣味",
+            "motive": "失われた魔法の秘密を解き明かしたいと思っている",
+            "profileV2": true,
+            "appearance": {
+              "hat": 0,
+              "brow": 1,
+              "cape": 0,
+              "eyes": "#67513d",
+              "face": 3,
+              "hair": 2,
+              "held": 0,
+              "skin": "#895b43",
+              "mouth": 0,
+              "style": 2,
+              "gender": "男",
+              "outfit": 0,
+              "earring": 0,
+              "palette": 7,
+              "eyeShape": 1,
+              "footwear": "#344c78",
+              "freckles": false,
+              "accessory": 0,
+              "hairColor": "#c4c5ce"
+            },
+            "description": "珍しい石を集めるのが趣味。旅商人の一行と各地を巡りながら育った。口数は少ないが、周囲の小さな変化によく気づく。失われた魔法の秘密を解き明かしたいと思っている。",
+            "personality": "口数は少ないが、周囲の小さな変化によく気づく",
+            "talentRules": 4,
+            "fixedArtForms": true,
+            "journeyCandidate": true,
+            "attackFormsVersion": 2,
+            "renewalCandidateVersion": 3
+          }
+        ],
+        "storyWardrobeVersion": 4,
+        "learnedCoreCelebrated": [
+          "water",
+          "@heal",
+          "plant",
+          "@mana",
+          "@cure",
+          "@push",
+          "@evade",
+          "@boost"
+        ],
+        "memberIdentityVersion": 1,
+        "bondStoryRewardPresented": true,
+        "worldTreeRewardPresented": true,
+        "postClearManagementVersion": 1,
+        "resistanceKnowledgeVersion": 3,
+        "guildName": "訓練テスト旅団"
+      },
+      "appearance": {}
+    }
+  }
+}
