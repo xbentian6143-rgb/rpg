@@ -25,6 +25,11 @@ create table giftale_territory_private.membership_history (
  user_id uuid not null, character_id text not null,
  old_side text, new_side text, reason text not null, changed_at timestamptz not null default now()
 );
+create table giftale_territory_private.stage1_control (
+ id integer primary key check(id=1), registration_open boolean not null default false
+);
+insert into giftale_territory_private.stage1_control(id) values(1);
+alter table giftale_territory_private.stage1_control enable row level security;
 alter table giftale_territory_private.memberships enable row level security;
 alter table giftale_territory_private.reserves enable row level security;
 alter table giftale_territory_private.membership_history enable row level security;
@@ -45,6 +50,9 @@ begin
  end if;
  -- Serialize assignments and administrative changes in the same transaction.
  perform pg_catalog.pg_advisory_xact_lock(606,1);
+ if not coalesce((select registration_open from giftale_territory_private.stage1_control where id=1),false) then
+   raise exception 'chapter 6 registration not open' using errcode='P0001';
+ end if;
  select s.payload into payload from public.giftale_v2_saves s where s.user_id=u;
  if payload is null or payload->>'activeCharacterId' is distinct from p_character_id then
    raise exception 'sync current adventure first' using errcode='P0001';

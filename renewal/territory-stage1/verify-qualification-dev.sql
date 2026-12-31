@@ -1,5 +1,6 @@
 -- Only on giftale-dev, within a rollback. Uses a temporary synthetic account.
 begin;
+update giftale_territory_private.stage1_control set registration_open=true where id=1;
 do $$
 declare
   u uuid := gen_random_uuid(); c text := 'territory-stage1-synthetic';

@@ -1,5 +1,6 @@
 -- Development only. Every membership and audit change is rolled back.
 begin;
+update giftale_territory_private.stage1_control set registration_open=true where id=1;
 do $$
 declare 
  actors jsonb; row1 jsonb; row2 jsonb; again jsonb; changed jsonb; rec record;

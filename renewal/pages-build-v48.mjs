@@ -95,3 +95,9 @@ execFileSync(process.execPath,[resolve(here,'checkout-telemetry/test.mjs'),out,'
 // Add guest-link purchase CTA only after all checkout diagnostic regression checks.
 const {applyShopGoogleLink}=await import('./shop-google-link/apply.mjs');applyShopGoogleLink(out);
 execFileSync(process.execPath,[resolve(here,'shop-google-link/test.mjs'),out],{env,stdio:'inherit'});
+
+// Stage 1 only, after all existing production gates. Run the overlay contract on a copy first.
+execFileSync(process.execPath,[resolve(here,'territory-stage1/overlay.test.mjs'),out],{env,stdio:'inherit'});
+const {applyTerritoryStage1}=await import('./territory-stage1/apply.mjs');
+applyTerritoryStage1(out,{publishedAt:new Date().toLocaleDateString('sv-SE',{timeZone:'Asia/Tokyo'})});
+execFileSync(process.execPath,[resolve(here,'territory-stage1/training.test.cjs'),out],{env,stdio:'inherit'});
