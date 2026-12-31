@@ -211,3 +211,14 @@ test('chapter 6 is packaged exactly once; the training iframe and its dependenci
  assert.match(read('territory/wiring.js'),/giftale_territory_stage1_join/);
  assert.doesNotMatch(html+frame,/GiftaleDevSeed|territory-qa|dev-fixture/);
 });
+
+
+test('TestFlight feedback: Japanese help, awakening copy and application locale',()=>{
+ const game=read(build.sourceGame),awake=read('ui/awake-journey-viewport-20261227-v1.js');
+ assert.ok(game.includes("shop:['自分のキャラクターに着せる装備や装飾、拠点のデザインテーマ、月額パスの内容確認と購入ができます。','課金内容は本編の強さとは何も関係がありません。あくまで、見た目が変わるだけなので、キャラクターに愛着が出てきたら検討をお願いします。']"));
+ assert.doesNotMatch(game,/購入の可否はショップの表示をご確認ください/);
+ const plist=readFileSync(join(__dirname,'../ios/App/App/Info.plist'),'utf8');
+ assert.match(plist,/<key>CFBundleDevelopmentRegion<\/key>\s*<string>ja<\/string>/);
+ assert.match(plist,/<key>CFBundleLocalizations<\/key>\s*<array>\s*<string>ja<\/string>/);
+ assert.match(awake,/新習得した魔法を確認する/);assert.match(awake,/discovery\.append\(name\+'属性に目覚めた'\)/);assert.doesNotMatch(awake,/魔法を確かめる/);
+});
