@@ -192,6 +192,10 @@ try {
   if(file==='ui/mage-card-home-20261228-v1.js'){
    s=one(s,"(reading?'冒険を続ける':'ホームへ')","(reading?'冒険を続ける':'チュートリアルを終了する')",'tutorial CTA');
   }
+  if(file==='territory/party.js'){
+   // Building an older companion can initialize save fields. Use a copy for the battle snapshot.
+   s=one(s,'companionBuild(c.seed,p.level)','companionBuild(c.seed,p.level,true,structuredClone(c))','read-only territory party snapshot');
+  }
   if(file==='core/release-dialogs-20261226-v1.js'){
    s=one(s,/^function v2AnalyticsLinks\(controls=true\)\{.*\}$/m,"function v2AnalyticsLinks(controls=true){return controls?'<div class=\"v2-beta\"><a href=\"./privacy.html\">検証版について</a></div>':''}",'offline privacy links');
    s=one(s,'download.onclick=async()=>{if(canPhotoShare)',"download.onclick=async()=>{if(window.GiftaleIOS){download.disabled=true;try{await window.GiftaleIOS.savePhoto(file);help.textContent='写真アプリに保存しました。'}catch(e){help.textContent='写真に保存できませんでした。iPhoneの設定で写真への追加を許可してからお試しください。'}finally{download.disabled=false}return}if(canPhotoShare)",'native photo save');

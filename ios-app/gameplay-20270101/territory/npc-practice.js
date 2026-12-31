@@ -61,7 +61,7 @@
       online: false,
       ownParty: () => own,
       getOpponent: () => opponent,
-      getRecord: () => ({ daily: { day: '', opponents: [], count: 0 } }),
+      getRecord: () => ({ xp: 0, gp: 0, visits: {}, history: [], uses: {}, coreUses: {}, daily: { day: '', opponents: [], count: 0 } }),
       begin: () => ({ id, party: own }),
       encounter: () => ({ fort: 'NPC練習戦', durability: 100, deadline, tutorial: false }),
       carry: () => [],

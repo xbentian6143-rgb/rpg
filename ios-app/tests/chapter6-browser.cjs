@@ -20,6 +20,21 @@ const mime={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=u
  await page.goto('http://127.0.0.1:8917/',{waitUntil:'domcontentloaded'});
  await page.waitForFunction(()=>!!window.GiftaleChapter6Training,{timeout:15000});
  await page.evaluate(()=>{window.GiftaleStage1Membership={storyOptions:async()=>({homeSide:'B',reserve:true}),current:()=>({homeSide:'B',side:null,qualified:false}),confirmQualification:async()=>({qualified:true})};screen='dungeon';endgameTab='story';render()});
+ const beforePractice=await page.evaluate(()=>JSON.stringify(accountSave));
+ await page.evaluate(()=>window.GiftaleTerritoryRuleGuide.open());
+ await page.getByRole('heading',{name:'領地戦のルール'}).waitFor();
+ await page.getByText('最大 100',{exact:true}).waitFor();
+ await page.getByRole('button',{name:'閉じる',exact:true}).click();
+ for(const level of [45,50]){
+  await page.evaluate(()=>window.GiftaleTerritoryNpcPractice.open());
+  await page.getByRole('button',{name:'Lv.'+level+' の守備隊',exact:true}).click();
+  const tiles=page.frameLocator('iframe[title="NPC守備隊との練習戦"]').locator('[data-action="tile"]');
+  await tiles.first().waitFor({timeout:10000});
+  assert.equal(await tiles.count(),49);
+  await page.getByRole('button',{name:'レベル選択に戻る',exact:true}).click();
+  await page.getByRole('button',{name:'閉じる',exact:true}).click();
+ }
+ assert.equal(await page.evaluate(()=>JSON.stringify(accountSave)),beforePractice);
  await page.getByRole('button',{name:'6-1　故郷からの便りへ'}).click({timeout:7000});
  await page.getByText('故郷：ヴァルグレア帝国',{exact:true}).waitFor({timeout:7000});
  await page.getByRole('button',{name:'依頼を受けよう'}).click();
@@ -30,6 +45,6 @@ const mime={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=u
  await frame.getByText('守備隊に遭遇',{exact:false}).first().waitFor({timeout:10000});
  const geometry=await page.locator('iframe[title="領地戦"]').boundingBox();assert(geometry&&geometry.width>350&&geometry.height>600,JSON.stringify(geometry));
  assert(!errors.some(m=>/GiftaleChapter6|GiftaleTerritory|undefined|not defined/i.test(m)),errors.join('\n'));
- console.log('PASS browser: 390x844, chapter entry, assigned homeland, map, isolated encounter. All external requests blocked.');
+ console.log('PASS browser: 390x844, rules, Lv.45 and Lv.50 NPC practice without save changes, chapter entry and isolated encounter.');
  }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});
