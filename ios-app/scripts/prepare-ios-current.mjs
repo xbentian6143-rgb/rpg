@@ -1,6 +1,6 @@
-// Build from the exact checked-in Web release pipeline; do not serve the Web site
-// or run its production cloud code. Only public static HTML/JS is fetched to obtain
-// the fingerprint-pinned publishable key and to verify the deployed build ID.
+// Rebuild the pinned Web baseline, then apply the reviewed development gameplay
+// snapshot. Only public static HTML/JS is fetched to obtain the fingerprint-pinned
+// publishable key used by the Web builder before native isolation.
 // The key exists only in memory and the temporary Web-shaped staging directory.
 import {existsSync, readFileSync, writeFileSync, cpSync, mkdirSync, rmSync, readdirSync, statSync} from 'node:fs';
 import {resolve, dirname, join} from 'node:path';
@@ -17,7 +17,9 @@ const repo=resolve(root,'..'), stage=join(root,'.ios-stage'), source=join(stage,
 const sha=s=>createHash('sha256').update(s).digest('hex');
 const publicHash='dad713ab4d9e9f4a2ff247551f0b7dcbf13d6a0474f71978e2fa7697d32e34b2';
 const archiveHash='dd9aa17f70fe7839098335d3bdf0bd494f1f45655cdf17d862bc359caba7be95';
-const expectedVersion='b1eea89510265273';
+const baselineVersion='0db8d14ff51ca37f';
+// Development Site v103, source 57a162b5e4e1507f673fd8e3cb30ecf5ca31c57f.
+const sourceRelease='c11a0ecd0ef61a29';
 const canonical='https://giftale.games';
 const cloud=process.env.GIFTALE_IOS_TESTFLIGHT==='1';
 const appleSandbox=process.env.GIFTALE_IOS_APPLE_SANDBOX==='YES';
@@ -40,7 +42,6 @@ rmSync(out,{recursive:true,force:true});rmSync(stage,{recursive:true,force:true}
 try {
  const live=get(canonical+'/');const gameHref=live.match(/id="giftale-game-script" src="([^"]+)"/)?.[1];
  if(!/^game-[a-z0-9-]+\.js\?v=[a-f0-9]+$/.test(gameHref||''))throw Error('Unexpected live game asset path');
- if(version(live)!==expectedVersion)console.warn('Web has a newer or different release; building pinned iPhone snapshot '+expectedVersion+' (reconcile before store submission).');
  const publicGame=get(canonical+'/'+gameHref);
  const key=publicGame.match(/const giftaleSupabaseKey="(sb_publishable_[\w-]+)";/)?.[1];
  if(!key||sha(key)!==publicHash)throw Error('Live publishable key fingerprint mismatch');
@@ -70,8 +71,22 @@ try {
  ['territory-stage1/apply.mjs','applyTerritoryStage1',{publishedAt:'2026-12-31'}]
  ];
  for(const [file,fn,options] of overlays) (await import('../../renewal/'+file))[fn](web,options);
- if(JSON.parse(read('release-version.json')).version!==expectedVersion||version(read('index.html'))!==expectedVersion)throw Error('Rebuilt release does not match the current deployment');
+ const rebuiltVersion=JSON.parse(read('release-version.json')).version;
+ if(rebuiltVersion!==baselineVersion||version(read('index.html'))!==baselineVersion)throw Error('Rebuilt release '+rebuiltVersion+' does not match the pinned baseline '+baselineVersion);
+ const gameplay=join(root,'gameplay-20270101');
+ const commonGameplay=[
+  'chapter6-battle/engine.js','chapter6-battle/replay.js','chapter6-battle/ui.js','chapter6-battle/integrated.css',
+  'sparring/engine.js','sparring/replay.js','sparring/ui.js','sparring/integrated.css',
+  'territory/chapter6.js','territory/rules.js','territory/training.js','territory/training.css','territory/story-integration.js',
+  'territory/npc-practice.js','territory/rule-guide.js','territory/rule-guide.css',
+  'core/sparring-live-20261229-v1.js','ui/sparring-live-20261229-v1.css','ui/guild-ranking-live-20261229-v1.js'
+ ];
+ const cloudGameplay=['territory/live-chat.css','territory/feedback.css','territory/feedback.js','territory/live.js'];
+ for(const file of [...commonGameplay,...(cloud?cloudGameplay:[])])cpSync(join(gameplay,file),join(web,file));
  let html=read('index.html');
+ const assetTag=file=>file.endsWith('.css')?'<link rel="stylesheet" href="'+file+'">':'<script src="'+file+'"></script>';
+ html=one(html,'</head>',assetTag('territory/rule-guide.css')+(cloud?cloudGameplay.filter(file=>file.endsWith('.css')).map(assetTag).join(''):'')+'</head>','territory styles');
+ html=one(html,'</body>',['territory/rule-guide.js','territory/npc-practice.js',...(cloud?cloudGameplay.filter(file=>file.endsWith('.js')):[])].map(assetTag).join('')+'</body>','territory scripts');
  const game=html.match(/id="giftale-game-script" src="([^"?]+)/)?.[1];
  const store=[...html.matchAll(/<script\b[^>]*src="([^"?]+)/gi)].map(x=>x[1]).find(x=>/^core\/store-shop-google-link-v1\.js$/.test(x));
  if(!game||!store||!html.includes('ui/home-layout-territory-stage1-v1.js?')||!html.includes('core/endgame-territory-stage1-v1.js?'))throw Error('Current home/tower/store overlay missing');
@@ -85,17 +100,21 @@ try {
  html=one(html,'document.getElementById("giftale-version").textContent="正式版"','document.getElementById("giftale-version").textContent="iPhone検証版"','version label');
  html=html.replace('</head>','<script src="ios-current-preview.js"></script><script src="ios-layout.js"></script><link rel="stylesheet" href="ios-layout.css"></head>');
  cpSync(join(web,'media'),join(out,'media'),{recursive:true});
- // The chapter 6 training battle is a local same-origin frame, never a Web page.
- const frame=read('chapter6-battle/index.html');
- const frameFiles=[...frame.matchAll(/(?:src|href)="((?:\.\.\/)?[\w/-]+\.(?:js|css))(?:\?[^"]*)?"/g)].map(m=>m[1].startsWith('../')?m[1].slice(3):'chapter6-battle/'+m[1]);
+ // Both battle frames read game state through the local parent bridge.
+ const frames=new Map(['chapter6-battle','sparring'].map(dir=>[dir,read(dir+'/index.html')]));
  const linked=new Set([...html.matchAll(/(?:src|href)="([^"]+\.(?:js|css))(?:\?[^"]*)?"/g)].map(m=>m[1]));
- for(const file of frameFiles)linked.add(file);
+ for(const [dir,frame] of frames){
+  if(!frame.includes("connect-src 'none'"))throw Error('Network-enabled battle frame: '+dir);
+  for(const [,file] of frame.matchAll(/(?:src|href)="((?:\.\.\/)?[\w/-]+\.(?:js|css))(?:\?[^"]*)?"/g)){
+   linked.add(file.startsWith('../')?file.slice(3):dir+'/'+file);
+  }
+ }
  linked.delete('vendor/supabase.js');
  if(cloud)cpSync(join(root,'node_modules/@supabase/supabase-js/dist/umd'),join(out,'vendor'),{recursive:true});
  linked.delete('ios-current-preview.js');linked.delete('ios-layout.js');linked.delete('ios-layout.css');
  const scrub=s=>s.replaceAll(key,'').replace(/sb_publishable_[\w-]+/g,'').replace(/https:\/\/(?:hyofjttopgcaroabclpt|nzwlwmeqlpbqkkadvuua)\.supabase\.co/g,'https://invalid.invalid');
  for(const file of linked){
-  if(!/^(?:(?:core|data|ui|storage|territory|chapter6-battle)\/)?[\w-]+\.(?:js|css)$/.test(file)||!statSync(join(web,file)).isFile())throw Error('Non-local code resource: '+file);
+  if(!/^(?:(?:core|data|ui|storage|territory|chapter6-battle|sparring)\/)?[\w-]+\.(?:js|css)$/.test(file)||!statSync(join(web,file)).isFile())throw Error('Non-local code resource: '+file);
   let s=read(file);
   if(file===game){
    s=one(s,"shop:['商品の閲覧と試着ができます。購入の可否はショップの表示をご確認ください。','今の衣装に合わせて試着しても、実際の装備は変わりません。','足元は下衣と靴のセットです。耳飾りは眼鏡や首飾りと一緒につけられます。']","shop:['自分のキャラクターに着せる装備や装飾、拠点のデザインテーマ、月額パスの内容確認と購入ができます。','課金内容は本編の強さとは何も関係がありません。あくまで、見た目が変わるだけなので、キャラクターに愛着が出てきたら検討をお願いします。']",'Japanese shop help');
@@ -185,7 +204,7 @@ try {
   if(file.endsWith('.js'))new Function(s);
   put(file,s);
  }
- put('chapter6-battle/index.html',scrub(frame));
+ for(const [dir,frame] of frames)put(dir+'/index.html',scrub(frame));
  // The recovery page keeps its own storage logic, but no production redirect.
  let recovery=one(read('recovery.html'),webGuard,iosGuard,'recovery guard');
  recovery=one(recovery,/<meta http-equiv="Content-Security-Policy" content="[^"]*">/i,cspTag,'recovery CSP');
@@ -201,7 +220,7 @@ try {
  cpSync(join(root,'scripts/ios-current-preview.js'),join(out,'ios-current-preview.js'));
  cpSync(join(root,'scripts/ios-layout.js'),join(out,'ios-layout.js'));
  cpSync(join(root,'scripts/ios-layout.css'),join(out,'ios-layout.css'));
- put('mobile-build.json',JSON.stringify({environment:cloud?'development-ios-cloud':'offline-ios-preview',sourceRelease:expectedVersion,sourceGame:game,sourceStore:store,cloud,billing:false,appleSandbox,cloudProject:cloud?'nzwlwmeqlpbqkkadvuua':null,deviceLayout:'ios-v3'})+'\n');
+ put('mobile-build.json',JSON.stringify({environment:cloud?'development-ios-cloud':'offline-ios-preview',sourceRelease,sourceGame:game,sourceStore:store,cloud,billing:false,appleSandbox,cloudProject:cloud?'nzwlwmeqlpbqkkadvuua':null,deviceLayout:'ios-v3'})+'\n');
  // Apply the common presentation overlay only after the pinned Web baseline and native isolation transformations.
  const themeBaseline=join(stage,'theme-baseline');cpSync(out,themeBaseline,{recursive:true});
  const {applyThemeFeedback}=await import('../../renewal/theme-background-feedback/apply.mjs');
@@ -213,7 +232,7 @@ try {
  applyBrandRefresh(out,{native:true});
  execFileSync(process.execPath,[join(repo,'renewal/brand-refresh-20261231/test.mjs'),out,brandBaseline],{stdio:'inherit'});
  if(existsSync(join(out,'sw.js')))throw Error('Unexpected service worker');
- console.log('Prepared current Web release '+expectedVersion+' for isolated iPhone testing. '+(cloud?'Development cloud only; no payments.':'No cloud or payments.'));
+ console.log('Prepared Giftale development snapshot '+sourceRelease+' for iPhone. '+(appleSandbox?'Development cloud and Apple Sandbox.':cloud?'Development cloud only; no payments.':'No cloud or payments.'));
 } catch(err) {
  rmSync(out,{recursive:true,force:true});throw err;
 } finally {

@@ -1,0 +1,12 @@
+.tw-feedback-dialog{max-width:min(94vw,34rem);box-sizing:border-box}
+.tw-feedback-dialog form,.tw-feedback-dialog label{display:grid;gap:.45rem}
+.tw-feedback-dialog form{gap:.75rem}
+.tw-feedback-dialog textarea,.tw-feedback-dialog select,.tw-feedback-dialog input{max-width:100%;box-sizing:border-box;font-size:1rem}
+.tw-feedback-preview{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.5rem}
+.tw-feedback-preview img{width:100%;max-height:10rem;object-fit:contain;border:1px solid #778395;border-radius:.45rem}
+.tw-feedback-preview:empty{display:none}
+.tw-beta-tag{display:inline-block;font-size:.75em;color:#efd291;border:1px solid #ba9952;border-radius:.35rem;padding:.13em .4em;vertical-align:middle;white-space:nowrap}
+.tw-beta-note{display:flex;align-items:center;justify-content:space-between;gap:.6rem;margin:.4rem 0;padding:.5rem .65rem;border:1px solid #778395;border-radius:.5rem;font-size:.88rem;line-height:1.45}
+.tw-beta-note button{flex:none;width:auto!important;min-height:2.5rem;margin:0!important;white-space:nowrap;padding:.45rem .65rem!important}
+@media(max-width:355px){.tw-beta-note{flex-wrap:wrap}.tw-beta-note button{width:100%!important}}
+body dialog.tw-chat-open.tw-chat-compact>.tw-beta-note{display:none!important}

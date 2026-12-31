@@ -1,0 +1,23 @@
+.gh-spar-visit{width:100%;margin-top:14px!important;padding:13px!important;font-size:16px!important}
+dialog.giftale-spar-live-dialog{max-width:none!important;width:min(100vw,540px)!important;max-height:none!important;height:100dvh!important;border:0!important;padding:0!important;margin:auto!important;background:#111b23!important;overflow:hidden!important;box-shadow:0 18px 64px #0009}
+.giftale-spar-live-dialog::backdrop{background:#0a1219d9}
+.giftale-spar-live-dialog iframe{width:100%;height:100%;border:0;display:block}
+
+.gr-row-actions{display:flex;gap:7px;margin-top:9px}
+.gr-dialog .gr-row-actions>button{flex:1;min-width:0;font-size:13px;padding:8px 4px;white-space:normal}
+.gr-dialog .gr-row-actions .gh-spar-visit{margin:0!important;padding:8px 4px!important;font-size:13px!important;background:#d0ac63;color:#20190f;border-color:#eccc89;font-weight:750}
+.gr-dialog .gr-profile .gh-spar-visit{margin-top:12px!important}
+dialog.giftale-spar-live-dialog{width:min(100vw,620px)!important;background:#f4f1e9!important}
+
+/* Immediate, scoped feedback for the ranking's visit button. */
+dialog.giftale-spar-visit-loading{box-sizing:border-box;width:min(calc(100vw - 40px),340px);max-width:none;border:1px solid #b79860;border-radius:14px;padding:0;background:#202b38;color:#f5e7ca;box-shadow:0 12px 44px #0009;margin:auto}
+.giftale-spar-visit-loading::backdrop{background:#080e17b8}
+.spar-visit-loading-panel{box-sizing:border-box;display:grid;justify-items:center;gap:12px;padding:26px 18px;text-align:center;font-family:inherit}
+.spar-visit-loading-panel strong{font-size:clamp(17px,4.5vw,21px);color:#f2d59a;line-height:1.5}
+.spar-visit-loading-panel small{font-size:13px;line-height:1.55;color:#e3dacb}
+.spar-visit-spinner{width:35px;height:35px;border:3px solid #d5b97f48;border-top-color:#efce88;border-radius:50%;animation:spar-visit-spin .85s linear infinite}
+@keyframes spar-visit-spin{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.spar-visit-spinner{animation:none;border-color:#efce88}}
+dialog.giftale-spar-live-dialog[data-visit-loading]{background:#202b38!important}
+.giftale-spar-live-dialog[data-visit-loading] iframe{visibility:hidden}
+.giftale-spar-live-dialog[data-visit-loading] .spar-visit-loading-panel{position:absolute;inset:0;align-content:center}

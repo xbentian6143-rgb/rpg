@@ -6,7 +6,7 @@ const dir=join(__dirname,'../www-ios');
 const read=p=>readFileSync(join(dir,p),'utf8');
 const build=JSON.parse(read('mobile-build.json'));
 test('pinned release, latest overlay, iPhone preview only',()=>{
-  assert.equal(build.sourceRelease,'b1eea89510265273');
+  assert.equal(build.sourceRelease,'c11a0ecd0ef61a29');
   assert.match(build.sourceGame,/game-territory-stage1-v1/);
   assert.match(build.sourceStore,/store-shop-google-link-v1/);
   assert.match(read('index.html'),/core\/endgame-territory-stage1-v1\.js/);
@@ -199,17 +199,27 @@ test('Apple purchase lab is explicitly opted in and not present in the normal Te
  assert.match(native,/Bundle.main.bundleIdentifier == "games.giftale.app"/);
 });
 
-test('chapter 6 is packaged exactly once; the training iframe and its dependencies are local',()=>{
- const html=read('index.html'),frame=read('chapter6-battle/index.html');
+test('chapter 6 and sparring package local battle frames and disable frame networking',()=>{
+ const html=read('index.html');
  assert.match(html,/frame-src 'self'/);
- for(const file of ['territory/chapter6.js','territory/story-integration.js','territory/training.js','territory/wiring.js','chapter6-battle/engine.js'])assert.ok(html.includes(file));
- assert.match(frame,/connect-src 'none'/);
- for(const [,path] of frame.matchAll(/(?:src|href)="([^"]+\.(?:js|css))(?:\?[^"]*)?"/g)){
-  assert.doesNotMatch(path,/^(?:[a-z]+:|\/)/i);assert.ok(existsSync(join(dir,'chapter6-battle',path)),path);
+ for(const file of ['territory/chapter6.js','territory/story-integration.js','territory/training.js','territory/wiring.js','territory/rule-guide.js','territory/npc-practice.js','chapter6-battle/engine.js'])assert.equal(html.split(file).length,2,file);
+ for(const folder of ['chapter6-battle','sparring']){
+  const frame=read(folder+'/index.html');
+  assert.match(frame,/connect-src 'none'/);
+  assert.doesNotMatch(frame,/GiftaleDevSeed|territory-qa|dev-fixture/);
+  for(const [,path] of frame.matchAll(/(?:src|href)="([^"]+\.(?:js|css))(?:\?[^"]*)?"/g)){
+   assert.doesNotMatch(path,/^(?:[a-z]+:|\/)/i);assert.ok(existsSync(join(dir,folder,path)),path);
+  }
  }
+ assert.match(read('territory/rules.js'),/capacity:100,regenMs:360000/);
+ assert.match(read('territory/npc-practice.js'),/C\.npcLevel, 45, 50/);
+ assert.match(read('core/sparring-live-20261229-v1.js'),/info\.party\.teleportVersion!==1/);
+ assert.equal(html.includes('territory/live.js'),build.cloud);
+ assert.equal(html.includes('territory/feedback.js'),build.cloud);
+ assert.equal(existsSync(join(dir,'newyear')),false);
  assert.match(read('territory/story-integration.js'),/battleKey:ACCOUNT_SAVE_KEY\+':chapter6:'/);
  assert.match(read('territory/wiring.js'),/giftale_territory_stage1_join/);
- assert.doesNotMatch(html+frame,/GiftaleDevSeed|territory-qa|dev-fixture/);
+ assert.doesNotMatch(html,/GiftaleDevSeed|territory-qa|dev-fixture/);
 });
 
 

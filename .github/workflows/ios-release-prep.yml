@@ -27,12 +27,8 @@ jobs:
       - run: npm ci --no-audit --no-fund
       - run: npm run test:ios
       - run: npx cap sync ios
-      - name: Prepare opaque icon
-        run: |
-          tmp="$(mktemp -d)"
-          sips -s format jpeg www-ios/media/pwa-512.png --out "$tmp/icon.jpg"
-          sips -z 1024 1024 -s format png "$tmp/icon.jpg" --out ios/App/App/Assets.xcassets/AppIcon.appiconset/AppIcon-512@2x.png
-          rm -rf "$tmp"
+      - name: Prepare approved app icon
+        run: cp ../renewal/brand-refresh-20261231/brand-pwa-1024.png ios/App/App/Assets.xcassets/AppIcon.appiconset/AppIcon-512@2x.png
       - name: Build unsigned iPhone simulator app
         run: xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Debug -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO build
 
