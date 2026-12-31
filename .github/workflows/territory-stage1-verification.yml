@@ -1,0 +1,24 @@
+name: Chapter 6 stage-one release verification
+on:
+  push:
+    branches: [feature/territory-stage1-20261231]
+    paths: [.github/workflows/territory-stage1-verification.yml]
+permissions:
+  contents: read
+jobs:
+  compile-and-test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Build and run all release checks (no deployment)
+        env:
+          CF_PAGES_BRANCH: giftale-release-v48-candidate-20261223
+          CF_PAGES_COMMIT_SHA: ${{ github.sha }}
+          GIFTALE_RELEASE_SHA: ${{ github.sha }}
+          GIFTALE_RELEASE_PHASE: live
+          GIFTALE_RELEASE_PAYMENTS: live
+          GIFTALE_V2_PUBLISHABLE_KEY: sb_publishable_T95oYroS5M_CJO7nXVRX0Q_1AXpNjMj
+        run: node renewal/pages-build-v48.mjs
