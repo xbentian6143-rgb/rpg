@@ -22,7 +22,10 @@ export function applyTerritoryStage1(out,{publishedAt=null}={}){
   html=once(html,refs[0],'src="'+next+'?v='+sha(code).slice(0,12)+'"');
  }
  // Keep original dungeon indexes and save, checkout and cooperative functions.
- patch(game[1],'game-territory-stage1-v1.js',s=>once(s,"}).join('')+(!p.learningDeck.length?'<p>魔法書で冒険用魔法を装備してください。</p>':'')}", "}).join('')+(window.GiftaleChapter6Story?.section(p)||'')+(!p.learningDeck.length?'<p>魔法書で冒険用魔法を装備してください。</p>':'')}"));
+ patch(game[1],'game-territory-stage1-v1.js',s=>{s=once(s,"}).join('')+(!p.learningDeck.length?'<p>魔法書で冒険用魔法を装備してください。</p>':'')}", "}).join('')+(window.GiftaleChapter6Story?.section(p)||'')+(!p.learningDeck.length?'<p>魔法書で冒険用魔法を装備してください。</p>':'')}");
+  // Match the existing permission gate: only the standard theme is free.
+  return once(s,"['classic','abyss'].includes(v)?'無料'","v==='classic'?'無料'");
+ });
  patch('core/endgame-raid-levels-20261229-v1.js','core/endgame-territory-stage1-v1.js',s=>{
   s=once(s,' const records=owner.records||{};\n return mode===', " const records=owner.records||{};\n if(mode==='territory')return !!window.GiftaleChapter6Story?.status(owner).unlocked;\n return mode===");
   s=once(s,"['raid','高難度']];","['raid','高難度']];"); // assert baseline only
