@@ -1,0 +1,14 @@
+.giftale-theme-backgrounds{display:grid;gap:6px;width:100%;min-width:0;padding:0;margin:0 0 6px}
+.theme-background-tile{position:relative;display:grid;place-items:center;isolation:isolate;min-width:0;min-height:64px;width:100%;aspect-ratio:2.5;overflow:hidden;border:1px solid var(--panel-border,#596674);border-radius:9px;background:#172331;padding:0!important;margin:0!important;cursor:zoom-in}
+.theme-background-tile img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center;z-index:-1}
+.theme-background-tile span{background:#0b1421db;color:#fff3d6;padding:4px 8px;border-radius:5px;font-size:clamp(12px,3vw,15px);font-weight:700;white-space:nowrap}
+.theme-background-pending{cursor:default;background:#283441}
+.theme-background-thumbnail{cursor:inherit}.theme-option .theme-backgrounds-mini{margin-bottom:8px}
+.theme-background-dialog[open],html[data-giftale-ios] body[data-screen] dialog.theme-background-dialog[open]{box-sizing:border-box;position:fixed!important;inset:0!important;width:100vw!important;height:100dvh!important;max-width:none!important;max-height:none!important;margin:0!important;padding:0!important;border:0!important;border-radius:0!important;background:#0b1421;overflow:hidden!important}
+.theme-background-dialog::backdrop{background:#0b1421}
+.theme-background-art{position:absolute;inset:0;background-size:cover;background-position:center;background-repeat:no-repeat}
+.theme-background-dialog[data-preview-kind=room] .theme-background-art{background-size:cover;background-position:center}
+@media(max-height:720px) and (orientation:portrait){.theme-background-dialog[data-preview-kind=room] .theme-background-art{background-size:auto 115%;background-position:center bottom}}
+@media(max-height:620px) and (orientation:portrait){.theme-background-dialog[data-preview-kind=room] .theme-background-art{background-size:auto 123%}}
+.theme-background-close{position:absolute;z-index:2;top:calc(12px + env(safe-area-inset-top,0px));right:calc(12px + env(safe-area-inset-right,0px));min-height:44px;padding:8px 15px!important;background:#101b28dc!important;color:#fff2d9;border:1px solid #ebce92!important;border-radius:9px}
+.theme-background-caption{position:absolute;left:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));margin:0;padding:6px 9px;background:#101b28dc;color:#fff2d9;border-radius:6px}

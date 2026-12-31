@@ -202,6 +202,11 @@ try {
  cpSync(join(root,'scripts/ios-layout.js'),join(out,'ios-layout.js'));
  cpSync(join(root,'scripts/ios-layout.css'),join(out,'ios-layout.css'));
  put('mobile-build.json',JSON.stringify({environment:cloud?'development-ios-cloud':'offline-ios-preview',sourceRelease:expectedVersion,sourceGame:game,sourceStore:store,cloud,billing:false,appleSandbox,cloudProject:cloud?'nzwlwmeqlpbqkkadvuua':null,deviceLayout:'ios-v3'})+'\n');
+ // Apply the common presentation overlay only after the pinned Web baseline and native isolation transformations.
+ const themeBaseline=join(stage,'theme-baseline');cpSync(out,themeBaseline,{recursive:true});
+ const {applyThemeFeedback}=await import('../../renewal/theme-background-feedback/apply.mjs');
+ applyThemeFeedback(out,{native:true});
+ execFileSync(process.execPath,[join(repo,'renewal/theme-background-feedback/test.mjs'),out,themeBaseline],{stdio:'inherit'});
  if(existsSync(join(out,'sw.js')))throw Error('Unexpected service worker');
  console.log('Prepared current Web release '+expectedVersion+' for isolated iPhone testing. '+(cloud?'Development cloud only; no payments.':'No cloud or payments.'));
 } catch(err) {
