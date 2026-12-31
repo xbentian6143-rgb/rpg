@@ -1,0 +1,33 @@
+name: Chapter 6 stage-one release verification
+on:
+  push:
+    branches: [feature/territory-stage1-20261231]
+    paths: [.github/workflows/territory-stage1-verification.yml]
+permissions:
+  contents: read
+jobs:
+  compile-and-test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Build and run all release checks (no deployment)
+        env:
+          CF_PAGES_BRANCH: giftale-release-v48-candidate-20261223
+          CF_PAGES_COMMIT_SHA: ${{ github.sha }}
+          GIFTALE_RELEASE_SHA: ${{ github.sha }}
+          GIFTALE_RELEASE_PHASE: live
+          GIFTALE_RELEASE_PAYMENTS: live
+          GIFTALE_V2_PUBLISHABLE_KEY: sb_publishable_T95oYroS5M_CJO7nXVRX0Q_1AXpNjMj
+        run: node renewal/pages-build-v48.mjs
+      - name: Browser verification with network isolated
+        run: |
+          npm install --prefix "$RUNNER_TEMP/stage1-browser" playwright@1.51.1 --no-audit --no-fund
+          "$RUNNER_TEMP/stage1-browser/node_modules/.bin/playwright" install chromium
+          NODE_PATH="$RUNNER_TEMP/stage1-browser/node_modules" node renewal/territory-stage1/browser.test.cjs release-v48-dist
+
+# Re-run against the corrected synthetic save schema.
+
+# Verify the paid Abyss theme label correction in the pinned production build.

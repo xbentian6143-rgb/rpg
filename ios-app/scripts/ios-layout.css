@@ -160,3 +160,12 @@ html[data-giftale-ios] body[data-screen=battle] #app .spell-spotlight-bubble.ios
 html[data-giftale-ios] body[data-screen=battle] dialog.aw-film[open] .aw-hold{overflow:visible!important;padding:8px 0 12px!important}
 html[data-giftale-ios] body[data-screen=battle] dialog.aw-film[open] .aw-buttons{box-sizing:border-box;overflow:visible!important;padding:6px 8px 8px!important}
 html[data-giftale-ios] body[data-screen=battle] dialog.aw-film[open] .aw-summary .aw-buttons{padding:6px 8px 8px!important}
+
+/* Chapter 6 embeds its training battle in a local frame. Give that frame the
+   full device-safe viewport rather than the generic inset-dialog bounds. */
+html[data-giftale-ios] body[data-screen] dialog.tw-dialog.tw-battle[open]{
+ box-sizing:border-box;position:fixed!important;
+ inset:var(--ios-top,0px) var(--ios-right,0px) var(--ios-bottom,0px) var(--ios-left,0px)!important;
+ width:auto!important;height:auto!important;max-width:none!important;max-height:none!important;
+ margin:0!important;overflow:hidden!important;
+}

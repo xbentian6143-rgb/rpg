@@ -17,7 +17,7 @@ const repo=resolve(root,'..'), stage=join(root,'.ios-stage'), source=join(stage,
 const sha=s=>createHash('sha256').update(s).digest('hex');
 const publicHash='dad713ab4d9e9f4a2ff247551f0b7dcbf13d6a0474f71978e2fa7697d32e34b2';
 const archiveHash='dd9aa17f70fe7839098335d3bdf0bd494f1f45655cdf17d862bc359caba7be95';
-const expectedVersion='d1805cdc8be62d75';
+const expectedVersion='b1eea89510265273';
 const canonical='https://giftale.games';
 const cloud=process.env.GIFTALE_IOS_TESTFLIGHT==='1';
 const appleSandbox=process.env.GIFTALE_IOS_APPLE_SANDBOX==='YES';
@@ -30,7 +30,7 @@ function version(html){return html.match(/<meta name="giftale-release-version" c
 function one(s,pattern,newText,label){const m=typeof pattern==='string'?s.split(pattern).length-1:(s.match(new RegExp(pattern.source,pattern.flags.includes('g')?pattern.flags:pattern.flags+'g'))||[]).length;if(m!==1)throw Error('Unexpected '+label+' baseline ('+m+')');return s.replace(pattern,()=>newText)}
 function read(name){return readFileSync(join(web,name),'utf8')}
 function put(name,content){const target=join(out,name);mkdirSync(dirname(target),{recursive:true});writeFileSync(target,content)}
-const csp="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; font-src 'self' data:; connect-src "+(cloud?devUrl:"'none'")+"; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'none'";
+const csp="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; font-src 'self' data:; connect-src "+(cloud?devUrl:"'none'")+"; object-src 'none'; frame-src 'self'; base-uri 'self'; form-action 'none'";
 const cspTag='<meta http-equiv="Content-Security-Policy" content="'+csp+'">';
 const webGuard='if(location.origin!=="https://giftale.games"){location.replace(\'https://giftale.games/\');throw Error(\'Unexpected host\')}';
 // 127.0.0.1 exists only to smoke test this offline bundle with a local browser.
@@ -58,11 +58,23 @@ try {
  applyWardrobeDrops(web);
  // Check the exact upstream gameplay rules and compatibility before native-only changes.
  execFileSync(process.execPath,[join(repo,'renewal/wardrobe-drop-20261228.test.cjs'),web],{stdio:'inherit'});
+ const overlays=[
+ ['raid-levels-20261229/apply.mjs','applyRaidLevels'],
+ ['release-20261229/apply.mjs','applyReleaseComponents',{publishedAt:'2026-12-30'}],
+ ['sparring-live-20261229/apply.mjs','applySparringLive'],
+ ['combined-release-20261230/apply.mjs','applyCombinedCheckoutAndHistory'],
+ ['home-onboarding-20261230/apply.mjs','applyHomeOnboarding'],
+ ['combined-release-20261230/apply.mjs','finalizeCombinedEntry'],
+ ['checkout-telemetry/apply.mjs','applyCheckoutTelemetry',{publishedAt:'2026-12-30'}],
+ ['shop-google-link/apply.mjs','applyShopGoogleLink'],
+ ['territory-stage1/apply.mjs','applyTerritoryStage1',{publishedAt:'2026-12-31'}]
+ ];
+ for(const [file,fn,options] of overlays) (await import('../../renewal/'+file))[fn](web,options);
  if(JSON.parse(read('release-version.json')).version!==expectedVersion||version(read('index.html'))!==expectedVersion)throw Error('Rebuilt release does not match the current deployment');
  let html=read('index.html');
  const game=html.match(/id="giftale-game-script" src="([^"?]+)/)?.[1];
- const store=[...html.matchAll(/<script\b[^>]*src="([^"?]+)/gi)].map(x=>x[1]).find(x=>/^core\/store-revival-.*-home-.*\.js$/.test(x));
- if(!game||!store||!html.includes('ui/home-layout.js?')||!html.includes('core/renewal-tower-balance-'))throw Error('Current home/tower/store overlay missing');
+ const store=[...html.matchAll(/<script\b[^>]*src="([^"?]+)/gi)].map(x=>x[1]).find(x=>/^core\/store-shop-google-link-v1\.js$/.test(x));
+ if(!game||!store||!html.includes('ui/home-layout-territory-stage1-v1.js?')||!html.includes('core/endgame-territory-stage1-v1.js?'))throw Error('Current home/tower/store overlay missing');
  // Package only files referenced by the active title; do not ship stale executable
  // copies, rescue routes, server settings, Web SW, or production checkout pages.
  html=one(html,webGuard,iosGuard,'origin guard');
@@ -73,13 +85,17 @@ try {
  html=one(html,'document.getElementById("giftale-version").textContent="正式版"','document.getElementById("giftale-version").textContent="iPhone検証版"','version label');
  html=html.replace('</head>','<script src="ios-current-preview.js"></script><script src="ios-layout.js"></script><link rel="stylesheet" href="ios-layout.css"></head>');
  cpSync(join(web,'media'),join(out,'media'),{recursive:true});
+ // The chapter 6 training battle is a local same-origin frame, never a Web page.
+ const frame=read('chapter6-battle/index.html');
+ const frameFiles=[...frame.matchAll(/(?:src|href)="((?:\.\.\/)?[\w/-]+\.(?:js|css))(?:\?[^"]*)?"/g)].map(m=>m[1].startsWith('../')?m[1].slice(3):'chapter6-battle/'+m[1]);
  const linked=new Set([...html.matchAll(/(?:src|href)="([^"]+\.(?:js|css))(?:\?[^"]*)?"/g)].map(m=>m[1]));
+ for(const file of frameFiles)linked.add(file);
  linked.delete('vendor/supabase.js');
  if(cloud)cpSync(join(root,'node_modules/@supabase/supabase-js/dist/umd'),join(out,'vendor'),{recursive:true});
  linked.delete('ios-current-preview.js');linked.delete('ios-layout.js');linked.delete('ios-layout.css');
  const scrub=s=>s.replaceAll(key,'').replace(/sb_publishable_[\w-]+/g,'').replace(/https:\/\/(?:hyofjttopgcaroabclpt|nzwlwmeqlpbqkkadvuua)\.supabase\.co/g,'https://invalid.invalid');
  for(const file of linked){
-  if(!/^(?:(?:core|data|ui|storage)\/)?[\w-]+\.(?:js|css)$/.test(file)||!statSync(join(web,file)).isFile())throw Error('Non-local code resource: '+file);
+  if(!/^(?:(?:core|data|ui|storage|territory|chapter6-battle)\/)?[\w-]+\.(?:js|css)$/.test(file)||!statSync(join(web,file)).isFile())throw Error('Non-local code resource: '+file);
   let s=read(file);
   if(file===game){
    s=one(s,webGuard,iosGuard,'game origin guard');
@@ -87,8 +103,6 @@ try {
    s=one(s,/const giftaleSupabaseUrl="[^"]+";/,'const giftaleSupabaseUrl='+JSON.stringify(cloud?devUrl:'')+';','cloud URL');
    s=one(s,/const giftaleSupabaseKey="[^"]+";/,'const giftaleSupabaseKey='+JSON.stringify(cloud?devKey:'')+';','cloud key');
    if(!cloud)s=one(s,'async function giftaleCloudInit(force=false){','async function giftaleCloudInit(force=false){return; /* offline iOS preview */','cloud init');
-   // Only the standard hideout is free; keep the same locked-theme navigation.
-   s=one(s,"['classic','abyss'].includes(v)?'無料'","v==='classic'?'無料'",'native paid theme label');
    if(appleSandbox)s=s.replaceAll("'rpg-theme-'+k","v2DevKey('rpg-theme-'+k)");
    // Native workshop: accept any valid offered option (including index 0),
    // while preserving the target-spell, deck and existing validation guards.
@@ -123,14 +137,8 @@ try {
    s=one(s,'function v2CloudAvailable(){',cloud?'function v2CloudAvailable(){return giftaleBetaAccepted()&&!giftaleReading&&!!window.supabase?.createClient;':'function v2CloudAvailable(){return false;','cloud gate');
    s=one(s,/function v2TitleActions\(\)\{[\s\S]*?\n\}\nfunction v2CloudAvailable/,'function v2TitleActions(){return \'<p class="muted">iPhone検証版・'+(cloud?'開発クラウド同期・新規検証セーブ':'端末内保存')+(appleSandbox?'・Apple Sandbox':'・課金不可')+'</p>\'}\nfunction v2CloudAvailable','title links');
   }
-  if(file==='data/renewal-store-catalog.js'){
-   // iOS-only catalogue addition; checkout remains disabled until StoreKit is ready.
-   const abyss={id:'theme-abyss',kind:'theme',asset:'abyss',name:'深淵',description:'拠点の背景を「深淵」に変更します。能力は変わりません。',price_yen:500,for_sale:true,parts:[],owned:false,effective_price:500};
-   s=one(s,'const renewalStoreCatalog=[','const renewalStoreCatalog=['+JSON.stringify(abyss)+',','native abyss theme catalog');
-  }
   if(file===store){
    if(appleSandbox)s=one(s,"+storeTicketBadge()+'</div><div class=\"shop-category-tabs\"","+storeTicketBadge()+'</div><button type=\"button\" onclick=\"window.GiftaleAppleSandbox?.open()\">Apple決済テスト</button><div class=\"shop-category-tabs\"",'isolated Apple shop test panel');
-   s=one(s,"function storeThemePermanent(v){return ['classic','abyss'].includes(v)||storeOwn('theme-'+v)}","function storeThemePermanent(v){return v==='classic'||storeOwn('theme-'+v)}",'native abyss entitlement');
    if(appleSandbox){
     s=s.replaceAll("'rpg-theme-world'","v2DevKey('rpg-theme-world')");
     s=one(s,'async function storeRPC(op,arg={}){',`async function storeRPC(op,arg={}){
@@ -141,8 +149,10 @@ try {
  `,'sandbox-only store read path');
    }else if(cloud)s=one(s,'function storeAvailable(){return storeEnabled()','function storeAvailable(){return false;return storeEnabled()','disable store network');
    s=one(s,/^function storeStripeDev\(\).*$/m,'function storeStripeDev(){return false}','payment gate');
-   s=one(s,/async function storeStripeCall\(op,arg=\{\}\)\{[\s\S]*?\n\}\nfunction storeStripeStatusLabel/,"async function storeStripeCall(){throw Error('iPhone検証版では購入できません')}\nfunction storeStripeStatusLabel",'checkout call');
-   s=one(s,/^function storeStripeRedirect\(url,order\).*$/m,"function storeStripeRedirect(){throw Error('外部決済は利用できません')}",'checkout redirect');
+   s=one(s,/async function giftaleOriginalStripeCall\(op,arg=\{\}\)\{[\s\S]*?\n\}\nfunction storeStripeStatusLabel/,"async function giftaleOriginalStripeCall(){throw Error('iPhone検証版では購入できません')}\nfunction storeStripeStatusLabel",'original checkout call');
+   s=one(s,/^function giftaleOriginalStripeRedirect\(url,order\).*$/m,"function giftaleOriginalStripeRedirect(){throw Error('外部決済は利用できません')}",'original checkout redirect');
+   s=one(s,/async function storeStripeCall\(\.\.\.args\)\{[\s\S]*?\n\}/,"async function storeStripeCall(){throw Error('iPhone検証版では購入できません')}",'checkout call');
+   s=one(s,/function storeStripeRedirect\(\.\.\.args\)\{[\s\S]*?\n\}/,"function storeStripeRedirect(){throw Error('外部決済は利用できません')}",'checkout redirect');
   }
   if(file==='core/notice-popup-tracking-20261228-v1.js'){
    s=one(s,"function available(){return typeof giftaleCloudUser!=='undefined'&&!!giftaleCloudUser&&storeAvailable()}",'function available(){return false}','offline notice gate');
@@ -168,6 +178,7 @@ try {
   if(file.endsWith('.js'))new Function(s);
   put(file,s);
  }
+ put('chapter6-battle/index.html',scrub(frame));
  // The recovery page keeps its own storage logic, but no production redirect.
  let recovery=one(read('recovery.html'),webGuard,iosGuard,'recovery guard');
  recovery=one(recovery,/<meta http-equiv="Content-Security-Policy" content="[^"]*">/i,cspTag,'recovery CSP');

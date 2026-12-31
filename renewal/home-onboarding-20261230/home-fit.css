@@ -1,0 +1,64 @@
+/* A normal hideout is a single-screen dashboard, not a scrolling list.
+   Reserve the header, story action and navigation; let the portrait row
+   absorb changes in the usable viewport. Nested dialogs, and exceptional
+   extra panels (e.g. recruitment/developer controls) keep their own scrolling. */
+/* Keep the viewport scroll container available to native modal dialogs.
+   On iOS a root overflow lock can survive opening/closing a sheet.
+   Only the dashboard itself needs to be clipped, not the document root. */
+html:has(body[data-screen=home] #app>.gh-home.gh-hideout:only-child){
+ overflow-y:auto;overscroll-behavior:auto
+}
+body[data-screen=home]:has(#app>.gh-home.gh-hideout:only-child){
+ max-height:var(--gh-height,100dvh);overflow:clip;overscroll-behavior:auto
+}
+body[data-screen=home]>main>#app:has(>.gh-home.gh-hideout:only-child){
+ flex:1 1 0%;min-height:0;overflow:hidden!important;overflow:clip!important;
+ overscroll-behavior:none;scrollbar-width:none;
+}
+body[data-screen=home] #app>.gh-home.gh-hideout:only-child{
+ box-sizing:border-box;flex:1 1 0%;height:100%;min-height:0;max-height:100%;
+ overflow:hidden;overflow:clip;container:giftale-home-fit / size;
+}
+body[data-screen=home] #app>.gh-home.gh-hideout:only-child .gh-hud,
+body[data-screen=home] #app>.gh-home.gh-hideout:only-child .gh-adventure{
+ flex:0 0 auto;min-width:0;
+}
+body[data-screen=home] #app>.gh-home.gh-hideout:only-child .gh-stage{
+ flex:1 1 0%;min-height:0;overflow:visible;overscroll-behavior:none;
+ grid-template-rows:auto minmax(0,1fr)
+}
+body[data-screen=home] #app>.gh-home.gh-hideout:only-child .gh-party-scene{
+ min-height:0;max-height:100%;align-self:stretch;overflow:hidden;
+}
+body[data-screen=home] #app>.gh-home.gh-hideout:only-child .gh-scene-member{
+ height:100%;min-height:0;max-height:100%;
+}
+body[data-screen=home] #app>.gh-home.gh-hideout:only-child .gh-scene-member>svg{
+ flex:0 1 auto;min-height:0;max-height:min(calc(100% - 17px),190px)!important;object-fit:contain;
+}
+body[data-screen=home] #app>.gh-home.gh-hideout:only-child .gh-scene-member>span{
+ flex:0 0 auto;line-height:1.2
+}
+/* Tight sheets (including in-app browsers): make the rails shorter before
+   reducing the portrait. Actual controls retain at least 44px hit targets. */
+@container giftale-home-fit (max-height:430px){
+ body[data-screen=home] #app>.gh-home.gh-hideout:only-child .gh-side{gap:2px}
+ body[data-screen=home] #app>.gh-home.gh-hideout:only-child .gh-side .gh-action{min-height:44px;gap:1px}
+ body[data-screen=home] #app>.gh-home.gh-hideout:only-child .gh-side .gh-action .gh-icon{padding:5px;width:19px!important;height:19px!important}
+ body[data-screen=home] #app>.gh-home.gh-hideout:only-child .gh-adventure{padding-top:0;gap:2px}
+ body[data-screen=home] #app>.gh-home.gh-hideout:only-child .gh-explore .home-primary{min-height:44px;padding:3px 6px}
+}
+@container giftale-home-fit (max-height:320px){
+ body[data-screen=home] #app>.gh-home.gh-hideout:only-child .gh-stage{
+  grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:auto minmax(0,1fr);gap:2px
+ }
+ body[data-screen=home] #app>.gh-home.gh-hideout:only-child .gh-side{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px}
+ body[data-screen=home] #app>.gh-home.gh-hideout:only-child .gh-side.left{grid-column:1}
+ body[data-screen=home] #app>.gh-home.gh-hideout:only-child .gh-side.right{grid-column:2}
+ body[data-screen=home] #app>.gh-home.gh-hideout:only-child .gh-party-scene{grid-column:1/-1;grid-row:2;align-self:stretch}
+}
+@container giftale-home-fit (min-height:321px){
+ html:is([data-giftale-x-confirmed],[data-giftale-layout-reason="x_in_app"]) body[data-screen=home] #app>.gh-home.gh-hideout:only-child .gh-stage:is([data-party-count="1"],[data-party-count="2"]){
+  grid-template-rows:minmax(0,1fr);
+ }
+}

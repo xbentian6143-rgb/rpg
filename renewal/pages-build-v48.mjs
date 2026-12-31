@@ -46,3 +46,58 @@ const {applyTowerBossBalance}=await import('./tower-boss-balance.mjs');applyTowe
 // Preserve every previous release check and apply only the verified UI overlay.
 const {applyHomeLayout}=await import('./home-layout-20261228/apply.mjs');applyHomeLayout(out);
 for(const test of ['test-home.cjs','test-workshop.cjs','test-refresh.cjs','test-contract.cjs'])execFileSync(process.execPath,[resolve(here,'home-layout-20261228',test),out],{env,stdio:'inherit'});
+
+// Notice popup telemetry only; apply after the frozen home layout patches.
+const {applyNoticePopupTracking}=await import('./notice-popup-tracking/apply.mjs');applyNoticePopupTracking(out);
+execFileSync(process.execPath,[resolve(here,'notice-popup-tracking/test.cjs'),out],{env,stdio:'inherit'});
+
+// Only after all earlier release checks: change raid/story drops and the raid copy equip limit.
+const {applyWardrobeDrops}=await import('./wardrobe-drop-20261228.mjs');applyWardrobeDrops(out);
+execFileSync(process.execPath,[resolve(here,'wardrobe-drop-20261228.test.cjs'),out],{env,stdio:'inherit'});
+
+// Targeted raid tiers and symmetric emission-ray fix; all existing release tests run first.
+const {applyRaidLevels}=await import('./raid-levels-20261229/apply.mjs');applyRaidLevels(out);
+execFileSync(process.execPath,[resolve(here,'raid-levels-20261229/test.cjs'),out],{env,stdio:'inherit'});
+execFileSync(process.execPath,[resolve(here,'raid-levels-20261229/sparring.test.cjs')],{env,stdio:'inherit'});
+
+execFileSync(process.execPath,[resolve(here,'raid-levels-20261229/sparring-turn-order.test.cjs')],{env,stdio:'inherit'});
+
+// Preserve the independent deployed hotfix contracts, then integrate both
+// the previous history entry and checkout preparation with the new shop.
+execFileSync(process.execPath,[resolve(here,'hotfix-20261230/test.mjs')],{env,stdio:'inherit'});
+execFileSync(process.execPath,[resolve(here,'checkout-preparation/test.mjs')],{env,stdio:'inherit'});
+execFileSync(process.execPath,[resolve(here,'live-checkout/checkout-hotfix.test.mjs')],{env,stdio:'inherit'});
+execFileSync(process.execPath,[resolve(here,'release-20261229/test.cjs'),out],{env,stdio:'inherit'});
+const {applyReleaseComponents}=await import('./release-20261229/apply.mjs');
+// Freeze the date of the already published 2026-12-30 hotfix and telemetry.
+const publishedAt='2026-12-30';
+applyReleaseComponents(out,{publishedAt});
+const {applySparringLive}=await import('./sparring-live-20261229/apply.mjs');applySparringLive(out);
+execFileSync(process.execPath,[resolve(here,'sparring-live-20261229/receipt.test.cjs')],{env,stdio:'inherit'});
+execFileSync(process.execPath,[resolve(here,'sparring-live-20261229/integration.test.cjs'),out],{env,stdio:'inherit'});
+execFileSync(process.execPath,[resolve(here,'sparring-live-20261229/visit-prep.test.cjs')],{env,stdio:'inherit'});
+const {applyCombinedCheckoutAndHistory,finalizeCombinedEntry}=await import('./combined-release-20261230/apply.mjs');
+applyCombinedCheckoutAndHistory(out);
+
+// Final UI overlay: apply after all game-script overlays, including live sparring.
+const {applyHomeOnboarding}=await import('./home-onboarding-20261230/apply.mjs');applyHomeOnboarding(out);
+execFileSync(process.execPath,[resolve(here,'home-onboarding-20261230/test.cjs'),out],{env,stdio:'inherit'});
+
+finalizeCombinedEntry(out);
+execFileSync(process.execPath,[resolve(here,'combined-release-20261230/test.cjs'),out],{env,stdio:'inherit'});
+
+// Add separate, non-blocking checkout diagnostics after the frozen release contracts.
+const {applyCheckoutTelemetry}=await import('./checkout-telemetry/apply.mjs');
+applyCheckoutTelemetry(out,{publishedAt});
+execFileSync(process.execPath,[resolve(here,'checkout-telemetry/test.mjs'),out,'--final'],{env,stdio:'inherit'});
+
+
+// Add guest-link purchase CTA only after all checkout diagnostic regression checks.
+const {applyShopGoogleLink}=await import('./shop-google-link/apply.mjs');applyShopGoogleLink(out);
+execFileSync(process.execPath,[resolve(here,'shop-google-link/test.mjs'),out],{env,stdio:'inherit'});
+
+// Stage 1 only, after all existing production gates. Run the overlay contract on a copy first.
+execFileSync(process.execPath,[resolve(here,'territory-stage1/overlay.test.mjs'),out],{env,stdio:'inherit'});
+const {applyTerritoryStage1}=await import('./territory-stage1/apply.mjs');
+applyTerritoryStage1(out,{publishedAt:new Date().toLocaleDateString('sv-SE',{timeZone:'Asia/Tokyo'})});
+execFileSync(process.execPath,[resolve(here,'territory-stage1/training.test.cjs'),out],{env,stdio:'inherit'});

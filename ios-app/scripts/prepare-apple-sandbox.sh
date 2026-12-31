@@ -15,7 +15,7 @@ export GIFTALE_IOS_TESTFLIGHT=1 GIFTALE_IOS_APPLE_SANDBOX=YES
 bash scripts/prepare-mac.sh
 # Validate BOTH generated and copied assets before changing signing settings.
 for manifest in www-ios/mobile-build.json ios/App/App/public/mobile-build.json; do
-  node -e 'const b=require("./"+process.argv[1]); if(b.cloud!==true||b.cloudProject!=="nzwlwmeqlpbqkkadvuua"||b.environment!=="development-ios-cloud"||b.billing!==false||b.appleSandbox!==true||b.sourceRelease!=="d1805cdc8be62d75")throw Error("Unexpected sandbox build")' "$manifest"
+  node -e 'const b=require("./"+process.argv[1]); if(b.cloud!==true||b.cloudProject!=="nzwlwmeqlpbqkkadvuua"||b.environment!=="development-ios-cloud"||b.billing!==false||b.appleSandbox!==true||b.sourceRelease!=="b1eea89510265273")throw Error("Unexpected sandbox build")' "$manifest"
 done
 node --test tests/ios-current.test.cjs tests/apple-purchases.test.mjs tests/apple-catalog.test.mjs tests/apple-sandbox.test.mjs tests/testflight-config.test.cjs
 /usr/bin/sed -i '' \

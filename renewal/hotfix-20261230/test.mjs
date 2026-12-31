@@ -1,0 +1,13 @@
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import vm from 'node:vm';
+const patches=JSON.parse(readFileSync(new URL('./patches.json',import.meta.url),'utf8'));
+const [old,code]=patches[0].hunks[0];new Function(code);
+assert(code.includes(old.slice(old.indexOf('async function storeRead'),old.indexOf('function storeInboxPage'))));
+assert(!code.includes('storeRewardCall'));assert(!code.includes('storeNoticeTickets'));
+const ctx={storeBusy:false,accountSave:{},giftaleReading:false,giftaleResetting:false,giftaleFlowActive:false,giftaleRestorePending:()=>false,giftaleCloudConflict:false,giftalePlayPaused:false,v2DeviceCurrent:()=>true,save(){},screen:'inbox',v2InboxUnread:()=>1,esc:s=>s,btn:s=>s,render(){},console};
+vm.createContext(ctx);vm.runInContext(readFileSync(new URL('./release-notes.js',import.meta.url),'utf8')+code,ctx);
+assert.equal(ctx.storeReleaseNotesUnread(),true);
+assert(ctx.storeInboxTabs().includes('更新履歴'));ctx.storeInboxPickTab('updates');assert.equal(ctx.storeReleaseNotesUnread(),false);
+assert(ctx.storeInboxPage().includes('不具合対策'));assert(!ctx.storeInboxPage().includes('模擬戦'));
+console.log('PASS isolated update note, unread marker, existing mail read and claim unchanged');

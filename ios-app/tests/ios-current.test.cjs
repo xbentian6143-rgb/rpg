@@ -6,13 +6,13 @@ const dir=join(__dirname,'../www-ios');
 const read=p=>readFileSync(join(dir,p),'utf8');
 const build=JSON.parse(read('mobile-build.json'));
 test('pinned release, latest overlay, iPhone preview only',()=>{
-  assert.equal(build.sourceRelease,'d1805cdc8be62d75');
-  assert.match(build.sourceGame,/game-wardrobe-drop-20261228/);
-  assert.match(build.sourceStore,/store-revival.*home-20261228/);
-  assert.match(read('index.html'),/core\/endgame-wardrobe-drop-20261228-v1\.js/);
+  assert.equal(build.sourceRelease,'b1eea89510265273');
+  assert.match(build.sourceGame,/game-territory-stage1-v1/);
+  assert.match(build.sourceStore,/store-shop-google-link-v1/);
+  assert.match(read('index.html'),/core\/endgame-territory-stage1-v1\.js/);
   assert.match(read('index.html'),/core\/story-wardrobe-drop-20261228-v1\.js/);
   assert.match(read('index.html'),/core\/wardrobe-collection-drop-20261228-v1\.js/);
-  assert.match(read('core/endgame-wardrobe-drop-20261228-v1.js'),/endgameRaidDropPity=5,endgameRaidTargetCopies=3/);
+  assert.match(read('core/endgame-territory-stage1-v1.js'),/endgameRaidDropPity=5,endgameRaidTargetCopies=3/);
   assert.match(read('core/story-wardrobe-drop-20261228-v1.js'),/storyWardrobePity=5,storyWardrobeTargetCopies=3/);
   assert.equal(build.cloud,process.env.GIFTALE_IOS_TESTFLIGHT==='1');assert.equal(build.cloudProject,build.cloud?'nzwlwmeqlpbqkkadvuua':null);assert.equal(build.billing,false);
   assert.ok(!existsSync(join(dir,'sw.js')));
@@ -36,7 +36,7 @@ test('all entry pages disallow network and remote scripts',()=>{
   assert.match(read(build.sourceStore),/function storeStripeRedirect\(\)\{throw Error/);
 });
 test('no publishable keys or unguarded StoreKit in packaged code',()=>{
-  for(const root of ['','core','ui','data','storage']){
+  for(const root of ['','core','ui','data','storage','territory','chapter6-battle']){
     if(!existsSync(join(dir,root)))continue;
     for(const f of readdirSync(join(dir,root)).filter(x=>/\.(js|html)$/.test(x)))if(!build.cloud||join(root,f)!==build.sourceGame)assert.doesNotMatch(read(join(root,f)),/sb_publishable_[\w-]+/);
   }
@@ -113,13 +113,13 @@ test('native workshop commits the unmodified option and a valid trade-off, but n
    renewalPatchKey:(_s,patch)=>JSON.stringify(patch),renewalOptions:()=>options,
    renewalApplyTuning:(_state,_spell,patch)=>{calls.push('apply');p.learning.tuning=patch},
    achievementAdd:()=>{},learnName:()=> 'spell',renewalOptionName:c=>c.up?'射程重視':'改良なし（習得時の性能）',
-   giftaleAnalyticsEvent:()=>{},giftaleWorkshopDetailMark:()=>{},giftaleWorkshopTrack:()=>{},
+   giftaleHomeTutorial:{begin:ch=>{ch.homeTutorialV1=4;calls.push('begin')},schedule:()=>calls.push('schedule')},giftaleAnalyticsEvent:()=>{},giftaleWorkshopDetailMark:()=>{},giftaleWorkshopTrack:()=>{},
    save:()=>calls.push('save'),render:()=>calls.push('render'),queueGuide:(title)=>calls.push(title)};
   vm.runInNewContext(commit+'\nlearnCommit();',ctx);
   if(mode==='base'||mode==='trade'){
-   assert.equal(p.tutorialCompleteV2,true);assert.equal(ctx.screen,'home');
+   assert.equal(p.tutorialCompleteV2,true);assert.equal(ctx.screen,'book');assert.equal(p.homeTutorialV1,4);
    assert.equal(p.spellWorkshopV1.tuned,true);assert.equal(p.renewalFirstClear.tune,mode==='base'?'改良なし（習得時の性能）':'射程重視');
-   assert.deepEqual(calls,['apply','save','render','チュートリアル完了！']);
+   assert.deepEqual(calls,['apply','begin','save','render','schedule']);
    if(mode==='base')assert.deepEqual(p.learning.tuning,{});
   }else{assert.equal(p.tutorialCompleteV2,undefined);assert.deepEqual(calls,[])}
  }
@@ -155,7 +155,7 @@ test('native awakening holder and action row leave room for the entire focus rin
 
 test('native Abyss is paid, supports ownership and the pass, and does not rewrite saved settings',()=>{
  const vm=require('node:vm'),store=read(build.sourceStore),game=read(build.sourceGame);
- const catalog=read('data/renewal-store-catalog.js');
+ const catalog=read('data/renewal-store-catalog-release-20261229-v1.js');
  const raw=JSON.parse(catalog.match(/const renewalStoreCatalog=(\[.*?\]);/s)[1]);
  const item=raw.filter(x=>x.id==='theme-abyss');
  assert.equal(item.length,1);assert.equal(item[0].kind,'theme');assert.equal(item[0].asset,'abyss');assert.equal(item[0].price_yen,500);assert.equal(item[0].for_sale,true);assert.equal(item[0].owned,false);
@@ -195,4 +195,17 @@ test('Apple purchase lab is explicitly opted in and not present in the normal Te
  assert.match(native,/t.environment == \.sandbox/);
  assert.match(native,/try await requireSandbox\(\)/);
  assert.match(native,/Bundle.main.bundleIdentifier == "games.giftale.app"/);
+});
+
+test('chapter 6 is packaged exactly once; the training iframe and its dependencies are local',()=>{
+ const html=read('index.html'),frame=read('chapter6-battle/index.html');
+ assert.match(html,/frame-src 'self'/);
+ for(const file of ['territory/chapter6.js','territory/story-integration.js','territory/training.js','territory/wiring.js','chapter6-battle/engine.js'])assert.ok(html.includes(file));
+ assert.match(frame,/connect-src 'none'/);
+ for(const [,path] of frame.matchAll(/(?:src|href)="([^"]+\.(?:js|css))(?:\?[^"]*)?"/g)){
+  assert.doesNotMatch(path,/^(?:[a-z]+:|\/)/i);assert.ok(existsSync(join(dir,'chapter6-battle',path)),path);
+ }
+ assert.match(read('territory/story-integration.js'),/battleKey:ACCOUNT_SAVE_KEY\+':chapter6:'/);
+ assert.match(read('territory/wiring.js'),/giftale_territory_stage1_join/);
+ assert.doesNotMatch(html+frame,/GiftaleDevSeed|territory-qa|dev-fixture/);
 });

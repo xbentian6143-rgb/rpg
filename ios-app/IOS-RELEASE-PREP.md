@@ -264,3 +264,27 @@ https://nzwlwmeqlpbqkkadvuua.supabase.co/functions/v1/giftale-ios-apple-sandbox.
 Production URL left unset; no App Review submission or production deployment.
 TestFlight 1.13.1 was already Testing (upload Dec 29 00:11 shown in ASC), so
 use an unused build number such as 1.13.2 or higher for the new sandbox build.
+
+## 2026-12-31 JST: Web Chapter 6 parity (internal only)
+
+- The deployed Web build `b1eea89510265273` is reconstructed from the
+  deployed candidate commit `5a787eb88c42326c958648ff1726ede5eb19a916`,
+  not from the older main branch. Includes raid tiers, live sparring UI,
+  current home onboarding, notices and Chapter 6 training (6-1–6-3).
+- Chapter 6 uses the same story progression, cloud-first country assignment,
+  real party and training engine, and waiting screen after qualification.
+  The training frame is bundled locally with a network-denying CSP; the
+  existing native safe-area, workshop and Apple sandbox changes remain.
+- Only the development cloud is enabled in TestFlight, with the existing
+  separate save namespace. Stripe, Google and production connections remain
+  disabled; no production deployment or migration is part of this update.
+- Validate on Mac: from a fresh checkout of ios-release-prep, use
+  `GIFTALE_BUILD_NUMBER=<unused higher number> bash scripts/prepare-apple-sandbox.sh --xcode`
+  inside ios-app for the internal sandbox testing build. For ordinary internal
+  testing use the existing prepare-testflight.sh with --xcode, and set an unused
+  higher Xcode build number. The optional local-only browser smoke test
+  `node tests/chapter6-browser.cjs` requires Playwright and Chromium plus the
+  offline bundle from npm run prepareIOS; all outbound requests are blocked.
+- Still required: real iPhone chapter 6 training, cloud save/reload, StoreKit
+  sandbox purchase/restore, account transition/production billing configuration
+  and App Review. No public release from this internal sandbox build.

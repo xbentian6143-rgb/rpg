@@ -1,0 +1,201 @@
+/* Reuse Giftale's original home and compact battle styles, only specializing
+   the visit controls and the read-only sparring records. */
+body[data-sparring] main{padding-bottom:8px}
+body[data-sparring] .giftale-header{display:flex;justify-content:space-between;align-items:center;padding:4px 9px;border-bottom:1px solid var(--panel-border)}
+.spar-screenlabel{font-size:13px;color:var(--muted)}
+body[data-screen=home][data-sparring=visit] main{padding:0;max-width:620px}
+body[data-screen=home] .gh-visitor .gh-hud{justify-content:space-between;align-items:center}
+.gh-visit-back{background:#102b37b3;color:#fff2d9;border-color:#d5b97f80;padding:7px 13px;min-width:92px;font-weight:700}
+.gh-visit-name{color:#fff2d9;text-shadow:0 1px 4px #000,0 1px 4px #000;font-size:clamp(13px,4vw,17px);text-align:right;overflow-wrap:anywhere}
+.gh-visitor .gh-stage{padding-top:4px}
+.gh-visitor .gh-side.right{align-self:start}
+.gh-visitor .gh-adventure{padding-bottom:max(12px,env(safe-area-inset-bottom))}
+.gh-visitor .gh-scene-member>img{width:100%;height:auto;max-height:clamp(90px,23dvh,190px);object-fit:contain;image-rendering:pixelated;filter:drop-shadow(0 6px 3px #0009)}
+body[data-screen=battle][data-sparring] .giftale-header{display:none!important}
+body[data-screen=battle][data-sparring] main{max-width:620px;height:100dvh;padding:3px 5px max(4px,env(safe-area-inset-bottom));display:flex;flex-direction:column}
+body[data-screen=battle][data-sparring] #app{flex:1;overflow:auto;min-height:0}
+body[data-screen=battle][data-sparring] .battle-top{grid-template-columns:minmax(0,1fr) minmax(0,2.15fr)}
+body[data-screen=battle][data-sparring] .battle-rail{max-height:none}
+body[data-screen=battle][data-sparring] .battle-board{max-width:none;width:100%!important;gap:2px}
+.battle-board .grid-avatar img{width:94%;height:88%;object-fit:contain;margin:0;image-rendering:pixelated;z-index:1;position:relative}
+.battle-board .grid-avatar.acted img{opacity:.55}
+.battle-board .grid-avatar.fallen img{filter:grayscale(1);opacity:.45}
+.battle-board .grid-avatar.spar-rival{--member-color:#e78070}
+.spar-enemy-hp{position:absolute;bottom:0;left:0;background:#26303dcc;color:white;font-size:9px;z-index:2;border-radius:2px}
+.spar-hit-label{position:absolute;top:0;right:0;font-size:13px;font-weight:800;color:#ffd2a8;text-shadow:1px 1px 2px #111,-1px -1px 2px #111;z-index:5;pointer-events:none;animation:sparPop .8s ease-out both}
+.spar-hit-label.heal{color:#a9f1c1}.spar-hit-label.neutral{color:#eee}
+@keyframes sparPop{0%{transform:translateY(4px);opacity:.5}20%{opacity:1}90%{opacity:1}100%{transform:translateY(-6px);opacity:.9}}
+.spar-enemy-card{color:var(--battle-ink);min-height:0;text-align:left}
+.spar-enemy-card .enemy-thumb img{display:block;width:100%;height:auto;image-rendering:pixelated}
+.spar-enemy-card .enemy-info span{font-size:9px}
+.spar-statuses{display:flex;flex-wrap:wrap;gap:2px}.spar-statuses span{font-size:9px;border-radius:3px;color:#29251f;background:#f1cf81;padding:1px 2px}
+body[data-screen=battle][data-sparring] .gt-battle-title{display:flex;align-items:center;gap:4px}
+body[data-screen=battle][data-sparring] .gt-battle-title>span{flex:1;min-width:0;font-size:13px}
+body[data-screen=battle][data-sparring] .battle-event{color:var(--battle-ink);font-size:12px;text-align:center}
+body[data-screen=battle][data-sparring] .battle-actions,body[data-screen=battle][data-sparring] .phase-actions,body[data-screen=battle][data-sparring] .battle-utilities{display:flex;width:100%;gap:4px}
+body[data-screen=battle][data-sparring] :is(.battle-actions,.phase-actions,.battle-utilities)>button{flex:1;min-width:0;font-size:12px;padding:5px 2px}
+body[data-screen=battle][data-sparring] .battle-deck{margin:0}
+.spar-wide{width:100%;margin:8px 0 0}
+.spar-popup{width:min(94vw,510px);max-height:88dvh;overflow:auto}
+.spar-popup .gh-menu-content{padding:4px 0}
+.spar-detail-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+.spar-detail-tabs button{display:flex;flex-direction:column;align-items:center;min-width:0;padding:2px;font-size:12px}
+.spar-detail-tabs button[aria-pressed=true]{border-color:var(--accent,#886333);box-shadow:inset 0 0 0 1px var(--accent,#886333)}
+.spar-detail-tabs img{width:45px;height:45px;object-fit:contain;image-rendering:pixelated}
+.spar-detail-head{display:flex;align-items:center;gap:10px;margin:9px 0}.spar-detail-head>img{width:76px;height:84px;object-fit:contain;image-rendering:pixelated}.spar-detail-head h2{margin:0;font-size:18px}
+.spar-attrs{display:flex;flex-wrap:wrap;align-items:center;gap:4px;font-size:13px}.spar-attrs span{display:flex;align-items:center;gap:2px}.spar-attrs svg{width:16px!important;height:16px!important;margin:0}
+.spar-detail-spells{grid-template-columns:repeat(3,minmax(0,1fr))}
+.spar-popup .gm-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;text-align:center}.spar-popup .gm-stats>div{padding:5px;border:1px solid var(--panel-border);border-radius:6px}
+.spar-popup .gm-stats small,.spar-popup .gm-stats strong{display:block}
+.spar-log{max-height:55dvh;overflow:auto}.spar-log p{border-bottom:1px solid var(--panel-border);margin:0;padding:6px 0}
+.spar-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;text-align:center;margin:9px 0}.spar-stats>div{padding:9px 3px;border:1px solid var(--panel-border);border-radius:6px}.spar-stats b,.spar-stats small{display:block}.spar-stats b{font-size:20px}
+.spar-record-row{display:flex;align-items:center;justify-content:space-between;gap:7px;padding:7px 0;border-bottom:1px solid var(--panel-border);font-size:13px}.spar-history{padding:0;list-style:none}.spar-history li{display:flex;justify-content:space-between;gap:8px;padding:5px 0;border-bottom:1px solid var(--panel-border);font-size:13px}
+.spar-result{text-align:center}.spar-result>img{width:96px;height:96px;object-fit:contain;image-rendering:pixelated}
+.spar-two{display:flex;gap:7px}.spar-two button{flex:1}.spar-list{display:flex;align-items:center;gap:7px}.spar-list>img{width:60px;height:60px;object-fit:contain}.spar-list>div{flex:1}.spar-list small{display:block}
+
+/* Use the same compact two-column arrangement on every visit/browser. */
+body[data-screen=battle][data-sparring] #app .battle-top{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,2.15fr);align-items:start;gap:6px}
+body[data-screen=battle][data-sparring] #app .battle-rail{display:flex;flex-direction:column;gap:3px;min-width:0;max-height:none;overflow:visible}
+body[data-screen=battle][data-sparring] #app .battle-rail .battle-party{display:flex;flex-direction:column;gap:3px}
+body[data-screen=battle][data-sparring] #app .battle-rail .battle-enemies{display:flex;flex-direction:column;gap:2px;max-height:none}
+body[data-screen=battle][data-sparring] #app .battle-rail .battle-ally{opacity:1}
+body[data-screen=battle][data-sparring] #app .battle-rail .battle-party-member.acted{opacity:.6}
+body[data-screen=battle][data-sparring] #app .battle-rail .battle-party-member.current{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 9%,transparent)}
+body[data-screen=battle][data-sparring] #app .battle-rail .battle-party-member .battle-vitals{display:grid;grid-template-columns:1fr 1fr;gap:3px}
+body[data-screen=battle][data-sparring] #app .battle-board>button{border-radius:3px}
+@media(max-width:410px){
+ body[data-screen=battle][data-sparring] #app .battle-rail .enemy-card .enemy-thumb{display:none}
+ body[data-screen=battle][data-sparring] #app .battle-rail .enemy-card{min-height:0;line-height:1.1;padding:2px}
+ body[data-screen=battle][data-sparring] #app .battle-rail .battle-party-member{padding:2px}
+ body[data-screen=battle][data-sparring] #app .battle-rail .battle-party-member .battle-vitals{gap:2px}
+ body[data-screen=battle][data-sparring] #app .battle-rail .battle-vitals>div{font-size:9px!important}
+}
+/* The board uses the existing Giftale FX layers from the main game. */
+body[data-sparring=battle] .battle-board{position:relative;isolation:isolate;overflow:visible}
+body[data-sparring=battle] .battle-board>button{container-type:size}
+.spar-action-status{min-height:49px;display:flex;flex-direction:column;justify-content:center;gap:2px}
+.spar-action-status .battle-event{margin:3px 0}
+.spar-cast-notice{display:flex;align-items:center;justify-content:center;gap:4px;flex-wrap:wrap;padding:4px;font-size:13px;line-height:1.2;border:1px solid #789c8b;border-radius:6px;background:#1b493b25;text-align:center}
+.spar-cast-notice.rival{border-color:#bd8275;background:#b94d4020}
+.spar-cast-notice svg{width:18px!important;height:18px!important;flex:none;margin:0}
+.spar-cast-notice span{font-weight:800}
+
+/* Visit-only layout: keep the original hideout art and shared home controls.
+   A compact record panel consumes the empty lower space, lifting the party
+   and primary CTA without compressing/chopping the portraits. */
+body[data-sparring=visit] main{height:100dvh;max-height:100dvh;min-height:0;display:flex;flex-direction:column}
+body[data-sparring=visit] .giftale-header{flex:none;margin:0}
+body[data-sparring=visit] main>#app{flex:1 1 0;min-height:0;overflow-y:auto!important}
+body[data-sparring=visit] .gh-home.gh-visitor{min-height:100%;padding:8px 9px max(10px,env(safe-area-inset-bottom));gap:7px;flex:1 0 auto;max-width:none;box-sizing:border-box}
+body[data-sparring=visit] .gh-visitor .gh-stage{flex:1 0 auto;grid-template-rows:auto minmax(min-content,1fr);gap:3px;min-height:0;overflow:visible}
+body[data-sparring=visit] .gh-visitor .gh-party-scene{max-height:none;min-height:0;align-items:end;align-self:end;justify-content:center;gap:3px;margin:0 0 2px;overflow:visible}
+body[data-sparring=visit] .gh-visitor .gh-scene-member{overflow:visible;flex:0 1 30%;filter:none!important;min-height:0;max-width:33%;margin:0;gap:3px}
+body[data-sparring=visit] .gh-visitor .spar-portrait{display:block;width:min(100%,clamp(82px,24dvh,168px));height:auto!important;aspect-ratio:66/78;max-height:none!important;object-fit:contain;flex:none;filter:none!important;image-rendering:pixelated}
+body[data-sparring=visit] .gh-visitor .gh-scene-member>span{font-size:clamp(12px,3.6vw,15px);line-height:1.25}
+body[data-sparring=visit] .gh-visitor .gh-adventure{padding:0 7px;flex:none;max-width:520px}
+.spar-visit-stats{width:min(100%,520px);margin:0 auto;flex:none;box-sizing:border-box;border:1px solid #dfc69376;border-radius:9px;background:#0b1b26d9;color:#fff2d7;padding:8px 11px;display:grid;gap:6px;box-shadow:0 4px 12px #0005;text-shadow:0 1px 2px #000}
+.spar-levels,.spar-visit-results{display:grid;align-items:center;text-align:center;gap:5px}
+.spar-levels{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);border-bottom:1px solid #d4b77a48;padding-bottom:6px}
+.spar-levels>span{font:700 13px/1.1 Georgia,serif;color:#dfbd7b}
+.spar-levels>div,.spar-visit-results>div{display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap;min-width:0}
+.spar-levels strong{font-size:clamp(15px,4.8vw,21px);font-variant-numeric:tabular-nums}
+.spar-visit-stats small{font-size:12px;color:#e3d9c7;line-height:1.2}
+.spar-visit-results{grid-template-columns:minmax(0,1fr) minmax(0,1fr);padding-bottom:6px;border-bottom:1px solid #d4b77a48}
+.spar-visit-results>div:nth-child(2){border-left:1px solid #d4b77a38}
+.spar-visit-results strong{font-size:16px;line-height:1.15;font-variant-numeric:tabular-nums}
+.spar-win{color:#a9e4b7}.spar-loss{color:#f1b5a3}
+.spar-daily{display:grid;gap:4px}
+.spar-daily>div:first-child{display:flex;justify-content:space-between;align-items:center}
+.spar-daily strong{color:#f4d795;font-size:16px;font-variant-numeric:tabular-nums}
+.spar-daily-track{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;height:5px}
+.spar-daily-track i{border-radius:2px;background:#aebac445}
+.spar-daily-track i.used{background:#e8ca82;box-shadow:0 0 4px #f2da9150}
+.spar-daily>small{text-align:right;color:#e2d4b7}
+
+/* Read-only companion tab; reuse the real room background, identity and stats. */
+body[data-sparring=detail]{height:100dvh;min-height:0;overflow:hidden}
+body[data-sparring=detail]>main{height:100%;min-height:0;max-width:620px;display:flex;flex-direction:column;padding:0!important;margin:0 auto}
+body[data-sparring=detail] .giftale-header{margin:0!important;flex:none;display:flex!important}
+body[data-sparring=detail] main>#app{flex:1 1 0;min-height:0;max-width:none!important;display:flex!important;overflow-y:auto!important;overflow-x:hidden!important;margin:0;padding:0!important;align-items:stretch}
+body[data-sparring=detail] .spar-member-detail{flex:1 0 auto;width:100%;max-width:none;min-height:100%;box-sizing:border-box;gap:7px;padding:8px 9px max(12px,env(safe-area-inset-bottom));margin:0;color:#fff2da}
+.spar-member-detail .gm-title{flex:none;justify-content:space-between;min-height:34px}
+.spar-member-detail .gm-title strong{font-size:13px;color:#fff1d9;white-space:normal;text-align:right}
+.spar-member-detail .gm-title .gh-visit-back{min-width:75px;min-height:34px;padding:5px 9px;font-size:13px}
+.spar-member-detail .gm-tabs button{background:#10202bc4;color:#e1daca;grid-template-columns:36px minmax(0,1fr);min-height:44px}
+.spar-member-detail .gm-tabs button.current{background:#a6884f70;color:#fff3d7;border-bottom-color:#f0c979}
+.spar-member-detail .gm-tabs button .spar-portrait{width:34px;height:38px;object-fit:contain;image-rendering:pixelated}
+.spar-member-detail .gm-tabs button span{font-size:clamp(11px,3vw,13px)}
+.spar-equipped{flex:none;margin:0;background:#101b28b8;border:1px solid #c6ad7970;border-radius:7px;padding:6px}
+.spar-equipped h3{font-size:13px;margin:0 0 5px;color:#fff0d3;display:flex;justify-content:space-between;align-items:center;line-height:1.2}
+.spar-equipped h3 small{font-size:12px;color:#e4cca0}
+#app .spar-equipped .battle-deck.spar-detail-spells{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;margin:0;width:100%}
+#app .spar-equipped .battle-deck .gt-card{min-width:0;min-height:57px;gap:1px;padding:4px 3px;background:#142333e8;color:#fff0d6;border-color:#b4a17b88;border-radius:5px;box-shadow:none;justify-content:center;display:flex;flex-direction:column;align-items:center}
+#app .spar-equipped .battle-deck .gt-card strong{font-size:clamp(11px,3vw,13px);line-height:1.15;color:#fff3df}
+#app .spar-equipped .battle-deck .gt-card small{font-size:11px;line-height:1.15;color:#e0e6ee}
+#app .spar-equipped .battle-deck .gt-card .gt-chip{left:3px;top:4px}
+#app .spar-equipped .battle-deck .gt-card svg.gt-glyph{width:18px!important;height:18px!important;margin:0}
+.spar-member-detail .gm-stage{flex:1 0 auto;display:flex;min-height:clamp(130px,25dvh,220px);align-items:stretch;justify-content:center;overflow:visible}
+.spar-member-detail .gm-character{display:flex;flex:1 1 auto;justify-content:flex-end;align-items:center;overflow:visible}
+.spar-member-detail .gm-portrait{align-self:center;flex:none;width:min(90%,clamp(108px,25dvh,225px));aspect-ratio:66/78;max-height:none}
+.spar-member-detail .gm-portrait .spar-portrait{display:block;width:100%;height:100%;object-fit:contain;image-rendering:pixelated}
+.spar-member-detail .gm-identity{border-color:#d5bf9270}
+.spar-member-detail .gm-identity-line{gap:7px;flex-wrap:wrap;min-height:28px}
+.spar-member-detail .gm-identity-line small{color:#f0d596;font-size:12px;max-width:100%}
+.spar-member-detail .gm-name-row h2,.spar-member-detail .gm-elements{color:#fff2d9}
+.spar-member-detail .gm-stats strong{color:#fff2d9}
+.spar-member-detail .gm-stats{background:#10202bc4}
+@media(max-width:380px),(max-height:650px){
+ .spar-visit-stats{padding:6px 8px;gap:5px}
+ .spar-levels>div,.spar-visit-results>div{gap:3px}
+ .spar-levels,.spar-visit-results{padding-bottom:4px}
+ body[data-sparring=visit] .gh-visitor .spar-portrait{width:min(100%,clamp(78px,20dvh,138px))}
+ body[data-sparring=detail] .spar-member-detail{gap:5px;padding:5px 6px 8px}
+ .spar-member-detail .gm-stage{min-height:120px}
+ .spar-member-detail .gm-portrait{width:min(90%,clamp(100px,21dvh,160px))}
+}
+
+.spar-header-actions{display:flex;align-items:center;gap:9px;flex:none}
+#spar-visit-help{min-width:32px;min-height:32px;padding:0 9px;border:1px solid #8492a3;border-radius:8px;background:#29384b;color:#f6da9d;font-family:inherit;font-weight:bold;font-size:19px;cursor:pointer}
+#spar-visit-help[hidden]{display:none!important}
+
+/* Direction-specific records, matching the existing guild controls. */
+.spar-record-tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:10px 0 12px}
+.spar-record-tabs button{min-height:44px;font-size:15px;font-weight:700;border:1px solid #8993a4;border-radius:8px;background:#243448;color:#e3e8ee}
+.spar-record-tabs button.active{border-color:#f6d28d;background:linear-gradient(180deg,#f1dba8,#d8b86b);color:#233044;box-shadow:0 1px 4px #0d192d55}
+.spar-record-summary b{font-size:19px;overflow-wrap:anywhere}
+.spar-record h3{margin:15px 0 5px;color:#f1dba8;font-size:15px}
+.spar-record-empty{border:1px solid var(--panel-border);border-radius:8px;background:#1c2b3d;padding:12px;margin:12px 0 0;color:#c4cdd8;font-size:14px;line-height:1.5}
+.spar-history li{align-items:center;flex-wrap:wrap}.spar-history li>span{flex:1;min-width:0;overflow-wrap:anywhere}.spar-history li>small{flex:none}
+
+/* Actual turn schedule: completed, current and future slots; no extra screen. */
+.spar-order{display:flex;align-items:flex-start;gap:6px;margin:4px 0 7px;padding:6px 7px;border:1px solid #69788b;border-radius:8px;background:#182536;color:#e9edf2}
+.spar-order-caption{flex:none;color:#efd49d;font-size:12px;font-weight:700;line-height:26px}
+.spar-order-track{display:flex;flex:1;min-width:0;flex-wrap:wrap;align-items:center;gap:3px}
+.spar-order-step{display:inline-flex;align-items:center;justify-content:center;gap:2px;min-width:0;max-width:100%;padding:4px 6px;border:1px solid #667b91;border-radius:5px;line-height:1.15;font-size:12px;font-weight:700;overflow-wrap:anywhere;background:#25364a}
+.spar-order-step.rival{border-color:#a56860;background:#3e3037;color:#ffcec3}
+.spar-order-step.own{border-color:#72949d;background:#234049;color:#d4f2e5}
+.spar-order-step.done{opacity:.55;text-decoration:line-through}
+.spar-order-step.current{background:#efd49d;color:#253040;border-color:#ffedb4;box-shadow:0 0 0 1px #ffda89}
+.spar-order-arrow{flex:none;font-size:12px;color:#aebbc9}
+.spar-order-check,.spar-order-extra{font-size:10px}
+@media(max-width:380px){.spar-order{display:block;padding:4px 5px}.spar-order-caption{display:block;line-height:1.1;margin-bottom:4px}.spar-order-step{padding:3px 4px}.spar-order-track{gap:2px}}
+
+/* Opposing party introduction: reuse the normal encounter overlay and cue,
+   with three actual pixel-art avatars instead of the single boss sprite. */
+.giftale-cinema.spar-opponent-cinema .giftale-cinema-scene{width:min(98%,620px);height:min(74dvh,450px)}
+.spar-opponent-cinema .giftale-cinema-glow{background:radial-gradient(ellipse,#a14b357a 0%,#101726 57%,transparent 78%)}
+.spar-opponent-party{position:absolute;top:2%;bottom:25%;width:96%;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.18fr) minmax(0,1fr);align-items:end;gap:0;isolation:isolate}
+.spar-opponent-member{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:90%;min-width:0;min-height:0;position:relative;color:#fff2c9;gap:5px}
+.spar-opponent-member.leader{height:100%;z-index:1}
+.spar-opponent-member img{display:block;width:100%;height:calc(100% - 24px);min-height:0;object-fit:contain;object-position:center bottom;image-rendering:pixelated}
+.spar-opponent-member strong{width:100%;font-weight:700;font-size:clamp(12px,3.4vw,18px);text-align:center;line-height:1.2;text-shadow:0 2px 5px #090d19;overflow-wrap:anywhere}
+.giftale-cinema.reveal.spar-opponent-cinema .spar-opponent-member strong{opacity:0}
+.giftale-cinema.reveal.spar-opponent-cinema.cue .spar-opponent-member strong{opacity:1;transition:opacity .15s}
+.spar-opponent-cinema .giftale-cinema-banner{bottom:4%;padding:13px 8px}
+.spar-opponent-cinema .giftale-cinema-banner small{font-size:13px}
+.spar-opponent-cinema .giftale-cinema-banner strong{display:block;overflow-wrap:anywhere;font-size:clamp(20px,5.8vw,32px)}
+@media(max-height:460px){.giftale-cinema.spar-opponent-cinema .giftale-cinema-scene{height:86dvh}.spar-opponent-cinema .giftale-cinema-banner{padding:8px}}
+@media(prefers-reduced-motion:reduce){.giftale-cinema.reveal.spar-opponent-cinema.cue .whole{animation:none;transform:none}}
+.spar-popup .spar-help-list{padding-left:1.35em;margin:5px 0 12px;list-style:disc;text-align:left;line-height:1.55;font-size:14px}
+.spar-popup .spar-help-list li{margin:0 0 8px;padding-left:.1em}
+
