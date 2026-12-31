@@ -1,0 +1,31 @@
+name: Giftale shared theme release verification
+on:
+  push:
+    branches: [develop]
+    paths: [renewal/theme-background-feedback/**, renewal/pages-build-v48.mjs, .github/workflows/theme-background-feedback.yml]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Build release locally, no deployment
+        env:
+          CF_PAGES_BRANCH: giftale-release-v48-candidate-20261223
+          CF_PAGES_COMMIT_SHA: ${{ github.sha }}
+          GIFTALE_RELEASE_SHA: ${{ github.sha }}
+          GIFTALE_RELEASE_PHASE: live
+          GIFTALE_RELEASE_PAYMENTS: live
+          GIFTALE_V2_PUBLISHABLE_KEY: sb_publishable_T95oYroS5M_CJO7nXVRX0Q_1AXpNjMj
+        run: node renewal/pages-build-v48.mjs
+      - name: Browser checks with external network intercepted
+        run: |
+          npm install --prefix "$RUNNER_TEMP/theme-browser" playwright@1.51.1 --no-audit --no-fund
+          "$RUNNER_TEMP/theme-browser/node_modules/.bin/playwright" install chromium
+          NODE_PATH="$RUNNER_TEMP/theme-browser/node_modules" node renewal/territory-stage1/browser.test.cjs release-v48-dist
+          NODE_PATH="$RUNNER_TEMP/theme-browser/node_modules" node renewal/theme-background-feedback/browser.test.cjs release-v48-dist

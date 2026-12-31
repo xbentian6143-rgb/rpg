@@ -1,0 +1,23 @@
+const assert=require('node:assert/strict');
+const create=require('./client.js');
+(async()=>{
+ let c={userId:'owner-1',characterId:'char-1',ready:true},syncs=0,calls=0;
+ let value={homeSide:'A',side:null,revision:1,qualified:false,campaignOpen:false};
+ const api=create({context:()=>c,flush:async()=>{syncs++},call:async id=>{calls++;assert.equal(id,c.characterId);return {data:value}}});
+ assert.equal(api.current(),null);
+ const results=await Promise.all([api.ensure(),api.ensure()]);
+ assert.deepEqual(results[0],value);assert.equal(syncs,1);assert.equal(calls,1);
+ assert.equal(api.current().side,null);
+ value={...value,side:'B',revision:2,qualified:true};
+ assert.equal((await api.ensure()).side,'B');assert.equal(api.current().homeSide,'A');
+ c={...c,characterId:'char-2'};
+ assert.equal(api.current(),null);
+ c.ready=false;await assert.rejects(api.ensure(),/クラウド同期/);
+ c.ready=true;value={...value,campaignOpen:true};
+ await assert.rejects(api.ensure(),/所属情報/);assert.equal(api.current(),null);
+ let finish;
+ const race=create({context:()=>c,flush:()=>new Promise(r=>finish=r),call:async()=>{throw Error('must not call')}});
+ const pending=race.ensure();c={...c,userId:'owner-2'};finish();
+ await assert.rejects(pending,/切り替わりました/);assert.equal(race.current(),null);
+ console.log('PASS: cloud-first, same-account/same-character scope, dedup, reassignment, reserve, fail-closed, no campaign');
+})().catch(e=>{console.error(e);process.exitCode=1});

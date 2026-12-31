@@ -95,3 +95,20 @@ execFileSync(process.execPath,[resolve(here,'checkout-telemetry/test.mjs'),out,'
 // Add guest-link purchase CTA only after all checkout diagnostic regression checks.
 const {applyShopGoogleLink}=await import('./shop-google-link/apply.mjs');applyShopGoogleLink(out);
 execFileSync(process.execPath,[resolve(here,'shop-google-link/test.mjs'),out],{env,stdio:'inherit'});
+
+// Stage 1 only, after all existing production gates. Run the overlay contract on a copy first.
+execFileSync(process.execPath,[resolve(here,'territory-stage1/overlay.test.mjs'),out],{env,stdio:'inherit'});
+const {applyTerritoryStage1}=await import('./territory-stage1/apply.mjs');
+applyTerritoryStage1(out,{publishedAt:new Date().toLocaleDateString('sv-SE',{timeZone:'Asia/Tokyo'})});
+execFileSync(process.execPath,[resolve(here,'territory-stage1/training.test.cjs'),out],{env,stdio:'inherit'});
+
+// Theme artwork only, with a pre-overlay baseline to protect every commerce and save path.
+const {mkdtempSync,cpSync,rmSync}=await import('node:fs');
+const {tmpdir}=await import('node:os');
+const baseline=mkdtempSync(resolve(tmpdir(),'giftale-theme-baseline-'));
+try{
+ cpSync(out,baseline,{recursive:true});
+ const {applyThemeFeedback}=await import('./theme-background-feedback/apply.mjs');
+ applyThemeFeedback(out);
+ execFileSync(process.execPath,[resolve(here,'theme-background-feedback/test.mjs'),out,baseline],{env,stdio:'inherit'});
+}finally{rmSync(baseline,{recursive:true,force:true})}
