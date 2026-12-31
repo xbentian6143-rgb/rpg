@@ -48,5 +48,5 @@ export function createSandboxShop({native,session,invoke}){
     confirm:arg=>call('confirm',arg)
   }});
   return {offers,summary:()=>call('summary'),purchase:coordinator.purchase,reconcile:coordinator.reconcile,
-    redeem:(sku,requestId)=>call('redeem',{sku,requestId})};
+    redeem:(sku,requestId,owner=null)=>call('redeem',{sku,requestId},owner)};
 }
