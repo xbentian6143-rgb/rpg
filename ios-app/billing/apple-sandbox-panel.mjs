@@ -25,6 +25,11 @@ window.GiftaleAppleSandbox={async summary(){
   if(value?.ready!==true||!Array.isArray(value.owned)||!value.counts||typeof value.counts!=='object')
     throw Error('Apple Sandbox not ready');
   return {...value,unread:0,friends:0,storyGifts:[]};
+},async redeem(sku,requestId,owner){
+  const current=await session();if(current.userId!==owner)throw Error('アカウントが切り替わりました');
+  const r=await makeShop().redeem(sku,requestId,owner);
+  if(!['committed','already_committed'].includes(r?.status))throw Error('交換を確認できません');
+  return r;
 },async open(){
   if(open||!plugin())return;
   open=true;
