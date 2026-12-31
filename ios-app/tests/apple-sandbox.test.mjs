@@ -7,8 +7,11 @@ const owner='a1234567-1234-1234-1234-123456789012',token='c1234567-1234-1234-123
 const tx={bundleId:'games.giftale.app',environment:'Sandbox',transactionId:tid,originalTransactionId:tid,appAccountToken:token,productId:'games.giftale.app.item.theme_abyss',type:'Non-Consumable',inAppOwnershipType:'PURCHASED',quantity:1,purchaseDate:now-10,signedDate:now};
 test('only valid signed sandbox app, purchased ownership, matching types/quantity and account token accepted',()=>{
  const t=normalizeVerifiedTransaction(tx);assert.equal(t.kind,'nonConsumable');assert.equal(t.appAccountToken,token);
- for(const invalid of [{bundleId:'wrong'},{environment:'Production'},{environment:'Xcode'},{appAccountToken:null},{quantity:2},{transactionId:123},{type:'constructor'},{inAppOwnershipType:'FAMILY_SHARED'},{productId:'other'},{signedDate:now-20},{expiresDate:now+1}])
+ for(const invalid of [{bundleId:'wrong'},{environment:'Production'},{environment:'Xcode'},{appAccountToken:null},{quantity:2},{transactionId:123},{type:'constructor'},{inAppOwnershipType:'FAMILY_SHARED'},{productId:'other'},{signedDate:null},{purchaseDate:0},{signedDate:now+600000},{purchaseDate:now+600000},{expiresDate:now+1}])
    assert.throws(()=>normalizeVerifiedTransaction({...tx,...invalid}));
+ const reversed=normalizeVerifiedTransaction({...tx,signedDate:now-20});
+ assert.equal(reversed.signedAt,new Date(now-20).toISOString());
+ assert.equal(reversed.purchasedAt,new Date(tx.purchaseDate).toISOString());
  const pass={...tx,type:'Auto-Renewable Subscription',productId:'games.giftale.app.pass.monthly'};
  assert.throws(()=>normalizeVerifiedTransaction(pass));assert.equal(normalizeVerifiedTransaction({...pass,expiresDate:now+1000}).kind,'subscription');
 });
