@@ -29,3 +29,5 @@ jobs:
           NODE_PATH="$RUNNER_TEMP/stage1-browser/node_modules" node renewal/territory-stage1/browser.test.cjs release-v48-dist
 
 # Re-run against the corrected synthetic save schema.
+
+# Verify the paid Abyss theme label correction in the pinned production build.
