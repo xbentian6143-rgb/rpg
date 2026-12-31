@@ -2,6 +2,27 @@
 // settlement; development scene review is never permitted to unlock territory.
 const assert=require('node:assert/strict'),vm=require('node:vm'),fs=require('node:fs'),path=require('node:path');
 const dir=path.resolve(process.argv[2]||'dist');
+
+// Regression: run the generated theme settings markup with the actual paid
+// entitlement gate. Compare all paid themes, including Abyss, for every state.
+{
+ const html=fs.readFileSync(dir+'/index.html','utf8');
+ const game=fs.readFileSync(path.join(dir,html.match(/<script id="giftale-game-script" src="([^?]+)\?/)[1]),'utf8');
+ const storePath=html.match(/<script src="(core\/store-[^"?]+)\?v=[^"]+"><\/script>/)[1];
+ const code=fs.readFileSync(path.join(dir,storePath),'utf8');
+ const extract=(source,starts)=>{const line=source.split('\n').find(s=>s.startsWith(starts));assert(line,starts);return line};
+ let owned=new Set(),membershipActive=false,selected='classic';
+ const ctx=vm.createContext({storeOwn:k=>owned.has(k),storeMembershipActive:()=>membershipActive,giftaleTheme:()=>selected,giftaleHome:{roomBackground:v=>v+'.webp'},esc:String,btn:()=>''});
+ vm.runInContext(['const giftaleWorldThemes=','const membershipThemes=','function storeThemePermanent(','function storeThemeAllowed('].map(s=>extract(code,s)).join('\n')+'\n'+extract(game,'function giftaleThemePage('),ctx);
+ function label(v){const markup=vm.runInContext('giftaleThemePage()',ctx);const item=markup.split('</button>').find(s=>s.includes('data-swatch="'+v+'"'));assert(item,v);return item.match(/<small>([^<]*)<\/small>$/)[1]}
+ const paid=vm.runInContext('giftaleWorldThemes.map(x=>x[0]).filter(x=>x!=="classic")',ctx);
+ selected='';assert.equal(label('classic'),'無料');
+ for(const v of paid){assert.equal(label(v),'🔒 ショップへ',v);owned=new Set(['theme-'+v]);assert.equal(label(v),'入手済み',v);owned.clear()}
+ membershipActive=true;for(const v of paid)assert.equal(label(v),'会員特典',v);
+ owned.add('theme-abyss');assert.equal(label('abyss'),'入手済み');selected='abyss';assert.equal(label('abyss'),'使用中');
+ console.log('PASS theme settings: standard free; all paid themes including Abyss use locked, owned, membership and current labels');
+}
+
 const R=require(dir+'/territory/rules.js'),T=require(dir+'/territory/chapter6.js'),NPC=require(dir+'/territory/npc.js'),E=require(dir+'/chapter6-battle/engine.js');
 const storage=new Map(),localStorage={setItem:(k,v)=>storage.set(k,v),getItem:k=>storage.get(k)||null,removeItem:k=>storage.delete(k)};
 const element=()=>({open:false,innerHTML:'',className:'',style:{},classList:{remove(){},add(){},toggle(){}},addEventListener(){},setAttribute(){},append(){},querySelector(){return null},showModal(){this.open=true},close(){this.open=false},remove(){}});
