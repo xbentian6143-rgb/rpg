@@ -144,7 +144,8 @@ public class GiftaleDeviceUIPlugin: CAPPlugin, CAPBridgedPlugin {
     public let jsName = "GiftaleDeviceUI"
     public let pluginMethods: [CAPPluginMethod] = [
         CAPPluginMethod(name: "savePhoto", returnType: CAPPluginReturnPromise),
-        CAPPluginMethod(name: "setStatusBar", returnType: CAPPluginReturnPromise)
+        CAPPluginMethod(name: "setStatusBar", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "copyAccountId", returnType: CAPPluginReturnPromise)
     ]
 
     @objc func savePhoto(_ call: CAPPluginCall) {
@@ -168,6 +169,17 @@ public class GiftaleDeviceUIPlugin: CAPPlugin, CAPBridgedPlugin {
                 if success { call.resolve() }
                 else { call.reject(error?.localizedDescription ?? "写真に保存できませんでした") }
             })
+        }
+    }
+
+    // Write only the displayed test account UUID, on an explicit user tap.
+    @objc func copyAccountId(_ call: CAPPluginCall) {
+        guard let value = call.getString("accountId"), UUID(uuidString: value) != nil else {
+            call.reject("検証アカウントIDが正しくありません"); return
+        }
+        DispatchQueue.main.async {
+            UIPasteboard.general.string = value
+            call.resolve()
         }
     }
 
