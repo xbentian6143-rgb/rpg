@@ -1,6 +1,9 @@
 import { createClient } from "npm:@supabase/supabase-js@2.49.4";
 import { SignedDataVerifier, Environment } from "npm:@apple/app-store-server-library@4.0.0";
 import { Buffer } from "node:buffer";
+import { createRequire } from "node:module";
+import { X509, KEYUTIL } from "npm:jsrsasign@11.1.5";
+import { installX509Compatibility } from "./x509-compat.mjs";
 import { createSandboxHandler } from "./handler.mjs";
 import { APPLE_ROOT_G3_DER_B64 } from "./apple-root.ts";
 
@@ -36,7 +39,9 @@ Deno.serve(async req => {
     if (!run) {
       // Pinned public Apple G3 root; never trust a root from incoming x5c.
       // An alternative chain requires deliberate, reviewed source update.
-      const verifier = new SignedDataVerifier([Buffer.from(APPLE_ROOT_G3_DER_B64,"base64")],true,Environment.SANDBOX,"games.giftale.app",6852923416);
+      const root = Buffer.from(APPLE_ROOT_G3_DER_B64,"base64");
+      installX509Compatibility({crypto:createRequire(import.meta.url)("crypto"),X509,KEYUTIL,Buffer,rootDer:root});
+      const verifier = new SignedDataVerifier([root],true,Environment.SANDBOX,"games.giftale.app",6852923416);
       const client = createClient(DEV_URL,key,{auth:{persistSession:false,autoRefreshToken:false}});
       run = createSandboxHandler({
         authenticate: async (authorization: string | null) => {
