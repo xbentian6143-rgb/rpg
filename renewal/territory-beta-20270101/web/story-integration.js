@@ -93,12 +93,15 @@
   const retry='<button type="button" class="tw-entry-secondary" onclick="window.GiftaleChapter6Story.refreshWaiting()">再確認</button>';
   const rules='<button type="button" class="tw-entry-secondary" onclick="window.GiftaleTerritoryRuleGuide.open()">ルールを確認</button>';
   const launch='<button type="button" class="tw-campaign-launch" onclick="window.GiftaleTerritoryLive.open()">領地戦へ</button>';
+  // Date-limited announcement only; the server still controls campaign access.
+  const startsAt=Date.parse('2027-01-01T18:00:00+09:00'), today=Date.parse('2027-01-01T00:00:00+09:00'), now=Date.now();
+  const startNotice=now>=today&&now<startsAt?'<p class="tw-start-notice">本日1/1 18:00開始予定</p>':'';
   let content;
   if(opened)content='<span class="tw-campaign-live">開戦中</span>'+launch+rules;
   else if(checking)content='<p role="status" aria-live="polite">所属・参加資格・開戦状況を確認中…</p>'+rules;
   else if(failed)content='<p role="status">開戦状況または所属を確認できませんでした。</p>'+retry+rules;
-  else if(m?.qualified&&!side)content='<p>参加資格獲得済み</p><p class="muted">配属待ちです。今は操作不要です。</p>'+rules;
-  else if(eligible)content='<p>参加資格獲得済み</p><p class="muted">出兵待ち：開戦後に領地戦へ進めます。</p>'+retry+rules;
+  else if(m?.qualified&&!side)content='<p>参加資格獲得済み</p>'+startNotice+'<p class="muted">配属待ちです。今は操作不要です。</p>'+rules;
+  else if(eligible)content='<p>参加資格獲得済み</p>'+startNotice+'<p class="muted">出兵待ち：開戦後に領地戦へ進めます。</p>'+retry+rules;
   else content='<p role="status">参加資格を確認しています。</p>'+retry+rules;
   return '<h2>領地戦</h2><section class="panel tw-waiting'+(opened?' tw-active-campaign':'')+'"><div class="tw-waiting-art" aria-hidden="true"></div><div class="tw-waiting-body"><span class="tw-'+(side||'reserve')+'">所属：'+label+'</span><h3>領地戦 <span class="tw-beta-tag">β版</span></h3>'+content+'</div></section>'+(opened?'':'<section class="panel tw-merit-preview"><div><span>累積武勲</span><strong>—</strong></div><p class="muted">戦績は領地戦の画面で確認できます。</p></section>');
  }

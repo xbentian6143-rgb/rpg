@@ -52,3 +52,6 @@ body dialog.tw-dialog .tw-story:has(.tw-training-map)>.tw-story-art{aspect-ratio
 
 #app .tw-waiting-body .tw-entry-secondary{width:100%;min-width:0;min-height:40px;margin:0;font-size:14px}
 #app .tw-active-campaign .tw-campaign-launch{min-height:52px;font-size:17px}
+
+/* New Year campaign timing: display-only, scoped to the waiting card. */
+#app .tw-waiting-body .tw-start-notice{font-size:16px;font-weight:800;color:#f5dda0;line-height:1.5}
