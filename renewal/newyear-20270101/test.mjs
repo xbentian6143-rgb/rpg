@@ -36,3 +36,6 @@ assert.equal(context.window.giftaleMonetization.emit('arbitrary_event'),false);
 context.giftaleReading=true;assert.equal(context.window.giftaleMonetization.emit('newyear_sale_view'),false);
 assert(src.includes("checkout.prepare('start',args)"));assert(src.includes("trackVisible()"));
 console.log('PASS: New Year source and product events, analytics context guard and existing checkout diagnostics');
+
+// Price comparison represents full-price eligible exchange items (500 or 600 JPY), not a former ticket-pack price.
+assert(src.includes('2,000〜2,400円分'));assert(src.includes('1,500〜1,800円分'));assert.equal(src.split('<small>今なら</small> ¥1,000').length-1,2);assert(src.includes("expected_amount:1000"));console.log('PASS: ticket value comparison with unchanged purchase price');

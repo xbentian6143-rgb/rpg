@@ -114,3 +114,6 @@
  body:is([data-screen=inbox],[data-screen=starCampaign],[data-screen=pioneer])>main>#app{display:block!important;flex:1 1 0%;min-height:0;min-width:0;max-height:100%;overflow-x:hidden!important;overflow-y:auto!important;overscroll-behavior-y:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y;padding-bottom:12px}
  body:is([data-screen=inbox],[data-screen=starCampaign],[data-screen=pioneer])>#nav{position:static!important;inset:auto!important;flex:0 0 auto;margin:0}
 }
+
+/* New Year ticket value comparison on the sale page only. */
+.ny-sale .ny-value{font-size:14px;line-height:1.5;margin:9px 0 0;color:inherit}.ny-sale .ny-value b{font-size:16px}.ny-sale .ny-value+.ny-price{margin:3px 0 4px}.ny-sale .ny-value-note{font-size:11px;line-height:1.4;margin:0 0 8px;opacity:.85}
