@@ -22,6 +22,17 @@ export function applyNewYear(out){
   replace('(v2WelcomeUnread()?1:0))+\' 件 / 未受取 ',"(v2WelcomeUnread()?1:0)+storeInboxExtraUnread())+' 件 / 未受取 ");
   replace("+(storeInboxOwner===giftaleCloudUser&&storeAvailable()&&storeInbox.length?", "+storeInboxExtraNotices()+(storeInboxOwner===giftaleCloudUser&&storeAvailable()&&storeInbox.length?");
  }
+ // Merge the local campaign into the ordinary chronological list without
+ // changing saved server row indices (read, claim, attachments).
+ replace('function storeInboxExtraNotices(){',`function storeInboxExtraRows(){return []}
+function storeInboxChronologicalRows(renderRow){
+ const ordinary=storeInboxOwner===giftaleCloudUser&&storeAvailable()&&storeInbox.length?storeInbox.map((n,i)=>({published_at:n.published_at,html:renderRow(n,i)})):[];
+ const time=row=>{const t=Date.parse(row.published_at);return Number.isFinite(t)?t:-Infinity};
+ return ordinary.concat(storeInboxExtraRows()).sort((a,b)=>time(b)-time(a)).map(row=>row.html).join('');
+}
+function storeInboxExtraNotices(){`);
+ replace("+storeInboxExtraNotices()+(storeInboxOwner===giftaleCloudUser&&storeAvailable()&&storeInbox.length?storeInbox.map((n,i)=>panel(", "+storeInboxExtraNotices()+storeInboxChronologicalRows((n,i)=>panel(");
+ replace("btn('読む','storeRead('+i+')',storeBusy)))).join(''):'')+v2WelcomePanel()", "btn('読む','storeRead('+i+')',storeBusy))))+v2WelcomePanel()");
  for(const f of ['storeStripeDev','storeStripeCall','storeStripeRedirect','storePurchaseComplete','storeMembershipPage','storeDetailRender','storeFilterSet','storeInboxExtraNotices','v2InboxUnread'])if(!src.includes('function '+f+'('))throw Error('Missing sale integration dependency '+f);
  const next='core/store-newyear-20270101.js'; put(next,src);html=html.replace(stores[0][0],'<script src="'+next+'?v='+hash(src)+'"></script>');
  if(!existsSync(join(out,'media/ticket-series.png')))throw Error('Missing ticket artwork');

@@ -25,12 +25,12 @@
   }catch{}
  };
  const product=n=>'newyear-ticket-'+n;
- const trackSource=el=>el?.closest?.('.ny-popup')?'popup':el?.closest?.('.ny-notice')?'notice':el?.closest?.('.ny-home-sale-button')?'home_banner':el?.closest?.('.ny-banner')?'shop_banner':el?.closest?.('dialog')?'ticket_info':'direct';
+ const trackSource=el=>el?.closest?.('.ny-popup')?'popup':el?.closest?.('.ny-notice-entry,.ny-notice-body,.ny-notice')?'notice':el?.closest?.('.ny-home-sale-button')?'home_banner':el?.closest?.('.ny-banner')?'shop_banner':el?.closest?.('dialog')?'ticket_info':'direct';
  function trackVisible(){
   try{
    if(!visible()||document.hidden)return;
    const modal=document.querySelector('dialog[open]');
-   for(const el of document.querySelectorAll('.ny-home-sale-button,.ny-banner,.ny-notice,.ny-popup[open],.ny-sale,.ny-offer[data-ny-product]')){
+   for(const el of document.querySelectorAll('.ny-home-sale-button,.ny-banner,.ny-notice-entry,.ny-notice,.ny-popup[open],.ny-sale,.ny-offer[data-ny-product]')){
     if(modal&&!modal.contains(el)&&modal!==el)continue;
     if(el.closest('dialog:not([open])'))continue;
     const r=el.getBoundingClientRect(),h=Math.min(r.bottom,innerHeight)-Math.max(r.top,0);
@@ -39,7 +39,7 @@
     if(item)track('newyear_offer_view',{product:item,source:saleSource},'offer:'+item);
     else if(el.matches('.ny-sale'))track('newyear_sale_view',{source:saleSource},'sale:'+saleSource);
     else if(el.matches('.ny-popup'))track('newyear_popup_view',{source},'popup');
-    else if(el.matches('.ny-notice'))track('newyear_notice_view',{source},'notice');
+    else if(el.matches('.ny-notice-entry,.ny-notice'))track('newyear_notice_view',{source},'notice');
     else track('newyear_banner_view',{source},'banner:'+source);
    }
   }catch{}
@@ -71,7 +71,9 @@
    ''+
    (qa?'<details class="ny-test"><summary>開発テスト操作</summary><p>検証日時：'+new Date(time).toLocaleString('ja-JP',{timeZone:'Asia/Tokyo'})+'</p>'+btnNY('開催期間に戻す',"GiftaleNewYear.clock('start')")+btnNY('セール終了後',"GiftaleNewYear.clock('end')")+btnNY('7日間経過・終了通知を検証',"GiftaleNewYear.expire()")+btnNY('テスト状態をリセット',"GiftaleNewYear.reset()")+'</details>':'')+'</div>';
  }
- function notice(){return '<section class="ny-notice"><small>イベント ・ 2027/1/1</small><h3>新年のご挨拶と、感謝を込めた新年キャンペーン'+(!isRead()?' <span class="store-unread">未読</span>':'')+'</h3><p>あけましておめでとうございます！</p><p>Giftaleの正式リリースから、約1週間が経ちました。</p><p>個人で開発しているゲームですが、想像以上に多くの方に遊んでいただき、ストーリーをクリアしたり、魔法を極めたり、それぞれの旅団で冒険を楽しんでくださっていることを、本当に嬉しく思っています。</p><p>皆さまが楽しんでくださっていることが、日々の開発の大きな励みになっています。</p><p>そんな皆さまへの感謝を込めて、1月1日〜7日の期間限定で、新年記念キャンペーンを開催します。</p><p>この機会に、仲間たちのおしゃれや拠点の模様替えなども楽しんでいただければ幸いです。</p><p>これからも、皆さまが長く楽しめる世界を作っていけるよう、少しずつGiftaleを育てていきたいと思います。</p><p>本年もGiftaleをよろしくお願いいたします！</p><hr><ul><li><strong>衣装・テーマ交換チケット4枚 ¥1,000</strong><small>お一人様1回限り</small></li><li>衣装・テーマ交換チケット3枚 ¥1,000<small>期間中何度でも購入可能</small></li><li>月額パス 初回7日間無料<small>決済情報不要・自動課金なし</small></li></ul><p>チケットでテーマも永久交換できるようになりました。</p>'+btnNY('セール会場へ','GiftaleNewYear.open(this)')+'</section>'}
+ const noticeId='local:newyear-20270101';
+ function noticeBody(){return '<div class="ny-notice-body">'+ '<p>あけましておめでとうございます！</p><p>Giftaleの正式リリースから、約1週間が経ちました。</p><p>個人で開発しているゲームですが、想像以上に多くの方に遊んでいただき、ストーリーをクリアしたり、魔法を極めたり、それぞれの旅団で冒険を楽しんでくださっていることを、本当に嬉しく思っています。</p><p>皆さまが楽しんでくださっていることが、日々の開発の大きな励みになっています。</p><p>そんな皆さまへの感謝を込めて、1月1日〜7日の期間限定で、新年記念キャンペーンを開催します。</p><p>この機会に、仲間たちのおしゃれや拠点の模様替えなども楽しんでいただければ幸いです。</p><p>これからも、皆さまが長く楽しめる世界を作っていけるよう、少しずつGiftaleを育てていきたいと思います。</p><p>本年もGiftaleをよろしくお願いいたします！</p><hr><ul><li><strong>衣装・テーマ交換チケット4枚 ¥1,000</strong><small>お一人様1回限り</small></li><li>衣装・テーマ交換チケット3枚 ¥1,000<small>期間中何度でも購入可能</small></li><li>月額パス 初回7日間無料<small>決済情報不要・自動課金なし</small></li></ul><p>チケットでテーマも永久交換できるようになりました。</p>'+btnNY('セール会場へ','GiftaleNewYear.open(this)')+'</div>'}
+ function notice(){return panel('<div class="store-mail-meta ny-notice-entry"><span>イベント</span><small>'+esc(storeDate(new Date(M.START).toISOString()))+'</small>'+(!isRead()?'<span class="store-unread">未読</span>':'')+'</div><strong>新年のご挨拶と、感謝を込めた新年キャンペーン</strong>'+(storeOpened===noticeId?noticeBody()+btn('閉じる','GiftaleNewYear.closeNotice()',storeBusy):btn('読む','GiftaleNewYear.readNotice()',storeBusy)))}
  function refresh(){if(previewDialog?.open){previewPaint();return}if(screen==='shop'&&qa){storeCatalog=storeWardrobeCatalog(renewalStoreCatalog);for(const x of storeCatalog)x.checkout_available=false}render();if(storeDetailDialog?.open)storeDetailRender()}
  async function act(op,arg,label){if(!qa)return;try{if(label&&!await giftaleDialog.ask(label,{title:'開発検証',yes:'テスト確定'}))return;state=M.apply(state,op,arg,now());keep();refresh();if(['buy','redeem','trial'].includes(op))void giftaleDialog.notice(op==='buy'?'交換チケット'+arg+'枚を入手しました。':op==='trial'?'無料体験を開始しました。7日後に自動終了します。請求はありません。':(renewalStoreCatalog.find(x=>x.id===arg)?.name||'商品')+'を入手しました。',{title:op==='redeem'?'交換完了':'テスト完了'})}catch(e){void giftaleDialog.notice(e.message,{title:'確認'})}}
  storePurchaseComplete=function(order){
@@ -98,7 +100,8 @@
  };
  const expired=()=>qa?M.expired(state,now()):storeMembership()?.trial_ended_unread===true;
  function expiryNotice(){return '<section class="ny-notice"><h3>無料体験期間が終了しました</h3><p>7日間お試しいただき、ありがとうございます。料金は一切発生していません。気に入った特典があれば、いつでも月額パスにご登録いただけます。</p>'+btnNY('月額パスを見る','GiftaleNewYear.expiryAck(true)')+'<button class="ny-dismiss" onclick="GiftaleNewYear.expiryAck(false)">確認しました</button></section>'}
- storeInboxExtraNotices=()=>(expired()?expiryNotice():'')+(visible()?notice():'');
+ storeInboxExtraNotices=()=>expired()?expiryNotice():'';
+ storeInboxExtraRows=()=>visible()?[{published_at:new Date(M.START).toISOString(),html:notice()}]:[];
  storeInboxExtraUnread=()=>(visible()&&!isRead()?1:0)+(expired()?1:0);
  v2InboxUnread=()=>orig.unread()+storeInboxExtraUnread();
  giftaleHome.markup=function(v){let h=orig.home(v);return visible()?h.replace('<div class="gh-stage"', '<div class="ny-home-banner">'+homeBanner()+'</div><div class="gh-stage"'):h};
@@ -179,6 +182,8 @@
  }
  function previewOpen(){if(!qa)return;previewDialog?.close();const d=document.createElement('dialog');previewDialog=d;previewCategory=null;d.className='guide-dialog ny-preview-dialog';d.addEventListener('close',()=>{d.remove();if(previewDialog===d)previewDialog=null},{once:true});document.body.append(d);previewPaint();d.showModal()}
  window.GiftaleNewYear={
+  readNotice(){if(screen!=='inbox'||storeInboxTab!=='notice'||storeBusy||!visible())return;markRead();storeOpened=noticeId;render();trackVisible()},
+  closeNotice(){if(screen!=='inbox'||storeOpened!==noticeId)return;storeOpened=null;render()},
   async open(el){if(!visible())return;const source=trackSource(el);track('newyear_sale_click',{source});markRead();if(screen!=='shop')await storeOpen('shop');if(screen!=='shop')return;saleSource=source;returnCategory=storeFilter;saleTab=true;refresh();scrollShopTop();trackVisible()},
   back(){saleTab=false;select(returnCategory);refresh();scrollShopTop()},
   async expiryAck(goPass){if(qa){state=M.apply(state,'ack',null,now());keep()}else {try{await storeStripeCall('membership_trial_ack');await storeRefresh(true)}catch(e){return void giftaleDialog.notice(e.message,{title:'確認'})}}if(goPass)await storeOpen('shop','membership');else refresh()},
