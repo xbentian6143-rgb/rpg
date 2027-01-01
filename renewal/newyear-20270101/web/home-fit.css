@@ -1,0 +1,95 @@
+/* A normal hideout is a single-screen dashboard, not a scrolling list.
+   Reserve the header, story action and navigation; let the portrait row
+   absorb changes in the usable viewport. Nested dialogs, and exceptional
+   extra panels (e.g. recruitment/developer controls) keep their own scrolling. */
+html:has(body[data-screen=home] #app>.gh-home.gh-hideout:only-child){
+ overflow:hidden;overscroll-behavior:none
+}
+body[data-screen=home]:has(#app>.gh-home.gh-hideout:only-child){
+ max-height:var(--gh-height,100dvh);overflow:hidden;overscroll-behavior:none
+}
+body[data-screen=home]>main>#app:has(>.gh-home.gh-hideout:only-child){
+ flex:1 1 0%;min-height:0;overflow:hidden!important;overflow:clip!important;
+ overscroll-behavior:none;scrollbar-width:none;
+}
+body[data-screen=home] #app>.gh-home.gh-hideout:only-child{
+ box-sizing:border-box;flex:1 1 0%;height:100%;min-height:0;max-height:100%;
+ overflow:hidden;overflow:clip;container:giftale-home-fit / size;
+}
+body[data-screen=home] #app>.gh-home.gh-hideout:only-child .gh-hud,
+body[data-screen=home] #app>.gh-home.gh-hideout:only-child .gh-adventure{
+ flex:0 0 auto;min-width:0;
+}
+/* Grounded party: one image-space ground line for all backgrounds.
+   Stage space only constrains scale and protects the surrounding controls. */
+body[data-screen=home] #app>.gh-home.gh-hideout{
+ background-size:100% 100%,var(--gh-art-width,auto) var(--gh-art-height,100%);
+ background-position:center,center var(--gh-art-top,0px);
+ background-repeat:no-repeat
+}
+body[data-screen=home] #app>.gh-home.gh-hideout .gh-stage{
+ position:relative;flex:1 1 0%;min-height:0;min-width:0;overflow:hidden;
+ grid-template-columns:clamp(52px,18%,76px) minmax(0,1fr) clamp(52px,18%,76px);
+ grid-template-rows:minmax(0,1fr);gap:4px;align-items:stretch;
+ container:giftale-stage / size;
+}
+body[data-screen=home] #app>.gh-home.gh-hideout .gh-side{
+ display:flex;flex-direction:column;grid-row:1;align-self:stretch;
+ justify-content:flex-start;min-height:0;min-width:0;gap:clamp(2px,1dvh,9px)
+}
+body[data-screen=home] #app>.gh-home.gh-hideout .gh-side.left{grid-column:1}
+body[data-screen=home] #app>.gh-home.gh-hideout .gh-side.right{grid-column:3}
+body[data-screen=home] #app>.gh-home.gh-hideout .gh-party-scene{
+ position:absolute;grid-column:auto;grid-row:auto;inset:var(--gh-party-top,auto) auto auto 50%;
+ transform:translateX(-50%);width:var(--gh-party-width,62%);height:auto;max-height:none;
+ min-width:0;min-height:0;margin:0;gap:0;align-items:flex-start;justify-content:center;overflow:visible
+}
+body[data-screen=home] #app>.gh-home.gh-hideout .gh-stage:not([style*="--gh-party-top"]) .gh-party-scene{bottom:4px;top:auto}
+body[data-screen=home] #app>.gh-home.gh-hideout .gh-scene-member{
+ flex:1 1 0;min-width:0;max-width:140px;min-height:0;height:auto;max-height:none;
+ margin:0;justify-content:flex-start;gap:0
+}
+body[data-screen=home] #app>.gh-home.gh-hideout .gh-party-scene[data-count="1"] .gh-scene-member{max-width:160px}
+body[data-screen=home] #app>.gh-home.gh-hideout .gh-scene-member>svg{
+ flex:none;min-height:0;width:auto!important;height:var(--gh-portrait-height,72px)!important;
+ max-height:none!important;max-width:100%!important;object-fit:contain;margin:0!important;
+}
+body[data-screen=home] #app>.gh-home.gh-hideout .gh-scene-member>span{
+ flex:0 0 auto;line-height:1.2;font-size:clamp(10px,2.8vw,13px);
+ white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis
+}
+/* Tight screens compact controls without moving the party below them. */
+@container giftale-stage (max-height:250px){
+ body[data-screen=home] #app>.gh-home.gh-hideout .gh-side{gap:2px}
+ body[data-screen=home] #app>.gh-home.gh-hideout .gh-side .gh-action{min-height:44px;gap:1px}
+ body[data-screen=home] #app>.gh-home.gh-hideout .gh-side .gh-action .gh-icon{padding:5px;width:19px!important;height:19px!important}
+}
+@container giftale-home-fit (max-height:430px){
+ body[data-screen=home] #app>.gh-home.gh-hideout:only-child .gh-adventure{padding-top:0;gap:2px}
+ body[data-screen=home] #app>.gh-home.gh-hideout:only-child .gh-explore .home-primary{min-height:44px;padding:3px 6px}
+}
+
+/* WebKit can retain a stopped document scroller when switching away from
+   the fixed home. Give the theme catalogue its own bounded native scroller,
+   just as the shop does. Keep the header/navigation outside that scroller. */
+@media(max-width:899px),(max-height:519px){
+ html:has(body[data-screen=themes]){overflow:hidden;overscroll-behavior:none}
+ body[data-screen=themes]{
+  --gh-theme-height:100dvh;height:var(--gh-theme-height);max-height:var(--gh-theme-height);
+  min-height:0;display:flex;flex-direction:column;overflow:hidden
+ }
+ html[data-giftale-x-confirmed] body[data-screen=themes]{--gh-theme-height:var(--giftale-x-usable-height,100dvh)}
+ body[data-screen=themes]>main{
+  display:flex;flex-direction:column;flex:1 1 0%;min-height:0;width:100%;height:auto;
+  max-height:100%;overflow:hidden;margin:0 auto;padding-bottom:0
+ }
+ body[data-screen=themes]>main>:not(#app){flex:0 0 auto}
+ body[data-screen=themes]>main>#app{
+  display:block!important;flex:1 1 0%;min-height:0;min-width:0;max-height:100%;
+  overflow-y:auto!important;overflow-x:hidden!important;overscroll-behavior-y:contain;
+  -webkit-overflow-scrolling:touch;touch-action:pan-y;padding-bottom:12px;
+ }
+ body[data-screen=themes]>#nav{
+  position:static!important;inset:auto!important;flex:0 0 auto;margin:0
+ }
+}
