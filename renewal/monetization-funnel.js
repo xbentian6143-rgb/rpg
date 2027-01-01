@@ -1,7 +1,7 @@
 // Best-effort first-party telemetry. No calls to save(), auth, network or checkout.
 window.giftaleMonetization=(()=>{
  'use strict';
- const allowed=new Set(['newyear_action_blocked',"newyear_banner_view","newyear_popup_view","newyear_popup_dismiss","newyear_notice_view","newyear_sale_click","newyear_sale_view","newyear_offer_view","newyear_buy_click","newyear_checkout_confirm","newyear_checkout_cancel","newyear_checkout_redirect","newyear_checkout_error","newyear_purchase_complete","newyear_trial_click","newyear_trial_confirm","newyear_trial_cancel","newyear_trial_start","newyear_trial_error","newyear_redeem_click","newyear_redeem_complete",'shop_view','shop_detail','shop_try_view','shop_try_action','shop_buy_click','shop_checkout_redirect','record_view','record_locked_tap','pass_view','pass_join_click','pass_checkout_redirect','ranking_view','ranking_other_party','ranking_to_wardrobe','ranking_to_shop']);
+ const allowed=new Set(['shop_view','shop_detail','shop_try_view','shop_try_action','shop_buy_click','shop_checkout_redirect','record_view','record_locked_tap','pass_view','pass_join_click','pass_checkout_redirect','ranking_view','ranking_other_party','ranking_to_wardrobe','ranking_to_shop']);
  const topics=new Set(['all','style','attribute','form','damage','status','indirect']);
  const max=256,ttl=30*86400000;
  let owner=null,uid=null,lastScreen='',rankAt=0,rankTargets=new Set(),detailAt=0,detailTopic='',passOrigin='';

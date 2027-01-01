@@ -3,6 +3,12 @@ import {resolve,dirname,join} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {createHash} from 'node:crypto';
 const here=dirname(fileURLToPath(import.meta.url)),hash=s=>createHash('sha256').update(s).digest('hex').slice(0,12);
+export function extendSaleFunnel(src){
+ const anchor='const allowed=new Set([';
+ if(src.split(anchor).length!==2)throw Error('Unexpected sale analytics baseline');
+ const result=src.replace(anchor,anchor+"\"newyear_banner_view\",\"newyear_popup_view\",\"newyear_popup_dismiss\",\"newyear_notice_view\",\"newyear_sale_click\",\"newyear_sale_view\",\"newyear_offer_view\",\"newyear_buy_click\",\"newyear_checkout_confirm\",\"newyear_checkout_cancel\",\"newyear_checkout_redirect\",\"newyear_checkout_error\",\"newyear_purchase_complete\",\"newyear_trial_click\",\"newyear_trial_confirm\",\"newyear_trial_cancel\",\"newyear_trial_start\",\"newyear_trial_error\",\"newyear_redeem_click\",\"newyear_redeem_complete\",\"newyear_action_blocked\",");
+ new Function(result);return result;
+}
 export function applyNewYear(out){
  const read=f=>readFileSync(resolve(out,f),'utf8'),put=(f,s)=>writeFileSync(resolve(out,f),s);
  let html=read('index.html');
@@ -44,6 +50,11 @@ export function applyNewYear(out){
  }
  new Function(home);const homePath='ui/home-layout-newyear-20270101.js';put(homePath,home);html=html.replace(homes[0][0],'<script src="'+homePath+'?v='+hash(home)+'"></script>');
  const fit=readFileSync(join(here,'web/home-fit.css'),'utf8');put('newyear/home-fit.css',fit);suffix+='<link rel="stylesheet" href="newyear/home-fit.css?v='+hash(fit)+'">';
+ // Extend the already verified collector only in this final overlay, preserving frozen earlier release checks.
+ const oldFunnel='core/monetization-funnel-20261227-v1.js',newFunnel='core/monetization-funnel-newyear-20270101.js';
+ const baseline=read(oldFunnel),extended=extendSaleFunnel(baseline),funnelRef='src="'+oldFunnel+'?v='+hash(baseline)+'"';
+ if(html.split(funnelRef).length!==2)throw Error('Unexpected active sale analytics script');
+ put(newFunnel,extended);html=html.replace(funnelRef,'src="'+newFunnel+'?v='+hash(extended)+'"');
  if(html.split('</body>').length!==2)throw Error('Missing body end');html=html.replace('</body>',suffix+'</body>');const ver=createHash('sha256').update(html).digest('hex').slice(0,16);const tags=html.match(/<meta name="giftale-release-version" content="[a-f0-9]+">/g);if(tags?.length!==1)throw Error('Release version mismatch');html=html.replace(tags[0],'<meta name="giftale-release-version" content="'+ver+'">');put('index.html',html);put('notice-check-20261225-v3.html',html);put('release-version.json',JSON.stringify({version:ver})+'\n');
 }
 
