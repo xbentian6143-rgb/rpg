@@ -1,0 +1,50 @@
+import {readFileSync,writeFileSync,existsSync} from 'node:fs';
+import {join} from 'node:path';
+import {createHash} from 'node:crypto';
+const sha=s=>createHash('sha256').update(s).digest('hex');
+const once=(s,a,b)=>{if(s.split(a).length!==2)throw Error('Onboarding finish anchor mismatch: '+a.slice(0,90));return s.replace(a,()=>b)};
+export function applyOnboardingFinish(out,{dev=false}={}){
+ const read=f=>readFileSync(join(out,f),'utf8'),put=(f,s)=>writeFileSync(join(out,f),s);
+ const h=read('index.html'),ref=h.match(/<script id="giftale-game-script" src="([^"?]+)\?v=[^"]+">/);
+ if(!ref)throw Error('Active game missing');
+ const next=dev?'game-onboarding-finish-20270102-dev-v1.js':'game-onboarding-finish-20270102-v1.js',guideName='ui/home-tutorial-20270102.js',cssName='ui/home-tutorial-20270102.css';
+ for(const f of [next,guideName,cssName])if(existsSync(join(out,f)))throw Error('Onboarding asset collision: '+f);
+ const game=once(read(ref[1]),'    "3人の候補から選んだ仲間は、後から選び直せません。",\n','');
+ new Function(game);put(next,game);
+ let guide=read('ui/home-tutorial-20261230.js');
+ const start=guide.indexOf('    const bw=Math.min(284,Math.max(132,r-l));'),end=guide.indexOf('    return;',start);
+ if(start<0||end<=start)throw Error('Home bubble positioning missing');
+ guide=guide.slice(0,start)+`    // Measure the natural height, never constrain it to the gap above the
+    // party (which can become tiny when a campaign banner is visible).
+    const safeTop=vt+6,nr=rect(nav);
+    const safeBottom=Math.min(vb-6,nr&&nr.top>sr.top?nr.top-6:vb-6);
+    const preferTop=clamp(sr.top+6,safeTop,safeBottom);
+    const preferBottom=clamp(Math.min(pr?.top||sr.bottom,sr.bottom)-7,preferTop,safeBottom);
+    const avail=preferBottom-preferTop;
+    let bw=Math.min(w-12,284,Math.max(132,r-l));
+    bubble.style.width=bw+'px';bubble.style.maxHeight='none';
+    let bh=bubble.offsetHeight;
+    // Prefer the center between the rails, but widen the card when the
+    // remaining space is too small. In that case a small overlap is safer
+    // than hiding the explanation or the required Next button.
+    if(bh>avail){bw=Math.min(w-20,340);bubble.style.width=bw+'px';bh=bubble.offsetHeight}
+    const bx=clamp((l+r-bw)/2,6,w-bw-6);
+    const preferredY=preferTop+Math.max(0,(avail-bh)*.32);
+    Object.assign(bubble.style,{left:bx+'px',top:clamp(preferredY,safeTop,safeBottom-bh)+'px'});
+`+guide.slice(end);
+ guide=once(guide,'様々なボタンがありますが、ストーリーを進めていく中でだんだん説明があります。','各ボタンの使い方は、ストーリーを進めると順に説明されます。');
+ new Function(guide);put(guideName,guide);
+ const css=read('ui/home-tutorial-20261230.css')+'\n/* Home overview has no internal scrollbar; position uses natural dimensions. */\n.giftale-home-tour[data-stage="1"] .home-tour-bubble{overflow:visible;max-height:none}\n';
+ put(cssName,css);
+ let version;
+ for(const f of ['index.html','notice-check-20261225-v3.html']){
+  let html=read(f);const r=html.match(/<script id="giftale-game-script" src="([^"?]+)\?v=[^"]+">/);if(r?.[1]!==ref[1])throw Error('Entry mismatch');
+  html=once(html,r[0],'<script id="giftale-game-script" src="'+next+'?v='+sha(game).slice(0,12)+'">');
+  for(const [old,n,src] of [['ui/home-tutorial-20261230.js',guideName,guide],['ui/home-tutorial-20261230.css',cssName,css]]){
+   const tag=html.match(new RegExp(old.replaceAll('.','\\.')+'\\?v=[a-f0-9]+'));if(!tag)throw Error('Guide asset ref missing');html=once(html,tag[0],n+'?v='+sha(src).slice(0,12));
+  }
+  const tag=html.match(/<meta name="giftale-release-version" content="[a-f0-9]+">/);if(!tag)throw Error('Release version missing');
+  version??=sha(html).slice(0,16);html=once(html,tag[0],'<meta name="giftale-release-version" content="'+version+'">');put(f,html);
+ }
+ put('release-version.json',JSON.stringify({version})+'\n');
+}

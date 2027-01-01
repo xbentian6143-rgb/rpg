@@ -144,3 +144,8 @@ execFileSync(process.execPath,[resolve(here,'account-magic-20270102/test.cjs'),o
 const {applyUnifiedGoogleLink}=await import('./unified-google-link-20270102/apply.mjs');
 applyUnifiedGoogleLink(out);
 execFileSync(process.execPath,[resolve(here,'unified-google-link-20270102/test.cjs'),out],{env,stdio:'inherit'});
+
+// Keep the home tutorial's required Next button visible even with campaign banners.
+const {applyOnboardingFinish}=await import('./onboarding-finish-20270102/apply.mjs');
+applyOnboardingFinish(out);
+execFileSync(process.execPath,[resolve(here,'onboarding-finish-20270102/test.cjs'),out],{env,stdio:'inherit'});
