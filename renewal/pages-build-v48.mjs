@@ -133,3 +133,9 @@ console.log('Final New Year and closed Territory beta integration checks OK');
 const {applyTimeExtraAndMagicScroll}=await import('./time-extra-20270101/apply.mjs');
 applyTimeExtraAndMagicScroll(out);
 for(const test of ['time.test.cjs','scroll.test.cjs'])execFileSync(process.execPath,[resolve(here,'time-extra-20270101',test),out],{env,stdio:'inherit'});
+
+// Recover interrupted current-account links without consuming a different tab's
+// OAuth credentials; spell details are read-only and share the current book model.
+const {applyAccountMagic}=await import('./account-magic-20270102/apply.mjs');
+applyAccountMagic(out);
+execFileSync(process.execPath,[resolve(here,'account-magic-20270102/test.cjs'),out],{env,stdio:'inherit'});

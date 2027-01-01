@@ -1,0 +1,5 @@
+.giftale-equipped-detail { width:100%; text-align:left; min-width:0; cursor:pointer; }
+.giftale-equipped-detail:focus-visible { outline:2px solid var(--gt-glow,#d8b679); outline-offset:2px; }
+.giftale-equipped-detail-label { display:block; margin-top:3px; color:#d9c28e; font-size:.72rem; text-align:right; }
+.giftale-equipped-spell-dialog { max-height:85vh; overflow-y:auto; }
+.giftale-equipped-spell-content { overflow-wrap:anywhere; line-height:1.6; }
