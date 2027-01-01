@@ -10,6 +10,10 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          ref: aee022863e74e25931514bd9edeac13cf5398cdf
+          path: territory-candidate
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
@@ -31,4 +35,9 @@ jobs:
           node --check release-v48-dist/newyear/client.js
           node --check release-v48-dist/core/store-newyear-20270101.js
           node --check release-v48-dist/ui/home-layout-newyear-20270101.js
-          echo "Full production source and New Year overlay compiled; no deployment performed."
+          node --input-type=module -e "import {applyTerritoryBeta} from './territory-candidate/renewal/territory-beta-20270101/apply.mjs'; applyTerritoryBeta('./release-v48-dist')"
+          node --check release-v48-dist/territory/live.js
+          node --check release-v48-dist/chapter6-battle/engine.js
+          node --check release-v48-dist/chapter6-battle/ui.js
+          cmp release-v48-dist/index.html release-v48-dist/notice-check-20261225-v3.html
+          echo "Full production source, New Year and closed Territory beta overlays compiled; no deployment performed."
