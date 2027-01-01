@@ -1,0 +1,2 @@
+'<div class="home-actions gh-explore">'+(v.territoryUnlocked?'<button type="button" class="home-primary" onclick="window.GiftaleChapter6Story.returnTo(\'territory\')"><strong>領地戦へ</strong></button>':'<button type="button" class="home-primary" onclick="giftaleHome.explore()"><strong>'+esc(v.finished?'共闘の塔へ':v.next?.name?v.next.name+'へ':'探索へ出発')+'</strong></button>')+'</div>'+
+   
