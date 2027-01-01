@@ -128,3 +128,8 @@ const {applyNewYear}=await import('./newyear-20270101/apply.mjs');applyNewYear(o
 const {applyTerritoryBeta}=await import('./territory-beta-20270101/apply.mjs');applyTerritoryBeta(out);
 for(const script of ['newyear/client.js','core/store-newyear-20270101.js','ui/home-layout-newyear-20270101.js','territory/live.js','chapter6-battle/engine.js','chapter6-battle/ui.js'])execFileSync(process.execPath,['--check',resolve(out,script)],{stdio:'inherit'});
 console.log('Final New Year and closed Territory beta integration checks OK');
+
+// Scoped time-attribute slot restoration and native mobile spellbook scrolling.
+const {applyTimeExtraAndMagicScroll}=await import('./time-extra-20270101/apply.mjs');
+applyTimeExtraAndMagicScroll(out);
+for(const test of ['time.test.cjs','scroll.test.cjs'])execFileSync(process.execPath,[resolve(here,'time-extra-20270101',test),out],{env,stdio:'inherit'});
