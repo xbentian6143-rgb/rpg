@@ -1,0 +1,34 @@
+name: New Year isolated full production build QA
+on:
+  push:
+    branches: [giftale-newyear-20270101-integration-qa]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Build exact production source locally (no deploy)
+        shell: bash
+        env:
+          GIFTALE_V2_PUBLISHABLE_KEY: 'sb_publishable_T95oYroS5M_CJO7nXVRX0Q_1AXpNjMj'
+          GIFTALE_RELEASE_PHASE: live
+          GIFTALE_RELEASE_PAYMENTS: live
+        run: |
+          set -euo pipefail
+          # Emulate the local build arguments only. This job has no deploy credentials.
+          export CF_PAGES_BRANCH=giftale-release-v48-candidate-20261223
+          export CF_PAGES_COMMIT_SHA="$GITHUB_SHA"
+          export GIFTALE_RELEASE_SHA="$GITHUB_SHA"
+          node renewal/pages-build-v48.mjs
+          node renewal/newyear-20270101/test.mjs
+          node --input-type=module -e "import {applyNewYear} from './renewal/newyear-20270101/apply.mjs'; applyNewYear('./release-v48-dist')"
+          node --check release-v48-dist/newyear/client.js
+          node --check release-v48-dist/core/store-newyear-20270101.js
+          node --check release-v48-dist/ui/home-layout-newyear-20270101.js
+          echo "Full production source and New Year overlay compiled; no deployment performed."
