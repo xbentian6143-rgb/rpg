@@ -102,3 +102,15 @@
  body[data-screen=shop]>main>#app{display:block!important;flex:1 1 0;min-height:0;min-width:0;max-height:100%;overflow-x:hidden!important;overflow-y:auto!important;overscroll-behavior-y:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y;padding-bottom:12px}
  body[data-screen=shop]>#nav{position:static!important;inset:auto!important;flex:0 0 auto;margin:0}
 }
+
+/* Inbox and update history need their own native scroller after the fixed
+   home screen, especially on mobile WebKit. No global scrolling changes. */
+@media(max-width:899px),(max-height:519px){
+ html:has(body[data-screen=inbox]){overflow:hidden;overscroll-behavior:none}
+ body[data-screen=inbox]{--ny-inbox-height:100dvh;height:var(--ny-inbox-height);max-height:var(--ny-inbox-height);min-height:0;display:flex;flex-direction:column;overflow:hidden}
+ html[data-giftale-x-confirmed] body[data-screen=inbox]{--ny-inbox-height:var(--giftale-x-usable-height,100dvh)}
+ body[data-screen=inbox]>main{width:100%;flex:1 1 0%;min-height:0;height:auto;max-height:100%;display:flex;flex-direction:column;overflow:hidden;margin:0 auto;padding-bottom:0}
+ body[data-screen=inbox]>main>:not(#app){flex:0 0 auto}
+ body[data-screen=inbox]>main>#app{display:block!important;flex:1 1 0%;min-height:0;min-width:0;max-height:100%;overflow-x:hidden!important;overflow-y:auto!important;overscroll-behavior-y:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y;padding-bottom:12px}
+ body[data-screen=inbox]>#nav{position:static!important;inset:auto!important;flex:0 0 auto;margin:0}
+}
