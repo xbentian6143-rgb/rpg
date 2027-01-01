@@ -23,3 +23,15 @@ const sql=fs.readFileSync(new URL('./migration.sql',import.meta.url),'utf8');for
 const src=fs.readFileSync(new URL('./web/client.js',import.meta.url),'utf8'),model=fs.readFileSync(new URL('./web/model.js',import.meta.url),'utf8');const ctx={};vm.runInNewContext(model,ctx);const M=ctx.GiftaleNewYearModel;
 assert(!M.open(M.START-1));assert(M.open(M.START));assert(M.open(M.END-1));assert(!M.open(M.END));assert(src.includes('const qa=false'));assert(src.includes('const sandboxHost=false'));assert(!src.includes('開発環境のStripeテスト決済'));assert(!src.includes('開発環境のテスト決済です'));assert(src.includes('test:false'));assert(src.includes('operationWait(\'redeem\')'));assert(src.includes('operationWait(\'trial\')'));
 console.log('PASS: preserved live Stripe price/redirect/signature/ownership, test-mode rejection, pending bind-only, verified fulfillment, account/origin/sales gate, no-Stripe trial, SQL contracts, noon boundary, production UI mock disabled.');
+
+// Sale event additions must use the existing bounded, account-scoped analytics collector.
+const funnel=fs.readFileSync(new URL('../monetization-funnel.js',import.meta.url),'utf8');
+const saleEvents=["newyear_banner_view","newyear_popup_view","newyear_popup_dismiss","newyear_notice_view","newyear_sale_click","newyear_sale_view","newyear_offer_view","newyear_buy_click","newyear_checkout_confirm","newyear_checkout_cancel","newyear_checkout_redirect","newyear_checkout_error","newyear_purchase_complete","newyear_trial_click","newyear_trial_confirm","newyear_trial_cancel","newyear_trial_start","newyear_trial_error","newyear_redeem_click","newyear_redeem_complete","newyear_action_blocked"];
+const context={window:{},giftaleBetaTrackingAllowed:()=>true,giftaleReading:false,giftaleResetting:false,giftaleCloudConflict:false,giftalePlayPaused:false,giftaleRestorePending:()=>false,accountSave:{},p:{giftaleIntro:'done',level:12},giftaleCloudUser:'mock-owner'};
+vm.runInNewContext(funnel,context);
+for(const event of saleEvents){assert(context.window.giftaleMonetization.emit(event,{source:'home_banner',product:'newyear-ticket-4'}),event);assert(src.includes(event),event)}
+assert.equal(context.accountSave.analyticsV1.monetizationV1.events.length,saleEvents.length);
+assert.equal(context.window.giftaleMonetization.emit('arbitrary_event'),false);
+context.giftaleReading=true;assert.equal(context.window.giftaleMonetization.emit('newyear_sale_view'),false);
+assert(src.includes("checkout.prepare('start',args)"));assert(src.includes("trackVisible()"));
+console.log('PASS: New Year source and product events, analytics context guard and existing checkout diagnostics');
