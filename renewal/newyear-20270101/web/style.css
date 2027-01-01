@@ -1,0 +1,104 @@
+.ny-banner{display:flex!important;align-items:center;gap:9px;width:100%;min-height:48px;padding:7px 11px!important;margin:6px 0;border:1px solid #e9c27b!important;border-radius:9px!important;color:#fff4cf!important;background:linear-gradient(110deg,#561b2d,#912e38 55%,#4b172e)!important;text-align:left!important}.ny-banner b,.ny-banner small{display:block}.ny-banner b{font-size:16px;letter-spacing:.06em}.ny-banner small{font-size:11px}.ny-spark{font-size:24px;color:#fbe0a3}.ny-arrow{margin-left:auto;font-size:24px}.ny-home-banner{flex:0 0 auto;padding:0 10px}.ny-home-banner .ny-banner{min-height:38px;margin:0}.ny-home-banner .ny-banner b{font-size:13px}.ny-home-banner .ny-banner small{font-size:10px}.ny-sale{color:var(--ink,#fff4dc);display:grid;gap:12px;max-width:610px;margin:auto}.ny-hero{background:radial-gradient(ellipse at 50% 0,#a74043,#481b30 65%,#201c35);border:2px solid #cda665;color:#fff3ce;text-align:center;border-radius:12px;padding:20px 10px}.ny-hero>span{letter-spacing:.15em;font-size:11px;color:#ffdc9f}.ny-hero h2{font-size:28px;margin:8px 0;color:#ffdf98}.ny-hero p{margin:4px 0 10px}.ny-offer,.ny-exchange,.ny-notice,.ny-test{border:1px solid #ab8c56;border-radius:10px;background:var(--surface,#293144);padding:12px;margin:6px 0}.ny-offer{text-align:center}.ny-limited{border:2px solid #e1b96d;background:linear-gradient(160deg,#44283a,#2c253e);color:#fff3d5}.ny-label{display:inline-block;background:#a32f3c;color:white;padding:5px 12px;border-radius:6px;font-size:13px;font-weight:bold}.ny-ticket-art{display:flex;justify-content:center;padding:12px 0;gap:0}.ny-ticket-art img{width:clamp(35px,13vw,65px);height:auto;object-fit:contain;transform:rotate(calc((var(--i) - 1.5)*7deg));filter:drop-shadow(0 3px 5px #0006)}.ny-price{font-size:27px;display:block;margin:9px;color:#e9c57b}.ny-price small{font-size:13px}.ny-cta{min-height:42px;border:1px solid #caa762!important;background:#dfbd78!important;color:#271e28!important;font-weight:bold;border-radius:7px!important;width:100%;margin:4px 0}.ny-cta:disabled{opacity:.5}.ny-actions,.ny-tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px}.ny-tabs{grid-template-columns:repeat(4,minmax(0,1fr))}.ny-tabs button{font-size:12px}.ny-qa{font-size:12px;color:#ffe1a0;padding:8px;border:1px dashed #e2b06a;border-radius:5px;background:#382c30}.ny-balance{color:#e9c57b;font-weight:bold}.ny-qa-launch{position:fixed;right:8px;bottom:80px;z-index:20;background:#69293e!important;color:white!important}.ny-exchange p,.ny-offer p{line-height:1.55}
+.ny-preview-dialog{max-height:88dvh;overflow:auto;width:min(94vw,600px)}.ny-preview-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.ny-preview-list .ny-offer{min-width:0}.ny-preview-list .store-preview{height:100px}.ny-preview-list .store-preview svg{height:100%;max-width:100%}
+/* Sale has its own route; normal shop never grows a fourth category. */
+.ny-sale-nav{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 auto 10px;max-width:610px}
+.ny-sale-nav button,.ny-dismiss{min-height:44px;padding:8px 16px;border:1px solid #b39867;border-radius:8px;color:#f3e0b0;background:#29364a}
+.ny-banner{min-height:112px;padding:12px!important;align-items:flex-start;margin:8px 0 12px}
+.ny-banner-body{flex:1;min-width:0}.ny-banner b{font-size:19px}.ny-banner small{font-size:13px;margin:3px 0 8px}
+.ny-banner-offers{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+.ny-banner-offers>span{font-size:11px;display:grid;gap:3px;padding:5px 2px;text-align:center;border-radius:5px;background:#210e2366;color:#f9dfb3}
+.ny-banner-offers strong{font-size:clamp(12px,3.45vw,16px);white-space:nowrap;color:#ffe098}
+.ny-home-banner .ny-banner{min-height:0;padding:6px 8px!important}.ny-home-banner .ny-banner-offers{display:none}.ny-home-banner .ny-banner small{margin:0}
+.ny-trust{color:#ffe5a1;font-weight:bold;border:1px solid #b99c60;padding:8px;border-radius:8px}
+.ny-trial-state{font-weight:bold;color:#c3ebc4}.ny-dismiss{width:100%;margin-top:5px}
+
+/* Three distinct offers in the launch notice; keep the one-time pack prominent. */
+.ny-popup .ny-popup-offers{list-style:disc outside!important;margin:2px 0 10px!important;padding:0 0 0 1.25em!important;text-align:left;display:grid;gap:7px;color:#f6ebd5;line-height:1.35}
+.ny-popup .ny-popup-offers li{display:list-item!important;padding:0;margin:0;font-size:15px}
+.ny-popup .ny-popup-offers li::marker{color:#e9c57b}
+.ny-popup .ny-popup-offers strong{font-size:18px;color:#ffe099;font-weight:800}
+.ny-popup .ny-popup-offers small{display:block;font-size:12px;line-height:1.35;color:#e2d7c2;margin-top:2px}
+.ny-popup .ny-popup-featured small{color:#ffe099;font-weight:700}
+
+.ny-qa-launch.ny-qa-popup-launch{bottom:132px}
+
+/* Fit the complete ticket names on a single line using the actual list width. */
+.ny-popup .ny-popup-offers li{container-type:inline-size;min-width:0}
+.ny-popup .ny-popup-offers .ny-popup-title{display:block;white-space:nowrap;letter-spacing:-.02em;font-size:min(15px,3.7vw);font-size:min(15px,4.85cqi);line-height:1.4}
+.ny-popup .ny-popup-offers .ny-popup-featured .ny-popup-title{font-size:min(18px,3.9vw);font-size:min(18px,5.2cqi);font-weight:800}
+.ny-analysis-art{margin-top:7px;text-align:left;padding:10px}
+.ny-analysis-heading{display:flex;align-items:baseline;justify-content:space-between;gap:5px;color:#f3d38e;margin-bottom:6px;font-size:14px}
+.ny-analysis-heading small{font-size:10px;color:#c7cfdc;font-weight:400}
+.ny-analysis-charts{display:grid;grid-template-columns:minmax(0,1fr);gap:6px}
+.ny-analysis-art .da-section{margin:0;padding:8px;min-width:0}
+.ny-analysis-art .da-section h3{font-size:12px;line-height:1.3;text-align:left;margin:0 0 7px;color:#f4e8cf}
+.ny-analysis-art .da-chart{grid-template-columns:minmax(68px,92px) minmax(0,1fr);gap:8px}
+.ny-analysis-art .da-donut strong{font-size:15px}
+.ny-analysis-art .da-donut small{font-size:9px}
+.ny-analysis-art .da-legend{gap:3px}
+.ny-analysis-art .da-legend>div{font-size:10px;column-gap:4px}
+.ny-analysis-art .da-legend small{font-size:9px}
+.ny-analysis-art .da-row{margin:5px 0}
+.ny-analysis-art .da-row>div:first-child{font-size:11px}
+.ny-analysis-art .da-track{height:6px;margin-top:2px}
+@media(min-width:600px){.ny-analysis-charts{grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch}}
+
+/* One shared shop banner, including the membership category. */
+.ny-banner{min-height:0;padding:10px!important}
+.ny-banner-heading{display:flex;justify-content:space-between;align-items:baseline;gap:5px;margin-bottom:8px}
+.ny-banner-heading b{font-size:clamp(14px,4.5vw,19px);letter-spacing:0;white-space:nowrap}
+.ny-banner-heading small{font-size:clamp(10px,3vw,13px);white-space:nowrap;margin:0;color:#ffedc5}
+.ny-banner-heading .ny-spark{font-size:.93em}
+.ny-banner-offers{grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:6px;align-items:stretch;text-align:center}
+.ny-banner-offers>.ny-banner-ticket-group,.ny-banner-offers>.ny-banner-pass{background:#210e2355;border:1px solid #e9c27b44;padding:5px 4px;border-radius:6px;gap:5px;line-height:1.25}
+.ny-banner-product{font-size:clamp(10px,3.15vw,13px);font-weight:700;display:flex;align-items:center;justify-content:center;gap:3px;white-space:nowrap;color:#fff0ce}
+.ny-banner-product img{width:21px;height:14px;object-fit:contain;flex:none}
+.ny-banner-ticket-packs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}
+.ny-banner-ticket-packs>span{display:grid;align-content:center;gap:3px;background:#210e2366;border-radius:4px;padding:4px 1px;font-size:clamp(9px,2.7vw,11px)}
+.ny-banner-ticket-packs>.ny-banner-featured{background:#edc575;color:#3b1c24}
+.ny-banner-ticket-packs>.ny-banner-featured strong{color:#3b1c24;font-weight:900}
+.ny-banner-offers strong{font-size:clamp(11px,3.25vw,16px);letter-spacing:-.025em}
+.ny-banner-pass{align-content:start;grid-template-rows:auto auto 1fr}
+.ny-banner-pass strong{align-self:end;padding-bottom:4px}
+.ny-home-banner .ny-banner-heading{margin:0;align-items:center}
+.ny-home-banner .ny-banner-heading b{font-size:13px}
+.ny-home-banner .ny-banner-heading small{font-size:10px}
+@media(max-width:350px){.ny-banner{padding:7px!important}.ny-banner-product img{width:15px}.ny-banner-offers{gap:4px}.ny-banner-ticket-packs{gap:2px}.ny-banner-ticket-packs>span{font-size:9px}.ny-banner-offers strong{font-size:10px}.ny-banner-product{font-size:10px}}
+
+.ny-notice ul{padding-left:1.2em;margin:8px 0;display:grid;gap:8px}.ny-notice li small{display:block;line-height:1.4;color:var(--muted,#ddd);font-size:.86em}.ny-notice li strong{color:#f5d58e}
+
+/* Home: three compact, readable rows with an unmistakable gold call to action.
+   The entire card is a single native button, not nested click targets. */
+.ny-home-banner{flex:0 0 auto;min-width:0;padding:2px 0 3px}
+.ny-home-sale-button{
+ display:grid!important;grid-template-columns:minmax(0,1fr);gap:4px;
+ width:100%;padding:7px 8px!important;margin:0!important;
+ border:1px solid #ebc781!important;border-radius:9px!important;
+ background:linear-gradient(115deg,#581c2e,#8e303a 65%,#55192f)!important;
+ color:#fff3d6!important;text-align:left!important;cursor:pointer;
+ box-shadow:0 2px 0 #32151e,0 3px 8px #0005;line-height:1.15;
+}
+.ny-home-sale-button:active{transform:translateY(1px);box-shadow:0 1px 0 #32151e}
+.ny-home-sale-button:focus-visible{outline:2px solid #fff3ce;outline-offset:2px}
+.ny-home-sale-title{display:flex;align-items:center;justify-content:space-between;gap:4px}
+.ny-home-sale-title b{font-size:15px;white-space:nowrap}
+.ny-home-sale-title small{font-size:11px;white-space:nowrap;color:#ffedc5}
+.ny-home-sale-deals{display:grid;grid-template-columns:1.12fr 1fr;align-items:stretch;gap:5px}
+.ny-home-ticket{display:flex;align-items:center;justify-content:center;gap:5px;background:#2e102454;border:1px solid #f5d49666;border-radius:5px;font-size:11px;line-height:1.2;padding:2px 3px}
+.ny-home-ticket img{width:29px;height:22px;object-fit:contain;flex:none;image-rendering:pixelated}
+.ny-home-ticket strong{font-size:16px;color:#ffe096;white-space:nowrap}
+.ny-home-sale-other{display:grid;align-content:center;gap:2px;font-size:12px;text-align:center;background:#2e102454;border-radius:5px;padding:2px 3px;white-space:nowrap}
+.ny-home-sale-cta{display:block;padding:4px 6px;border-radius:5px;background:linear-gradient(#f4d899,#dcb266);color:#39202a;font-size:12px;font-weight:800;text-align:center;box-shadow:inset 0 1px #fff1b9}
+@media(max-width:350px){.ny-home-sale-title b{font-size:14px}.ny-home-ticket strong{font-size:14px}.ny-home-sale-other{font-size:11px}}
+/* iOS/WebKit: never rely on the document scroller immediately after leaving
+   the clipped home. Shop uses one bounded, native touch-scroll surface.
+   The navigation has its own flex slot so every product remains reachable. */
+@media(max-width:899px){
+ html:has(body[data-screen=shop]){overflow:hidden;overscroll-behavior:none}
+ body[data-screen=shop]{height:100dvh;min-height:0;max-height:100dvh;display:flex;flex-direction:column;overflow:hidden}
+ html[data-giftale-x-confirmed] body[data-screen=shop]{height:var(--giftale-x-usable-height,100dvh);max-height:var(--giftale-x-usable-height,100dvh)}
+ body[data-screen=shop]>main{width:100%;flex:1 1 0;min-height:0;height:auto;max-height:100%;display:flex;flex-direction:column;overflow:hidden;margin:0 auto;padding-bottom:0}
+ body[data-screen=shop]>main>:not(#app){flex:0 0 auto}
+ body[data-screen=shop]>main>#app{display:block!important;flex:1 1 0;min-height:0;min-width:0;max-height:100%;overflow-x:hidden!important;overflow-y:auto!important;overscroll-behavior-y:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y;padding-bottom:12px}
+ body[data-screen=shop]>#nav{position:static!important;inset:auto!important;flex:0 0 auto;margin:0}
+}
