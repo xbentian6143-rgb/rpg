@@ -1,6 +1,6 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),{createHash}=require('node:crypto');
 const out=process.argv[2],read=f=>fs.readFileSync(path.join(out,f),'utf8'),src=f=>fs.readFileSync(path.join(__dirname,f),'utf8');
-const html=read('index.html'),js=read('game-account-magic-20270102-v1.js');
+const html=read('index.html'),js=read('game-account-magic-20270102-v2.js');
 const flow={mode:'link',tab:'original-tab',sourceUser:'owner',sourceCharacter:'hero',sourceRevision:7,oldIds:[]};
 const save={edition:'giftale-v2',account:{id:'owner'},activeCharacterId:'hero',characters:{hero:{progress:{learning:{seed:123}}}}};
 const marker={user:'owner',revision:7};
@@ -30,22 +30,36 @@ async function recoveryCase(o={}){
   giftaleReadAuthSave:async()=>{if(o.stale)flowNow={...flow,tab:'new'};return row},
   giftaleVerifySource:(f,u,r)=>u.id===f.sourceUser&&r.payload.activeCharacterId===f.sourceCharacter&&r.payload.characters.hero.progress.learning.seed===source.characters.hero.progress.learning.seed,
   giftaleAddedIdentity:u=>u.identities[0],giftaleDialog:{ask:async()=>{asked++;return !o.decline}},
-  giftaleRestoreGate:(m,actions)=>gates.push([m,actions.map(a=>a[0])]),
+  giftaleRestoreGate:(m,actions=[])=>gates.push([m,actions.map(a=>a[0])]),
   sessionStorage:{setItem:(_k,v)=>{tab=v}},v2CheckFlow:f=>assert.equal(tab,f.tab),
   giftaleInstallRemote:async(...args)=>installs.push(args)};
  if(o.badMarker)mark={...mark,revision:8};
- vm.createContext(ctx);vm.runInContext(src('recovery.js'),ctx);await ctx.giftaleRecoverInterruptedLink(flow,!!o.returnOriginal);
+ vm.createContext(ctx);vm.runInContext(src('recovery.js'),ctx);
+ // Run the actual resume branch extracted from the assembled game, rather than
+ // manually calling the recovery button to simulate success.
+ if(o.returnOriginal)await ctx.giftaleRecoverInterruptedLink(flow,true);
+ else{
+  const start=js.indexOf('function v2ResumeLogin(){'),end=js.indexOf('// iOS may bring',start);
+  ctx.sessionStorage.getItem=()=>null;
+  vm.runInContext(js.slice(start,end),ctx);
+  ctx.v2ResumeLogin();
+  if(o.doubleResume)ctx.v2ResumeLogin();
+  // Let the asynchronous getUser and remote save checks settle.
+  await new Promise(resolve=>setImmediate(resolve));
+ }
+
  return {gates,installs,asked,tab};
 }
 (async()=>{
- let r=await recoveryCase({linked:true});assert.equal(r.installs.length,1);assert.equal(r.installs[0][1],'owner');assert.equal(r.installs[0][3],true);assert.equal(r.tab,flow.tab);
- r=await recoveryCase();assert.equal(r.installs.length,0);assert.equal(r.tab,null);assert.match(r.gates[0][0],/まだ完了/);
+ let r=await recoveryCase({linked:true});assert.equal(r.installs.length,1);assert.equal(r.installs[0][1],'owner');assert.equal(r.installs[0][3],true);assert.equal(r.tab,flow.tab);assert.equal(r.gates.length,1);assert.equal(r.gates[0][1].length,0);assert.match(r.gates[0][0],/確認しています/);
+ r=await recoveryCase({linked:true,doubleResume:true});assert.equal(r.installs.length,1);assert.equal(r.gates.length,1);
+ r=await recoveryCase();assert.equal(r.installs.length,0);assert.equal(r.tab,null);assert.match(r.gates.at(-1)[0],/まだ完了/);
  r=await recoveryCase({returnOriginal:true});assert.equal(r.asked,1);assert.equal(r.installs[0][3],false);
  r=await recoveryCase({returnOriginal:true,decline:true});assert.equal(r.installs.length,0);assert.equal(r.tab,null);
  for(const opt of [{otherUser:true},{otherSave:true},{rowRev:6},{stale:true},{badMarker:true},{conflict:true},{offline:true},{search:'?code=untrusted'}]){
-  r=await recoveryCase({...opt,linked:true});assert.equal(r.installs.length,0);assert.equal(r.tab,null);assert.match(r.gates[0][0],/安全に確認できません/);
+  r=await recoveryCase({...opt,linked:true});assert.equal(r.installs.length,0);assert.equal(r.tab,null);assert.match(r.gates.at(-1)[0],/安全に確認できません/);
  }
- console.log('PASS interrupted OAuth: valid callback unchanged, invalid callback scrubbed, safe same-owner recovery or confirmed cancel, stale/mismatched sources rejected');
+ console.log('PASS interrupted OAuth: valid callback unchanged, invalid callback scrubbed, automatic same-owner recovery, one invocation or confirmed cancel, stale/mismatched sources rejected');
  const calls=[],nodes=[],hero={},ally={},spell={id:'fire',core:'fire'},build={learning:{},learningDeck:['fire']};
  function node(tag){return {tag,children:[],append(...a){this.children.push(...a)},setAttribute(){},addEventListener(t,f){this[t]=f},showModal(){nodes.push(this)},close(){this.closeHandler?.()},remove(){}}}
  const ctx={screen:'book',p:hero,roster:()=>[ally],giftaleReading:false,guideOpen:false,renewalWorkshopRequired:()=>false,
@@ -64,7 +78,7 @@ async function recoveryCase(o={}){
  assert.match(js,/giftaleEquippedDetailCard\(s,c,n,id\).*v2-deck-actions/);
  assert.match(js,/n\.learningDeck\.includes\(id\)\?giftaleEquippedDetailCard/);
  const hash=x=>createHash('sha256').update(x).digest('hex').slice(0,12);
- assert(html.includes('game-account-magic-20270102-v1.js?v='+hash(js)));
+ assert(html.includes('game-account-magic-20270102-v2.js?v='+hash(js)));
  assert(html.includes('ui/equipped-detail-20270102.css?v='+hash(read('ui/equipped-detail-20270102.css'))));
  assert.equal(html,read('notice-check-20261225-v3.html'));
  console.log('PASS equipped spell detail: same hero/companion dialog, non-equipped and guide guards, read-only friend draft, equipment actions and release hashes');

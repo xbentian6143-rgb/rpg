@@ -6,7 +6,7 @@ const asset=f=>readFileSync(new URL('./'+f,import.meta.url),'utf8');
 const replace=(s,a,b)=>{if(s.split(a).length!==2)throw Error('Unexpected account/magic hook: '+a.slice(0,110));return s.replace(a,()=>b)};
 
 // Recovery must never consume an OAuth token in a different tab. For an interrupted
-// current-account link, remove untrusted return credentials and let the player
+// current-account link, remove untrusted return credentials and automatically
 // verify the already authenticated source via getUser + the canonical remote save.
 // Account switching and unrecognized legacy callbacks still use the original gate.
 export function applyAccountMagic(out){
@@ -26,14 +26,14 @@ export function applyAccountMagic(out){
  const end=js.indexOf('\n  return;',start);
  if(start<0||end<0)throw Error('Missing separate tab gate');
  js=js.slice(0,start)+`  if(flow.mode==='link'&&flow.sourceUser){
-   giftaleRestoreGate('Google認証の開始情報を確認できませんでした。ブラウザによっては同じタブでも発生します。元の冒険を保護したまま連携状況を確認できます。',[['連携状況を確認する',()=>giftaleRecoverInterruptedLink(flow)],['元の冒険に戻る',()=>giftaleRecoverInterruptedLink(flow,true)],reload]);
+   void giftaleRecoverInterruptedLink(flow);
   }else{
 `+js.slice(start,end)+`\n  }`+js.slice(end);
  js=replace(js,"giftaleDeckCard(s,c,n)+'<div class=\"v2-deck-actions\">'","giftaleEquippedDetailCard(s,c,n,id)+'<div class=\"v2-deck-actions\">'");
  js=replace(js,"return spell?'<div>'+giftaleDeckCard(spell,learningPerformance(n.learning,spell,n),n)+'<button", "return spell?'<div>'+(n.learningDeck.includes(id)?giftaleEquippedDetailCard(spell,learningPerformance(n.learning,spell,n),n,id):giftaleDeckCard(spell,learningPerformance(n.learning,spell,n),n))+'<button");
  js=replace(js,"function learnBookDeck(){",asset('magic-detail.js')+'\nfunction learnBookDeck(){');
  new Function(js);
- const next='game-account-magic-20270102-v1.js',style='ui/equipped-detail-20270102.css',css=asset('magic-detail.css');
+ const next='game-account-magic-20270102-v2.js',style='ui/equipped-detail-20270102.css',css=asset('magic-detail.css');
  for(const file of [next,style])if(existsSync(join(out,file)))throw Error('Account/magic asset collision: '+file);
  put(next,js);put(style,css);
  html=replace(html,ref[0],'<script id="giftale-game-script" src="'+next+'?v='+sha(js).slice(0,12)+'">');
