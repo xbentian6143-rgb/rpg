@@ -139,3 +139,8 @@ for(const test of ['time.test.cjs','scroll.test.cjs'])execFileSync(process.execP
 const {applyAccountMagic}=await import('./account-magic-20270102/apply.mjs');
 applyAccountMagic(out);
 execFileSync(process.execPath,[resolve(here,'account-magic-20270102/test.cjs'),out],{env,stdio:'inherit'});
+
+// Single Google-link entry with isolated PKCE and the existing immutable-owner transfer RPC.
+const {applyUnifiedGoogleLink}=await import('./unified-google-link-20270102/apply.mjs');
+applyUnifiedGoogleLink(out);
+execFileSync(process.execPath,[resolve(here,'unified-google-link-20270102/test.cjs'),out],{env,stdio:'inherit'});
