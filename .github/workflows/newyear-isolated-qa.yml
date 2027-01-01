@@ -10,10 +10,6 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/checkout@v4
-        with:
-          ref: aee022863e74e25931514bd9edeac13cf5398cdf
-          path: territory-candidate
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
@@ -30,14 +26,5 @@ jobs:
           export CF_PAGES_COMMIT_SHA="$GITHUB_SHA"
           export GIFTALE_RELEASE_SHA="$GITHUB_SHA"
           node renewal/pages-build-v48.mjs
-          node renewal/newyear-20270101/test.mjs
-          node --input-type=module -e "import {applyNewYear} from './renewal/newyear-20270101/apply.mjs'; applyNewYear('./release-v48-dist')"
-          node --check release-v48-dist/newyear/client.js
-          node --check release-v48-dist/core/store-newyear-20270101.js
-          node --check release-v48-dist/ui/home-layout-newyear-20270101.js
-          node --input-type=module -e "import {applyTerritoryBeta} from './territory-candidate/renewal/territory-beta-20270101/apply.mjs'; applyTerritoryBeta('./release-v48-dist')"
-          node --check release-v48-dist/territory/live.js
-          node --check release-v48-dist/chapter6-battle/engine.js
-          node --check release-v48-dist/chapter6-battle/ui.js
           cmp release-v48-dist/index.html release-v48-dist/notice-check-20261225-v3.html
-          echo "Full production source, New Year and closed Territory beta overlays compiled; no deployment performed."
+          echo "Final release build and closed Territory beta completed without deployment."

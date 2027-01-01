@@ -121,3 +121,10 @@ try{
  applyBrandRefresh(out);
  execFileSync(process.execPath,[resolve(here,'brand-refresh-20261231/test.mjs'),out,brandBaseline],{stdio:'inherit'});
 }finally{rmSync(brandBaseline,{recursive:true,force:true})}
+
+// Final production overlays, verified independently and together before release.
+execFileSync(process.execPath,[resolve(here,'newyear-20270101/test.mjs')],{env,stdio:'inherit'});
+const {applyNewYear}=await import('./newyear-20270101/apply.mjs');applyNewYear(out);
+const {applyTerritoryBeta}=await import('./territory-beta-20270101/apply.mjs');applyTerritoryBeta(out);
+for(const script of ['newyear/client.js','core/store-newyear-20270101.js','ui/home-layout-newyear-20270101.js','territory/live.js','chapter6-battle/engine.js','chapter6-battle/ui.js'])execFileSync(process.execPath,['--check',resolve(out,script)],{stdio:'inherit'});
+console.log('Final New Year and closed Territory beta integration checks OK');

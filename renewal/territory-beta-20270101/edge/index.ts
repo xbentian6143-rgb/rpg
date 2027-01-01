@@ -1,0 +1,16 @@
+// Production campaign endpoint; separate from existing QA and all paid systems.
+import './rules.js';
+import './npc.js';
+import './magic-emission-ray.js';
+import './engine.js';
+import './replay.js';
+import {snapshot} from './model.mjs';
+import {createLive} from './handler.mjs';
+const root=Deno.env.get('SUPABASE_URL')||'',service=Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')||'';
+const origins=new Set(root==='https://hyofjttopgcaroabclpt.supabase.co'?['https://giftale.games']:[]);
+const h={apikey:service,Authorization:'Bearer '+service,'Content-Type':'application/json'};
+const uuid=(x:any)=>typeof x==='string'&&/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i.test(x);
+async function rpc(name:string,body:any){const r=await fetch(root+'/rest/v1/rpc/giftale_territory_live_'+name,{method:'POST',headers:h,body:JSON.stringify(body)});if(!r.ok)throw Object.assign(Error('authorization or database rejected'),{status:403});return r.json()}
+async function identity(req:Request){const token=req.headers.get('Authorization')?.match(/^Bearer ([A-Za-z0-9_.-]+)$/)?.[1];if(!token||token.length>10000)throw Object.assign(Error('authentication required'),{status:401});const response=await fetch(root+'/auth/v1/user',{headers:{apikey:service,Authorization:'Bearer '+token}});if(!response.ok)throw Object.assign(Error('authentication required'),{status:401});const u=await response.json(),claims=JSON.parse(atob(token.split('.')[1].replace(/-/g,'+').replace(/_/g,'/')));if(u.id!==claims.sub||!uuid(u.id)||!uuid(claims.session_id)||claims.role!=='authenticated')throw Object.assign(Error('authentication required'),{status:401});return {login:u.id,sid:claims.session_id}}
+const run=createLive({W:(globalThis as any).GiftaleTerritoryRules,NPC:(globalThis as any).GiftaleTerritoryNPC,E:(globalThis as any).GiftaleSpar,P:(globalThis as any).GiftaleSparReplay,identity,context:who=>rpc('context',who),snapshot:p=>snapshot(p,{theme:p?.settings?.world}),async read(){const r=await fetch(root+'/rest/v1/giftale_territory_live_campaign?select=revision,state&id=eq.1',{headers:h});if(!r.ok)throw Error('campaign unavailable');return (await r.json())[0]},commit:(who,c,revision,next)=>rpc('commit',{...who,actor:c.actor,side:c.side,membership_revision:c.membership_revision,expected_revision:revision,next_state:next})});
+Deno.serve(async(req:Request)=>{const origin=req.headers.get('origin')||'',headers:Record<string,string>={'Content-Type':'application/json','Cache-Control':'no-store','Vary':'Origin','Access-Control-Allow-Headers':'content-type,apikey,authorization,x-client-info','Access-Control-Allow-Methods':'POST,OPTIONS'};if(origins.has(origin))headers['Access-Control-Allow-Origin']=origin;const json=(data:any,status=200)=>new Response(JSON.stringify(data),{status,headers});if(!origins.size||!service||origin&&!origins.has(origin))return json({error:'origin rejected'},403);if(req.method==='OPTIONS')return new Response(null,{status:204,headers});if(req.method!=='POST')return json({error:'method'},405);try{const raw=await req.text();if(raw.length>100000)return json({error:'too large'},413);const result=await run(req,JSON.parse(raw));return json(result.data,result.status)}catch(e){return json({error:'操作できません。再接続してください。'},(e as any)?.status||400)}});
