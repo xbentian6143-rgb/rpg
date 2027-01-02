@@ -1,7 +1,7 @@
 // All authoritative mutations are compare-and-swap of an isolated campaign row.
 const protocol=4,actorKey=x=>typeof x==='string'&&/^[a-f0-9]{64}$/.test(x),cmdKey=x=>typeof x==='string'&&/^[a-f0-9-]{36}$/i.test(x);
 const clone=structuredClone,assert=(v,m='invalid operation')=>{if(!v)throw Error(m)};
-export function createLive({W,NPC,E,P,identity,context,snapshot,read,commit,now=()=>Date.now(),random=()=>crypto.getRandomValues(new Uint32Array(1))[0],retryWait=attempt=>new Promise(resolve=>setTimeout(resolve,40+Math.random()*Math.min(450,40*2**attempt)))}){
+export function createLive({W,NPC,E,P,identity,context,snapshot,read,readWinner,commit,now=()=>Date.now(),random=()=>crypto.getRandomValues(new Uint32Array(1))[0],retryWait=attempt=>new Promise(resolve=>setTimeout(resolve,40+Math.random()*Math.min(450,40*2**attempt)))}){
  const response=(data,status=200)=>({data,status});
  // Serialize expensive writes within each Edge worker instead of restarting
  // many simulations concurrently. CAS remains authoritative across workers.
@@ -22,7 +22,11 @@ export function createLive({W,NPC,E,P,identity,context,snapshot,read,commit,now=
   // and eligibility context as state; never initializes or writes the campaign.
   if(b.op==='campaign-status'){
    if(b.protocol!==protocol)return response({error:'領地戦が更新されました。ページを更新してください。'},409);
-   return response({opened:!!(c?.eligible&&c.opened),eligible:!!c?.eligible,reason:!c?.eligible?(c?.reason||'training'):c.opened?'open':'waiting'});
+   if(!c?.eligible)return response({opened:false,eligible:false,reason:c?.reason||'training'});
+   // Only expose the authoritative winning faction; this branch never writes.
+   const result=readWinner?await readWinner():(await readRow()).state?.winner;
+   const winner=['A','B'].includes(result)?result:null;
+   return response({opened:!!c.opened&&!winner,eligible:true,reason:winner?'finished':c.opened?'open':'waiting',winner});
   }
   if(!c?.eligible)return response({opened:false,reason:c?.reason||'training'},b.op==='state'?200:403);
   if(!c.opened)return response({opened:false,opens_at:c.opens_at,reason:'waiting'},b.op==='state'?200:403);

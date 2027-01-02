@@ -55,3 +55,9 @@ body dialog.tw-dialog .tw-story:has(.tw-training-map)>.tw-story-art{aspect-ratio
 
 /* New Year campaign timing: display-only, scoped to the waiting card. */
 #app .tw-waiting-body .tw-start-notice{font-size:16px;font-weight:800;color:#f5dda0;line-height:1.5}
+
+/* Winning faction is shown on the existing territory entry card. */
+#app .tw-finished-campaign .tw-waiting-art{height:clamp(105px,19dvh,172px)}
+#app .tw-campaign-winner{font-size:clamp(20px,5.4vw,26px);font-weight:800;line-height:1.4;overflow-wrap:anywhere}
+#app .tw-campaign-winner.tw-A{color:#a4d7ff}
+#app .tw-campaign-winner.tw-B{color:#ffaaa6}

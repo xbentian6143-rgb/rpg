@@ -149,3 +149,6 @@ execFileSync(process.execPath,[resolve(here,'unified-google-link-20270102/test.c
 const {applyOnboardingFinish}=await import('./onboarding-finish-20270102/apply.mjs');
 applyOnboardingFinish(out);
 execFileSync(process.execPath,[resolve(here,'onboarding-finish-20270102/test.cjs'),out],{env,stdio:'inherit'});
+
+// Verify the result screen against the final compiled territory assets.
+execFileSync(process.execPath,[resolve(here,'territory-beta-20270101/result.test.mjs'),out],{env,stdio:'inherit'});

@@ -89,7 +89,9 @@
   if(!v.unlocked)return '<h2>領地戦</h2><section class="panel"><p>第6章をクリアすると解放されます。</p></section>';
   const m=window.GiftaleStage1Membership.current(), side=m?.side, label=m?side?T.countries[side]:'配属待ち':'所属確認中';
   const check=sameWaiting(waitingCheck,owner)?waitingCheck:null, checking=check?.pending, failed=check?.failed;
-  const eligible=!!(m?.qualified&&side), opened=eligible&&check?.campaign?.opened===true;
+  const eligible=!!(m?.qualified&&side);
+  const winner=eligible&&check?.campaign?.reason==='finished'&&['A','B'].includes(check.campaign.winner)?check.campaign.winner:null;
+  const opened=eligible&&!winner&&check?.campaign?.opened===true;
   const retry='<button type="button" class="tw-entry-secondary" onclick="window.GiftaleChapter6Story.refreshWaiting()">再確認</button>';
   const rules='<button type="button" class="tw-entry-secondary" onclick="window.GiftaleTerritoryRuleGuide.open()">ルールを確認</button>';
   const launch='<button type="button" class="tw-campaign-launch" onclick="window.GiftaleTerritoryLive.open()">領地戦へ</button>';
@@ -97,13 +99,14 @@
   const startsAt=Date.parse('2027-01-01T18:00:00+09:00'), today=Date.parse('2027-01-01T00:00:00+09:00'), now=Date.now();
   const startNotice=now>=today&&now<startsAt?'<p class="tw-start-notice">本日1/1 18:00開始予定</p>':'';
   let content;
-  if(opened)content='<span class="tw-campaign-live">開戦中</span>'+launch+rules;
+  if(winner)content='<strong class="tw-campaign-winner tw-'+winner+'">'+T.countries[winner]+'勝利！</strong><p>次回出兵までしばしお待ちください。</p><p>フィードバックがあればぜひこちらへ。</p><button type="button" class="tw-campaign-launch" onclick="window.GiftaleTerritoryFeedback.open(\'waiting\')">フィードバック</button>';
+  else if(opened)content='<span class="tw-campaign-live">開戦中</span>'+launch+rules;
   else if(checking)content='<p role="status" aria-live="polite">所属・参加資格・開戦状況を確認中…</p>'+rules;
   else if(failed)content='<p role="status">開戦状況または所属を確認できませんでした。</p>'+retry+rules;
   else if(m?.qualified&&!side)content='<p>参加資格獲得済み</p>'+startNotice+'<p class="muted">配属待ちです。今は操作不要です。</p>'+rules;
   else if(eligible)content='<p>参加資格獲得済み</p>'+startNotice+'<p class="muted">出兵待ち：開戦後に領地戦へ進めます。</p>'+retry+rules;
   else content='<p role="status">参加資格を確認しています。</p>'+retry+rules;
-  return '<h2>領地戦</h2><section class="panel tw-waiting'+(opened?' tw-active-campaign':'')+'"><div class="tw-waiting-art" aria-hidden="true"></div><div class="tw-waiting-body"><span class="tw-'+(side||'reserve')+'">所属：'+label+'</span><h3>領地戦 <span class="tw-beta-tag">β版</span></h3>'+content+'</div></section>'+(opened?'':'<section class="panel tw-merit-preview"><div><span>累積武勲</span><strong>—</strong></div><p class="muted">戦績は領地戦の画面で確認できます。</p></section>');
+  return '<h2>領地戦</h2><section class="panel tw-waiting'+(opened?' tw-active-campaign':winner?' tw-finished-campaign':'')+'"><div class="tw-waiting-art" aria-hidden="true"></div><div class="tw-waiting-body"><span class="tw-'+(side||'reserve')+'">所属：'+label+'</span><h3>領地戦 <span class="tw-beta-tag">β版</span></h3>'+content+'</div></section>'+(opened||winner?'':'<section class="panel tw-merit-preview"><div><span>累積武勲</span><strong>—</strong></div><p class="muted">戦績は領地戦の画面で確認できます。</p></section>');
  }
  async function refreshWaiting(){
   if(!status(p).unlocked)return;
