@@ -10,7 +10,33 @@ const root=Deno.env.get('SUPABASE_URL')||'',service=Deno.env.get('SUPABASE_SERVI
 const origins=new Set(root==='https://hyofjttopgcaroabclpt.supabase.co'?['https://giftale.games']:[]);
 const h={apikey:service,Authorization:'Bearer '+service,'Content-Type':'application/json'};
 const uuid=(x:any)=>typeof x==='string'&&/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i.test(x);
-async function rpc(name:string,body:any){const r=await fetch(root+'/rest/v1/rpc/giftale_territory_live_'+name,{method:'POST',headers:h,body:JSON.stringify(body)});if(!r.ok)throw Object.assign(Error('authorization or database rejected'),{status:403});return r.json()}
-async function identity(req:Request){const token=req.headers.get('Authorization')?.match(/^Bearer ([A-Za-z0-9_.-]+)$/)?.[1];if(!token||token.length>10000)throw Object.assign(Error('authentication required'),{status:401});const response=await fetch(root+'/auth/v1/user',{headers:{apikey:service,Authorization:'Bearer '+token}});if(!response.ok)throw Object.assign(Error('authentication required'),{status:401});const u=await response.json(),claims=JSON.parse(atob(token.split('.')[1].replace(/-/g,'+').replace(/_/g,'/')));if(u.id!==claims.sub||!uuid(u.id)||!uuid(claims.session_id)||claims.role!=='authenticated')throw Object.assign(Error('authentication required'),{status:401});return {login:u.id,sid:claims.session_id}}
-const run=createLive({W:(globalThis as any).GiftaleTerritoryRules,NPC:(globalThis as any).GiftaleTerritoryNPC,E:(globalThis as any).GiftaleSpar,P:(globalThis as any).GiftaleSparReplay,identity,context:who=>rpc('context',who),snapshot:p=>snapshot(p,{theme:p?.settings?.world}),async readWinner(){const r=await fetch(root+'/rest/v1/giftale_territory_live_campaign?select=winner:state->>winner&id=eq.1',{headers:h});if(!r.ok)throw Error('campaign unavailable');const row=(await r.json())[0];if(!row)throw Error('campaign unavailable');return row.winner},async read(){const r=await fetch(root+'/rest/v1/giftale_territory_live_campaign?select=revision,state&id=eq.1',{headers:h});if(!r.ok)throw Error('campaign unavailable');return (await r.json())[0]},commit:(who,c,revision,next)=>rpc('commit',{...who,actor:c.actor,side:c.side,membership_revision:c.membership_revision,expected_revision:revision,next_state:next})});
-Deno.serve(async(req:Request)=>{const origin=req.headers.get('origin')||'',headers:Record<string,string>={'Content-Type':'application/json','Cache-Control':'no-store','Vary':'Origin','Access-Control-Allow-Headers':'content-type,apikey,authorization,x-client-info','Access-Control-Allow-Methods':'POST,OPTIONS'};if(origins.has(origin))headers['Access-Control-Allow-Origin']=origin;const json=(data:any,status=200)=>new Response(JSON.stringify(data),{status,headers});if(!origins.size||!service||origin&&!origins.has(origin))return json({error:'origin rejected'},403);if(req.method==='OPTIONS')return new Response(null,{status:204,headers});if(req.method!=='POST')return json({error:'method'},405);try{const raw=await req.text();if(raw.length>100000)return json({error:'too large'},413);const result=await run(req,JSON.parse(raw));return json(result.data,result.status)}catch(e){return json({error:'操作できません。再接続してください。'},(e as any)?.status||400)}});
+// Authorization checks must still complete successfully. Never infer membership from an upstream failure.
+const temporaryStatus=(status:number)=>[502,503,504,520,521,522,523,524].includes(status);
+const temporaryError=()=>Object.assign(Error('territory upstream temporarily unavailable'),{status:503});
+// Only read-only requests may be aborted/retried automatically. Commit uses its original CAS.
+async function fetchJson(url:string,init:RequestInit,label:string,readOnly:boolean,rejectedStatus:number){
+  const attempts=readOnly?3:1;
+  for(let i=0;i<attempts;i++){
+    let r:Response|undefined;
+    try{
+      r=await fetch(url,readOnly?{...init,signal:AbortSignal.timeout(2500)}:init);
+      if(r.ok)return await r.json();
+    }catch(e){
+      if(i+1===attempts)throw temporaryError();
+      console.warn('territory upstream retry',label,'network',i+1);
+      await new Promise(resolve=>setTimeout(resolve,150*2**i+Math.random()*100));
+      continue;
+    }
+    if(!temporaryStatus(r.status)&&r.status<500&&r.status!==429)throw Object.assign(Error('request rejected'),{status:rejectedStatus});
+    const code=r.headers.get('sb_error_code');
+    if(r.body)await r.body.cancel().catch(()=>{});
+    if(!temporaryStatus(r.status)||i+1===attempts)throw temporaryError();
+    console.warn('territory upstream retry',label,r.status,code==='PROJECT_RESOLUTION_ERROR'?'project-resolution':'upstream',i+1);
+    await new Promise(resolve=>setTimeout(resolve,150*2**i+Math.random()*100));
+  }
+  throw temporaryError();
+}
+async function rpc(name:string,body:any){return fetchJson(root+'/rest/v1/rpc/giftale_territory_live_'+name,{method:'POST',headers:h,body:JSON.stringify(body)},name,name==='context',403)}
+async function identity(req:Request){const token=req.headers.get('Authorization')?.match(/^Bearer ([A-Za-z0-9_.-]+)$/)?.[1];if(!token||token.length>10000)throw Object.assign(Error('authentication required'),{status:401});const u=await fetchJson(root+'/auth/v1/user',{headers:{apikey:service,Authorization:'Bearer '+token}},'identity',true,401),claims=JSON.parse(atob(token.split('.')[1].replace(/-/g,'+').replace(/_/g,'/')));if(u.id!==claims.sub||!uuid(u.id)||!uuid(claims.session_id)||claims.role!=='authenticated')throw Object.assign(Error('authentication required'),{status:401});return {login:u.id,sid:claims.session_id}}
+const run=createLive({W:(globalThis as any).GiftaleTerritoryRules,NPC:(globalThis as any).GiftaleTerritoryNPC,E:(globalThis as any).GiftaleSpar,P:(globalThis as any).GiftaleSparReplay,identity,context:who=>rpc('context',who),snapshot:p=>snapshot(p,{theme:p?.settings?.world}),async readWinner(){const row=(await fetchJson(root+'/rest/v1/giftale_territory_live_campaign?select=winner:state->>winner&id=eq.1',{headers:h},'campaign-winner-read',true,400))[0];if(!row)throw temporaryError();return row.winner},async read(){return (await fetchJson(root+'/rest/v1/giftale_territory_live_campaign?select=revision,state&id=eq.1',{headers:h},'campaign-read',true,400))[0]},commit:(who,c,revision,next)=>rpc('commit',{...who,actor:c.actor,side:c.side,membership_revision:c.membership_revision,expected_revision:revision,next_state:next})});
+Deno.serve(async(req:Request)=>{const origin=req.headers.get('origin')||'',headers:Record<string,string>={'Content-Type':'application/json','Cache-Control':'no-store','Vary':'Origin','Access-Control-Allow-Headers':'content-type,apikey,authorization,x-client-info','Access-Control-Allow-Methods':'POST,OPTIONS'};if(origins.has(origin))headers['Access-Control-Allow-Origin']=origin;const json=(data:any,status=200)=>new Response(JSON.stringify(data),{status,headers});if(!origins.size||!service||origin&&!origins.has(origin))return json({error:'origin rejected'},403);if(req.method==='OPTIONS')return new Response(null,{status:204,headers});if(req.method!=='POST')return json({error:'method'},405);try{const raw=await req.text();if(raw.length>100000)return json({error:'too large'},413);const result=await run(req,JSON.parse(raw));return json(result.data,result.status)}catch(e){const status=(e as any)?.status||400;if(status===503)return json({error:'通信が一時的に不安定です。少し待って再試行してください。',retryable:true},503);return json({error:'操作できません。再接続してください。'},status)}});
