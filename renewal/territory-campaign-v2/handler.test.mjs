@@ -25,3 +25,8 @@ assert.equal(autoRow.state.nodes[0].guards.length,2);assert.equal(autoRow.state.
 assert.ok(autoRow.state.guardsnap[autoRow.state.nodes[5].guards[0].id]);assert.equal(reads,1);
 r=await req('state');assert.equal(reads,1);r=await req('attack',{fort:'f3'});assert.equal(r.data.state.players[who].autoGuard,null);assert.equal(r.data.state.attacks.f3.from,'f2');assert.equal(autoRow.state.nodes[0].guards.length,1);
 console.log('Handler: offline allies/enemies, snapshots, privacy, no repeated roster load, attack origin PASS');
+
+// Personal history is never returned under another player's identity.
+autoRow.state.history={[who]:[{opponent:'Private A',role:'attack'}],[offline]:[{opponent:'Private ally',role:'defense'}],[opposing]:[{opponent:'Private enemy',role:'defense'}]};
+r=await req('state');assert.deepEqual(r.data.state.battleHistory,[{opponent:'Private A',role:'attack'}]);assert.equal(r.data.state.history,undefined);assert.doesNotMatch(JSON.stringify(r.data),/Private ally|Private enemy/);
+console.log('Personal history privacy PASS');

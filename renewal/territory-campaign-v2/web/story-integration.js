@@ -118,7 +118,7 @@
   else if(m?.qualified&&!side)content='<p>参加資格獲得済み</p>'+startNotice+'<p class="muted">配属待ちです。今は操作不要です。</p>'+rules;
   else if(eligible)content='<p>参加資格獲得済み</p>'+startNotice+'<p class="muted">出兵待ち：開戦後に領地戦へ進めます。</p>'+retry+rules;
   else content='<p role="status">参加資格を確認しています。</p>'+retry+rules;
-  return '<h2>領地戦</h2><section class="panel tw-waiting'+(opened?' tw-active-campaign':winner?' tw-finished-campaign':'')+'"><div class="tw-waiting-art" aria-hidden="true"></div><div class="tw-waiting-body"><span class="tw-'+(side||'reserve')+'">所属：'+label+'</span><h3>領地戦 <span class="tw-beta-tag">β版</span></h3>'+content+'</div></section>'+(winner?resultRanking(check.campaign):opened?'':'<section class="panel tw-merit-preview"><div><span>累積武勲</span><strong>—</strong></div><p class="muted">戦績は領地戦の画面で確認できます。</p></section>');
+  return '<h2>領地戦</h2><section class="panel tw-waiting'+(opened?' tw-active-campaign':winner?' tw-finished-campaign':'')+'"><div class="tw-waiting-art" aria-hidden="true"></div><div class="tw-waiting-body"><span class="tw-'+(side||'reserve')+'">所属：'+label+'</span><h3>領地戦 <span class="tw-beta-tag">β版</span></h3>'+content+'</div></section>'+(winner?resultRanking(check.campaign)+(Array.isArray(check.campaign.myHistory)&&window.GiftaleTerritoryLive?.historyMarkup?'<section class="panel tw-result-history">'+window.GiftaleTerritoryLive.historyMarkup(check.campaign.myHistory)+'</section>':''):opened?'':'<section class="panel tw-merit-preview"><div><span>累積武勲</span><strong>—</strong></div><p class="muted">戦績は領地戦の画面で確認できます。</p></section>');
  }
  async function refreshWaiting(){
   if(!status(p).unlocked)return;

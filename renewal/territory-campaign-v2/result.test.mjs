@@ -6,10 +6,10 @@ import {createLive as beta} from './edge/handler.mjs';
 import {createLive as latest} from './edge/handler.mjs';
 
 for(const createLive of [beta,latest]){
- let eligible=true,opened=true,winner=null,reads=0;
+ let eligible=true,opened=true,winner=null,reads=0,history;
  const run=createLive({
   identity:async()=>({}),context:async()=>({eligible,opened,reason:'training'}),
-  read:async()=>assert.fail('status must not read the full campaign'),readWinner:async()=>{reads++;return winner},readOutcome:async()=>({winner,players:{id1:{side:'A',name:'A low'},id2:{side:'A',name:'A high'},id3:{side:'B',name:'B one'}},stats:{id1:{merit:10},id2:{merit:30},id3:{merit:20}}}),commit:()=>assert.fail('status must never write')
+  read:async()=>assert.fail('status must not read the full campaign'),readWinner:async()=>{reads++;return winner},readOutcome:async()=>({winner,my_history:history,players:{id1:{side:'A',name:'A low'},id2:{side:'A',name:'A high'},id3:{side:'B',name:'B one'}},stats:{id1:{merit:10},id2:{merit:30},id3:{merit:20}}}),commit:()=>assert.fail('status must never write')
  });
  const status=()=>run({}, {protocol:4,op:'campaign-status'});
  assert.deepEqual((await status()).data,{opened:true,eligible:true,reason:'open',winner:null});
@@ -20,7 +20,7 @@ for(const createLive of [beta,latest]){
   assert.equal((await status()).data.winner,side);
   opened=true;
  }
- winner=null;opened=false;
+ history=[{opponent:'Personal player',role:'defense'}];winner='A';assert.deepEqual((await status()).data.myHistory,history);winner=null;opened=false;
  assert.equal((await status()).data.reason,'waiting');
  const before=reads;eligible=false;
  assert.deepEqual((await status()).data,{opened:false,eligible:false,reason:'training'});

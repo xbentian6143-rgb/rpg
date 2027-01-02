@@ -15,7 +15,7 @@ export function createLive({W:baseW,NPC,E,P,identity,context,snapshot,roster,rea
  function rosterDue(s,t){return s.definition?.rules?.autoGuard===1&&!s.winner&&(!Number.isFinite(s.rosterAt)||t-s.rosterAt>=300000)}
  function syncReserve(s,t){const W=baseW.forState?.(s)??baseW;const changed=W.syncAuto?.(s,id=>!!s.snapshots[id],t)||false;if(changed)for(const n of s.nodes)for(const g of n.guards)if(g.auto&&!s.guardsnap[g.id])s.guardsnap[g.id]=clone(s.snapshots[g.actor]);return changed}
  function cleanup(s,t){const W=baseW.forState?.(s)??baseW;let changed=W.expire(s,t);for(const id of Object.keys(s.sessions))if(!W.attackOf(s,id)){delete s.sessions[id];changed=true}const ids=new Set(s.nodes.flatMap(n=>n.guards.map(g=>g.id)));for(const id of Object.keys(s.guardsnap))if(!ids.has(id)){delete s.guardsnap[id];changed=true}return (syncReserve(s,t)||changed)}
- function view(s,id,t){const W=baseW.forState?.(s)??baseW;const {sessions,receipts,snapshots,guardsnap,reports,blocks,commands,...rest}=s,me=s.players[id];const result=clone(rest);result.publicEvents=s.events.filter(e=>['attack','capture','victory','loss','timeout','retreat'].includes(e.type)).slice(0,12).map(e=>({type:e.type,fort:e.fort,at:e.at,side:s.players[e.actor]?.side,from:e.type==='attack'?e.from:undefined,seq:e.seq}));result.chat=result.chat.filter(m=>m.side===me.side&&!(blocks[id]||[]).includes(m.actor));for(const n of result.nodes){if(n.owner!==me.side){n.firstDurability=W.front(n)?.durability??0;delete n.guards;delete n.npcRemaining;delete n.npcDurability}}for(const p of Object.values(result.players)){if(p.side===me.side)W.regen(p,t);else delete result.players[p.id]}result.events=result.events.filter(e=>s.players[e.actor]?.side===me.side);result.stats=Object.fromEntries(Object.entries(result.stats).filter(([k])=>s.players[k]?.side===me.side));for(const a of Object.values(result.attacks))if(a.actor!==id){delete a.carry;delete a.opponent;if(s.players[a.actor]?.side!==me.side)delete a.actor}
+ function view(s,id,t){const W=baseW.forState?.(s)??baseW;const {sessions,receipts,snapshots,guardsnap,reports,blocks,commands,history,...rest}=s,me=s.players[id];const result=clone(rest);result.battleHistory=clone(history?.[id]||[]);result.publicEvents=s.events.filter(e=>['attack','capture','victory','loss','timeout','retreat'].includes(e.type)).slice(0,12).map(e=>({type:e.type,fort:e.fort,at:e.at,side:s.players[e.actor]?.side,from:e.type==='attack'?e.from:undefined,seq:e.seq}));result.chat=result.chat.filter(m=>m.side===me.side&&!(blocks[id]||[]).includes(m.actor));for(const n of result.nodes){if(n.owner!==me.side){n.firstDurability=W.front(n)?.durability??0;delete n.guards;delete n.npcRemaining;delete n.npcDurability}}for(const p of Object.values(result.players)){if(p.side===me.side)W.regen(p,t);else delete result.players[p.id]}result.events=result.events.filter(e=>s.players[e.actor]?.side===me.side);result.stats=Object.fromEntries(Object.entries(result.stats).filter(([k])=>s.players[k]?.side===me.side));for(const a of Object.values(result.attacks))if(a.actor!==id){delete a.carry;delete a.opponent;if(s.players[a.actor]?.side!==me.side)delete a.actor}
  const allies=Object.fromEntries(Object.entries(snapshots).filter(([k])=>s.players[k]?.side===me.side));for(const n of s.nodes)if(n.owner===me.side)for(const g of n.guards)if(guardsnap[g.id])allies[g.actor]=guardsnap[g.id];
  return {protocol,opened:true,actor:id,state:result,battle:sessions[id]?{...sessions[id],trace:undefined}:null,receipt:receipts[id]??null,friendlyParties:allies}}
  return async function run(req,b){
@@ -31,10 +31,11 @@ export function createLive({W:baseW,NPC,E,P,identity,context,snapshot,roster,rea
    if(!winner)return response({opened:!!c.opened,eligible:true,reason:c.opened?'open':'waiting',winner:null,...(c.campaign_id!=null?{opens_at:c.opens_at,campaign_id:c.campaign_id}:{})});
    // Rankings are public to qualified brigades only after the campaign ends.
    // Return just brigade names and merit totals, never actor IDs or private battle data.
-   let rankings=null;
+   let rankings=null,myHistory;
    if(readOutcome){try{
     const result=await readOutcome(c);
     if(result?.winner===winner){
+     if(Array.isArray(result.my_history))myHistory=result.my_history;
      rankings={A:[],B:[]};
      for(const [id,player] of Object.entries(result.players||{})){
       if(!['A','B'].includes(player?.side)||typeof player.name!=='string')continue;
@@ -45,7 +46,7 @@ export function createLive({W:baseW,NPC,E,P,identity,context,snapshot,roster,rea
      for(const side of ['A','B'])rankings[side].sort((a,b)=>b.merit-a.merit||a.name.localeCompare(b.name,'ja'));
     }
    }catch{ /* Keep the confirmed victor visible if ranking read temporarily fails. */ }}
-   return response({opened:false,eligible:true,reason:'finished',winner,rankings});
+   return response({opened:false,eligible:true,reason:'finished',winner,rankings,...(myHistory?{myHistory}:{})});
   }
   if(!c?.eligible)return response({opened:false,reason:c?.reason||'training'},b.op==='state'?200:403);
   if(!c.opened)return response({opened:false,opens_at:c.opens_at,reason:'waiting'},b.op==='state'?200:403);
