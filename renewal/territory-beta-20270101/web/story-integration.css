@@ -61,3 +61,16 @@ body dialog.tw-dialog .tw-story:has(.tw-training-map)>.tw-story-art{aspect-ratio
 #app .tw-campaign-winner{font-size:clamp(20px,5.4vw,26px);font-weight:800;line-height:1.4;overflow-wrap:anywhere}
 #app .tw-campaign-winner.tw-A{color:#a4d7ff}
 #app .tw-campaign-winner.tw-B{color:#ffaaa6}
+
+/* Vertical country tables keep both full brigade names and scores readable on mobile. */
+#app .tw-result-rankings{display:grid;gap:12px;padding:14px}
+#app .tw-result-rankings h3,#app .tw-result-rankings h4{margin:0}
+#app .tw-result-country{display:grid;gap:6px;min-width:0}
+#app .tw-result-country h4{font-weight:800;font-size:16px}
+#app .tw-result-country h4.tw-A{color:#a4d7ff}
+#app .tw-result-country h4.tw-B{color:#ffaaa6}
+#app .tw-result-list{list-style:none;margin:0;padding:0;display:grid;gap:3px}
+#app .tw-result-list li{display:grid;grid-template-columns:3.2em minmax(0,1fr) auto;gap:8px;align-items:center;padding:7px 8px;border-bottom:1px solid #ffffff24;font-size:14px}
+#app .tw-result-name{overflow-wrap:anywhere;text-align:left}
+#app .tw-result-rank,#app .tw-result-list strong{font-variant-numeric:tabular-nums;white-space:nowrap}
+#app .tw-result-list strong{color:#f5dda0;text-align:right}

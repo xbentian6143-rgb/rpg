@@ -84,6 +84,18 @@
  }
  let waitingCheck=null;
  function sameWaiting(check,owner=p){return !!check&&check.owner===owner&&check.characterId===accountSave.activeCharacterId;}
+ function resultRanking(campaign){
+  const lists=campaign?.rankings;
+  if(!Array.isArray(lists?.A)||!Array.isArray(lists?.B))return '<section class="panel tw-result-rankings"><h3>武勲ランキング</h3><p class="muted">ランキングを取得できませんでした。</p><button class="tw-entry-secondary" onclick="window.GiftaleChapter6Story.refreshWaiting()">再確認</button></section>';
+  const safe=value=>String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  return '<section class="panel tw-result-rankings"><h3>武勲ランキング</h3>'+['A','B'].map(side=>{
+    const rows=lists[side];let rank=0,previous=null;
+    return '<section class="tw-result-country"><h4 class="tw-'+side+'">'+T.countries[side]+'</h4>'+(rows.length?'<ol class="tw-result-list">'+rows.map((x,i)=>{
+      if(x.merit!==previous)rank=i+1;previous=x.merit;
+      return '<li><span class="tw-result-rank">'+rank+'位</span><span class="tw-result-name">'+safe(x.name)+'</span><strong>'+safe(x.merit.toLocaleString('ja-JP'))+'</strong></li>';
+    }).join('')+'</ol>':'<p class="muted">該当旅団なし</p>')+'</section>';
+  }).join('')+'</section>';
+ }
  function waiting(owner=p){
   const v=status(owner);
   if(!v.unlocked)return '<h2>領地戦</h2><section class="panel"><p>第6章をクリアすると解放されます。</p></section>';
@@ -106,7 +118,7 @@
   else if(m?.qualified&&!side)content='<p>参加資格獲得済み</p>'+startNotice+'<p class="muted">配属待ちです。今は操作不要です。</p>'+rules;
   else if(eligible)content='<p>参加資格獲得済み</p>'+startNotice+'<p class="muted">出兵待ち：開戦後に領地戦へ進めます。</p>'+retry+rules;
   else content='<p role="status">参加資格を確認しています。</p>'+retry+rules;
-  return '<h2>領地戦</h2><section class="panel tw-waiting'+(opened?' tw-active-campaign':winner?' tw-finished-campaign':'')+'"><div class="tw-waiting-art" aria-hidden="true"></div><div class="tw-waiting-body"><span class="tw-'+(side||'reserve')+'">所属：'+label+'</span><h3>領地戦 <span class="tw-beta-tag">β版</span></h3>'+content+'</div></section>'+(opened||winner?'':'<section class="panel tw-merit-preview"><div><span>累積武勲</span><strong>—</strong></div><p class="muted">戦績は領地戦の画面で確認できます。</p></section>');
+  return '<h2>領地戦</h2><section class="panel tw-waiting'+(opened?' tw-active-campaign':winner?' tw-finished-campaign':'')+'"><div class="tw-waiting-art" aria-hidden="true"></div><div class="tw-waiting-body"><span class="tw-'+(side||'reserve')+'">所属：'+label+'</span><h3>領地戦 <span class="tw-beta-tag">β版</span></h3>'+content+'</div></section>'+(winner?resultRanking(check.campaign):opened?'':'<section class="panel tw-merit-preview"><div><span>累積武勲</span><strong>—</strong></div><p class="muted">戦績は領地戦の画面で確認できます。</p></section>');
  }
  async function refreshWaiting(){
   if(!status(p).unlocked)return;

@@ -9,13 +9,13 @@ for(const createLive of [beta,latest]){
  let eligible=true,opened=true,winner=null,reads=0;
  const run=createLive({
   identity:async()=>({}),context:async()=>({eligible,opened,reason:'training'}),
-  read:async()=>assert.fail('status must not read the full campaign'),readWinner:async()=>{reads++;return winner},commit:()=>assert.fail('status must never write')
+  read:async()=>assert.fail('status must not read the full campaign'),readWinner:async()=>{reads++;return winner},readOutcome:async()=>({winner,players:{id1:{side:'A',name:'A low'},id2:{side:'A',name:'A high'},id3:{side:'B',name:'B one'}},stats:{id1:{merit:10},id2:{merit:30},id3:{merit:20}}}),commit:()=>assert.fail('status must never write')
  });
  const status=()=>run({}, {protocol:4,op:'campaign-status'});
  assert.deepEqual((await status()).data,{opened:true,eligible:true,reason:'open',winner:null});
  for(const side of ['A','B']){
   winner=side;
-  assert.deepEqual((await status()).data,{opened:false,eligible:true,reason:'finished',winner:side});
+  assert.deepEqual((await status()).data,{opened:false,eligible:true,reason:'finished',winner:side,rankings:{A:[{name:'A high',merit:30},{name:'A low',merit:10}],B:[{name:'B one',merit:20}]}});
   opened=false;
   assert.equal((await status()).data.winner,side);
   opened=true;
@@ -38,11 +38,11 @@ vm.createContext(scope);vm.runInContext(source,scope);
 const story=scope.GiftaleChapter6Story;
 await story.refreshWaiting();assert.match(story.waiting(),/開戦中/);assert.match(story.waiting(),/領地戦へ/);
 for(const [side,name] of [['A','セレディア王国'],['B','ヴァルグレア帝国']]){
- campaign={opened:false,eligible:true,reason:'finished',winner:side};
+ campaign={opened:false,eligible:true,reason:'finished',winner:side,rankings:{A:[{name:'<script>',merit:30},{name:'A low',merit:10}],B:[{name:'B one',merit:20}]}};
  await story.refreshWaiting();const html=story.waiting();
  assert.ok(html.includes(name+'勝利！'));assert.match(html,/次回出兵までしばしお待ちください/);
  assert.ok(html.includes("GiftaleTerritoryFeedback.open('waiting')"));
- assert.doesNotMatch(html,/領地戦へ|開戦中|累積武勲/);
+ assert.doesNotMatch(html,/領地戦へ|開戦中|累積武勲|<script>/);assert.match(html,/武勲ランキング/);assert.match(html,/&lt;script&gt;/);assert.match(html,/B one/);
 }
 campaign={opened:false,eligible:true,reason:'waiting',winner:null};
 await story.refreshWaiting();assert.match(story.waiting(),/出兵待ち/);assert.doesNotMatch(story.waiting(),/勝利！/);

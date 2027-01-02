@@ -1,7 +1,7 @@
 // All authoritative mutations are compare-and-swap of an isolated campaign row.
 const protocol=4,actorKey=x=>typeof x==='string'&&/^[a-f0-9]{64}$/.test(x),cmdKey=x=>typeof x==='string'&&/^[a-f0-9-]{36}$/i.test(x);
 const clone=structuredClone,assert=(v,m='invalid operation')=>{if(!v)throw Error(m)};
-export function createLive({W,NPC,E,P,identity,context,snapshot,read,readWinner,commit,now=()=>Date.now(),random=()=>crypto.getRandomValues(new Uint32Array(1))[0],retryWait=attempt=>new Promise(resolve=>setTimeout(resolve,40+Math.random()*Math.min(450,40*2**attempt)))}){
+export function createLive({W,NPC,E,P,identity,context,snapshot,read,readWinner,readOutcome,commit,now=()=>Date.now(),random=()=>crypto.getRandomValues(new Uint32Array(1))[0],retryWait=attempt=>new Promise(resolve=>setTimeout(resolve,40+Math.random()*Math.min(450,40*2**attempt)))}){
  const response=(data,status=200)=>({data,status});
  // Serialize expensive writes within each Edge worker instead of restarting
  // many simulations concurrently. CAS remains authoritative across workers.
@@ -26,7 +26,24 @@ export function createLive({W,NPC,E,P,identity,context,snapshot,read,readWinner,
    // Only expose the authoritative winning faction; this branch never writes.
    const result=readWinner?await readWinner():(await readRow()).state?.winner;
    const winner=['A','B'].includes(result)?result:null;
-   return response({opened:!!c.opened&&!winner,eligible:true,reason:winner?'finished':c.opened?'open':'waiting',winner});
+   if(!winner)return response({opened:!!c.opened,eligible:true,reason:c.opened?'open':'waiting',winner:null});
+   // Rankings are public to qualified brigades only after the campaign ends.
+   // Return just brigade names and merit totals, never actor IDs or private battle data.
+   let rankings=null;
+   if(readOutcome){try{
+    const result=await readOutcome();
+    if(result?.winner===winner){
+     rankings={A:[],B:[]};
+     for(const [id,player] of Object.entries(result.players||{})){
+      if(!['A','B'].includes(player?.side)||typeof player.name!=='string')continue;
+      const merit=result.stats?.[id]?.merit??0;
+      if(!Number.isSafeInteger(merit)||merit<0)continue;
+      rankings[player.side].push({name:player.name,merit});
+     }
+     for(const side of ['A','B'])rankings[side].sort((a,b)=>b.merit-a.merit||a.name.localeCompare(b.name,'ja'));
+    }
+   }catch{ /* Keep the confirmed victor visible if ranking read temporarily fails. */ }}
+   return response({opened:false,eligible:true,reason:'finished',winner,rankings});
   }
   if(!c?.eligible)return response({opened:false,reason:c?.reason||'training'},b.op==='state'?200:403);
   if(!c.opened)return response({opened:false,opens_at:c.opens_at,reason:'waiting'},b.op==='state'?200:403);
