@@ -1,4 +1,4 @@
-name: Giftale native account QA (unsigned)
+name: Giftale native account QA and gated internal TestFlight
 on:
   push:
     branches: [giftale-ios-account-20270102]
@@ -26,19 +26,45 @@ jobs:
       - run: npm ci --no-audit --no-fund
       - name: Standard offline iOS regression
         run: npm run test:ios
-      - name: Isolated native authentication and Sandbox package
+      - name: Prepare full native internal build and run account regression
         env:
-          GIFTALE_IOS_TESTFLIGHT: "1"
-          GIFTALE_IOS_APPLE_SANDBOX: "YES"
           GIFTALE_IOS_NATIVE_ACCOUNTS: "YES"
-        run: |
-          npm run test:ios
-          node --test tests/testflight-config.test.cjs
-          npx cap sync ios
-      - name: Prepared approved icon
-        run: cp ../renewal/brand-refresh-20261231/brand-pwa-1024.png ios/App/App/Assets.xcassets/AppIcon.appiconset/AppIcon-512@2x.png
+          GIFTALE_BUILD_NUMBER: "2.1.1"
+        run: bash scripts/prepare-apple-sandbox.sh --ci
       - name: Build native Apple, Google and Game Center bridges (simulator, unsigned only)
-        run: xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Debug -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO 'SWIFT_ACTIVE_COMPILATION_CONDITIONS=DEBUG GIFTALE_ENABLE_NATIVE_ACCOUNTS GIFTALE_ENABLE_STOREKIT_SANDBOX' build
-      - name: Build unsigned physical iPhone with native account entitlements
-        run: |
-          xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Release -sdk iphoneos -destination 'generic/platform=iOS' CODE_SIGNING_ALLOWED=NO PRODUCT_BUNDLE_IDENTIFIER=games.giftale.app 'SWIFT_ACTIVE_COMPILATION_CONDITIONS=GIFTALE_ENABLE_NATIVE_ACCOUNTS GIFTALE_ENABLE_STOREKIT_SANDBOX' CODE_SIGN_ENTITLEMENTS=App/NativeAccounts.entitlements build
+        run: xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Debug -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO build
+      - name: Verify native internal TestFlight device bundle configuration
+        env:
+          GIFTALE_BUILD_NUMBER: "2.1.1"
+        run: bash scripts/native-testflight-build.sh verify
+  internal-upload:
+    needs: qa
+    if: >-
+      github.ref == 'refs/heads/giftale-ios-account-20270102' &&
+      github.event_name == 'push' &&
+      github.event.head_commit.message == 'testflight: upload native accounts internal build'
+    runs-on: macos-26-intel
+    timeout-minutes: 30
+    environment: giftale-ios-native-testflight
+    defaults:
+      run:
+        working-directory: ios-app
+    env:
+      GIFTALE_IOS_NATIVE_ACCOUNTS: "YES"
+      GIFTALE_BUILD_NUMBER: '2.${{ github.run_number }}.${{ github.run_attempt }}'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Prepare isolated native account Sandbox assets
+        run: bash scripts/prepare-apple-sandbox.sh --ci
+      - name: Verify unsigned device build before exposing signing credentials
+        run: bash scripts/native-testflight-build.sh verify
+      - name: Sign and upload to internal TestFlight only
+        env:
+          GIFTALE_AUTHORIZE_INTERNAL_UPLOAD: "YES"
+          GIFT_ASC_KEY_ID: ${{ secrets.GIFT_ASC_KEY_ID }}
+          GIFT_ASC_ISSUER_ID: ${{ secrets.GIFT_ASC_ISSUER_ID }}
+          GIFT_ASC_PRIVATE_KEY: ${{ secrets.GIFT_ASC_PRIVATE_KEY }}
+        run: bash scripts/native-testflight-build.sh upload

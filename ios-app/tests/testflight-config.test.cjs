@@ -47,3 +47,20 @@ test('Apple Sandbox Xcode preparation requires explicit build number, checks bot
   assert.ok(script.indexOf('Unexpected sandbox build')<script.indexOf('/usr/bin/sed'));
   assert.ok(script.indexOf('Incomplete Sandbox target configuration')<script.indexOf('open ios/App/App.xcodeproj'));
 });
+test('native TestFlight upload is isolated, explicitly gated, and verifies the signed app capabilities',()=>{
+  const script=readFileSync(join(root,'scripts/native-testflight-build.sh'),'utf8');
+  const workflow=readFileSync(join(root,'../.github/workflows/ios-native-account-qa.yml'),'utf8');
+  assert.match(script,/b\.cloudProject!=="nzwlwmeqlpbqkkadvuua"/);
+  assert.match(script,/b\.billing!==false\|\|b\.appleSandbox!==true\|\|b\.nativeAccounts!==true/);
+  assert.match(script,/CFBundleURLTypes:0:CFBundleURLSchemes:0/);
+  assert.match(script,/testFlightInternalTestingOnly<\/key><true\/>/);
+  assert.match(script,/GIFTALE_AUTHORIZE_INTERNAL_UPLOAD/);
+  assert.match(script,/unset GIFT_ASC_PRIVATE_KEY/);
+  assert.match(script,/com\.apple\.developer\.applesignin:0/);
+  assert.match(script,/com\.apple\.developer\.game-center/);
+  assert.ok(script.indexOf('check_app "$app"')<script.indexOf('xcodebuild -exportArchive'));
+  assert.match(workflow,/needs: qa/);
+  assert.match(workflow,/github\.event\.head_commit\.message == 'testflight: upload native accounts internal build'/);
+  assert.match(workflow,/environment: giftale-ios-native-testflight/);
+  assert.ok(workflow.indexOf('Verify unsigned device build before exposing signing credentials')<workflow.indexOf('secrets.GIFT_ASC_PRIVATE_KEY'));
+});

@@ -408,3 +408,35 @@ Before enabling in development:
   `games.giftale.app://oauth/finish` to the existing redirect list. Don't remove
   other entries, touch Google, or share secrets. The account deletion feature
   and production billing/auth still require their own review.
+
+### 2027-01-02 JST: internal TestFlight upload preparation
+
+The owner requested a new internal TestFlight build. Development public Auth
+settings now confirm Apple and Google enabled. The previous native QA succeeded
+on both iOS Simulator and physical-iPhone unsigned build (run 53296413107).
+The current build still targets the isolated development cloud and Sandbox
+StoreKit only; Game Center server login is diagnostic-only and disabled.
+The user reported configuring capabilities; signed provisioning, manual linking
+and real device login still require verification. The neighboring unfinished
+territory-campaign-v2 changes are intentionally not merged into this auth pilot.
+
+The new separate workflow's upload job requires all unsigned checks to succeed,
+the exact isolated branch, a push with commit message
+`testflight: upload native accounts internal build`, and the protected GitHub
+environment `giftale-ios-native-testflight`. Use the branch restriction for
+`giftale-ios-account-20270102` only. Secrets (temporary App Store Connect team
+API Key ID, Issuer ID, p8 contents) go directly in that environment as
+`GIFT_ASC_KEY_ID`, `GIFT_ASC_ISSUER_ID`, `GIFT_ASC_PRIVATE_KEY`, never in source,
+chat, shell history or logs. Use the least privilege sufficient for the existing
+distribution signing configuration; do not escalate to Admin automatically.
+Team API keys are not per-app scoped. Revoke the temporary key and delete the
+environment secrets after delivery. Prior keys were revoked; do not assume
+credentials remain usable. The upload job validates both generated and built
+development assets, callback URL, version/bundle, and the archive's actual Apple
+and Game Center signing entitlements before allowing internal-only export.
+No production or external testing, review, or public release is triggered.
+
+Mac alternative: a fresh clone of the isolated branch, inside ios-app, run
+`GIFTALE_IOS_NATIVE_ACCOUNTS=YES GIFTALE_BUILD_NUMBER=2.1.1 bash scripts/prepare-apple-sandbox.sh --xcode`
+(use 2.1.1 only if unused in App Store Connect, otherwise increment).
+Select the owner's development team, archive and use TestFlight Internal Only.

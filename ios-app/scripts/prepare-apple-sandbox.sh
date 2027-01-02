@@ -1,8 +1,9 @@
 #!/bin/bash
-# Local Mac-only, internal test build. Never a production archive or CI upload.
+# Mac-only preparation for an internal test build. Never a production archive.
 set -euo pipefail
 cd "$(dirname "$0")/.."
-[[ "$(uname -s)" == Darwin && "${1:-}" == "--xcode" ]] || { echo 'Mac only: bash scripts/prepare-apple-sandbox.sh --xcode'; exit 1; }
+[[ "$(uname -s)" == Darwin && ( "${1:-}" == "--xcode" || ( "${1:-}" == "--ci" && "${GITHUB_ACTIONS:-}" == true ) ) ]] || { echo 'Mac only: bash scripts/prepare-apple-sandbox.sh --xcode'; exit 1; }
+mode="$1"
 build="${GIFTALE_BUILD_NUMBER:-}"
 [[ "$build" =~ ^[1-9][0-9]{0,3}(\.[0-9]{1,2}){0,2}$ ]] || {
   echo 'Set an unused, higher build number: GIFTALE_BUILD_NUMBER=1.13.2 bash scripts/prepare-apple-sandbox.sh --xcode' >&2
@@ -56,4 +57,4 @@ fi
 echo "Prepared Giftale Sandbox 1.0 ($build)."
 
 echo 'Internal TestFlight only. This build uses a new isolated development save. Never submit to App Review.'
-open ios/App/App.xcodeproj
+if [[ "$mode" == --xcode ]]; then open ios/App/App.xcodeproj; fi
