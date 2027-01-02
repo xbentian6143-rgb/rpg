@@ -1,0 +1,34 @@
+ function floorLayout(w,h,stageTop,stageBottom,stageWidth,railWidth,railBottom,count){
+  const ground=.66,foot=71/78,cover=Math.max(h,w*1.5);
+  const target=(h-cover)/2+ground*cover;
+  const floor=Math.max(stageTop+Math.min(40,(stageBottom-stageTop)*.5),Math.min(target,stageBottom-20));
+  const artHeight=Math.max(cover,floor/ground,(h-floor)/(1-ground));
+  const centerWidth=Math.max(1,stageWidth-2*(railWidth+5));
+  let portrait=Math.max(12,Math.min(140,(floor-stageTop)/foot,centerWidth/Math.max(1,count)*78/66));
+  let width=centerWidth;
+  if(floor-portrait*foot>=railBottom+6){
+   const widePortrait=Math.max(12,Math.min(140,(floor-stageTop)/foot,stageWidth/Math.max(1,count)*78/66,(floor-railBottom-6)/foot));
+   if(widePortrait>portrait){portrait=widePortrait;width=stageWidth}
+  }
+  return {floor,artHeight,artWidth:artHeight/1.5,artTop:floor-ground*artHeight,partyTop:floor-stageTop-portrait*foot,portrait,width};
+ }
+ let floorObserver;
+ function mount(){
+  floorObserver?.disconnect();floorObserver=null;
+  if(screen!=='home')return;
+  const canvas=document.querySelector('.gh-landscape');if(canvas&&typeof giftaleHorizon==='function')giftaleHorizon(canvas,false);
+  const home=document.querySelector('.gh-hideout'),stage=home?.querySelector('.gh-stage'),party=stage?.querySelector('.gh-party-scene');
+  if(!home||!stage||!party)return;
+  const fit=()=>{
+   if(!home.isConnected)return;
+   const h=home.getBoundingClientRect(),s=stage.getBoundingClientRect(),rails=[...stage.querySelectorAll('.gh-side')];
+   if(h.width<1||h.height<1||s.height<1)return;
+   const railWidth=Math.max(0,...rails.map(r=>r.getBoundingClientRect().width));
+   const railBottom=Math.max(s.top,...rails.flatMap(r=>[...r.children].map(b=>b.getBoundingClientRect().bottom)))-h.top;
+   const x=floorLayout(h.width,h.height,s.top-h.top,s.bottom-h.top,s.width,railWidth,railBottom,+party.dataset.count||1);
+   for(const [key,value] of Object.entries({'--gh-art-width':x.artWidth,'--gh-art-height':x.artHeight,'--gh-art-top':x.artTop}))home.style.setProperty(key,value+'px');
+   for(const [key,value] of Object.entries({'--gh-party-top':x.partyTop,'--gh-portrait-height':x.portrait,'--gh-party-width':x.width}))stage.style.setProperty(key,value+'px');
+  };
+  fit();
+  if(typeof ResizeObserver==='function'){floorObserver=new ResizeObserver(fit);floorObserver.observe(home);floorObserver.observe(stage);for(const r of stage.querySelectorAll('.gh-side'))floorObserver.observe(r)}
+ }

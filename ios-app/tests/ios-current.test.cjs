@@ -6,9 +6,9 @@ const dir=join(__dirname,'../www-ios');
 const read=p=>readFileSync(join(dir,p),'utf8');
 const build=JSON.parse(read('mobile-build.json'));
 test('pinned release, latest overlay, iPhone preview only',()=>{
-  assert.equal(build.sourceRelease,'c11a0ecd0ef61a29');
-  assert.match(build.sourceGame,/game-territory-stage1-v1/);
-  assert.match(build.sourceStore,/store-shop-google-link-v1/);
+  assert.equal(build.sourceRelease,'ee07902182754571');assert.equal(build.webRebuiltRelease,build.sourceRelease);
+  assert.match(build.sourceGame,/game-onboarding-finish-20270102-v1/);
+  assert.match(build.sourceStore,/store-newyear-20270101/);
   assert.match(read('index.html'),/core\/endgame-territory-stage1-v1\.js/);
   assert.match(read('index.html'),/core\/story-wardrobe-drop-20261228-v1\.js/);
   assert.match(read('index.html'),/core\/wardrobe-collection-drop-20261228-v1\.js/);
@@ -213,10 +213,17 @@ test('chapter 6 and sparring package local battle frames and disable frame netwo
  }
  assert.match(read('territory/rules.js'),/capacity:100,regenMs:360000/);
  assert.match(read('territory/npc-practice.js'),/C\.npcLevel, 45, 50/);
- assert.match(read('core/sparring-live-20261229-v1.js'),/info\.party\.teleportVersion!==1/);
+ assert.match(read('core/sparring-live-20261229-v1.js'),/timeRuleVersion:1/);
  assert.equal(html.includes('territory/live.js'),build.cloud);
  assert.equal(html.includes('territory/feedback.js'),build.cloud);
- assert.equal(existsSync(join(dir,'newyear')),false);
+ if(build.cloud){
+  assert.match(read('territory/live.js'),/giftale-territory-campaign-dev-v2/);
+  assert.doesNotMatch(read('territory/live.js'),/['"]giftale-territory-campaign-v2['"]/);
+ }
+ assert.equal(build.webRebuiltRelease,build.sourceRelease);
+
+ assert.ok(existsSync(join(dir,'newyear/home-fit.css')));
+ assert.equal(existsSync(join(dir,'newyear/client.js')),false);assert.equal(existsSync(join(dir,'newyear/model.js')),false);
  assert.match(read('territory/story-integration.js'),/battleKey:ACCOUNT_SAVE_KEY\+':chapter6:'/);
  assert.match(read('territory/wiring.js'),/giftale_territory_stage1_join/);
  assert.doesNotMatch(html,/GiftaleDevSeed|territory-qa|dev-fixture/);

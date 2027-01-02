@@ -21,7 +21,7 @@ if [[ "${GIFTALE_IOS_RELEASE_QA:-}" == YES ]]; then
 fi
 args=(-project "$project" -scheme App -configuration Release -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath "$work/derived" PRODUCT_BUNDLE_IDENTIFIER="$bundle" DEVELOPMENT_TEAM="$team" 'GIFTALE_DISPLAY_NAME=Giftale Sandbox' MARKETING_VERSION=1.0 CURRENT_PROJECT_VERSION="$build" SWIFT_ACTIVE_COMPILATION_CONDITIONS="$flags" CODE_SIGN_ENTITLEMENTS="$entitlements" CODE_SIGN_STYLE=Automatic TARGETED_DEVICE_FAMILY=1)
 check_manifest(){
-  node -e 'const b=require(process.argv[1]);if(b.cloud!==true||b.cloudProject!=="nzwlwmeqlpbqkkadvuua"||b.environment!=="development-ios-cloud"||b.billing!==false||b.appleSandbox!==true||b.nativeAccounts!==true||b.sourceRelease!=="c11a0ecd0ef61a29"||!!b.releaseQA!==(process.env.GIFTALE_IOS_RELEASE_QA==="YES"))throw Error("Unexpected native account Sandbox build")' "$1"
+  node -e 'const b=require(process.argv[1]);if(b.cloud!==true||b.cloudProject!=="nzwlwmeqlpbqkkadvuua"||b.environment!=="development-ios-cloud"||b.billing!==false||b.appleSandbox!==true||b.nativeAccounts!==true||b.sourceRelease!=="ee07902182754571"||!!b.releaseQA!==(process.env.GIFTALE_IOS_RELEASE_QA==="YES"))throw Error("Unexpected native account Sandbox build")' "$1"
 }
 check_manifest "$PWD/www-ios/mobile-build.json"
 check_manifest "$PWD/ios/App/App/public/mobile-build.json"

@@ -153,7 +153,7 @@ test('opt-in package and native compile flags retain isolated saves and billing 
  if(enabled){
   const game=read('www-ios/'+manifest.sourceGame),page=read('www-ios/index.html');
   assert.ok(page.indexOf('native-accounts.js')<page.indexOf('id="giftale-game-script"'));
-  assert.match(page,/href="native-accounts.css"/);
+  assert.match(page,/href="native-accounts\.css\?v=[a-f0-9]{12}"/);
   assert.match(game,/flowType:'pkce',detectSessionInUrl:false/);
   assert.match(game,/GiftaleNativeAccounts\?\.bootstrap/);
   assert.match(game,/GiftaleNativeAccounts\.beforeDraw/);

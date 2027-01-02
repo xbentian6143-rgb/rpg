@@ -1,0 +1,16 @@
+const assert=require('node:assert/strict');
+const fs=require('node:fs');
+const css=fs.readFileSync(require('node:path').resolve(process.argv[2],'ui/magic-book-scroll-20270101.css'),'utf8');
+const page=fs.readFileSync(require('node:path').resolve(process.argv[2],'index.html'),'utf8');
+const selector='body:is([data-screen=book],[data-screen=companionMagic]):not([data-early-layout])';
+const rule=s=>css.match(new RegExp(s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'\\s*\\{([^}]+)\\}'))?.[1]||'';
+assert.match(css,/@media \(max-width:899px\),\(max-height:519px\)/);
+assert.match(rule(selector),/height:var\(--magic-book-height\)/);
+assert.match(rule(selector+'>main'),/min-height:0/);
+assert.match(rule(selector+'>main>#app'),/overflow-y:auto!important/);
+assert.match(rule(selector+'>main>#app'),/touch-action:pan-y/);
+assert.match(rule(selector+'>#nav'),/position:static!important/);
+assert.match(css,/--magic-book-height:var\(--giftale-x-usable-height,100dvh\)/);
+assert(!/\[data-screen=(home|shop|dungeon|battle|lab|companionTune)\]/.test(css));
+assert.match(page,/ui\/magic-book-scroll-20270101\.css\?v=[a-f0-9]{12}/);
+console.log('PASS: scoped mobile magic book native scrolling, fixed navigation, early guide exclusion, X safe viewport, unaffected other screens');

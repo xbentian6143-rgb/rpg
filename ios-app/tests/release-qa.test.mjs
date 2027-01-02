@@ -55,7 +55,7 @@ test('generated release QA assets are development-only and no Stripe calls becom
  if(!m.releaseQA)return;
  assert.equal(m.billing,false);assert.equal(m.cloudProject,'nzwlwmeqlpbqkkadvuua');assert.equal(m.appleSandbox,true);assert.equal(m.nativeAccounts,true);
  const h=read('www-ios/index.html'),s=read('www-ios/'+m.sourceStore);
- assert.ok(h.indexOf('window.GiftaleReleaseQA=true')<h.indexOf('src="native-accounts.js"'));
+ assert.ok(h.indexOf('window.GiftaleReleaseQA=true')<h.indexOf('src="native-accounts.js?v='));
  assert.doesNotMatch(s,/Apple決済テスト/);assert.match(s,/function storeStripeDev\(\)\{return false\}/);
  assert.match(s,/async function storeStripeCall\(\)\{throw Error/);assert.match(s,/function storeStripeRedirect\(\)\{throw Error/);
  assert.match(s,/App-only release UX rehearsal/);

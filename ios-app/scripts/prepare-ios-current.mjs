@@ -18,9 +18,9 @@ const repo=resolve(root,'..'), stage=join(root,'.ios-stage'), source=join(stage,
 const sha=s=>createHash('sha256').update(s).digest('hex');
 const publicHash='dad713ab4d9e9f4a2ff247551f0b7dcbf13d6a0474f71978e2fa7697d32e34b2';
 const archiveHash='dd9aa17f70fe7839098335d3bdf0bd494f1f45655cdf17d862bc359caba7be95';
-const baselineVersion='0db8d14ff51ca37f';
-// Development Site v103, source 57a162b5e4e1507f673fd8e3cb30ecf5ca31c57f.
-const sourceRelease='c11a0ecd0ef61a29';
+const baselineVersion='58c204c5910e3386';
+// Pinned production Web release observed 2027-01-03, reviewed overlay source 5f282e0.
+const sourceRelease='ee07902182754571';
 const canonical='https://giftale.games';
 const cloud=process.env.GIFTALE_IOS_TESTFLIGHT==='1';
 const appleSandbox=process.env.GIFTALE_IOS_APPLE_SANDBOX==='YES';
@@ -72,32 +72,78 @@ try {
  ['home-onboarding-20261230/apply.mjs','applyHomeOnboarding'],
  ['combined-release-20261230/apply.mjs','finalizeCombinedEntry'],
  ['checkout-telemetry/apply.mjs','applyCheckoutTelemetry',{publishedAt:'2026-12-30'}],
- ['shop-google-link/apply.mjs','applyShopGoogleLink',{publishedAt:'2027-01-01'}],
- ['territory-stage1/apply.mjs','applyTerritoryStage1',{publishedAt:'2026-12-31'}]
+ ['shop-google-link/apply.mjs','applyShopGoogleLink',{publishedAt:'2027-01-03'}],
+ ['territory-stage1/apply.mjs','applyTerritoryStage1',{publishedAt:'2027-01-03'}]
  ];
  for(const [file,fn,options] of overlays) (await import('../../renewal/'+file))[fn](web,options);
  const rebuiltVersion=JSON.parse(read('release-version.json')).version;
  if(rebuiltVersion!==baselineVersion||version(read('index.html'))!==baselineVersion)throw Error('Rebuilt release '+rebuiltVersion+' does not match the pinned baseline '+baselineVersion);
- const gameplay=join(root,'gameplay-20270101');
- const commonGameplay=[
-  'chapter6-battle/engine.js','chapter6-battle/replay.js','chapter6-battle/ui.js','chapter6-battle/integrated.css',
-  'sparring/engine.js','sparring/replay.js','sparring/ui.js','sparring/integrated.css',
-  'territory/chapter6.js','territory/rules.js','territory/training.js','territory/training.css','territory/story-integration.js',
-  'territory/npc-practice.js','territory/rule-guide.js','territory/rule-guide.css',
-  'core/sparring-live-20261229-v1.js','ui/sparring-live-20261229-v1.css','ui/guild-ranking-live-20261229-v1.js'
- ];
- const cloudGameplay=['territory/live-chat.css','territory/feedback.css','territory/feedback.js','territory/live.js'];
- for(const file of [...commonGameplay,...(cloud?cloudGameplay:[])])cpSync(join(gameplay,file),join(web,file));
+ // Reuse the actual Web release overlays, then apply the platform adapter.
+ // Keep a Web-shaped staging tree; nothing here deploys or calls a database.
+ const themeBaseline=join(stage,'theme-baseline');cpSync(web,themeBaseline,{recursive:true});
+ const {applyThemeFeedback}=await import('../../renewal/theme-background-feedback/apply.mjs');
+ applyThemeFeedback(web);
+ execFileSync(process.execPath,[join(repo,'renewal/theme-background-feedback/test.mjs'),web,themeBaseline],{stdio:'inherit'});
+ rmSync(themeBaseline,{recursive:true,force:true});
+ const {applyBrandRefresh}=await import('../../renewal/brand-refresh-20261231/apply.mjs');
+ applyBrandRefresh(web);
+ for(const [file,fn] of [
+  ['newyear-20270101/apply.mjs','applyNewYear'],
+  ['territory-beta-20270101/apply.mjs','applyTerritoryBeta'],
+  ['time-extra-20270101/apply.mjs','applyTimeExtraAndMagicScroll'],
+  ['account-magic-20270102/apply.mjs','applyAccountMagic'],
+  ['unified-google-link-20270102/apply.mjs','applyUnifiedGoogleLink'],
+  ['onboarding-finish-20270102/apply.mjs','applyOnboardingFinish']
+ ]) {
+  (await import('../../renewal/'+file))[fn](web);
+  const test=file==='account-magic-20270102/apply.mjs'?'account-magic-20270102/test.cjs':file==='unified-google-link-20270102/apply.mjs'?'unified-google-link-20270102/test.cjs':null;
+  if(test)execFileSync(process.execPath,[join(repo,'renewal',test),web],{stdio:'inherit'});
+ }
+ for(const t of ['time-extra-20270101/time.test.cjs','time-extra-20270101/scroll.test.cjs','onboarding-finish-20270102/test.cjs'])execFileSync(process.execPath,[join(repo,'renewal',t),web],{stdio:'inherit'});
+ const {applyCampaignRelease}=await import('../../renewal/territory-campaign-v2/apply-release.mjs');
+ applyCampaignRelease(web);
  let html=read('index.html');
- const assetTag=file=>file.endsWith('.css')?'<link rel="stylesheet" href="'+file+'">':'<script src="'+file+'"></script>';
- html=one(html,'</head>',assetTag('territory/rule-guide.css')+(cloud?cloudGameplay.filter(file=>file.endsWith('.css')).map(assetTag).join(''):'')+'</head>','territory styles');
- html=one(html,'</body>',['territory/rule-guide.js','territory/npc-practice.js',...(cloud?cloudGameplay.filter(file=>file.endsWith('.js')):[])].map(assetTag).join('')+'</body>','territory scripts');
+ const activeRefs=html=>Object.fromEntries([...html.matchAll(/(?:src|href)="([\w/.-]+\.(?:js|css))\?v=([a-f0-9]{12})"/g)].map(m=>[m[1],m[2]]));
+ const parity=JSON.parse(readFileSync(join(root,'parity/web-release-20270103.json'),'utf8'));
+ function verifyRefs(label,base,entry,expected){
+  const actual=activeRefs(entry);
+  const diffs=[...new Set([...Object.keys(actual),...Object.keys(expected)])].filter(f=>actual[f]!==expected[f]);
+  if(diffs.length)throw Error(label+' reference parity mismatch: '+diffs.join(', '));
+  const mismatches=Object.entries(expected).filter(([f,hash])=>sha(readFileSync(resolve(base,f))).slice(0,12)!==hash).map(([f])=>f);
+  if(mismatches.length)throw Error(label+' asset content mismatch: '+mismatches.join(', '));
+ }
+ if(parity.release!==sourceRelease||version(html)!==sourceRelease)throw Error('Rebuilt Web release mismatch');
+ verifyRefs('Web main',web,html,parity.activeAssets);
+ for(const [folder,refs] of Object.entries(parity.frames))verifyRefs(folder,join(web,folder),read(folder+'/index.html'),refs);
+ if(version(live)===sourceRelease){
+  const liveRefs=activeRefs(live);
+  if(JSON.stringify(Object.entries(liveRefs).sort())!==JSON.stringify(Object.entries(parity.activeAssets).sort()))throw Error('Live Web refs changed without a release version change; refresh pinned manifest after review');
+ }
+ console.log('Verified pinned Web content: '+Object.keys(parity.activeAssets).length+' main assets, '+Object.values(parity.frames).reduce((n,v)=>n+Object.keys(v).length,0)+' frame references.');
  const game=html.match(/id="giftale-game-script" src="([^"?]+)/)?.[1];
- const store=[...html.matchAll(/<script\b[^>]*src="([^"?]+)/gi)].map(x=>x[1]).find(x=>/^core\/store-shop-google-link-v1\.js$/.test(x));
- if(!game||!store||!html.includes('ui/home-layout-territory-stage1-v1.js?')||!html.includes('core/endgame-territory-stage1-v1.js?'))throw Error('Current home/tower/store overlay missing');
+ const store=[...html.matchAll(/<script\b[^>]*src="([^"?]+)/gi)].map(x=>x[1]).find(x=>/^core\/store-newyear-20270101\.js$/.test(x));
+ if(game!=='game-onboarding-finish-20270102-v1.js'||!store||!html.includes('ui/home-layout-newyear-20270101.js?')||!html.includes('core/endgame-territory-stage1-v1.js?'))throw Error('Current home/tower/store overlay missing');
+ // The Web seasonal commerce client installs Stripe/trial actions globally.
+ // Keep shared home/floor and gameplay fixes, but never run this client in iOS.
+ for(const file of ['newyear/client.js','newyear/model.js']){
+  const ref=html.match(new RegExp('<script src="'+file.replaceAll('.','\\.')+'\\?v=[a-f0-9]{12}"><\/script>'));
+  if(!ref)throw Error('Missing Web seasonal script '+file);
+  html=one(html,ref[0],'','native seasonal commerce exclusion');
+ }
+ // Local practice remains a development-only tool, not shared live campaign state.
+ cpSync(join(root,'gameplay-20270101/territory/npc-practice.js'),join(web,'territory/npc-practice.js'));
+ html=one(html,'</body>','<script src="territory/npc-practice.js"></script></body>','native NPC practice');
+ if(!cloud)for(const file of ['territory/feedback.js','territory/live.js']){
+  const ref=html.match(new RegExp('<script src="'+file.replaceAll('.','\\.')+'\\?v=[a-f0-9]{12}"><\/script>'));
+  if(!ref)throw Error('Missing online script '+file);
+  html=one(html,ref[0],'','offline campaign exclusion');
+ }
  // Package only files referenced by the active title; do not ship stale executable
  // copies, rescue routes, server settings, Web SW, or production checkout pages.
  html=one(html,webGuard,iosGuard,'origin guard');
+ // Native sign-in receives verified responses through its native bridge, not the Web OAuth callback.
+ html=one(html,/<script>if\(!\(\(location\.protocol==='capacitor:'[\s\S]*?<\/script>/,
+ '<script>'+iosGuard+";if([location.search,location.hash].some(v=>/(?:^|[?#&])(?:access_token|id_token|refresh_token|code|error|error_description)=/.test(v||'')))history.replaceState(null,'',location.pathname)</script>",'native callback isolation');
  html=one(html,/<meta http-equiv="Content-Security-Policy" content="[^"]*">/i,cspTag,'CSP');
  html=one(html,/<script src="https:\/\/cdn\.jsdelivr\.net\/npm\/@supabase\/supabase-js@[^"]+"[^>]*><\/script>/,cloud?'<script src="vendor/supabase.js"></script>':'','external SDK');
  html=one(html,'window.v2GoogleEnabled=location.origin==="https://giftale.games"','window.v2GoogleEnabled=false','Google gate');
@@ -105,6 +151,7 @@ try {
  html=one(html,'document.getElementById("giftale-version").textContent="正式版"','document.getElementById("giftale-version").textContent="iPhone検証版"','version label');
  html=html.replace('</head>','<script src="ios-current-preview.js"></script><script src="ios-layout.js"></script><link rel="stylesheet" href="ios-layout.css"></head>');
  cpSync(join(web,'media'),join(out,'media'),{recursive:true});
+ cpSync(join(web,'favicon.ico'),join(out,'favicon.ico'));
  // Both battle frames read game state through the local parent bridge.
  const frames=new Map(['chapter6-battle','sparring'].map(dir=>[dir,read(dir+'/index.html')]));
  const linked=new Set([...html.matchAll(/(?:src|href)="([^"]+\.(?:js|css))(?:\?[^"]*)?"/g)].map(m=>m[1]));
@@ -119,10 +166,9 @@ try {
  linked.delete('ios-current-preview.js');linked.delete('ios-layout.js');linked.delete('ios-layout.css');
  const scrub=s=>s.replaceAll(key,'').replace(/sb_publishable_[\w-]+/g,'').replace(/https:\/\/(?:hyofjttopgcaroabclpt|nzwlwmeqlpbqkkadvuua)\.supabase\.co/g,'https://invalid.invalid');
  for(const file of linked){
-  if(!/^(?:(?:core|data|ui|storage|territory|chapter6-battle|sparring)\/)?[\w-]+\.(?:js|css)$/.test(file)||!statSync(join(web,file)).isFile())throw Error('Non-local code resource: '+file);
+  if(!/^(?:(?:core|data|ui|storage|territory|chapter6-battle|sparring|newyear)\/)?[\w-]+\.(?:js|css)$/.test(file)||!statSync(join(web,file)).isFile())throw Error('Non-local code resource: '+file);
   let s=read(file);
   if(file===game){
-   s=one(s,"shop:['商品の閲覧と試着ができます。購入の可否はショップの表示をご確認ください。','今の衣装に合わせて試着しても、実際の装備は変わりません。','足元は下衣と靴のセットです。耳飾りは眼鏡や首飾りと一緒につけられます。']","shop:['自分のキャラクターに着せる装備や装飾、拠点のデザインテーマ、月額パスの内容確認と購入ができます。','課金内容は本編の強さとは何も関係がありません。あくまで、見た目が変わるだけなので、キャラクターに愛着が出てきたら検討をお願いします。']",'Japanese shop help');
    s=one(s,webGuard,iosGuard,'game origin guard');
    s=one(s,'const giftaleProduction=true;','const giftaleProduction=false;','production flag');
    s=one(s,/const giftaleSupabaseUrl="[^"]+";/,'const giftaleSupabaseUrl='+JSON.stringify(cloud?devUrl:'')+';','cloud URL');
@@ -186,16 +232,21 @@ try {
   if(/core\/ga4-/.test(file))s=one(s,"PROD=location.origin==='https://giftale.games'","PROD=false",'analytics gate');
   // Native-only changes to the generated copy. The version-pinned Web sources
   // and live saves/payment flow remain entirely untouched.
-  if(file==='ui/awake-journey-viewport-20261227-v1.js'){
-   if(s.split('魔法を確かめる').length!==4)throw Error('Unexpected awakening CTA baseline');
-   s=s.replaceAll('魔法を確かめる','新習得した魔法を確認する');
-   s=one(s,"discovery.append(name+'に目覚めた');","discovery.append(name+'属性に目覚めた');",'awakening result label');
-  }
   if(file==='ui/x-browser-guide-20261227-v2.js'){
    s=one(s,'function layoutReason(input={},usableHeight=0) {','function layoutReason(input={},usableHeight=0) { if(window.GiftaleIOS)return \'normal\';','native X layout exclusion');
   }
   if(file==='ui/mage-card-home-20261228-v1.js'){
    s=one(s,"(reading?'冒険を続ける':'ホームへ')","(reading?'冒険を続ける':'チュートリアルを終了する')",'tutorial CTA');
+  }
+  if(file==='territory/live.js'){
+   // Only the existing development project + route. Never point a QA build at live campaign.
+   if(s.split("'giftale-territory-campaign-v2'").length!==3)throw Error('Unexpected territory endpoint count');
+   s=s.replaceAll("'giftale-territory-campaign-v2'","'giftale-territory-campaign-dev-v2'");
+  }
+  if(file==='territory/story-integration.js'){
+   s=one(s,'function waiting(owner=p){\n  const v=status(owner);','function waiting(owner=p){\n  const v=status(owner), practice=window.GiftaleTerritoryNpcPractice?.entry()||"";','territory practice entry');
+   s=one(s,'第6章をクリアすると解放されます。</p></section>',`第6章をクリアすると解放されます。</p>'+practice+'</section>`,'locked practice entry');
+   s=one(s,"+content+'</div></section>'","+content+practice+'</div></section>'",'qualified practice entry');
   }
   if(file==='territory/party.js'){
    // Building an older companion can initialize save fields. Use a copy for the battle snapshot.
@@ -228,21 +279,11 @@ try {
  if(releaseQA)html=html.replace('</head>','<script>window.GiftaleReleaseQA=true;</script></head>');
  if(nativeAccounts){for(const file of ['native-accounts.js','native-accounts.css'])put(file,readFileSync(join(root,'accounts',file),'utf8'));html=html.replace('</head>','<link rel="stylesheet" href="native-accounts.css"><script src="native-accounts.js"></script></head>')}
  put('index.html',scrub(html).replace("connect-src https://invalid.invalid","connect-src "+(cloud?devUrl:"'none'")));
- put('privacy.html','<!doctype html><html lang="ja"><head><meta charset="utf-8">'+cspTag+'<meta name="viewport" content="width=device-width,initial-scale=1"><title>Giftale iPhone検証版</title><style>body{font:16px system-ui;padding:24px;color:#f4e6c9;background:#202936;line-height:1.7}</style></head><body><h1>iPhone検証版について</h1><p>'+(cloud?'開発環境専用の新規検証セーブをクラウドに同期します。本番・従来の端末セーブとは分離されます。'+(nativeAccounts?'この検証版はApple・Google・Game Centerの認証試験を含みます。':'Google連携は無効です。')+(appleSandbox?'Apple Sandbox決済のみ利用できます。':'決済は無効です。'):'このビルドは端末内保存のみで、オンライン認証、アクセス解析、決済は無効です。正式版のデータとは互換性を保証しません。')+'</p><a href="./">戻る</a></body></html>');
+ put('privacy.html','<!doctype html><html lang="ja"><head><meta charset="utf-8">'+cspTag+'<meta name="viewport" content="width=device-width,initial-scale=1"><title>Giftale iPhone検証版</title><style>body{font:16px system-ui;padding:24px;color:#f4e6c9;background:#202936;line-height:1.7}</style></head><body><h1>iPhone検証版について</h1><p>'+(cloud?'開発環境専用の新規検証セーブをクラウドに同期します。本番・従来の端末セーブとは分離されます。'+(nativeAccounts?(releaseQA?'この検証版はApple・Googleの認証試験を含みます。':'この検証版はApple・Google・Game Centerの認証試験を含みます。'):'Google連携は無効です。')+(appleSandbox?'Apple Sandbox決済のみ利用できます。':'決済は無効です。'):'このビルドは端末内保存のみで、オンライン認証、アクセス解析、決済は無効です。正式版のデータとは互換性を保証しません。')+'</p><a href="./">戻る</a></body></html>');
  cpSync(join(root,'scripts/ios-current-preview.js'),join(out,'ios-current-preview.js'));
  cpSync(join(root,'scripts/ios-layout.js'),join(out,'ios-layout.js'));
  cpSync(join(root,'scripts/ios-layout.css'),join(out,'ios-layout.css'));
- put('mobile-build.json',JSON.stringify({environment:cloud?'development-ios-cloud':'offline-ios-preview',sourceRelease,sourceGame:game,sourceStore:store,cloud,billing:false,appleSandbox,nativeAccounts,releaseQA,cloudProject:cloud?'nzwlwmeqlpbqkkadvuua':null,deviceLayout:'ios-v3'})+'\n');
- // Apply the common presentation overlay only after the pinned Web baseline and native isolation transformations.
- const themeBaseline=join(stage,'theme-baseline');cpSync(out,themeBaseline,{recursive:true});
- const {applyThemeFeedback}=await import('../../renewal/theme-background-feedback/apply.mjs');
- applyThemeFeedback(out,{native:true});
- execFileSync(process.execPath,[join(repo,'renewal/theme-background-feedback/test.mjs'),out,themeBaseline],{stdio:'inherit'});
- // Apply the exact shared brand assets after native isolation and theme checks.
- const brandBaseline=join(stage,'brand-baseline');cpSync(out,brandBaseline,{recursive:true});
- const {applyBrandRefresh}=await import('../../renewal/brand-refresh-20261231/apply.mjs');
- applyBrandRefresh(out,{native:true});
- execFileSync(process.execPath,[join(repo,'renewal/brand-refresh-20261231/test.mjs'),out,brandBaseline],{stdio:'inherit'});
+ put('mobile-build.json',JSON.stringify({environment:cloud?'development-ios-cloud':'offline-ios-preview',sourceRelease,webRebuiltRelease:version(read('index.html')),sourceGame:game,sourceStore:store,cloud,billing:false,appleSandbox,nativeAccounts,releaseQA,cloudProject:cloud?'nzwlwmeqlpbqkkadvuua':null,deviceLayout:'ios-v3'})+'\n');
  if(releaseQA){
   const file=join(out,store);
   let qa=readFileSync(file,'utf8');
@@ -258,6 +299,15 @@ try {
   const gameFile=join(out,game);
   const qaGame=readFileSync(gameFile,'utf8').replace('拠点のデザインテーマ、月額パスの内容確認と購入ができます。','拠点のデザインテーマの確認と購入ができます。');
   writeFileSync(gameFile,qaGame);
+ }
+ // Keep cache keys truthful after native-only transforms; Web parity was verified above.
+ for(const page of ['index.html','chapter6-battle/index.html','sparring/index.html']){
+  const path=join(out,page),base=dirname(path);
+  const value=readFileSync(path,'utf8').replace(/((?:src|href)=")([\w/.-]+\.(?:js|css))(?:\?v=[a-f0-9]{12})?"/g,(_all,attr,rel)=>{
+   const f=resolve(base,rel);if(!f.startsWith(out+'/')||!existsSync(f))throw Error('Missing packaged resource '+rel);
+   return attr+rel+'?v='+sha(readFileSync(f)).slice(0,12)+'"';
+  });
+  writeFileSync(path,value);
  }
  if(existsSync(join(out,'sw.js')))throw Error('Unexpected service worker');
  console.log('Prepared Giftale development snapshot '+sourceRelease+' for iPhone. '+(appleSandbox?'Development cloud and Apple Sandbox.':cloud?'Development cloud only; no payments.':'No cloud or payments.'));
