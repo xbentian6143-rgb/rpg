@@ -18,7 +18,7 @@ bash scripts/prepare-mac.sh
 for manifest in www-ios/mobile-build.json ios/App/App/public/mobile-build.json; do
   node -e 'const b=require("./"+process.argv[1]); if(b.cloud!==true||b.cloudProject!=="nzwlwmeqlpbqkkadvuua"||b.environment!=="development-ios-cloud"||b.billing!==false||b.appleSandbox!==true||b.sourceRelease!=="c11a0ecd0ef61a29")throw Error("Unexpected sandbox build")' "$manifest"
 done
-node --test tests/ios-current.test.cjs tests/apple-purchases.test.mjs tests/apple-catalog.test.mjs tests/apple-sandbox.test.mjs tests/native-accounts.test.mjs tests/testflight-config.test.cjs
+node --test tests/ios-current.test.cjs tests/apple-purchases.test.mjs tests/apple-catalog.test.mjs tests/apple-sandbox.test.mjs tests/native-accounts.test.mjs tests/testflight-config.test.cjs tests/release-qa.test.mjs
 /usr/bin/sed -i '' \
   -e 's/PRODUCT_BUNDLE_IDENTIFIER = games.giftale.ios.releasepreview;/PRODUCT_BUNDLE_IDENTIFIER = games.giftale.app;/' \
   -e 's/GIFTALE_DISPLAY_NAME = "Giftale Preview";/GIFTALE_DISPLAY_NAME = "Giftale Sandbox";/' \
@@ -57,4 +57,16 @@ fi
 echo "Prepared Giftale Sandbox 1.0 ($build)."
 
 echo 'Internal TestFlight only. This build uses a new isolated development save. Never submit to App Review.'
+if [[ "${GIFTALE_IOS_RELEASE_QA:-}" == YES ]]; then
+  [[ "${GIFTALE_IOS_NATIVE_ACCOUNTS:-}" == YES ]] || exit 1
+  node -e 'for(const path of ["www-ios/mobile-build.json","ios/App/App/public/mobile-build.json"]){if(require("./"+path).releaseQA!==true)throw Error("Release QA assets missing")}'
+   /usr/bin/sed -i '' \
+    -e 's/GIFTALE_ENABLE_NATIVE_ACCOUNTS";/GIFTALE_ENABLE_NATIVE_ACCOUNTS GIFTALE_LAUNCH_QA";/' \
+    -e 's@CODE_SIGN_ENTITLEMENTS = App/NativeAccounts.entitlements;@CODE_SIGN_ENTITLEMENTS = App/LaunchAccounts.entitlements;@' "$project"
+  node - "$project" <<'NODE'
+const s=require('node:fs').readFileSync(process.argv[2],'utf8');
+const configs=[...s.matchAll(/buildSettings = \{([\s\S]*?)\};/g)].map(x=>x[1]).filter(x=>x.includes('PRODUCT_BUNDLE_IDENTIFIER = games.giftale.app;'));
+if(configs.length!==2||configs.some(c=>!c.includes('GIFTALE_LAUNCH_QA')||!c.includes('CODE_SIGN_ENTITLEMENTS = App/LaunchAccounts.entitlements;')))throw Error('Incomplete launch QA configuration');
+NODE
+fi
 if [[ "$mode" == --xcode ]]; then open ios/App/App.xcodeproj; fi

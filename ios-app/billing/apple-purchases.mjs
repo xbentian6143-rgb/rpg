@@ -5,7 +5,7 @@
 const fail = msg => { throw new Error(msg) };
 const uuid = /^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i;
 const same = (a,b) => typeof a==='string' && typeof b==='string' && a.toLowerCase()===b.toLowerCase();
-export function createApplePurchases({native,backend,account}) {
+export function createApplePurchases({native,backend,account,acceptTransaction=()=>true}) {
   let busy = false;
   const identity = async () => {
     const user = await account();
@@ -17,7 +17,7 @@ export function createApplePurchases({native,backend,account}) {
     if(now.id!==user.id || !same(now.appAccountToken,user.appAccountToken)) fail('Account changed');
   };
   const commit = async (user, transaction, intentId=null) => {
-    if(!transaction?.transactionId || !transaction.signedTransaction ||
+    if(!acceptTransaction(transaction)||!transaction?.transactionId || !transaction.signedTransaction ||
        !transaction.productId || !same(transaction.appAccountToken,user.appAccountToken) ||
        !Number.isInteger(transaction.quantity) || transaction.quantity<1 || transaction.quantity>10)
       fail('Invalid or other-account Apple transaction');
@@ -36,9 +36,10 @@ export function createApplePurchases({native,backend,account}) {
     busy=true;try{return await fn()}finally{busy=false}
   };
   return {
-    purchase: (sku,quantity=1) => exclusive(async()=>{
+    purchase: (sku,quantity=1,expectedOwner=null) => exclusive(async()=>{
       if(!sku || !Number.isInteger(quantity)||quantity<1||quantity>10)fail('Invalid quantity or SKU');
       const user=await identity();
+      if(expectedOwner&&user.id!==expectedOwner)fail('Account changed');
       const intent=await backend.prepare({sku,quantity});
       if(!intent?.id || intent.accountId!==user.id || !same(intent.appAccountToken,user.appAccountToken) ||
          !intent.productId || intent.quantity!==quantity ||
@@ -52,8 +53,9 @@ export function createApplePurchases({native,backend,account}) {
          result.transaction?.quantity!==quantity)fail('Unexpected Apple transaction');
       return commit(user,result.transaction,intent.id);
     }),
-    reconcile: ({restore=false}={})=>exclusive(async()=>{
+    reconcile: ({restore=false,expectedOwner=null}={})=>exclusive(async()=>{
       const user=await identity();
+      if(expectedOwner&&user.id!==expectedOwner)fail('Account changed');
       const result=await (restore?native.restore():native.unfinished());
       const completed=[],deferred=[],seen=new Set();
       for(const t of result.transactions||[]){

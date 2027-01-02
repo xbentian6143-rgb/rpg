@@ -25,6 +25,8 @@ const canonical='https://giftale.games';
 const cloud=process.env.GIFTALE_IOS_TESTFLIGHT==='1';
 const appleSandbox=process.env.GIFTALE_IOS_APPLE_SANDBOX==='YES';
 const nativeAccounts=process.env.GIFTALE_IOS_NATIVE_ACCOUNTS==='YES';
+const releaseQA=process.env.GIFTALE_IOS_RELEASE_QA==='YES';
+if(releaseQA&&(!cloud||!appleSandbox||!nativeAccounts))throw Error('Release QA requires the isolated native Sandbox mode');
 if(nativeAccounts&&!cloud)throw Error('Native accounts require isolated development cloud');
 if(appleSandbox&&!cloud)throw Error('Apple Sandbox requires the isolated development cloud');
 const saveNamespace=appleSandbox?'giftale-ios-apple-sandbox-v1:':'giftale-ios-dev-cloud-v1:';
@@ -161,7 +163,7 @@ try {
    s=one(s,/function v2TitleActions\(\)\{[\s\S]*?\n\}\nfunction v2CloudAvailable/,'function v2TitleActions(){return \'<p class="muted">iPhone検証版・'+(cloud?'開発クラウド同期・新規検証セーブ':'端末内保存')+(appleSandbox?'・Apple Sandbox':'・課金不可')+'</p>\'}\nfunction v2CloudAvailable','title links');
   }
   if(file===store){
-   if(appleSandbox)s=one(s,"+storeTicketBadge()+'</div><div class=\"shop-category-tabs\"","+storeTicketBadge()+'</div><button type=\"button\" onclick=\"window.GiftaleAppleSandbox?.open()\">Apple決済テスト</button><div class=\"shop-category-tabs\"",'isolated Apple shop test panel');
+   if(appleSandbox&&!releaseQA)s=one(s,"+storeTicketBadge()+'</div><div class=\"shop-category-tabs\"","+storeTicketBadge()+'</div><button type=\"button\" onclick=\"window.GiftaleAppleSandbox?.open()\">Apple決済テスト</button><div class=\"shop-category-tabs\"",'isolated Apple shop test panel');
    if(appleSandbox){
     s=s.replaceAll("'rpg-theme-world'","v2DevKey('rpg-theme-world')");
     s=one(s,/async function storeRedeemSeries\(\)\{[\s\S]*?\n\}\nfunction storeMembershipUseTheme/,"async function storeRedeemSeries(){\n const x=storeCatalog.find(x=>x.id===storeDetailId);\n if(storeBusy||!window.GiftaleAppleSandbox||!storeAvailable()||!x||x.kind!=='bundle'||!x.for_sale||storeOwn(x.id)||!membershipSeries.has(x.id)||!storeMembershipTickets())return;\n const owner=giftaleCloudUser;storeBusy=true;\n try{\n  if(!await giftaleDialog.ask(x.name+'を交換チケット1枚で1セット入手します。一度交換した衣装は永久に利用できます。',{title:'衣装チケットの交換',yes:'チケット1枚で交換'}))return;\n  if(owner!==giftaleCloudUser||!storeAvailable()||storeDetailId!==x.id||storeOwn(x.id)||!storeMembershipTickets())return;\n  const key=v2DevKey('apple-redeem:'+owner+':'+x.id);\n  let request=localStorage.getItem(key);\n  if(!request){request=crypto.randomUUID();localStorage.setItem(key,request)}\n  await window.GiftaleAppleSandbox.redeem(x.id,request,owner);\n  await storeRefresh(true);storeCatalog=await storeRPC('catalog');\n  if(owner!==giftaleCloudUser||!storeOwn(x.id))throw Error('交換結果を確認できません。再取得してください。');\n  localStorage.removeItem(key);storeMessage='衣装シリーズを入手しました。';\n }catch(e){storeMessage=e.message||'交換できませんでした。'}finally{storeBusy=false;if(screen==='shop')render();storeDetailRender()}\n}\nfunction storeMembershipUseTheme",'Apple Sandbox ticket redemption');
@@ -223,13 +225,14 @@ try {
   for(const file of ['apple-purchases.mjs','apple-sandbox-shop.mjs','apple-sandbox-panel.mjs'])put(file,readFileSync(join(root,'billing',file),'utf8'));
   html=html.replace('</head>','<script type="module" src="apple-sandbox-panel.mjs"></script></head>');
  }
+ if(releaseQA)html=html.replace('</head>','<script>window.GiftaleReleaseQA=true;</script></head>');
  if(nativeAccounts){for(const file of ['native-accounts.js','native-accounts.css'])put(file,readFileSync(join(root,'accounts',file),'utf8'));html=html.replace('</head>','<link rel="stylesheet" href="native-accounts.css"><script src="native-accounts.js"></script></head>')}
  put('index.html',scrub(html).replace("connect-src https://invalid.invalid","connect-src "+(cloud?devUrl:"'none'")));
  put('privacy.html','<!doctype html><html lang="ja"><head><meta charset="utf-8">'+cspTag+'<meta name="viewport" content="width=device-width,initial-scale=1"><title>Giftale iPhone検証版</title><style>body{font:16px system-ui;padding:24px;color:#f4e6c9;background:#202936;line-height:1.7}</style></head><body><h1>iPhone検証版について</h1><p>'+(cloud?'開発環境専用の新規検証セーブをクラウドに同期します。本番・従来の端末セーブとは分離されます。'+(nativeAccounts?'この検証版はApple・Google・Game Centerの認証試験を含みます。':'Google連携は無効です。')+(appleSandbox?'Apple Sandbox決済のみ利用できます。':'決済は無効です。'):'このビルドは端末内保存のみで、オンライン認証、アクセス解析、決済は無効です。正式版のデータとは互換性を保証しません。')+'</p><a href="./">戻る</a></body></html>');
  cpSync(join(root,'scripts/ios-current-preview.js'),join(out,'ios-current-preview.js'));
  cpSync(join(root,'scripts/ios-layout.js'),join(out,'ios-layout.js'));
  cpSync(join(root,'scripts/ios-layout.css'),join(out,'ios-layout.css'));
- put('mobile-build.json',JSON.stringify({environment:cloud?'development-ios-cloud':'offline-ios-preview',sourceRelease,sourceGame:game,sourceStore:store,cloud,billing:false,appleSandbox,nativeAccounts,cloudProject:cloud?'nzwlwmeqlpbqkkadvuua':null,deviceLayout:'ios-v3'})+'\n');
+ put('mobile-build.json',JSON.stringify({environment:cloud?'development-ios-cloud':'offline-ios-preview',sourceRelease,sourceGame:game,sourceStore:store,cloud,billing:false,appleSandbox,nativeAccounts,releaseQA,cloudProject:cloud?'nzwlwmeqlpbqkkadvuua':null,deviceLayout:'ios-v3'})+'\n');
  // Apply the common presentation overlay only after the pinned Web baseline and native isolation transformations.
  const themeBaseline=join(stage,'theme-baseline');cpSync(out,themeBaseline,{recursive:true});
  const {applyThemeFeedback}=await import('../../renewal/theme-background-feedback/apply.mjs');
@@ -240,6 +243,22 @@ try {
  const {applyBrandRefresh}=await import('../../renewal/brand-refresh-20261231/apply.mjs');
  applyBrandRefresh(out,{native:true});
  execFileSync(process.execPath,[join(repo,'renewal/brand-refresh-20261231/test.mjs'),out,brandBaseline],{stdio:'inherit'});
+ if(releaseQA){
+  const file=join(out,store);
+  let qa=readFileSync(file,'utf8');
+  // Change only the visible price fields in the shared shop. Never show the
+  // Web price as a StoreKit quote or advertise the completion discount.
+  qa=one(qa,"'価格 ¥'+price","launchShopPrice(x)",'native theme detail price');
+  qa=one(qa,"'価格 ¥'+Number(x.effective_price??x.price_yen)","launchShopPrice(x)",'native theme card price');
+  qa=one(qa,"'所持 '+(x.count||0)+'個 / ¥'+x.price_yen","'所持 '+(x.count||0)+'個 / '+launchShopPrice(x)",'native card price');
+  qa=one(qa,"const price=academy?'<span>価格 ¥'+first.price_yen+'</span>':'';","const price=academy?'<span>'+launchShopPrice(first)+'</span>':'';",'native family price');
+  qa=qa.replaceAll('<p><a href="./tokushoho.html" target="_blank" rel="noopener">販売条件・特商法表記</a></p>','');
+  qa+='\n'+readFileSync(join(root,'billing/release-qa-shop.js'),'utf8');
+  new Function(qa);writeFileSync(file,qa);
+  const gameFile=join(out,game);
+  const qaGame=readFileSync(gameFile,'utf8').replace('拠点のデザインテーマ、月額パスの内容確認と購入ができます。','拠点のデザインテーマの確認と購入ができます。');
+  writeFileSync(gameFile,qaGame);
+ }
  if(existsSync(join(out,'sw.js')))throw Error('Unexpected service worker');
  console.log('Prepared Giftale development snapshot '+sourceRelease+' for iPhone. '+(appleSandbox?'Development cloud and Apple Sandbox.':cloud?'Development cloud only; no payments.':'No cloud or payments.'));
 } catch(err) {

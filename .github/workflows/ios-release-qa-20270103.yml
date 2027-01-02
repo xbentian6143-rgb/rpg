@@ -1,0 +1,40 @@
+name: Giftale initial iPhone release rehearsal (unsigned)
+on:
+  push:
+    branches: [giftale-ios-release-20270103]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: giftale-release-rehearsal-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  verify:
+    if: github.ref == 'refs/heads/giftale-ios-release-20270103'
+    runs-on: macos-26-intel
+    timeout-minutes: 25
+    defaults:
+      run:
+        working-directory: ios-app
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: ios-app/package-lock.json
+      - run: npm ci --no-audit --no-fund
+      - run: npm run test:ios
+      - name: Build and test development-only one-time storefront
+        env:
+          GIFTALE_IOS_NATIVE_ACCOUNTS: "YES"
+          GIFTALE_IOS_RELEASE_QA: "YES"
+          GIFTALE_BUILD_NUMBER: "2.1.3"
+        run: bash scripts/prepare-apple-sandbox.sh --ci
+      - name: Compile iOS simulator
+        run: xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Debug -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO build
+      - name: Verify unsigned device build
+        env:
+          GIFTALE_IOS_RELEASE_QA: "YES"
+          GIFTALE_BUILD_NUMBER: "2.1.3"
+        run: bash scripts/native-testflight-build.sh verify

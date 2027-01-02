@@ -182,7 +182,7 @@ test('Apple purchase lab is explicitly opted in and not present in the normal Te
  assert.equal(build.billing,false);
  assert.equal(existsSync(join(dir,'apple-sandbox-panel.mjs')),optedIn);
  assert.equal(read('index.html').includes('src="apple-sandbox-panel.mjs"'),optedIn);
- assert.equal(read(build.sourceStore).includes('Apple決済テスト'),optedIn);
+ assert.equal(read(build.sourceStore).includes('Apple決済テスト'),optedIn&&!build.releaseQA);
  if(optedIn){
   assert.equal(build.cloud,true);assert.ok(existsSync(join(dir,'apple-sandbox-shop.mjs')));
   assert.match(read(build.sourceStore),/return window.GiftaleAppleSandbox.summary\(\)/);
@@ -225,7 +225,7 @@ test('chapter 6 and sparring package local battle frames and disable frame netwo
 
 test('TestFlight feedback: Japanese help, awakening copy and application locale',()=>{
  const game=read(build.sourceGame),awake=read('ui/awake-journey-viewport-20261227-v1.js');
- assert.ok(game.includes("shop:['自分のキャラクターに着せる装備や装飾、拠点のデザインテーマ、月額パスの内容確認と購入ができます。','課金内容は本編の強さとは何も関係がありません。あくまで、見た目が変わるだけなので、キャラクターに愛着が出てきたら検討をお願いします。']"));
+ assert.ok(game.includes("shop:['自分のキャラクターに着せる装備や装飾、"+(build.releaseQA?"拠点のデザインテーマの確認と購入ができます。":"拠点のデザインテーマ、月額パスの内容確認と購入ができます。")+"','課金内容は本編の強さとは何も関係がありません。あくまで、見た目が変わるだけなので、キャラクターに愛着が出てきたら検討をお願いします。']"));
  assert.doesNotMatch(game,/購入の可否はショップの表示をご確認ください/);
  const plist=readFileSync(join(__dirname,'../ios/App/App/Info.plist'),'utf8');
  assert.match(plist,/<key>CFBundleDevelopmentRegion<\/key>\s*<string>ja<\/string>/);

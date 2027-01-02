@@ -50,13 +50,21 @@ public class GiftaleStoreKitPlugin: CAPPlugin, CAPBridgedPlugin {
         ]
     }
 
+    private func allowed(_ productID: String) -> Bool {
+        #if GIFTALE_LAUNCH_QA
+        return productID.hasPrefix("games.giftale.app.item.")
+        #else
+        return true
+        #endif
+    }
+
     @objc func products(_ call: CAPPluginCall) {
         guard enabled else { call.reject("StoreKit disabled"); return }
         guard let ids = call.getArray("productIds", String.self), !ids.isEmpty else { call.reject("Missing products"); return }
         Task {
             do {
                 try await requireSandbox()
-                let products = try await Product.products(for: ids)
+                let products = try await Product.products(for: ids.filter { self.allowed($0) })
                 call.resolve(["products": products.map { ["productId": $0.id, "displayPrice": $0.displayPrice, "displayName": $0.displayName] }])
             } catch { call.reject(error.localizedDescription) }
         }
@@ -64,7 +72,7 @@ public class GiftaleStoreKitPlugin: CAPPlugin, CAPBridgedPlugin {
 
     @objc func purchase(_ call: CAPPluginCall) {
         guard enabled else { call.reject("StoreKit disabled"); return }
-        guard let id = call.getString("productId"),
+        guard let id = call.getString("productId"), allowed(id),
               let token = call.getString("appAccountToken"), let uuid = UUID(uuidString: token),
               let quantity = call.getInt("quantity"), (1...10).contains(quantity) else { call.reject("Invalid purchase"); return }
         Task { @MainActor in
@@ -73,6 +81,9 @@ public class GiftaleStoreKitPlugin: CAPPlugin, CAPBridgedPlugin {
                 guard let product = try await Product.products(for: [id]).first, product.id == id,
                       [Product.ProductType.consumable, .nonConsumable, .autoRenewable].contains(product.type),
                       product.type == .consumable || quantity == 1 else { call.reject("Invalid product"); return }
+                #if GIFTALE_LAUNCH_QA
+                guard product.type == .consumable || product.type == .nonConsumable else { call.reject("Subscription deferred"); return }
+                #endif
                 let result = try await product.purchase(options: [.appAccountToken(uuid), .quantity(quantity)])
                 switch result {
                 case .success(let verified):
@@ -127,7 +138,7 @@ public class GiftaleStoreKitPlugin: CAPPlugin, CAPBridgedPlugin {
         Task {
             do { try await requireSandbox() } catch { call.reject(error.localizedDescription); return }
             for await result in StoreKit.Transaction.unfinished {
-                guard #available(iOS 16.0, *), case .verified(let t) = result, t.environment == .sandbox, String(t.id) == id, t.appAccountToken == uuid else { continue }
+                guard #available(iOS 16.0, *), case .verified(let t) = result, t.environment == .sandbox, String(t.id) == id, self.allowed(t.productID), t.appAccountToken == uuid else { continue }
                 await t.finish()
                 call.resolve(["finished": true]); return
             }

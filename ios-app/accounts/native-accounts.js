@@ -2,19 +2,20 @@
    authentication until consent + an explicit action or the first guest session. */
 (()=>{
 'use strict';
+const launchQA=window.GiftaleReleaseQA===true;
 const platform=()=>location.protocol==='capacitor:'&&location.hostname==='localhost';
 const plugin=()=>platform()?window.Capacitor?.Plugins?.GiftaleAccount:null;
 const redirect='games.giftale.app://oauth/finish';
 const labels={apple:'Apple',google:'Google',gamecenter:'Game Center'};
-const durable=u=>!!u?.id&&!u.is_anonymous&&(u.app_metadata?.giftale_gamecenter_v1===true||u.identities?.some(x=>x.provider==='apple'||x.provider==='google'));
+const durable=u=>!!u?.id&&!u.is_anonymous&&((!launchQA&&u.app_metadata?.giftale_gamecenter_v1===true)||u.identities?.some(x=>x.provider==='apple'||x.provider==='google'));
 function providerMatches(user,provider){
  if(!durable(user))return false;
- return provider==='gamecenter'?true:!!user.identities?.some(x=>x.provider===provider);
+ return provider==='gamecenter'?!launchQA:!!user.identities?.some(x=>x.provider===provider);
 }
 let autoTask=null,autoRecovered=null,busy=false;
 const gcEndpoint=()=>giftaleSupabaseUrl+'/functions/v1/giftale-ios-gamecenter';
 async function gameCenterAvailable(){
- if(!platform()||giftaleSupabaseUrl!=='https://nzwlwmeqlpbqkkadvuua.supabase.co')return false;
+ if(launchQA||!platform()||giftaleSupabaseUrl!=='https://nzwlwmeqlpbqkkadvuua.supabase.co')return false;
  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),2000);
  try{
   const r=await fetch(gcEndpoint(),{method:'GET',headers:{apikey:giftaleSupabaseKey},signal:controller.signal,cache:'no-store'});
@@ -51,7 +52,7 @@ function freshAdventure(){
    !p.serverDrawVersion&&['concept','gender'].includes(p.giftaleIntro);
 }
 async function verifyGameCenter(client,proof,create,bind=false,timeout=8000){
- if(!platform()||giftaleSupabaseUrl!=='https://nzwlwmeqlpbqkkadvuua.supabase.co'||proof?.status!=='proof')return null;
+ if(launchQA||!platform()||giftaleSupabaseUrl!=='https://nzwlwmeqlpbqkkadvuua.supabase.co'||proof?.status!=='proof')return null;
  const headers={'Content-Type':'application/json',apikey:giftaleSupabaseKey};
  if(bind){
   const auth=checked(await client.auth.getSession());if(!auth.session?.access_token)fail();
@@ -189,6 +190,7 @@ async function resume(flow){
  }catch{noticeFailure(flow)}
 }
 async function begin(provider,mode){
+ if(launchQA&&provider==='gamecenter')return;
  if(!platform()||!plugin())return void giftaleDialog.notice('iPhone検証版の認証機能をご利用ください。');
  if(!giftaleBetaGate(()=>begin(provider,mode)))return;
  let flow=null;
@@ -210,6 +212,7 @@ async function begin(provider,mode){
  finally{busy=false}
 }
 async function recover(provider){
+ if(launchQA&&provider==='gamecenter')return;
  if(busy)return;busy=true;let flow;
  try{
   if(!platform()||!plugin()||!giftaleBetaAccepted())fail();
@@ -224,7 +227,7 @@ async function recover(provider){
 }
 function openRecovery(){
  giftaleRestoreGate('冒険を復元する認証方法を選択してください。端末にある冒険と一致した場合だけ読み込みます。',[
-  ...['gamecenter','apple','google'].map(provider=>[labels[provider]+'で認証',()=>recover(provider)]),
+  ...providers.map(provider=>[labels[provider]+'で認証',()=>recover(provider)]),
   ['再読み込み',()=>location.reload()]]);
 }
 async function bindGameCenter(){
@@ -241,7 +244,7 @@ async function bindGameCenter(){
  }catch{void giftaleDialog.notice('Game Center連携を確認できません。今の冒険は変更していません。')}finally{busy=false}
 }
 // A fixed row per provider, with status and action in the same row.
-const providers=['apple','google','gamecenter'];
+const providers=launchQA?['apple','google']:['apple','google','gamecenter'];
 function accountRows(user,fresh,gcAvailable){
  return providers.map(provider=>{
   if(provider==='gamecenter'&&!gcAvailable)return {provider,state:'pending',status:'準備中',action:'接続テスト',mode:'test'};

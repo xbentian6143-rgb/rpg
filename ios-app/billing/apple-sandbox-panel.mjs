@@ -15,23 +15,32 @@ function session(){
     return {userId:owner,accessToken:data.session.access_token};
   });
 }
-const makeShop=()=>createSandboxShop({native:plugin(),session,invoke:async(body,token)=>{
+const makeShop=()=>createSandboxShop({native:plugin(),session,oneTimeOnly:window.GiftaleReleaseQA===true,invoke:async(body,token)=>{
   const {data,error}=await giftaleCloudClient.functions.invoke('giftale-ios-apple-sandbox',{body,headers:{Authorization:'Bearer '+token}});
   if(error||data?.error)throw Error('開発決済に接続できません');
   return data;
 }});
-window.GiftaleAppleSandbox={async summary(){
-  const value=await makeShop().summary();
+const sharedShop=()=>{if(!sharedShop.instance)sharedShop.instance=makeShop();return sharedShop.instance};
+window.GiftaleAppleSandbox={async offers(){return sharedShop().offers()},async purchase(sku,quantity,owner){
+  const current=await session();
+  if(current.userId!==owner||!await window.GiftaleNativeAccounts?.purchaseProtected())throw Error('アカウント連携が必要です');
+  return sharedShop().purchase(sku,quantity,owner);
+},async reconcile(restore,owner){
+  const current=await session();
+  if(current.userId!==owner||!await window.GiftaleNativeAccounts?.purchaseProtected())throw Error('アカウント連携が必要です');
+  return sharedShop().reconcile({restore,expectedOwner:owner});
+},async summary(){
+  const value=await sharedShop().summary();
   if(value?.ready!==true||!Array.isArray(value.owned)||!value.counts||typeof value.counts!=='object')
     throw Error('Apple Sandbox not ready');
   return {...value,unread:0,friends:0,storyGifts:[]};
 },async redeem(sku,requestId,owner){
   const current=await session();if(current.userId!==owner)throw Error('アカウントが切り替わりました');
-  const r=await makeShop().redeem(sku,requestId,owner);
+  const r=await sharedShop().redeem(sku,requestId,owner);
   if(!['committed','already_committed'].includes(r?.status))throw Error('交換を確認できません');
   return r;
 },async open(){
-  if(open||!plugin())return;
+  if(window.GiftaleReleaseQA||open||!plugin())return;
   open=true;
   const dialog=document.createElement('dialog');dialog.className='guide-dialog';
   dialog.innerHTML='<h2>Apple決済テスト</h2><p>開発専用・Sandbox。テスト専用の新規セーブにだけ反映します。</p><p data-account class="muted"></p><button type="button" data-copy disabled>検証アカウントIDをコピー</button><p data-status role="status">確認中…</p><div data-products></div><button data-refresh disabled>商品・購入状況を再取得</button><button data-restore disabled>購入を復元</button><button data-renew disabled>未完了購入を確認</button><button data-close>閉じる</button>';

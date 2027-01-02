@@ -73,7 +73,7 @@ test('Game Center never rebinds another adventure, upgrades an anonymous email, 
  const alias=server({existing:id,owner:other});await assert.rejects(alias.call('resume','a'));assert.equal(alias.events.length,0);
  const wrong=server({existing:id,tokenID:other});await assert.rejects(wrong.call('resume','a'));
 });
-function clientFixture({nativeStatus='proof',serverStatus='credential',available=true,localOwner=null,existingSession=null,rawUser=id,serverUser=id,mappedUser=id,durable=true}={}){
+function clientFixture({launchQA=false,nativeStatus='proof',serverStatus='credential',available=true,localOwner=null,existingSession=null,rawUser=id,serverUser=id,mappedUser=id,durable=true}={}){
  const events=[],session={access_token:'test-at',refresh_token:'test-rt',user:{id}};
  let active=existingSession,cloudReady=true;
  const fakeUser=durable?{...gcUser,id:mappedUser}:guest;
@@ -87,7 +87,7 @@ function clientFixture({nativeStatus='proof',serverStatus='credential',available
   verifyOtp:async()=>{events.push('exchange');return {data:{session,user:{id:rawUser}},error:null}},
   getUser:async()=>({data:{user:fakeUser},error:null}),stopAutoRefresh:()=>{}
  }};
- const box={window:{Capacitor:{Plugins:{GiftaleAccount:{gameCenterProof:async args=>{events.push(args.interactive?'interactive':'silent');return {status:nativeStatus}}}}}},
+ const box={window:{GiftaleReleaseQA:launchQA,Capacitor:{Plugins:{GiftaleAccount:{gameCenterProof:async args=>{events.push(args.interactive?'interactive':'silent');return {status:nativeStatus}}}}}},
   location:{protocol:'capacitor:',hostname:'localhost'},
   giftaleSupabaseUrl:'https://nzwlwmeqlpbqkkadvuua.supabase.co',giftaleSupabaseKey:'public-test',
   giftaleNewSave:true,accountSave:{},p:{giftaleIntro:'concept'},giftaleAccountOwner:()=>localOwner,giftaleMarker:()=>null,
@@ -172,4 +172,11 @@ test('opt-in package and native compile flags retain isolated saves and billing 
  assert.match(server,/GIFTALE_GAMECENTER_DEV_ENABLED.*"YES"/);assert.match(server,/redirect:"error"/);
  assert.match(server,/req.method==="GET".*available:enabled/);
  assert.match(server,/subjectSecret.length>=32&&fingerprints.length>0/);
+});
+
+test('launch QA does not probe Game Center or count it as payment protection',async()=>{
+ const f=clientFixture({launchQA:true});await f.api.autoGuestOrGC(f.client);
+ assert.deepEqual(f.events,['guest']);assert.equal(await f.api.gameCenterAvailable(),false);
+ assert.equal(await f.api.purchaseProtected(),false);
+ assert.deepEqual(JSON.parse(JSON.stringify(f.api.accountRows(appleUser,false,true))).map(x=>[x.provider,x.status]),[['apple','連携済み'],['google','未連携']]);
 });

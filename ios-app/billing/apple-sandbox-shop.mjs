@@ -2,7 +2,7 @@ import {createApplePurchases} from './apple-purchases.mjs';
 
 // Adapter for a separately opted-in development build. Never fall back to
 // Stripe, trust the local save, or display a price guessed from the Web shop.
-export function createSandboxShop({native,session,invoke}){
+export function createSandboxShop({native,session,invoke,oneTimeOnly=false}){
   const current=async()=>{
     const s=await session();
     if(!s?.userId||!s?.accessToken)throw Error('開発セーブの同期が必要です');
@@ -24,7 +24,7 @@ export function createSandboxShop({native,session,invoke}){
   const offers=async()=>{
     const a=await identity(),c=await call('catalog',{},a.id);
     if(!c?.ready||!Array.isArray(c.products))throw Error('Apple決済準備中');
-    const items=c.products.filter(x=>typeof x.sku==='string'&&typeof x.productId==='string'&&
+    const items=c.products.filter(x=>(!oneTimeOnly||x.kind!=='subscription')&&typeof x.sku==='string'&&typeof x.productId==='string'&&
       (x.kind==='subscription'?x.sku==='pass-monthly'&&x.productId==='games.giftale.app.pass.monthly':x.productId==='games.giftale.app.item.'+x.sku.replaceAll('-','_'))&&
       ['consumable','nonConsumable','subscription'].includes(x.kind));
     if(!items.length)return [];
@@ -36,7 +36,7 @@ export function createSandboxShop({native,session,invoke}){
     return items.filter(x=>products.has(x.productId)).map(x=>({...x,displayPrice:products.get(x.productId).displayPrice,displayName:products.get(x.productId).displayName}));
   };
   // The coordinator rechecks account ownership before and after the Apple sheet.
-  const coordinator=createApplePurchases({native,account:identity,backend:{
+  const coordinator=createApplePurchases({native,account:identity,acceptTransaction:t=>!oneTimeOnly||/^games\.giftale\.app\.item\.[A-Za-z0-9_]+$/.test(t?.productId),backend:{
     prepare:async({sku,quantity})=>{
       const a=await identity(),visible=await offers();
       const product=visible.find(x=>x.sku===sku);

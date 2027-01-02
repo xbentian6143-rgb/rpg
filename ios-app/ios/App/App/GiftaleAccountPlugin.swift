@@ -120,6 +120,9 @@ public final class GiftaleAccountPlugin: CAPPlugin, CAPBridgedPlugin, ASAuthoriz
     }
 
     @objc func gameCenterProof(_ call: CAPPluginCall) {
+        #if GIFTALE_LAUNCH_QA
+        call.reject("game_center_deferred"); return
+        #endif
         DispatchQueue.main.async {
             guard self.enabled, self.appleCall == nil, self.googleSession == nil, self.gcCall == nil else {
                 call.reject("native_auth_unavailable"); return
