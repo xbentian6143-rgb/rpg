@@ -9,7 +9,7 @@ const copy=x=>JSON.parse(JSON.stringify(x)), fail=s=>{throw Error(s)};
 function validate(d){
  if(!d||typeof d!=='object'||!Number.isSafeInteger(d.id)||d.id<1||typeof d.name!=='string'||!d.name.trim()||d.name.length>60||/[<>&"']/u.test(d.name))fail('invalid campaign identity');
  if(!d.rules||typeof d.rules!=='object'||Array.isArray(d.rules))fail('invalid rules');
- const limits={capacity:[1,1000],regenMs:[1000,86400000],attack:[0,1000],chain:[0,1000],deploy:[0,1000],lockMs:[10000,86400000],occupationMs:[0,604800000],protectionMs:[0,604800000],npcLevel:[1,99],durability:[1,1000],autoGuard:[0,1]};
+ const limits={capacity:[1,1000],regenMs:[1000,86400000],attack:[0,1000],chain:[0,1000],deploy:[0,1000],lockMs:[10000,86400000],occupationMs:[0,604800000],protectionMs:[0,604800000],npcLevel:[1,99],durability:[1,1000],autoGuard:[0,1],playerMeritMultiplier:[1,5]};
  for(const [k,v] of Object.entries(d.rules)){const r=limits[k];if(!r||!Number.isSafeInteger(v)||v<r[0]||v>r[1])fail('invalid campaign rule '+k)}
  const merged={...defaults,...d.rules};if(['attack','chain','deploy'].some(k=>merged[k]>merged.capacity))fail('cost above capacity');
  if(!Array.isArray(d.nodes)||d.nodes.length<2||d.nodes.length>60||!Array.isArray(d.edges)||d.edges.length>240)fail('invalid campaign map');
@@ -53,7 +53,7 @@ function map(seed=42){
  return {nodes,edges};
 }
 function fresh(seed=42,now=Date.now()){
- const m=map(seed);return {version:1,seed,...m,players:{},attacks:{},winner:null,events:[],chat:[],stats:{},campaign:definition?.id??1,...(definition?{definition:copy(definition)}:{}),seq:0,createdAt:now};
+ const m=map(seed);return {version:1,seed,...m,players:{},attacks:{},winner:null,events:[],chat:[],stats:{},history:{},campaign:definition?.id??1,...(definition?{definition:copy(definition)}:{}),seq:0,createdAt:now};
 }
 function node(s,id){return s.nodes.find(n=>n.id===id)||fail('砦がありません')}
 function player(s,id){return s.players[id]||fail('陣営に所属してください')}
@@ -62,6 +62,23 @@ function event(s,type,actor,fort,now,details={}){const e={seq:++s.seq,type,actor
 const milestones=Object.freeze([]);
 function stats(s,id){const x=s.stats[id]??={attacks:0,wins:0,damage:0,captures:0,deployments:0,defenses:0,withdrawals:0,losses:0};x.merit??=0;x.meritBalance??=x.merit;return x}
 function earn(s,id,amount){if(!id||amount<=0||s.tutorial)return;const x=stats(s,id);x.merit+=amount;x.meritBalance+=amount;}
+function pvpMultiplier(g){return g.npc?1:(definition?(C.playerMeritMultiplier??2):1)}
+// Only actual battle settlements create records. Names and durability are
+// captured before the guard is removed or the next NPC appears.
+function settledBattle(s,a,n,g,outcome,amount,now,reason){
+ const before=g.durability,dealt=Math.min(before,amount),mult=pvpMultiplier(g),attackMerit=Math.floor(dealt/5)*mult;
+ const defenseMerit=g.actor?(outcome==='win'?3:15)*mult:0;
+ const damage=damageGuard(s,a,n,g,amount,now);
+ if(g.actor){earn(s,g.actor,defenseMerit);if(outcome!=='win')stats(s,g.actor).defenses++}
+ if(!s.tutorial){
+  s.history??={};
+  const common={at:now,fort:n.name,damage,before,after:before-damage,reason,round:a.rounds};
+  const add=(id,entry)=>{const list=s.history[id]??=[];list.unshift({...common,...entry});if(list.length>100)list.length=100};
+  add(a.actor,{role:'attack',opponent:g.name,npc:!!g.npc,win:outcome==='win',merit:attackMerit});
+  if(g.actor)add(g.actor,{role:'defense',opponent:player(s,a.actor).name,npc:false,win:outcome!=='win',merit:defenseMerit});
+ }
+ return dealt;
+}
 function participate(s,id){player(s,id).participated=s.campaign??1}
 function nextCampaign(s,seed,now=Date.now()){if(definition)fail('use a separate campaign row');if(!s.winner)fail('戦争が続いています');Object.assign(s,map(seed),{seed,winner:null,attacks:{},events:[],chat:[],createdAt:now,campaign:(s.campaign??1)+1});delete s.finishedAt;for(const p of Object.values(s.players)){p.deployed=null;p.energy=C.capacity;p.energyAt=now;p.participated=0}return s}
 function assign(s,id,name,now=Date.now(),weight=1){
@@ -119,7 +136,7 @@ function capture(s,a,now){
 }
 function lossDamage(k){return k>=2?40:k===1?20:10}
 function damageGuard(s,a,n,g,amount,now){
- const dealt=Math.min(g.durability,amount);stats(s,a.actor).damage+=dealt;earn(s,a.actor,Math.floor(dealt/5));
+ const dealt=Math.min(g.durability,amount);stats(s,a.actor).damage+=dealt;earn(s,a.actor,Math.floor(dealt/5)*pvpMultiplier(g));
  if(g.npc){n.npcDurability=g.durability-dealt;if(n.npcDurability<=0){n.npcRemaining--;n.npcDurability=C.durability}}
  else {g.durability-=dealt;const p=player(s,g.actor);if(g.auto)p.autoDurability=g.durability;if(g.durability<=0){n.guards.shift();if(g.auto)p.autoGuard=null;else p.deployed=null;if(C.autoGuard===1)p.autoExhausted=true}}
  return dealt;
@@ -128,11 +145,11 @@ function resolve(s,id,outcome,knocked,carry,now=Date.now()){
  const a=attackOf(s,id);if(!a||a.actor!==id||a.phase!=='battle')fail('戦闘は終了しています');if(now>=a.deadline){expire(s,now);return s}
  const n=node(s,a.fort),g=front(n);if(!g||g.id!==a.opponent)fail('守備隊が変更されました');
  if(outcome==='win'){
-  damageGuard(s,a,n,g,g.durability,now);earn(s,g.actor,3);stats(s,id).wins++;event(s,'defeated',id,n.id,now,{opponent:g.name});
+  settledBattle(s,a,n,g,'win',g.durability,now,'battle');stats(s,id).wins++;event(s,'defeated',id,n.id,now,{opponent:g.name});
   if(!front(n)){capture(s,a,now);return s}
   a.phase='between';a.carry=copy(carry);a.opponent=front(n).id;
  }else{
-  const d=damageGuard(s,a,n,g,lossDamage(outcome==='loss'?knocked:0),now);stats(s,id).losses++;if(g.actor){stats(s,g.actor).defenses++;earn(s,g.actor,15)}event(s,'loss',id,n.id,now,{damage:d,reason:outcome});
+  const d=settledBattle(s,a,n,g,'loss',lossDamage(outcome==='loss'?knocked:0),now,outcome==='loss'?'battle':'surrender');stats(s,id).losses++;event(s,'loss',id,n.id,now,{damage:d,reason:outcome});
   if(!front(n))capture(s,a,now);else delete s.attacks[a.fort];
  }
  return s;
@@ -147,7 +164,7 @@ function expire(s,now=Date.now()){
  let changed=false;for(const a of Object.values(s.attacks)){
   if(s.winner)break;
   if(now<a.deadline)continue;changed=true;
-  if(a.phase==='battle'){const n=node(s,a.fort),g=front(n);if(g){if(g.actor){stats(s,g.actor).defenses++;earn(s,g.actor,15)}const d=damageGuard(s,a,n,g,10,now);stats(s,a.actor).losses++;event(s,'timeout',a.actor,n.id,now,{damage:d});if(!front(n)){capture(s,a,now);continue}}}
+  if(a.phase==='battle'){const n=node(s,a.fort),g=front(n);if(g){const d=settledBattle(s,a,n,g,'loss',10,a.deadline,'timeout');stats(s,a.actor).losses++;event(s,'timeout',a.actor,n.id,now,{damage:d});if(!front(n)){capture(s,a,now);continue}}}
   else event(s,'retreat',a.actor,a.fort,now,{reason:'timeout'});
   delete s.attacks[a.fort];
  }

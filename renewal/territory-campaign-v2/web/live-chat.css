@@ -205,3 +205,9 @@ body dialog.tw-dialog button.tw-fort.tw-engaged{border-color:#ffb75e!important;a
 body dialog.tw-dialog button.tw-fort.tw-recent-capture{outline:2px solid #ffdf8b;outline-offset:3px}
 @keyframes tw-engaged-glow{0%,100%{filter:brightness(1)}50%{filter:brightness(1.45)}}
 @media(prefers-reduced-motion:reduce){body dialog.tw-dialog button.tw-fort.tw-engaged{animation:none}}
+.tw-history{display:grid;gap:8px;margin-top:12px;text-align:left;font-size:13px;min-width:0}
+.tw-history h3{margin:0;font-size:17px}.tw-history-note,.tw-history-fort,.tw-history-empty{margin:0;color:#c1c8d2;font-size:12px}.tw-history-list{list-style:none;display:grid;gap:7px;padding:0;margin:0;min-width:0}
+.tw-history-list li{display:grid;gap:6px;padding:10px;background:#172631;border:1px solid #546575;border-radius:8px;min-width:0}
+.tw-history-top,.tw-history-bottom{display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap}.tw-history-top time{color:#c1c8d2;font-variant-numeric:tabular-nums}.tw-history-role{margin-left:auto;color:#dce7f3;background:#314652;border-radius:4px;padding:2px 7px}
+.tw-history-win{color:#9ee4bb}.tw-history-loss{color:#f9a5a0}.tw-history-opponent{font-weight:800;overflow-wrap:anywhere;font-size:15px}.tw-history-opponent small{font-weight:400;font-size:11px;color:#c1c8d2}.tw-history-bottom{padding-top:6px;border-top:1px solid #ffffff20;font-variant-numeric:tabular-nums}.tw-history-damage{color:#ffb9a6}.tw-history-merit{color:#f4d88e;white-space:nowrap}
+#app .tw-result-history{padding:12px}#app .tw-result-history .tw-history{margin-top:0}
