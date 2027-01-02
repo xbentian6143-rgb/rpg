@@ -7,8 +7,9 @@ Development migration applied as `20270102111914_territory_campaign_v2`. Two tes
 Tests:
 ```
 node renewal/territory-campaign-v2/campaign.test.cjs
+node renewal/territory-campaign-v2/auto-guard.test.cjs
 node renewal/territory-campaign-v2/handler.test.mjs
 node renewal/territory-campaign-v2/result.test.mjs
 ```
 
-A development-only Web overlay is provided; it needs to be applied to the verified current dev build and browser-smoked before publishing beta. iOS opt-in build is in the dedicated iOS feature branch. The server-side auto-reserve defense feature (including server roster snapshots for offline eligible players), archived result browsing, additional configurable reward/damage rules, live qualified-account end-to-end QA, real device and publication are pending. Do not claim parity or production readiness yet.
+A development-only Web overlay is provided; it needs to be applied to the verified current dev build and browser-smoked before publishing beta. iOS opt-in build is in the dedicated iOS feature branch. Auto-reserve defense is opt-in via rules.autoGuard=1. The service-only read-only roster enrolls qualified saved active characters on the first authenticated battle request and refreshes new enrollments at most every five minutes; no background scheduler is required. Auto guards do not spend stamina, never duplicate a manual deployment, cannot depart during a home-base siege, preserve their remaining durability, and do not respawn after defeat. Existing enrolled snapshots are retained until a new active command updates them. The roster limit is 500 (fails closed above it); scale testing is pending. The new test definition is auto-guard-fixture.json; migration 20270102113518_territory_campaign_auto_guard adds the roster and allows cancellation only of untouched campaigns. Archived result browsing, additional configurable reward/damage rules, live qualified-account end-to-end QA, real device and publication are pending. Do not claim parity or production readiness yet.

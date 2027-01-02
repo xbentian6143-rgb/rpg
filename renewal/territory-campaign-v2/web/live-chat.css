@@ -200,3 +200,8 @@ body dialog.tw-dialog.tw-chat-open.tw-chat-tiny .tw-compose textarea{height:44px
 .tw-war-feed p{margin:4px 0;line-height:1.5}
 .tw-war-feed time{color:#c1c9d3;margin-right:4px}
 .tw-war-alert{color:#ffb7a6;font-weight:700}
+.tw-war-lead{padding:5px 0;color:#ffdea0;font-weight:700;font-size:13px}.tw-war-alert{border-left:3px solid #ff715e;padding:4px 8px;background:#542c31;color:#ffe7db;font-weight:700}
+body dialog.tw-dialog button.tw-fort.tw-engaged{border-color:#ffb75e!important;animation:tw-engaged-glow 1.6s ease-in-out infinite}
+body dialog.tw-dialog button.tw-fort.tw-recent-capture{outline:2px solid #ffdf8b;outline-offset:3px}
+@keyframes tw-engaged-glow{0%,100%{filter:brightness(1)}50%{filter:brightness(1.45)}}
+@media(prefers-reduced-motion:reduce){body dialog.tw-dialog button.tw-fort.tw-engaged{animation:none}}

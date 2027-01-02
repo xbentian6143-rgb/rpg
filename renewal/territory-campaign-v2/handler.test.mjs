@@ -16,3 +16,12 @@ const before=commits;r=await call('deploy',{campaign_id:a.id,fort:'f2'});assert.
 r=await call('state',{campaign_id:a.id,known_actor:who,known_revision:1});assert.equal(r.status,200);assert.equal(r.data.state.campaign,b.id);assert.equal(r.data.state.nodes.length,6);assert.equal(old.state.campaign,a.id);
 r=await call('state',{campaign_id:b.id,known_actor:who,known_revision:row.revision});assert.equal(r.data.unchanged,true);
 console.log('handler: campaign switch, stale command rejection, private enemy data, public events, NPC configuration, CAS revision PASS');
+const offline='c'.repeat(64),opposing='d'.repeat(64),definition=R.validate({...b,id:4,rules:{...b.rules,autoGuard:1}});
+let autoRow={id:4,definition,revision:0,state:{}},reads=0;who='a'.repeat(64);side='A';
+const auto=createLive({W:R,NPC:{create:x=>({chars:[],guild:'NPC'})},E:{start:()=>({})},P:{random:()=>{},checkpoint:()=>({})},identity:async()=>({}),context:async()=>({eligible:true,opened:true,actor:who,side,campaign_id:4,payload:{guild:'Active'}}),snapshot:p=>p,roster:async()=>{reads++;return [{actor:offline,side:'A',payload:{guild:'Offline ally',chars:[]}},{actor:opposing,side:'B',payload:{guild:'Offline enemy',chars:[]}}]},read:async()=>structuredClone(autoRow),commit:async(_w,c,rev,state)=>{if(rev!==autoRow.revision)return false;autoRow={...autoRow,revision:rev+1,state};return true},now:()=>now,random:()=>2});
+const req=(op,params={})=>auto({}, {protocol:4,op,campaign_id:4,request_id:'22222222-2222-4222-8222-222222222222',...params});
+r=await req('state');assert.equal(r.data.state.players[offline].autoGuard,'f0');assert.equal(r.data.state.players[opposing],undefined);assert.equal(r.data.friendlyParties[offline].guild,'Offline ally');assert.equal(r.data.friendlyParties[opposing],undefined);assert.equal(r.data.state.nodes[5].guards,undefined);
+assert.equal(autoRow.state.nodes[0].guards.length,2);assert.equal(autoRow.state.nodes[5].guards.length,1);
+assert.ok(autoRow.state.guardsnap[autoRow.state.nodes[5].guards[0].id]);assert.equal(reads,1);
+r=await req('state');assert.equal(reads,1);r=await req('attack',{fort:'f3'});assert.equal(r.data.state.players[who].autoGuard,null);assert.equal(r.data.state.attacks.f3.from,'f2');assert.equal(autoRow.state.nodes[0].guards.length,1);
+console.log('Handler: offline allies/enemies, snapshots, privacy, no repeated roster load, attack origin PASS');

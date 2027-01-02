@@ -9,7 +9,7 @@ const copy=x=>JSON.parse(JSON.stringify(x)), fail=s=>{throw Error(s)};
 function validate(d){
  if(!d||typeof d!=='object'||!Number.isSafeInteger(d.id)||d.id<1||typeof d.name!=='string'||!d.name.trim()||d.name.length>60||/[<>&"']/u.test(d.name))fail('invalid campaign identity');
  if(!d.rules||typeof d.rules!=='object'||Array.isArray(d.rules))fail('invalid rules');
- const limits={capacity:[1,1000],regenMs:[1000,86400000],attack:[0,1000],chain:[0,1000],deploy:[0,1000],lockMs:[10000,86400000],occupationMs:[0,604800000],protectionMs:[0,604800000],npcLevel:[1,99],durability:[1,1000]};
+ const limits={capacity:[1,1000],regenMs:[1000,86400000],attack:[0,1000],chain:[0,1000],deploy:[0,1000],lockMs:[10000,86400000],occupationMs:[0,604800000],protectionMs:[0,604800000],npcLevel:[1,99],durability:[1,1000],autoGuard:[0,1]};
  for(const [k,v] of Object.entries(d.rules)){const r=limits[k];if(!r||!Number.isSafeInteger(v)||v<r[0]||v>r[1])fail('invalid campaign rule '+k)}
  const merged={...defaults,...d.rules};if(['attack','chain','deploy'].some(k=>merged[k]>merged.capacity))fail('cost above capacity');
  if(!Array.isArray(d.nodes)||d.nodes.length<2||d.nodes.length>60||!Array.isArray(d.edges)||d.edges.length>240)fail('invalid campaign map');
@@ -74,13 +74,34 @@ function regen(p,now){if(p.energy>C.capacity){p.energy=C.capacity;p.energyAt=now
 function spend(p,amount,now){regen(p,now);if(p.energy<amount)fail('スタミナが不足しています');if(p.energy===C.capacity)p.energyAt=now;p.energy-=amount}
 function attackOf(s,id){return Object.values(s.attacks).find(a=>a.actor===id)||null}
 function adjacent(s,a,b){return s.edges.some(e=>e.includes(a)&&e.includes(b))}
-function permitted(s,id,fort,now){let p=player(s,id),n=node(s,fort);return !s.winner&&!s.attacks[fort]&&!attackOf(s,id)&&!p.deployed&&n.owner!==p.side&&(n.protectedUntil??0)<=now&&s.nodes.some(x=>x.owner===p.side&&x.occupiedUntil<=now&&adjacent(s,x.id,fort))}
+// Automatic defense is a separate reserve slot, not a manual deployment.
+function autoBase(s,p){return p.autoGuard?s.nodes.find(n=>n.id===p.autoGuard):null}
+function autoLocked(s,p){const n=autoBase(s,p);return !!(n&&s.attacks[n.id])}
+function detachAuto(s,p){const n=autoBase(s,p);if(!n)return;if(s.attacks[n.id])fail('本陣が交戦中のため移動できません');const g=n.guards.find(g=>g.auto&&g.actor===p.id);if(g){p.autoDurability=g.durability;n.guards=n.guards.filter(x=>x.id!==g.id)}p.autoGuard=null;}
+function syncAuto(s,available,now=Date.now()){
+ if(C.autoGuard!==1||s.winner)return false;
+ let changed=false;
+ for(const p of Object.values(s.players)){
+  if(p.deployed||attackOf(s,p.id)||p.autoExhausted||p.autoGuard||!available(p.id))continue;
+  const original=definition?.nodes.find(n=>n.base&&n.owner===p.side);
+  const n=original&&s.nodes.find(n=>n.id===original.id&&n.owner===p.side);
+  if(!n||s.attacks[n.id])continue;
+  const durability=p.autoDurability??C.durability;
+  if(durability<=0){p.autoExhausted=true;changed=true;continue}
+  if(n.guards.some(g=>g.actor===p.id))continue;
+  const id='auto:'+p.id+':'+(++s.seq);
+  n.guards.push({id,actor:p.id,name:p.name,durability,auto:true,at:now});p.autoGuard=n.id;changed=true;
+ }
+ return changed;
+}
+function approach(s,p,n,now){return s.nodes.filter(x=>x.owner===p.side&&x.occupiedUntil<=now&&adjacent(s,x.id,n.id)).sort((a,b)=>Math.abs(a.x-n.x)-Math.abs(b.x-n.x)||a.id.localeCompare(b.id))[0]}
+function permitted(s,id,fort,now){let p=player(s,id),n=node(s,fort);return !s.winner&&!s.attacks[fort]&&!attackOf(s,id)&&!p.deployed&&!autoLocked(s,p)&&n.owner!==p.side&&(n.protectedUntil??0)<=now&&!!approach(s,p,n,now)}
 // Migrate idle legacy forts once. Never resurrect a defeated NPC in a new-policy fort.
 function normalizeNPC(s){let changed=false;for(const n of s.nodes){if(s.attacks[n.id])continue;if(n.npcPolicy!==2){n.npcRemaining=n.npcRemaining>0||n.guards.length?1:0;n.npcPolicy=2;n.protectedUntil??=0;changed=true}if(n.npcRemaining>0&&n.npcDurability==null){n.npcDurability=C.durability;changed=true}}for(const id of Object.keys(s.players)){if(s.stats[id]?.merit==null){stats(s,id);changed=true}}return changed}
 function front(n){return n.npcRemaining>0?{id:'npc:'+n.id+':'+n.npcRemaining,actor:null,name:n.name+' 守備隊',durability:n.npcDurability??C.durability,npc:true,index:n.npcRemaining}:n.guards?.[0]??null}
 function deploy(s,id,fort,now=Date.now(),profile=0){
- expire(s,now);let p=player(s,id),n=node(s,fort);if(s.winner||n.owner!==p.side||attackOf(s,id)||p.deployed)fail('この砦には派遣できません');
- spend(p,C.deploy,now);participate(s,id);
+ expire(s,now);let p=player(s,id),n=node(s,fort);if(s.winner||n.owner!==p.side||attackOf(s,id)||p.deployed||autoLocked(s,p)||p.autoGuard===fort)fail('この砦には派遣できません');
+ spend(p,C.deploy,now);detachAuto(s,p);participate(s,id);
  n.guards.push({id:'guard:'+id+':'+(++s.seq),actor:id,name:p.name,durability:C.durability,profile,at:now});p.deployed=fort;stats(s,id).deployments++;event(s,'deploy',id,fort,now);return s;
 }
 function withdraw(s,id,now=Date.now()){
@@ -88,8 +109,8 @@ function withdraw(s,id,now=Date.now()){
  event(s,'withdraw',id,n.id,now);return s;
 }
 function begin(s,id,fort,now=Date.now()){
- expire(s,now);if(!permitted(s,id,fort,now))fail('現在は進軍できません');let p=player(s,id),n=node(s,fort);spend(p,C.attack,now);participate(s,id);stats(s,id).attacks++;
- s.attacks[fort]={id:'attack:'+ ++s.seq,actor:id,fort,started:now,deadline:now+C.lockMs,phase:'battle',rounds:1,carry:null,opponent:front(n)?.id||null};event(s,'attack',id,fort,now);
+ expire(s,now);if(!permitted(s,id,fort,now))fail('現在は進軍できません');let p=player(s,id),n=node(s,fort);spend(p,C.attack,now);detachAuto(s,p);participate(s,id);stats(s,id).attacks++;
+ s.attacks[fort]={id:'attack:'+ ++s.seq,actor:id,fort,from:approach(s,p,n,now)?.id,started:now,deadline:now+C.lockMs,phase:'battle',rounds:1,carry:null,opponent:front(n)?.id||null};event(s,'attack',id,fort,now,{from:s.attacks[fort].from});
  if(!front(n))capture(s,s.attacks[fort],now);return s;
 }
 function capture(s,a,now){
@@ -100,7 +121,7 @@ function lossDamage(k){return k>=2?40:k===1?20:10}
 function damageGuard(s,a,n,g,amount,now){
  const dealt=Math.min(g.durability,amount);stats(s,a.actor).damage+=dealt;earn(s,a.actor,Math.floor(dealt/5));
  if(g.npc){n.npcDurability=g.durability-dealt;if(n.npcDurability<=0){n.npcRemaining--;n.npcDurability=C.durability}}
- else {g.durability-=dealt;if(g.durability<=0){n.guards.shift();player(s,g.actor).deployed=null}}
+ else {g.durability-=dealt;const p=player(s,g.actor);if(g.auto)p.autoDurability=g.durability;if(g.durability<=0){n.guards.shift();if(g.auto)p.autoGuard=null;else p.deployed=null;if(C.autoGuard===1)p.autoExhausted=true}}
  return dealt;
 }
 function resolve(s,id,outcome,knocked,carry,now=Date.now()){
@@ -137,5 +158,5 @@ function post(s,id,text,now=Date.now()){
  if(/[<>]|https?:\/\/|[\w.-]+@[\w.-]+\.[A-Za-z]{2,}/i.test(body))fail('URL・連絡先・タグは投稿できません');p.lastChat=now;
  s.chat=s.chat.filter(m=>m.at>=now-30*86400000);s.chat.push({id:++s.seq,actor:id,side:p.side,name:p.name,text:body,at:now});return s;
 }
-return {C,validate,withDefinition,forState,map,fresh,copy,assign,node,player,regen,spend,adjacent,attackOf,permitted,normalizeNPC,fortName,normalizeFortNames,front,deploy,withdraw,begin,resolve,chain,retreat,expire,lossDamage,post,milestones,nextCampaign};
+return {C,validate,withDefinition,forState,map,fresh,copy,assign,node,player,regen,spend,adjacent,attackOf,permitted,autoLocked,syncAuto,normalizeNPC,fortName,normalizeFortNames,front,deploy,withdraw,begin,resolve,chain,retreat,expire,lossDamage,post,milestones,nextCampaign};
 });
