@@ -1,0 +1,514 @@
+{
+  "opens_at": "2027-01-03T12:00:00+09:00",
+  "definition": {
+    "id": 2,
+    "name": "第2回領地戦",
+    "rules": {
+      "capacity": 100,
+      "regenMs": 360000,
+      "attack": 20,
+      "chain": 10,
+      "deploy": 20,
+      "lockMs": 600000,
+      "occupationMs": 7200000,
+      "protectionMs": 300000,
+      "npcLevel": 45,
+      "durability": 100,
+      "autoGuard": 1,
+      "playerMeritMultiplier": 2,
+      "npcLongRange": 1
+    },
+    "nodes": [
+      {
+        "id": "0-0",
+        "name": "セレディア本陣",
+        "row": 0,
+        "col": 0,
+        "x": 0.5,
+        "owner": "A",
+        "base": true,
+        "important": false,
+        "npcCount": 3,
+        "npcLevel": 45
+      },
+      {
+        "id": "1-0",
+        "name": "アルナの砦",
+        "row": 1,
+        "col": 0,
+        "x": 0.25,
+        "owner": "A",
+        "base": false,
+        "important": true,
+        "npcCount": 1,
+        "npcLevel": 45
+      },
+      {
+        "id": "1-1",
+        "name": "ベルカの砦",
+        "row": 1,
+        "col": 1,
+        "x": 0.5,
+        "owner": "A",
+        "base": false,
+        "important": true,
+        "npcCount": 1,
+        "npcLevel": 45
+      },
+      {
+        "id": "1-2",
+        "name": "ミレトの砦",
+        "row": 1,
+        "col": 2,
+        "x": 0.75,
+        "owner": "A",
+        "base": false,
+        "important": true,
+        "npcCount": 1,
+        "npcLevel": 45
+      },
+      {
+        "id": "2-0",
+        "name": "ルミナの砦",
+        "row": 2,
+        "col": 0,
+        "x": 0.16666666666666666,
+        "owner": "A",
+        "base": false,
+        "important": false,
+        "npcCount": 1,
+        "npcLevel": 45
+      },
+      {
+        "id": "2-1",
+        "name": "セトラの砦",
+        "row": 2,
+        "col": 1,
+        "x": 0.3333333333333333,
+        "owner": "A",
+        "base": false,
+        "important": false,
+        "npcCount": 1,
+        "npcLevel": 45
+      },
+      {
+        "id": "2-2",
+        "name": "エルムの砦",
+        "row": 2,
+        "col": 2,
+        "x": 0.5,
+        "owner": "A",
+        "base": false,
+        "important": false,
+        "npcCount": 1,
+        "npcLevel": 45
+      },
+      {
+        "id": "2-3",
+        "name": "ノアスの砦",
+        "row": 2,
+        "col": 3,
+        "x": 0.6666666666666666,
+        "owner": "A",
+        "base": false,
+        "important": false,
+        "npcCount": 1,
+        "npcLevel": 45
+      },
+      {
+        "id": "2-4",
+        "name": "リベルの砦",
+        "row": 2,
+        "col": 4,
+        "x": 0.8333333333333334,
+        "owner": "A",
+        "base": false,
+        "important": false,
+        "npcCount": 1,
+        "npcLevel": 45
+      },
+      {
+        "id": "3-0",
+        "name": "カナンの砦",
+        "row": 3,
+        "col": 0,
+        "x": 0.16666666666666666,
+        "owner": "A",
+        "base": false,
+        "important": false,
+        "npcCount": 1,
+        "npcLevel": 45
+      },
+      {
+        "id": "3-1",
+        "name": "フィルの砦",
+        "row": 3,
+        "col": 1,
+        "x": 0.3333333333333333,
+        "owner": "A",
+        "base": false,
+        "important": false,
+        "npcCount": 1,
+        "npcLevel": 45
+      },
+      {
+        "id": "3-2",
+        "name": "オルネの砦",
+        "row": 3,
+        "col": 2,
+        "x": 0.5,
+        "owner": "A",
+        "base": false,
+        "important": false,
+        "npcCount": 1,
+        "npcLevel": 45
+      },
+      {
+        "id": "3-3",
+        "name": "ラウドの砦",
+        "row": 3,
+        "col": 3,
+        "x": 0.6666666666666666,
+        "owner": "A",
+        "base": false,
+        "important": false,
+        "npcCount": 1,
+        "npcLevel": 45
+      },
+      {
+        "id": "3-4",
+        "name": "メルダの砦",
+        "row": 3,
+        "col": 4,
+        "x": 0.8333333333333334,
+        "owner": "A",
+        "base": false,
+        "important": false,
+        "npcCount": 1,
+        "npcLevel": 45
+      },
+      {
+        "id": "4-0",
+        "name": "クロムの砦",
+        "row": 4,
+        "col": 0,
+        "x": 0.16666666666666666,
+        "owner": "B",
+        "base": false,
+        "important": false,
+        "npcCount": 1,
+        "npcLevel": 45
+      },
+      {
+        "id": "4-1",
+        "name": "ダガンの砦",
+        "row": 4,
+        "col": 1,
+        "x": 0.3333333333333333,
+        "owner": "B",
+        "base": false,
+        "important": false,
+        "npcCount": 1,
+        "npcLevel": 45
+      },
+      {
+        "id": "4-2",
+        "name": "ボルドの砦",
+        "row": 4,
+        "col": 2,
+        "x": 0.5,
+        "owner": "B",
+        "base": false,
+        "important": false,
+        "npcCount": 1,
+        "npcLevel": 45
+      },
+      {
+        "id": "4-3",
+        "name": "レグスの砦",
+        "row": 4,
+        "col": 3,
+        "x": 0.6666666666666666,
+        "owner": "B",
+        "base": false,
+        "important": false,
+        "npcCount": 1,
+        "npcLevel": 45
+      },
+      {
+        "id": "4-4",
+        "name": "タルガの砦",
+        "row": 4,
+        "col": 4,
+        "x": 0.8333333333333334,
+        "owner": "B",
+        "base": false,
+        "important": false,
+        "npcCount": 1,
+        "npcLevel": 45
+      },
+      {
+        "id": "5-0",
+        "name": "ドルガの砦",
+        "row": 5,
+        "col": 0,
+        "x": 0.16666666666666666,
+        "owner": "B",
+        "base": false,
+        "important": false,
+        "npcCount": 1,
+        "npcLevel": 45
+      },
+      {
+        "id": "5-1",
+        "name": "グランの砦",
+        "row": 5,
+        "col": 1,
+        "x": 0.3333333333333333,
+        "owner": "B",
+        "base": false,
+        "important": false,
+        "npcCount": 1,
+        "npcLevel": 45
+      },
+      {
+        "id": "5-2",
+        "name": "ザイルの砦",
+        "row": 5,
+        "col": 2,
+        "x": 0.5,
+        "owner": "B",
+        "base": false,
+        "important": false,
+        "npcCount": 1,
+        "npcLevel": 45
+      },
+      {
+        "id": "5-3",
+        "name": "ヴォルの砦",
+        "row": 5,
+        "col": 3,
+        "x": 0.6666666666666666,
+        "owner": "B",
+        "base": false,
+        "important": false,
+        "npcCount": 1,
+        "npcLevel": 45
+      },
+      {
+        "id": "5-4",
+        "name": "マグナの砦",
+        "row": 5,
+        "col": 4,
+        "x": 0.8333333333333334,
+        "owner": "B",
+        "base": false,
+        "important": false,
+        "npcCount": 1,
+        "npcLevel": 45
+      },
+      {
+        "id": "6-0",
+        "name": "ガルドの砦",
+        "row": 6,
+        "col": 0,
+        "x": 0.25,
+        "owner": "B",
+        "base": false,
+        "important": true,
+        "npcCount": 1,
+        "npcLevel": 45
+      },
+      {
+        "id": "6-1",
+        "name": "バルクの砦",
+        "row": 6,
+        "col": 1,
+        "x": 0.5,
+        "owner": "B",
+        "base": false,
+        "important": true,
+        "npcCount": 1,
+        "npcLevel": 45
+      },
+      {
+        "id": "6-2",
+        "name": "ゼノスの砦",
+        "row": 6,
+        "col": 2,
+        "x": 0.75,
+        "owner": "B",
+        "base": false,
+        "important": true,
+        "npcCount": 1,
+        "npcLevel": 45
+      },
+      {
+        "id": "7-0",
+        "name": "ヴァルグレア本陣",
+        "row": 7,
+        "col": 0,
+        "x": 0.5,
+        "owner": "B",
+        "base": true,
+        "important": false,
+        "npcCount": 3,
+        "npcLevel": 45
+      }
+    ],
+    "edges": [
+      [
+        "0-0",
+        "1-1"
+      ],
+      [
+        "0-0",
+        "1-0"
+      ],
+      [
+        "0-0",
+        "1-2"
+      ],
+      [
+        "1-0",
+        "2-1"
+      ],
+      [
+        "1-1",
+        "2-2"
+      ],
+      [
+        "1-2",
+        "2-3"
+      ],
+      [
+        "1-0",
+        "2-0"
+      ],
+      [
+        "1-2",
+        "2-4"
+      ],
+      [
+        "2-0",
+        "3-0"
+      ],
+      [
+        "2-1",
+        "3-1"
+      ],
+      [
+        "2-2",
+        "3-2"
+      ],
+      [
+        "2-3",
+        "3-3"
+      ],
+      [
+        "2-4",
+        "3-4"
+      ],
+      [
+        "2-2",
+        "3-3"
+      ],
+      [
+        "2-3",
+        "3-4"
+      ],
+      [
+        "2-4",
+        "3-3"
+      ],
+      [
+        "3-0",
+        "4-0"
+      ],
+      [
+        "3-1",
+        "4-1"
+      ],
+      [
+        "3-2",
+        "4-2"
+      ],
+      [
+        "3-3",
+        "4-3"
+      ],
+      [
+        "3-4",
+        "4-4"
+      ],
+      [
+        "3-3",
+        "4-2"
+      ],
+      [
+        "3-3",
+        "4-4"
+      ],
+      [
+        "4-0",
+        "5-0"
+      ],
+      [
+        "4-1",
+        "5-1"
+      ],
+      [
+        "4-2",
+        "5-2"
+      ],
+      [
+        "4-3",
+        "5-3"
+      ],
+      [
+        "4-4",
+        "5-4"
+      ],
+      [
+        "4-0",
+        "5-1"
+      ],
+      [
+        "4-1",
+        "5-0"
+      ],
+      [
+        "5-0",
+        "6-0"
+      ],
+      [
+        "5-1",
+        "6-0"
+      ],
+      [
+        "5-2",
+        "6-1"
+      ],
+      [
+        "5-3",
+        "6-2"
+      ],
+      [
+        "5-4",
+        "6-2"
+      ],
+      [
+        "6-0",
+        "7-0"
+      ],
+      [
+        "6-1",
+        "7-0"
+      ],
+      [
+        "6-2",
+        "7-0"
+      ]
+    ]
+  }
+}

@@ -9,7 +9,7 @@ const copy=x=>JSON.parse(JSON.stringify(x)), fail=s=>{throw Error(s)};
 function validate(d){
  if(!d||typeof d!=='object'||!Number.isSafeInteger(d.id)||d.id<1||typeof d.name!=='string'||!d.name.trim()||d.name.length>60||/[<>&"']/u.test(d.name))fail('invalid campaign identity');
  if(!d.rules||typeof d.rules!=='object'||Array.isArray(d.rules))fail('invalid rules');
- const limits={capacity:[1,1000],regenMs:[1000,86400000],attack:[0,1000],chain:[0,1000],deploy:[0,1000],lockMs:[10000,86400000],occupationMs:[0,604800000],protectionMs:[0,604800000],npcLevel:[1,99],durability:[1,1000],autoGuard:[0,1],playerMeritMultiplier:[1,5]};
+ const limits={capacity:[1,1000],regenMs:[1000,86400000],attack:[0,1000],chain:[0,1000],deploy:[0,1000],lockMs:[10000,86400000],occupationMs:[0,604800000],protectionMs:[0,604800000],npcLevel:[1,99],durability:[1,1000],autoGuard:[0,1],playerMeritMultiplier:[1,5],npcLongRange:[0,1]};
  for(const [k,v] of Object.entries(d.rules)){const r=limits[k];if(!r||!Number.isSafeInteger(v)||v<r[0]||v>r[1])fail('invalid campaign rule '+k)}
  const merged={...defaults,...d.rules};if(['attack','chain','deploy'].some(k=>merged[k]>merged.capacity))fail('cost above capacity');
  if(!Array.isArray(d.nodes)||d.nodes.length<2||d.nodes.length>60||!Array.isArray(d.edges)||d.edges.length>240)fail('invalid campaign map');

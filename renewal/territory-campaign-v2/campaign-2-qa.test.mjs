@@ -1,0 +1,54 @@
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {createRequire} from 'node:module';
+import vm from 'node:vm';
+import {randomUUID} from 'node:crypto';
+import {createLive} from './edge/handler.mjs';
+const require=createRequire(import.meta.url),R=require('./edge/rules.js'),NPC=require('./edge/npc.js');
+const data=JSON.parse(readFileSync(new URL('./campaign-2-20270103.json',import.meta.url)));
+const def=R.validate(data.definition),W=R.withDefinition(def),start=Date.parse(data.opens_at);
+assert.equal(start,Date.parse('2027-01-03T03:00:00Z'));assert.equal(def.nodes.length,28);assert.equal(def.edges.length,38);
+assert.equal(def.nodes.filter(n=>n.base).length,2);assert(def.nodes.every(n=>n.npcLevel===45&&n.npcCount===(n.base?3:1)));
+assert.throws(()=>R.validate({...def,rules:{...def.rules,npcLongRange:2}}));
+const ctx=vm.createContext({console});
+for(const file of ['magic-emission-ray.js','engine.js','replay.js'])vm.runInContext(readFileSync(new URL('./edge/'+file,import.meta.url),'utf8'),ctx);
+const E=ctx.GiftaleSpar,P=ctx.GiftaleSparReplay;assert(E&&P);
+for(let seed=0;seed<10;seed++){
+ const args={seed,fort:'fort',name:'NPC',level:45},old=NPC.create(args),party=NPC.create({...args,longRange:1});
+ assert.equal(party.chars.length,3);assert.deepEqual(party.chars.slice(0,2),old.chars.slice(0,2));
+ const knight=party.chars[2],spell=knight.spells.at(-1);
+ assert.deepEqual(knight.spells.slice(0,-1),old.chars[2].spells);assert.equal(knight.spells.length,3);
+ assert.equal(spell.range,4);assert(spell.damage<knight.spells[0].damage);assert.equal(spell.core,knight.attributes[0]);assert.equal(knight.level,45);
+ const battle=E.start(old,party,{random:P.random(seed),territory:true});
+ battle.walls=[];const u=battle.units.find(u=>u.id==='1-2'),pos={x:1,y:1};u.pos=pos;
+ assert(E.aims(battle,u,spell,pos).some(a=>a.x===5&&a.y===1));
+ assert(!E.aims(battle,u,spell,pos).some(a=>a.x===6&&a.y===1));
+ const checkpoint=P.checkpoint(battle);assert.equal(P.restore(checkpoint).units.find(u=>u.id==='1-2').spells.at(-1).range,4);
+}
+console.log('PASS 28 identical map nodes / 38 roads, opening timestamp, 10 NPC presets: unchanged stats, range-4 valid, replay preserves new spell');
+let t=start-1,row={id:def.id,definition:def,revision:0,state:{}},commits=0,collisions=0;
+const ids=Array.from({length:20},(_,i)=>i.toString(16).padStart(64,'a'));
+const party=id=>NPC.create({seed:3,fort:id,name:'QA '+id.slice(-2),level:45});
+const roster=ids.map((actor,i)=>({actor,side:i<10?'A':'B',payload:party(actor)}));
+const make=()=>createLive({W:R,NPC,E,P,identity:async req=>req,context:async({actor,eligible=true})=>({eligible,opened:t>=start,opens_at:data.opens_at,campaign_id:def.id,actor,side:roster.find(x=>x.actor===actor)?.side||'A',payload:party(actor)}),snapshot:p=>p,roster:async()=>roster,read:async()=>structuredClone(row),readWinner:async()=>row.state.winner,commit:async(_w,c,rev,s)=>{await new Promise(r=>setTimeout(r,1));if(rev!==row.revision){collisions++;return false}assert(t>=start);row={...row,revision:rev+1,state:s};commits++;return true},now:()=>t,random:()=>3,retryWait:()=>Promise.resolve()});
+const workers=Array.from({length:4},make);
+const call=(i,op,extra={},eligible=true)=>workers[i%4]({actor:ids[i],eligible},{protocol:4,op,request_id:randomUUID(),campaign_id:def.id,...extra});
+let r=await call(0,'campaign-status');assert.equal(r.data.opened,false);
+r=await call(0,'state');assert.equal(r.data.opened,false);assert.equal(commits,0);
+r=await call(0,'attack',{fort:'4-0'});assert.equal(r.status,403);assert.equal(commits,0);
+t=start;r=await call(0,'campaign-status');assert.equal(r.data.opened,true);assert.equal(commits,0);
+let res=await Promise.all(ids.map((_,i)=>call(i,'state')));assert(res.every(r=>r.status===200&&r.data.opened));assert.equal(Object.keys(row.state.players).length,20);
+assert.equal(row.state.nodes.filter(n=>n.base).reduce((sum,n)=>sum+n.guards.length,0),20);
+assert(Object.values(row.state.players).every(p=>p.energy===100));
+r=await call(0,'state',{},false);assert.equal(r.data.opened,false);
+r=await call(0,'deploy',{campaign_id:1,fort:'0-0'});assert.equal(r.status,409);
+const before=commits;
+// 20 simultaneous legal manual deployments to their own non-base forts.
+res=await Promise.all(ids.map((_,i)=>call(i,'deploy',{fort:i<10?'1-0':'6-0'})));
+assert(res.every(r=>r.status===200),JSON.stringify(res.filter(r=>r.status!==200)));
+assert.equal(commits-before,20);assert(Object.values(row.state.players).every(p=>p.energy===80&&p.deployed&&!p.autoGuard));
+assert.equal(row.state.nodes.filter(n=>n.base).reduce((sum,n)=>sum+n.guards.length,0),0);
+for(let i=0;i<20;i++){const v=res[i].data.state;assert.equal(v.players[ids[i]].energy,80);assert.equal(v.players[ids[i<10?10:0]],undefined)}
+res=await Promise.all(ids.map((_,i)=>call(i,'state',{known_actor:ids[i],known_revision:row.revision})));
+assert(res.every(r=>r.data.unchanged===true));
+console.log('PASS 20 concurrent simulated players / 4 workers: 20 reserve guards, 20 manual deployments, 20 unchanged polls, no duplicate costs, privacy, stale campaign rejected; CAS collisions recovered:',collisions);
