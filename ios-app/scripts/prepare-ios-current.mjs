@@ -12,6 +12,7 @@ import {applyTowerBossBalance} from '../../renewal/tower-boss-balance.mjs';
 import {applyHomeLayout} from '../../renewal/home-layout-20261228/apply.mjs';
 import {applyNoticePopupTracking} from '../../renewal/notice-popup-tracking/apply.mjs';
 import {applyWardrobeDrops} from '../../renewal/wardrobe-drop-20261228.mjs';
+import {applyNativeAccounts} from '../accounts/overlay.mjs';
 const root=resolve(dirname(fileURLToPath(import.meta.url)),'..');
 const repo=resolve(root,'..'), stage=join(root,'.ios-stage'), source=join(stage,'source'), web=join(stage,'web'), out=join(root,'www-ios');
 const sha=s=>createHash('sha256').update(s).digest('hex');
@@ -23,6 +24,8 @@ const sourceRelease='c11a0ecd0ef61a29';
 const canonical='https://giftale.games';
 const cloud=process.env.GIFTALE_IOS_TESTFLIGHT==='1';
 const appleSandbox=process.env.GIFTALE_IOS_APPLE_SANDBOX==='YES';
+const nativeAccounts=process.env.GIFTALE_IOS_NATIVE_ACCOUNTS==='YES';
+if(nativeAccounts&&!cloud)throw Error('Native accounts require isolated development cloud');
 if(appleSandbox&&!cloud)throw Error('Apple Sandbox requires the isolated development cloud');
 const saveNamespace=appleSandbox?'giftale-ios-apple-sandbox-v1:':'giftale-ios-dev-cloud-v1:';
 const devUrl='https://nzwlwmeqlpbqkkadvuua.supabase.co';
@@ -67,7 +70,7 @@ try {
  ['home-onboarding-20261230/apply.mjs','applyHomeOnboarding'],
  ['combined-release-20261230/apply.mjs','finalizeCombinedEntry'],
  ['checkout-telemetry/apply.mjs','applyCheckoutTelemetry',{publishedAt:'2026-12-30'}],
- ['shop-google-link/apply.mjs','applyShopGoogleLink'],
+ ['shop-google-link/apply.mjs','applyShopGoogleLink',{publishedAt:'2027-01-01'}],
  ['territory-stage1/apply.mjs','applyTerritoryStage1',{publishedAt:'2026-12-31'}]
  ];
  for(const [file,fn,options] of overlays) (await import('../../renewal/'+file))[fn](web,options);
@@ -110,7 +113,7 @@ try {
   }
  }
  linked.delete('vendor/supabase.js');
- if(cloud)cpSync(join(root,'node_modules/@supabase/supabase-js/dist/umd'),join(out,'vendor'),{recursive:true});
+ if(cloud)cpSync(join(root,nativeAccounts?'node_modules/@supabase/supabase-js-native/dist/umd':'node_modules/@supabase/supabase-js/dist/umd'),join(out,'vendor'),{recursive:true});
  linked.delete('ios-current-preview.js');linked.delete('ios-layout.js');linked.delete('ios-layout.css');
  const scrub=s=>s.replaceAll(key,'').replace(/sb_publishable_[\w-]+/g,'').replace(/https:\/\/(?:hyofjttopgcaroabclpt|nzwlwmeqlpbqkkadvuua)\.supabase\.co/g,'https://invalid.invalid');
  for(const file of linked){
@@ -205,6 +208,7 @@ try {
   if(cloud&&file==='storage/account.js')s=one(s,'function v2DevKey(key){','function v2DevKey(key){return '+JSON.stringify(saveNamespace)+'+key;','isolated save namespace');
   s=scrub(s);
   if(cloud&&file===game){s=one(s,'function giftaleV2Client(url,key,options){','function giftaleV2Client(url,key,options){if(url!==giftaleSupabaseUrl||key!==giftaleSupabaseKey)throw Error(\'Unexpected cloud configuration\');','native cloud client guard');s=one(s,'const giftaleSupabaseUrl="https://invalid.invalid";','const giftaleSupabaseUrl='+JSON.stringify(devUrl)+';','restore dev URL');s=one(s,'const giftaleSupabaseKey="";','const giftaleSupabaseKey='+JSON.stringify(devKey)+';','restore dev key');}
+  if(nativeAccounts)s=applyNativeAccounts(s,file,game,one);
   if(file.endsWith('.js'))new Function(s);
   put(file,s);
  }
@@ -219,12 +223,13 @@ try {
   for(const file of ['apple-purchases.mjs','apple-sandbox-shop.mjs','apple-sandbox-panel.mjs'])put(file,readFileSync(join(root,'billing',file),'utf8'));
   html=html.replace('</head>','<script type="module" src="apple-sandbox-panel.mjs"></script></head>');
  }
+ if(nativeAccounts){put('native-accounts.js',readFileSync(join(root,'accounts/native-accounts.js'),'utf8'));html=html.replace('</head>','<script src="native-accounts.js"></script></head>')}
  put('index.html',scrub(html).replace("connect-src https://invalid.invalid","connect-src "+(cloud?devUrl:"'none'")));
- put('privacy.html','<!doctype html><html lang="ja"><head><meta charset="utf-8">'+cspTag+'<meta name="viewport" content="width=device-width,initial-scale=1"><title>Giftale iPhone検証版</title><style>body{font:16px system-ui;padding:24px;color:#f4e6c9;background:#202936;line-height:1.7}</style></head><body><h1>iPhone検証版について</h1><p>'+(cloud?'開発環境専用の新規検証セーブをクラウドに同期します。本番・従来の端末セーブとは分離され、Google連携・決済は無効です。':'このビルドは端末内保存のみで、オンライン認証、アクセス解析、決済は無効です。正式版のデータとは互換性を保証しません。')+'</p><a href="./">戻る</a></body></html>');
+ put('privacy.html','<!doctype html><html lang="ja"><head><meta charset="utf-8">'+cspTag+'<meta name="viewport" content="width=device-width,initial-scale=1"><title>Giftale iPhone検証版</title><style>body{font:16px system-ui;padding:24px;color:#f4e6c9;background:#202936;line-height:1.7}</style></head><body><h1>iPhone検証版について</h1><p>'+(cloud?'開発環境専用の新規検証セーブをクラウドに同期します。本番・従来の端末セーブとは分離されます。'+(nativeAccounts?'この検証版はApple・Google・Game Centerの認証試験を含みます。':'Google連携は無効です。')+(appleSandbox?'Apple Sandbox決済のみ利用できます。':'決済は無効です。'):'このビルドは端末内保存のみで、オンライン認証、アクセス解析、決済は無効です。正式版のデータとは互換性を保証しません。')+'</p><a href="./">戻る</a></body></html>');
  cpSync(join(root,'scripts/ios-current-preview.js'),join(out,'ios-current-preview.js'));
  cpSync(join(root,'scripts/ios-layout.js'),join(out,'ios-layout.js'));
  cpSync(join(root,'scripts/ios-layout.css'),join(out,'ios-layout.css'));
- put('mobile-build.json',JSON.stringify({environment:cloud?'development-ios-cloud':'offline-ios-preview',sourceRelease,sourceGame:game,sourceStore:store,cloud,billing:false,appleSandbox,cloudProject:cloud?'nzwlwmeqlpbqkkadvuua':null,deviceLayout:'ios-v3'})+'\n');
+ put('mobile-build.json',JSON.stringify({environment:cloud?'development-ios-cloud':'offline-ios-preview',sourceRelease,sourceGame:game,sourceStore:store,cloud,billing:false,appleSandbox,nativeAccounts,cloudProject:cloud?'nzwlwmeqlpbqkkadvuua':null,deviceLayout:'ios-v3'})+'\n');
  // Apply the common presentation overlay only after the pinned Web baseline and native isolation transformations.
  const themeBaseline=join(stage,'theme-baseline');cpSync(out,themeBaseline,{recursive:true});
  const {applyThemeFeedback}=await import('../../renewal/theme-background-feedback/apply.mjs');

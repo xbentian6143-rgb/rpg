@@ -288,3 +288,90 @@ use an unused build number such as 1.13.2 or higher for the new sandbox build.
 - Still required: real iPhone chapter 6 training, cloud save/reload, StoreKit
   sandbox purchase/restore, account transition/production billing configuration
   and App Review. No public release from this internal sandbox build.
+
+## 2027-01-02 JST: native account pilot (separate iOS branch, NOT activated)
+
+Branch `giftale-ios-account-20270102` is based on `ios-release-prep` at
+`d3aac14`. The neighboring territory-campaign-v2 work is not included; reconcile
+that independently reviewed work before the next submission. No Web code, main,
+production database, Stripe, existing save namespace or Apple receipt/grant
+endpoint was changed. The opt-in native account feature is **disabled** in normal
+TestFlight and offline builds. The Apple Sandbox purchase coordinator remains
+the existing receipt/grant/finish path.
+
+- Native Apple credential uses a random nonce with SHA-256, the actual Apple
+  sign-in sheet, and a pinned opt-in Supabase SDK for ID-token identity linking.
+  Google uses ASWebAuthenticationSession with a fixed development callback and
+  PKCE, not an embedded browser or implicit OAuth tokens.
+- Linking requires a flushed and archived source adventure. Switching verifies a
+  separate destination session and save, then requires confirmation; the
+  existing revision/ownership and rollback checks remain. A lost session may
+  recover only the same owner/character in this pilot. No account unlink,
+  automatic transfer/rebind, account deletion or production recovery is enabled.
+- When a pristine new player begins, Game Center is attempted silently;
+  a sign-in request, decline or unavailable network falls back to guest.
+  A proof from the native OS is **not** treated as a Giftale login without a
+  verified server-issued session. The Game Center server prototype includes
+  exact app ID, Apple key URL allowlist, certificate fingerprint, signature,
+  recent timestamp, replay protection, scoped subject hash and unique bindings.
+  A proof is required for every resume. The pilot refuses previously aliased or
+  rebound Auth users and will not change an existing anonymous account's email
+  or transfer its data. Such an existing guest must link Apple or Google first
+  before adding Game Center. Fresh Game Center-first accounts can use a
+  dedicated internal non-deliverable broker email; test actual GoTrue
+  createUser/generateLink/verifyOtp behavior on a disposable account before
+  enabling. The service generates the one-time link without sending email.
+- In the opt-in pilot the first purchase checks for a verified durable account
+  with a matching active save. Game Center-first, Apple, and Google all qualify.
+  A guest is directed to account protection, not to mandatory Google login.
+  Existing standard Sandbox behavior is unchanged.
+
+Local QA:
+```sh
+cd ios-app
+npm ci --no-audit --no-fund
+npm run test:ios
+GIFTALE_IOS_TESTFLIGHT=1 GIFTALE_IOS_APPLE_SANDBOX=YES GIFTALE_IOS_NATIVE_ACCOUNTS=YES npm run test:ios
+```
+
+Before enabling in development:
+1. Obtain device GameKit proof via native app logs restricted to safe certificate
+   metadata (never export proof/token or account data). Independently verify
+   the current Game Center certificate and signing authority; configure its
+   confirmed SHA-256 fingerprint(s) in `GIFTALE_GAMECENTER_CERT_SHA256`
+   and a stable, randomly generated server secret (32+ bytes) in
+   `GIFTALE_GAMECENTER_SUBJECT_SECRET`. Rotate certificates deliberately;
+   production must validate the trusted signing chain and certificate rotations
+   rather than rely on pilot pins. No key or secret belongs in Git.
+2. Development-only draft `billing/gamecenter-auth-schema.draft.sql` tested
+   transactionally and rolled back on giftale-dev. Create a CLI-generated
+   migration, review grants/cleanup and account deletion, and deploy the
+   Game Center function to **nzwlwmeqlpbqkkadvuua** only. Keep
+   `GIFTALE_GAMECENTER_DEV_ENABLED` unset until actual iPhone proof plus
+   broker authentication, replay, restore, duplicate, account switch, expired
+   credential and purchase tests pass. Do not set the production project URL
+   or change existing broker/Web login bindings.
+3. In the development Supabase Authentication > Sign In / Providers, enable
+   Apple (native app bundle ID `games.giftale.app`), Google if needed, and
+   manual identity linking. Add the exact redirect
+   `games.giftale.app://oauth/finish` to the development redirect allowlist.
+   Verify actual provider configuration (no credentials or production settings
+   added by this branch).
+4. At Apple Developer > Certificates, Identifiers & Profiles > Identifiers >
+   `games.giftale.app`, verify Sign in with Apple and enable Game Center;
+   regenerate the development provisioning profile if required. On the owner’s
+   Mac, use a fresh clone of the branch and an unused higher build number:
+   ```sh
+   cd ios-app
+   GIFTALE_IOS_NATIVE_ACCOUNTS=YES GIFTALE_BUILD_NUMBER=<unused-number> bash scripts/prepare-apple-sandbox.sh --xcode
+   ```
+   Archive for **TestFlight Internal Only** after unsigned Xcode QA. No App Review,
+   public release, real Apple purchase, or production database deployment.
+5. Verify real sign-in and cancellation, new/returning Game Center login,
+   restoration after deleting/reinstalling app, existing guest link with ID
+   unchanged, Apple private relay, existing Google data (dev fixture only),
+   expired session, switched GC user, offline launch, concurrent login,
+   restoring ticket consumables and subscription state. Complete in-app account
+   deletion (including revocation of Apple credentials, Game Center binding and
+   server records as applicable) and production entitlement reconciliation
+   before real purchase activation.

@@ -55,7 +55,13 @@ window.GiftaleAppleSandbox={async summary(){
       const owned=p.kind==='nonConsumable'&&(summary.owned||[]).includes(p.sku);
       const pass=p.kind==='subscription'&&Date.parse(summary.membership?.active_until)>Date.now();
       row.innerHTML='<strong>'+esc(p.displayName||p.sku)+'</strong><p>'+esc(p.displayPrice)+'</p><button '+(owned||pass?'disabled':'')+'>'+ (owned?'入手済み':pass?'加入中':'テスト購入')+'</button>';
-      row.querySelector('button').onclick=()=>action(async()=>{const r=await shop.purchase(p.sku,1);return r.status==='pending'?'承認待ち':r.status==='cancelled'?'キャンセル':'購入確認完了'});
+      row.querySelector('button').onclick=async()=>{
+        if(busy||!active)return;
+        if(window.GiftaleNativeAccounts&&!await window.GiftaleNativeAccounts.purchaseProtected()){
+          status.textContent='購入した衣装や特典を守るため、先にApple・Game Center・Googleのいずれかで冒険データを保護してください。';
+          if(!dialog.querySelector('[data-protect]')){const b=document.createElement('button');b.dataset.protect='1';b.textContent='アカウント連携へ';b.onclick=()=>{dialog.close();void window.GiftaleNativeAccounts.open()};status.after(b)}return;
+        }
+        return action(async()=>{const r=await shop.purchase(p.sku,1);return r.status==='pending'?'承認待ち':r.status==='cancelled'?'キャンセル':'購入確認完了'});};
       if(p.sku==='set-star'&&Number(summary.membership?.tickets)>0){
         const redeem=document.createElement('button');redeem.textContent='交換チケット1枚で入手';
         redeem.onclick=()=>action(async()=>{

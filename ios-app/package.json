@@ -10,7 +10,7 @@
     "test": "npm run prepareWeb && node --test tests/preview.test.cjs",
     "android:debug": "npm run sync:android && node scripts/android-build.mjs assembleDebug",
     "prepareIOS": "node scripts/prepare-ios-current.mjs",
-    "test:ios": "npm run prepareIOS && node --test tests/ios-current.test.cjs tests/apple-purchases.test.mjs tests/apple-catalog.test.mjs tests/apple-sandbox.test.mjs"
+    "test:ios": "npm run prepareIOS && node --test tests/ios-current.test.cjs tests/apple-purchases.test.mjs tests/apple-catalog.test.mjs tests/apple-sandbox.test.mjs tests/native-accounts.test.mjs"
   },
   "type": "commonjs",
   "dependencies": {
@@ -18,7 +18,8 @@
     "@capacitor/cli": "8.7.2",
     "@capacitor/core": "8.7.2",
     "@capacitor/ios": "8.7.2",
-    "@supabase/supabase-js": "2.49.4"
+    "@supabase/supabase-js": "2.49.4",
+    "@supabase/supabase-js-native": "npm:@supabase/supabase-js@2.121.0"
   },
   "private": true
 }

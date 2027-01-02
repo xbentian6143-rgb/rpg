@@ -202,6 +202,7 @@ class GiftaleBridgeViewController: CAPBridgeViewController {
     override func capacitorDidLoad() {
         bridge?.registerPluginInstance(GiftaleStoreKitPlugin())
         bridge?.registerPluginInstance(GiftaleDeviceUIPlugin())
+        bridge?.registerPluginInstance(GiftaleAccountPlugin())
     }
 
     override func viewDidLoad() {

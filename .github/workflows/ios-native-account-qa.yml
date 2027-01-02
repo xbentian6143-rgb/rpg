@@ -1,0 +1,41 @@
+name: Giftale native account QA (unsigned)
+on:
+  push:
+    branches: [giftale-ios-account-20270102]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: giftale-native-account-qa-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  qa:
+    if: github.ref == 'refs/heads/giftale-ios-account-20270102'
+    runs-on: macos-26
+    timeout-minutes: 25
+    defaults:
+      run:
+        working-directory: ios-app
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: ios-app/package-lock.json
+      - run: npm ci --no-audit --no-fund
+      - name: Standard offline iOS regression
+        run: npm run test:ios
+      - name: Isolated native authentication and Sandbox package
+        env:
+          GIFTALE_IOS_TESTFLIGHT: "1"
+          GIFTALE_IOS_APPLE_SANDBOX: "YES"
+          GIFTALE_IOS_NATIVE_ACCOUNTS: "YES"
+        run: |
+          npm run test:ios
+          node --test tests/testflight-config.test.cjs
+          npx cap sync ios
+      - name: Prepared approved icon
+        run: cp ../renewal/brand-refresh-20261231/brand-pwa-1024.png ios/App/App/Assets.xcassets/AppIcon.appiconset/AppIcon-512@2x.png
+      - name: Build native Apple, Google and Game Center bridges (simulator, unsigned only)
+        run: xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Debug -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO 'SWIFT_ACTIVE_COMPILATION_CONDITIONS=DEBUG GIFTALE_ENABLE_NATIVE_ACCOUNTS GIFTALE_ENABLE_STOREKIT_SANDBOX' build
