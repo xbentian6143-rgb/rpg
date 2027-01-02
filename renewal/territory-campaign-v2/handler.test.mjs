@@ -1,0 +1,18 @@
+import assert from 'node:assert/strict';
+import {createRequire} from 'node:module';
+import {createLive} from './edge/handler.mjs';
+import {readFileSync} from 'node:fs';
+const require=createRequire(import.meta.url),R=require('./edge/rules.js');
+const [a,b]=JSON.parse(readFileSync(new URL('./fixtures.json',import.meta.url),'utf8'));
+let row={id:a.id,definition:a,revision:0,state:{}},now=2000,who='a'.repeat(64),side='A',commits=0,level;
+const runner=createLive({W:R,NPC:{create:x=>(level=x.level,{chars:[]})},E:{start:()=>({})},P:{random:()=>{},checkpoint:()=>({})},identity:async()=>({}),context:async()=>({eligible:true,opened:true,actor:who,side,campaign_id:row.id,payload:{guild:'Test'}}),snapshot:p=>p,read:async()=>structuredClone(row),commit:async(_w,c,revision,state)=>{assert.equal(c.campaign_id,row.id);if(revision!==row.revision)return false;row={...row,revision:revision+1,state};commits++;return true;},now:()=>now,random:()=>2});
+const call=(op,params={})=>runner({}, {protocol:4,op,request_id:'11111111-1111-4111-8111-111111111111',...params});
+let result=await call('state');assert.equal(result.status,200);assert.equal(result.data.state.campaign,a.id);assert.equal(result.data.state.nodes.length,4);
+assert.equal(result.data.state.nodes.find(n=>n.owner==='B').npcRemaining,undefined);
+let r=await call('attack',{campaign_id:a.id,fort:'f2'});assert.equal(r.status,200);assert.equal(level,32);assert.match(r.data.battle.id,/^2:/);
+who='b'.repeat(64);side='B';r=await call('state');assert.equal(r.data.state.publicEvents[0].type,'attack');assert.equal(r.data.state.publicEvents[0].side,'A');assert.equal(r.data.state.publicEvents[0].actor,undefined);assert.equal(r.data.state.attacks.f2.actor,undefined);
+const old=structuredClone(row);row={id:b.id,definition:b,revision:0,state:{}};
+const before=commits;r=await call('deploy',{campaign_id:a.id,fort:'f2'});assert.equal(r.status,409);assert.equal(commits,before);
+r=await call('state',{campaign_id:a.id,known_actor:who,known_revision:1});assert.equal(r.status,200);assert.equal(r.data.state.campaign,b.id);assert.equal(r.data.state.nodes.length,6);assert.equal(old.state.campaign,a.id);
+r=await call('state',{campaign_id:b.id,known_actor:who,known_revision:row.revision});assert.equal(r.data.unchanged,true);
+console.log('handler: campaign switch, stale command rejection, private enemy data, public events, NPC configuration, CAS revision PASS');

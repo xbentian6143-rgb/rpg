@@ -1,0 +1,202 @@
+.tw-dialog{box-sizing:border-box;width:min(96vw,680px);max-width:680px;max-height:94dvh;margin:auto;padding:12px;overflow:auto;background:#19262f;color:#eee8d8;border:1px solid #817454;border-radius:12px;font:15px/1.35 system-ui,sans-serif}
+.tw-dialog::backdrop{background:#091019d9}.tw-dialog button{font:inherit;border:1px solid #777969;color:#eee8d8;background:#2b4049;border-radius:7px;min-height:42px;padding:8px;cursor:pointer}.tw-dialog button:disabled{opacity:.42;cursor:default}.tw-dialog .tw-primary{background:#8c6b39;border-color:#c6a56b;color:white;font-weight:700}.tw-dialog .tw-secondary{background:#293741}.tw-dialog .tw-danger{background:#6e343b}.tw-title,.tw-defender,.tw-guard,.tw-fort-info header{display:flex;align-items:center;justify-content:space-between;gap:8px}.tw-title strong{font-size:22px}.tw-title small{font-size:12px;color:#ecc88c}.tw-title button{min-height:34px}.tw-summary{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}.tw-summary>div,.tw-record>div{background:#24333b;border:1px solid #49565c;border-radius:8px;padding:8px;display:flex;flex-direction:column}.tw-summary strong,.tw-record strong{font-size:20px}.tw-summary small,.tw-record small{font-size:12px;color:#d0cdbd}.tw-tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin:12px 0}.tw-tabs .tw-current{border:2px solid #d7b67b;background:#415362}.tw-content{min-height:200px}.tw-map{height:500px;position:relative;border:1px solid #54636a;border-radius:10px;background:linear-gradient(180deg,#132c43 0%,#203b47 44%,#493533 56%,#421e2d 100%);isolation:isolate}.tw-map canvas{position:absolute;width:100%;height:100%;inset:0;pointer-events:none;z-index:-1}.tw-dialog .tw-fort{position:absolute;transform:translate(-50%,-50%);width:clamp(44px,12vw,72px);height:46px;padding:1px;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.05;box-shadow:0 3px 5px #0008}.tw-fort span{font-size:17px}.tw-fort small{font-size:10px;margin-top:1px;white-space:nowrap}.tw-dialog .tw-fort.tw-A{background:#214d76;border-color:#7ba6d0;color:#e5f3ff}.tw-dialog .tw-fort.tw-B{background:#773945;border-color:#b67f85;color:#ffe9e9}.tw-A{color:#9ccaf6}.tw-B{color:#f1a2a7}.tw-dialog .tw-fort.tw-attackable{outline:2px solid #f5ce7d;box-shadow:0 0 12px #dbb26966}.tw-dialog .tw-fort.tw-selected{outline:3px solid #fff}.tw-dialog .tw-base{width:83px}.tw-tag{position:absolute;bottom:-6px;right:-5px;background:#141e27;color:#f6e3b0;border:1px solid #5b5d5c;border-radius:4px;padding:2px;font-size:9px;font-style:normal}.tw-legend{display:flex;justify-content:center;gap:14px;font-size:12px;margin:7px}.tw-hint{font-size:13px;color:#c5c6bc;text-align:center}.tw-fort-info{border:1px solid #6b685b;border-radius:10px;margin-top:9px;padding:10px;background:#223039;display:grid;gap:8px}.tw-fort-info h2{font-size:18px;margin:0;text-align:left}.tw-scene{height:158px;background-size:cover;background-position:center;border-radius:7px;display:flex;align-items:flex-end;overflow:hidden}.tw-members{display:flex;align-items:flex-end;justify-content:center;width:100%;gap:4px;padding:6px}.tw-members div{flex:0 1 26%;display:grid;justify-items:center;color:#fdf4dc;text-shadow:0 1px 3px #000}.tw-members img{width:100%;height:105px;object-fit:contain;image-rendering:pixelated}.tw-members span{font-size:12px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;max-width:100%;background:#15222bb0;padding:1px 3px;border-radius:3px}.tw-fort-info progress{display:block;width:100%;height:9px;accent-color:#bc655e}.tw-banner{background:#52482e;border:1px solid #aa8f57;border-radius:6px;padding:7px;margin:2px 0;color:#ffe4a6;text-align:center}.tw-carry{display:grid;gap:4px;font-size:13px}.tw-qa{margin-top:10px;color:#c2c7c9;font-size:13px}.tw-qa button{font-size:12px}.tw-record{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}.tw-events p{border-bottom:1px solid #48545a;padding:6px 2px;font-size:13px}.tw-chat{display:grid;gap:8px}.tw-messages{height:min(54dvh,440px);overflow:auto;background:#16222a;padding:8px;border-radius:8px}.tw-messages article{padding:8px;border-bottom:1px solid #3c4a51}.tw-messages article header{display:flex;gap:8px;justify-content:space-between}.tw-messages article p{margin:5px 0;overflow-wrap:anywhere;white-space:pre-wrap}.tw-messages article button{font-size:11px;min-height:28px;margin-right:6px}.tw-system{font-size:13px;color:#afd9b5;background:#29423b;padding:7px;border-radius:5px;margin:4px 0}.tw-compose{display:flex;gap:6px}.tw-error{background:#6c2e36;color:white;border-radius:5px;padding:8px}.tw-dialog.tw-battle{padding:0;width:min(100vw,700px);height:100dvh;max-height:100dvh;overflow:hidden;border:0}.tw-dialog iframe{width:100%;height:100%;border:0;display:block}.gh-territory-entry{width:100%;margin-top:5px;min-height:40px;border:1px solid #b0a477;background:#293d4c!important;color:#f5e4bb!important;border-radius:8px;font-weight:bold}
+@media(max-width:420px){.tw-map{height:438px}.tw-dialog{padding:8px}.tw-summary strong{font-size:17px}.tw-dialog .tw-fort{height:40px}.tw-fort small{font-size:9px}.tw-dialog .tw-base{width:67px}.tw-tag{font-size:8px}}
+
+/* Control changes the whole territory polygon, not just the fort icon. */
+body dialog.tw-dialog { width:min(100vw,680px);max-width:min(100vw,680px);max-height:100dvh;margin:auto;padding:12px;background:#142533!important;color:#f1f5f9!important;border-color:#5b7387!important; }
+.tw-score{display:flex;align-items:center;gap:9px;margin-top:10px}.tw-score>div:not(.tw-score-bar){flex:0 0 auto;text-align:center;min-width:72px;display:grid;gap:1px}.tw-score small{font-size:13px!important;font-weight:700}.tw-score strong{font-size:25px;line-height:1.15;font-variant-numeric:tabular-nums}.tw-score-own,.tw-own{color:#9edcff!important}.tw-score-own small{color:#9edcff!important}.tw-score-enemy,.tw-enemy{color:#ffb3b6!important}.tw-score-enemy small{color:#ffb3b6!important}.tw-score-bar{flex:1;position:relative;height:23px;border:1px solid #9ca9b3;border-radius:5px;background:#b84a55;overflow:hidden}.tw-score-bar i{display:block;height:100%;background:#268bdb;border-right:2px solid white}.tw-energy-row{display:flex;justify-content:space-between;align-items:center;background:#243847;padding:7px 10px;border:1px solid #425a6b;border-radius:7px;margin-top:8px;font-size:14px}.tw-energy-row small{font-size:12px!important}.tw-map{height:clamp(445px,60dvh,600px);background:#26364a;border:2px solid #7393a5;overflow:hidden;border-radius:9px;isolation:isolate}.tw-map canvas{z-index:0}.tw-map-side{position:absolute;left:0;right:0;text-align:center;color:white;font-size:11px;font-weight:800;letter-spacing:.1em;text-shadow:0 1px 3px #000;pointer-events:none;z-index:1}.tw-map-enemy{top:2px}.tw-map-own{bottom:2px}
+body dialog.tw-dialog button.tw-fort{z-index:2;min-height:0;min-width:0;max-width:100px;width:clamp(42px,12.7vw,72px);height:42px;margin:0!important;border-width:2px!important;box-shadow:0 2px 4px #07152299!important;border-radius:7px;line-height:1;gap:1px}
+body dialog.tw-dialog button.tw-fort.tw-own{background:#0b345f!important;border-color:#9dd9ff!important;color:white!important}
+body dialog.tw-dialog button.tw-fort.tw-enemy{background:#5d1d2b!important;border-color:#ffb4b8!important;color:white!important}
+body dialog.tw-dialog button.tw-fort.tw-base{width:76px;height:46px}
+.tw-fort small{font-size:11px!important;color:white!important;font-weight:700}.tw-fort span{font-size:19px}.tw-tag{font-size:10px;background:#e4f5ff;color:#12385a;border:1px solid #b9e3ff;min-width:24px;text-align:center;bottom:-6px;right:-5px;padding:2px 3px;font-weight:800}.tw-lock{position:absolute;top:-9px;right:-5px;font-size:9px;background:#f8e8b1;color:#4d3822;font-style:normal;border-radius:4px;padding:2px;font-weight:bold}.tw-dialog .tw-fort.tw-selected{outline:3px solid #fff;z-index:3}.tw-dialog .tw-fort.tw-attackable{outline:2px solid #ffe096;outline-offset:1px}.tw-dialog .tw-fort.tw-selected.tw-attackable{outline:3px solid #fff;outline-offset:2px}
+.tw-legend{font-size:13px;font-weight:700;gap:16px}.tw-fort-info{border-color:#526677;background:#203342}.tw-fort-info.tw-fort-own{border-left:4px solid #5db9ff}.tw-fort-info.tw-fort-enemy{border-left:4px solid #ed7b86}.tw-intel{display:grid;gap:4px;padding:10px;background:#172630;border-radius:7px}.tw-intel strong{font-size:24px;font-variant-numeric:tabular-nums}.tw-intel small{font-size:14px!important}.tw-intel progress{accent-color:#ed8690;height:10px}
+body dialog.tw-dialog button.tw-friendly-card{display:grid;grid-template-columns:auto 1fr auto;align-items:center;text-align:left;gap:10px;padding:8px;background:#1b405a!important;border-color:#648da9!important;min-height:66px;color:white!important}.tw-friendly-sprites{display:flex;align-items:end;gap:1px}.tw-friendly-sprites img{width:24px;height:35px;object-fit:contain;image-rendering:pixelated}.tw-friendly-card strong,.tw-friendly-card small{display:block;line-height:1.35}.tw-friendly-card small{font-size:12px!important}.tw-detail-arrow{font-size:12px;color:#b5e1ff;white-space:nowrap}
+body dialog.tw-dialog button.tw-primary{background:#e7c780!important;color:#302414!important;border-color:#ffe3a7!important;font-weight:800;width:100%;min-height:47px}
+body dialog.tw-dialog.tw-battle{width:min(100vw,700px)!important;max-width:100vw!important;height:100dvh!important;max-height:100dvh!important;padding:0!important;border:0!important;border-radius:0!important;overflow:hidden;margin:auto}
+@media(max-width:420px){body dialog.tw-dialog{padding:8px}.tw-map{height:clamp(445px,59dvh,530px)}.tw-score>div:not(.tw-score-bar){min-width:64px}.tw-fort small{font-size:10px!important}.tw-friendly-card{gap:6px}}
+/* The game-wide bottom nav rules do not apply to the in-dialog tab strip. */
+body dialog.tw-dialog nav.tw-tabs{position:static!important;inset:auto!important;width:100%!important;max-width:none!important;display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:10px 0!important;padding:0!important;background:transparent!important;border:0!important;box-shadow:none!important;transform:none!important}
+body dialog.tw-dialog nav.tw-tabs button{width:100%;max-width:none!important;min-width:0!important;min-height:40px;margin:0!important;white-space:nowrap;padding:5px 2px;font-size:14px}
+body dialog.tw-dialog nav.tw-tabs .tw-current{background:#294e6e!important;border:2px solid #91c9f0!important;color:#fff!important;font-weight:800}
+.tw-empty-guard{background:#192c3a;border:1px solid #526677;border-radius:7px;padding:14px 12px;margin:0;color:#d6e2ee;font-size:14px;line-height:1.5}
+/* Countries keep their colors, including when the red faction views the map. */
+body dialog.tw-dialog button.tw-fort.tw-A{background:#0b345f!important;border-color:#9dd9ff!important;color:#fff!important}
+body dialog.tw-dialog button.tw-fort.tw-B{background:#5d1d2b!important;border-color:#ffb4b8!important;color:#fff!important}
+.tw-affiliation{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px;font-weight:700;padding:7px 0;border-bottom:1px solid #425a6b;font-size:13px}.tw-affiliation small{color:#bdd8ca!important;font-size:11px!important}
+.tw-score>div:not(.tw-score-bar){min-width:0;max-width:35%}.tw-score small{white-space:normal;font-size:12px!important}
+body dialog.tw-dialog nav.tw-tabs{grid-template-columns:repeat(4,minmax(0,1fr))!important}
+body dialog.tw-dialog nav.tw-tabs button{font-size:12px!important}
+.tw-connect{padding:15px 8px;display:grid;gap:12px}.tw-connect h2,.tw-story h2{font-size:20px;text-align:left;color:#f0dbaf}.tw-connect p{margin:0}.tw-connect-form{display:grid;gap:10px}.tw-connect-form label{display:grid;gap:5px;font-weight:700}.tw-connect-form input,.tw-connect-form select{width:100%;min-height:42px;padding:8px;background:#1b3445;color:white;border:1px solid #738ea0;border-radius:6px;font:inherit;box-sizing:border-box}
+.tw-story{display:grid;gap:10px;padding:6px}.tw-countries{display:grid;grid-template-columns:1fr 1fr;gap:8px}.tw-countries>div{display:grid;gap:6px;padding:12px 8px;border:1px solid currentColor;border-radius:8px;background:#172d40}.tw-countries small{font-size:12px!important}.tw-story details{padding:10px;border:1px solid #526777;border-radius:8px;background:#203342}.tw-story summary{font-weight:bold;cursor:pointer}.tw-story details p{padding:6px 0;border-bottom:1px solid #4a606d;line-height:1.7}.tw-story details p strong{color:#e8ce9d}
+.tw-map::before{content:"";position:absolute;inset:0;background:url("borderlands.png") center/100% 100% no-repeat;image-rendering:pixelated;z-index:-1}
+.tw-map.tw-view-B::before{transform:scaleY(-1)}
+
+/* Chat: the composer stays visible; only the message history scrolls. */
+body dialog.tw-dialog.tw-chat-open{position:fixed!important;inset:auto 0 auto!important;top:var(--tw-chat-top,0px)!important;margin:0 auto!important;display:flex;flex-direction:column;width:min(var(--tw-chat-width,100vw),680px);height:var(--tw-chat-vh,100dvh);max-height:var(--tw-chat-vh,100dvh)!important;padding-bottom:max(10px,env(safe-area-inset-bottom));overflow:hidden!important;box-sizing:border-box}
+body dialog.tw-dialog.tw-chat-open> :not(.tw-content){flex-shrink:0}
+body dialog.tw-dialog.tw-chat-open .tw-content{display:flex;flex-direction:column;flex:1 1 0;min-height:0;overflow:hidden}
+body dialog.tw-dialog .tw-chat{display:flex;flex-direction:column;flex:1;min-height:0;gap:8px}
+body dialog.tw-dialog .tw-chat>.tw-hint{flex:none;margin:4px 0 6px}
+body dialog.tw-dialog .tw-messages{flex:1 1 0;height:auto;min-height:0;overflow-y:auto;overscroll-behavior:contain}
+body dialog.tw-dialog .tw-compose{flex:none;display:flex;align-items:flex-end;gap:8px;width:100%;max-width:none;margin:0;padding:0;box-sizing:border-box}
+.tw-compose-field{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;align-items:stretch;gap:3px}
+body dialog.tw-dialog .tw-compose textarea{display:block;box-sizing:border-box;width:100%!important;max-width:none!important;min-width:0!important;min-height:84px;height:84px;margin:0!important;padding:9px 10px!important;border:1px solid #738ea0;border-radius:7px;background:#1b3445!important;color:#fff;font:16px/1.4 system-ui,sans-serif!important;resize:vertical;overflow:auto;outline-offset:2px}
+body dialog.tw-dialog .tw-compose textarea:focus{outline:2px solid #91c9f0}
+body dialog.tw-dialog .tw-compose textarea.tw-count-over{border-color:#ff7585;outline-color:#ff7585}
+.tw-chat-count{display:block;text-align:right;font-size:12px;line-height:1.25;font-variant-numeric:tabular-nums;color:#c7d6df;padding:0 2px}
+.tw-chat-count.tw-count-over{color:#ff858f;font-weight:800}
+body dialog.tw-dialog .tw-compose button.tw-send{display:flex;flex:0 0 44px;align-items:center;justify-content:center;width:44px!important;min-width:44px!important;max-width:44px!important;height:44px!important;min-height:44px!important;padding:0!important;margin:0 0 18px!important;border-radius:8px}
+body dialog.tw-dialog .tw-compose button.tw-send svg{display:block;flex:none}
+body dialog.tw-dialog .tw-compose button.tw-send:disabled{opacity:.38}
+body dialog.tw-dialog.tw-chat-open .tw-error{flex:none;margin:2px 0;padding:6px 8px}
+
+/* Chapter 6 only: hierarchy separates the active route from the surrounding terrain. */
+body dialog.tw-dialog .tw-training-map{height:clamp(340px,49dvh,445px)}
+body dialog.tw-dialog .tw-training-map .tw-training-landmark{
+  position:absolute;z-index:1;transform:translate(-50%,-50%);width:min(26%,82px);height:auto;min-height:0;gap:3px;
+  border:0!important;background:transparent!important;box-shadow:none!important;pointer-events:none;text-align:center;
+  text-shadow:0 1px 3px #07131e,0 0 5px #07131e
+}
+body dialog.tw-dialog .tw-training-map .tw-training-landmark>span{font-size:17px;line-height:1;color:#bbd3e6}
+body dialog.tw-dialog .tw-training-map .tw-training-landmark.tw-B>span{color:#e5b2b8}
+body dialog.tw-dialog .tw-training-map .tw-training-landmark small{font-size:11px!important;font-weight:500;color:#d7e0e4!important;line-height:1.2}
+body dialog.tw-dialog .tw-training-map .tw-training-route-fort{
+  z-index:2;box-sizing:border-box;width:clamp(82px,25vw,118px);height:46px;padding:3px;border:2px solid #cfb978!important;
+  border-radius:7px;box-shadow:0 2px 6px #071522bb!important;gap:1px;outline:none
+}
+body dialog.tw-dialog .tw-training-map .tw-training-route-fort.tw-A{background:#133e64;color:#e5f3ff}
+body dialog.tw-dialog .tw-training-map .tw-training-route-fort.tw-B{background:#602c37;color:#ffe9e9}
+body dialog.tw-dialog .tw-training-map .tw-training-route-fort small{font-size:12px!important;font-weight:750}
+body dialog.tw-dialog .tw-training-map button.tw-training-target{
+  z-index:3;width:clamp(96px,29vw,138px);max-width:138px;height:57px;min-height:57px;
+  border:3px solid #ffe19a!important;outline:2px solid #eec66b;outline-offset:1px;
+  box-shadow:0 0 0 5px #e7bd5b44,0 0 16px #f8cf6cac,0 3px 6px #071522bb!important;
+  gap:2px
+}
+body dialog.tw-dialog .tw-training-map button.tw-training-target .tw-training-target-label{
+  font-size:10px;line-height:1.1;color:#ffeab6;background:#302416;padding:2px 5px;border-radius:3px;font-weight:800
+}
+body dialog.tw-dialog .tw-training-map button.tw-training-target>span:not(.tw-training-target-label){font-size:17px}
+body dialog.tw-dialog .tw-training-map button.tw-training-target small{font-size:13px!important}
+body dialog.tw-dialog .tw-training-map button.tw-training-target.tw-selected{outline:3px solid #fff4d6;outline-offset:3px}
+body dialog.tw-dialog .tw-training-legend{display:flex;justify-content:center;align-items:center;gap:7px;color:#eddbaf;font-size:12px;font-weight:700;line-height:1.2}
+body dialog.tw-dialog .tw-training-legend i{display:inline-block;height:0;width:24px;border-top:3px solid #ffdb80;border-radius:2px}
+body dialog.tw-dialog .tw-training-action{margin:0;display:grid;gap:6px;padding:7px}
+body dialog.tw-dialog .tw-training-action button{width:100%}
+@media(max-width:420px){
+  body dialog.tw-dialog .tw-training-map .tw-training-route-fort{width:clamp(82px,24vw,100px);height:43px}
+  body dialog.tw-dialog .tw-training-map button.tw-training-target{width:clamp(96px,29vw,116px);height:56px;min-height:56px}
+  body dialog.tw-dialog .tw-training-map .tw-training-landmark small{font-size:10px!important}
+}
+
+/* Owner-only scene review controls; no effect on actual shared territory play. */
+body dialog.tw-dialog .tw-title-actions{display:flex;align-items:center;gap:5px;flex:0 0 auto}
+body dialog.tw-dialog .tw-title-actions button{font-size:12px;padding:5px 7px;white-space:nowrap}
+body dialog.tw-dialog .tw-review-indicator{color:#ffdc97!important;font-weight:800}
+body dialog.tw-dialog .tw-review-picker{gap:12px}
+body dialog.tw-dialog .tw-review-picker p{margin:0;line-height:1.55}
+body dialog.tw-dialog .tw-review-group{display:grid;gap:6px;border-top:1px solid #425a6b;padding-top:8px}
+body dialog.tw-dialog .tw-review-group h3{margin:0;font-size:15px;color:#f0dbaf;text-align:left}
+body dialog.tw-dialog .tw-review-group>div{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+body dialog.tw-dialog .tw-review-group button{margin:0!important;width:100%;min-height:46px;text-align:left;font-size:14px;line-height:1.3;white-space:normal}
+body dialog.tw-dialog.tw-review-battle{display:flex;flex-direction:column}
+body dialog.tw-dialog.tw-review-battle .tw-review-battle-bar{flex:none;display:flex;align-items:center;justify-content:space-between;gap:6px;padding:5px 7px;background:#1a2b3a;border-bottom:1px solid #876e40;color:#ffe2a1}
+body dialog.tw-dialog.tw-review-battle iframe{flex:1 1 0;min-height:0;height:0}
+body dialog.tw-dialog .tw-first-map-story{gap:7px}
+body dialog.tw-dialog .tw-first-map-story h2{margin:4px 0!important}
+body dialog.tw-dialog .tw-first-map-story>p{margin:2px 0!important;line-height:1.45}
+@media(max-width:420px){body dialog.tw-dialog .tw-title:has(.tw-title-actions) strong{font-size:18px}}
+
+/* Public map effects: actual battle lock and occupation timestamp, not allegiance. */
+.tw-fort .tw-combat-fx,.tw-fort .tw-construction,.tw-fort .tw-prep-clock{position:absolute;pointer-events:none;font-style:normal;z-index:5}
+.tw-fort .tw-construction{inset:0;z-index:3;overflow:visible;border-radius:4px}
+.tw-fort .tw-prep-clock{left:50%;bottom:-12px;transform:translateX(-50%);white-space:nowrap;padding:2px 4px;border:1px solid #f2c37a;border-radius:3px;background:#382a1e;color:#fff1ca;font:800 10px/1.1 system-ui,sans-serif;font-variant-numeric:tabular-nums;box-shadow:0 1px 3px #0009}
+.tw-fort:has(.tw-prep-clock) .tw-tag{bottom:auto;top:-5px;left:-5px;right:auto;z-index:4}
+.tw-fort:has(.tw-combat-fx){z-index:4!important}
+.tw-fort:has(.tw-prep-clock){z-index:3}
+.tw-legend{flex-wrap:wrap;gap:5px 12px}
+
+/* A newly inserted battle iframe must fill the modal, including on iOS Safari
+   when the preceding map changed the dialog's intrinsic dimensions. */
+body dialog.tw-dialog.tw-battle:not(.tw-review-battle){position:fixed!important;inset:0!important;width:min(100vw,700px)!important;max-width:100vw!important;margin:auto!important}
+body dialog.tw-dialog.tw-battle:not(.tw-review-battle)>iframe{position:absolute;inset:0;display:block;width:100%!important;max-width:none!important;min-width:0!important;height:100%!important;margin:0!important;padding:0!important;border:0!important}
+body dialog.tw-dialog.tw-review-battle>iframe{width:100%!important;max-width:none!important;min-width:0!important;align-self:stretch}
+
+/* Construction is a dashed fort border and a hammer only: no interior progress line. */
+body dialog.tw-dialog .tw-map .tw-fort:has(>.tw-construction){border-style:dashed!important;border-color:#f4c775!important}
+body dialog.tw-dialog.tw-campaign nav.tw-tabs{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+.tw-deployed-bar{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:8px;padding:5px 8px;border:1px solid #578e83;background:#1d3c3d;border-radius:6px;color:#d7f8e9;font-size:12px}
+body dialog.tw-dialog .tw-deployed-bar button{min-height:30px;padding:3px 8px;font-size:12px;flex:none}
+.tw-seat-list{display:grid;gap:8px}
+body dialog.tw-dialog button.tw-seat-card{display:flex;align-items:center;gap:12px;width:100%;min-height:65px;background:#203c50!important;border:1px solid #6d92aa!important;color:#f1f6fa!important;text-align:left;padding:7px 10px}
+.tw-seat-portraits{display:flex;align-items:end;justify-content:center;gap:1px}
+.tw-seat-portraits img{width:32px;height:42px;object-fit:contain;image-rendering:pixelated}
+.tw-seat-card strong,.tw-seat-card small{display:block}
+.tw-seat-card small{color:#b4cce0;font-size:12px;margin-top:2px}
+
+/* Map pictograms: flat, pixel-step silhouettes matching the flag glyph.
+   No emoji artwork or glow. The guard counter is attached to the upper-left corner. */
+.tw-map-icon{display:inline-block;flex:none;width:12px;height:12px;background:currentColor;vertical-align:-1px}
+.tw-icon-shield{clip-path:polygon(0 0,100% 0,100% 62%,75% 62%,75% 82%,50% 100%,25% 82%,25% 62%,0 62%)}
+.tw-icon-sword{clip-path:polygon(40% 0,60% 0,60% 13%,72% 13%,72% 62%,100% 62%,100% 76%,60% 76%,60% 100%,40% 100%,40% 76%,0 76%,0 62%,28% 62%,28% 13%,40% 13%)}
+.tw-icon-hammer{position:relative;clip-path:none;background:none;isolation:isolate}.tw-icon-hammer::before{content:"";position:absolute;left:38%;top:22%;bottom:0;width:26%;background:#b78043;border:1px solid #68401f;box-sizing:border-box}.tw-icon-hammer::after{content:"";position:absolute;left:0;right:0;top:0;height:40%;background:#1a1c20;border:1px solid #68727b;box-sizing:border-box}
+.tw-icon-crossed{background:none;position:relative}
+.tw-icon-crossed::before,.tw-icon-crossed::after{content:"";position:absolute;inset:0 3px;background:currentColor;clip-path:polygon(40% 0,60% 0,60% 13%,72% 13%,72% 62%,100% 62%,100% 76%,60% 76%,60% 100%,40% 100%,40% 76%,0 76%,0 62%,28% 62%,28% 13%,40% 13%);transform:rotate(-45deg)}
+.tw-icon-crossed::after{transform:rotate(45deg)}
+body dialog.tw-dialog .tw-fort .tw-fort-icon-row{display:flex;align-items:center;justify-content:center;gap:0;width:100%;max-width:100%;line-height:1;color:inherit;white-space:nowrap}
+.tw-fort-glyph{font-size:17px;font-weight:400;line-height:1}
+.tw-guard-marker{box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;width:17px;height:17px;border-radius:50%;border:1px solid #d7e3eb;background:#20364b;color:#f1f6fa;padding:0;pointer-events:none;font-style:normal;line-height:1}
+.tw-fort .tw-guard-marker{position:absolute;top:-5px;left:-4px;z-index:5}
+.tw-guard-marker em{font:800 11px/1 system-ui,sans-serif;font-style:normal;font-variant-numeric:tabular-nums}
+.tw-fort .tw-guard-marker.tw-guard-mine{background:#e7c780;border-color:#fff0cb;color:#302414}
+.tw-legend-mine{color:#ffe3a2}
+.tw-fort .tw-guard-marker.tw-guard-empty{opacity:.72}
+.tw-legend-count{position:static;flex:none;width:15px;height:15px}
+.tw-legend-count em{font-size:10px}
+.tw-legend>span{display:inline-flex;align-items:center;gap:4px}
+.tw-legend .tw-map-icon,.tw-deployed-bar .tw-map-icon{color:#cadce7}
+.tw-fort .tw-combat-fx{left:50%;top:-17px;width:32px;height:20px;transform:translateX(-50%);color:#e0e6e9;filter:drop-shadow(0 1px 1px #152331)}
+.tw-combat-fx .tw-sword{position:absolute;top:2px;left:12px;width:8px;height:15px;transform-origin:50% 72%}
+.tw-sword-left{animation:tw-clash-left .8s steps(3,end) infinite}
+.tw-sword-right{animation:tw-clash-right .8s steps(3,end) infinite}
+@keyframes tw-clash-left{0%,100%{transform:translateX(-3px) rotate(-38deg)}50%{transform:translateX(-1px) rotate(-52deg)}}
+@keyframes tw-clash-right{0%,100%{transform:translateX(3px) rotate(38deg)}50%{transform:translateX(1px) rotate(52deg)}}
+.tw-combat-fx .tw-smoke{position:absolute;left:8px;top:8px;width:10px;height:9px;background:#9ba9af;clip-path:polygon(20% 0,80% 0,80% 20%,100% 20%,100% 80%,80% 80%,80% 100%,20% 100%,20% 80%,0 80%,0 20%,20% 20%);opacity:.52;animation:tw-smoke-rise 1.5s steps(5,end) infinite}
+.tw-combat-fx .tw-smoke-two{left:17px;animation-delay:-.7s}
+@keyframes tw-smoke-rise{0%{opacity:.5;transform:translateY(2px) scale(.8)}100%{opacity:0;transform:translateY(-10px) scale(1.4)}}
+.tw-construction .tw-hammer{position:absolute;right:1px;top:-9px;width:15px;height:16px;transform-origin:50% 85%;animation:tw-hammer .9s steps(3,end) infinite;filter:drop-shadow(0 1px 1px #17232b)}
+.tw-fort .tw-construction{filter:drop-shadow(0 1px 1px #0c1726) drop-shadow(0 -1px 1px #0c1726)}
+@keyframes tw-hammer{0%,100%{transform:rotate(-23deg)}45%{transform:rotate(24deg)}}
+@media(prefers-reduced-motion:reduce){.tw-combat-fx b,.tw-construction .tw-hammer{animation:none!important}.tw-sword-left{transform:translateX(-2px) rotate(-45deg)}.tw-sword-right{transform:translateX(2px) rotate(45deg)}}
+@media(max-width:420px){body dialog.tw-dialog .tw-fort:not(.tw-training-route-fort) .tw-fort-icon-row{gap:0}.tw-fort:not(.tw-training-route-fort) .tw-fort-glyph{font-size:15px}.tw-fort:not(.tw-training-route-fort) .tw-guard-marker em{font-size:10px}}
+
+/* The visual viewport shrinks and pans separately on iOS when its keyboard opens.
+   Keep only the scrollable history flexible; leave composer and send in view. */
+body dialog.tw-dialog.tw-chat-open .tw-messages article p{display:block!important;color:#f1f5f9!important;white-space:pre-wrap;overflow-wrap:anywhere}
+body dialog.tw-dialog.tw-chat-open .tw-messages article header{position:static!important;min-height:0;background:transparent!important}
+body dialog.tw-dialog.tw-chat-open .tw-compose{flex-shrink:0}
+body dialog.tw-dialog.tw-chat-open .tw-compose textarea{resize:none}
+body dialog.tw-dialog.tw-chat-open .tw-send[aria-busy="true"]{opacity:.55}
+body dialog.tw-dialog.tw-chat-open.tw-chat-compact{padding:6px 8px!important}
+body dialog.tw-dialog.tw-chat-open.tw-chat-compact>.tw-affiliation,
+body dialog.tw-dialog.tw-chat-open.tw-chat-compact>.tw-score,
+body dialog.tw-dialog.tw-chat-open.tw-chat-compact>.tw-energy-row,
+body dialog.tw-dialog.tw-chat-open.tw-chat-compact .tw-chat>.tw-hint{display:none!important}
+body dialog.tw-dialog.tw-chat-open.tw-chat-compact>.tw-title{min-height:0;margin:0!important;padding:0!important}
+body dialog.tw-dialog.tw-chat-open.tw-chat-compact>.tw-title button{min-height:32px!important}
+body dialog.tw-dialog.tw-chat-open.tw-chat-compact nav.tw-tabs{margin:4px 0!important}
+body dialog.tw-dialog.tw-chat-open.tw-chat-compact nav.tw-tabs button{min-height:34px!important;padding:4px 2px!important}
+body dialog.tw-dialog.tw-chat-open.tw-chat-compact .tw-chat{gap:5px}
+body dialog.tw-dialog.tw-chat-open.tw-chat-compact .tw-compose textarea{height:58px!important;min-height:58px!important}
+body dialog.tw-dialog.tw-chat-open.tw-chat-tiny>.tw-title{display:none!important}
+body dialog.tw-dialog.tw-chat-open.tw-chat-tiny .tw-compose textarea{height:44px!important;min-height:44px!important}
+
+/* Keep chat acknowledgement visible if the write queue is busy. */
+.tw-send[aria-busy="true"] svg{display:none}.tw-send[aria-busy="true"]::after{content:'…';font-size:1.4em;line-height:1}
+
+.tw-war-feed{padding:8px 12px;border:1px solid #88774b88;border-radius:8px;background:#121b27;color:#f6ebd0;margin-bottom:8px;font-size:12px}
+.tw-war-feed-head{display:flex;justify-content:space-between;gap:8px;font-size:13px}
+.tw-war-feed p{margin:4px 0;line-height:1.5}
+.tw-war-feed time{color:#c1c9d3;margin-right:4px}
+.tw-war-alert{color:#ffb7a6;font-weight:700}

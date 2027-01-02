@@ -1,0 +1,15 @@
+const assert=require('node:assert/strict'),R=require('./edge/rules.js');
+const make=(id,rows,level)=>R.validate({id,name:'試験戦場'+id,rules:{capacity:80,attack:15,chain:5,deploy:10,regenMs:60000,lockMs:120000,occupationMs:0,protectionMs:0,durability:120},nodes:Array.from({length:rows},(_,i)=>({id:'f'+i,name:'砦'+i,row:i,col:0,x:.5,owner:i<rows/2?'A':'B',base:i===0||i===rows-1,npcCount:1,npcLevel:level+i})),edges:Array.from({length:rows-1},(_,i)=>['f'+i,'f'+(i+1)])});
+const a=make(2,4,30),b=make(3,6,40);
+const A=R.withDefinition(a),B=R.withDefinition(b),s=A.fresh(72,1000),t=B.fresh(77,1000);
+assert.equal(s.nodes.length,4);assert.equal(t.nodes.length,6);assert.equal(t.nodes[5].npcLevel,45);assert.equal(s.definition.name,'試験戦場2');assert.equal(s.nodes[0].npcDurability,120);
+assert.equal(A.normalizeFortNames(s),false);assert.deepEqual(s.definition,a);
+A.assign(s,'a','A',1000);s.players.a.side='A';A.assign(s,'b','B',1000);s.players.b.side='B';
+A.begin(s,'a','f2',1000);assert.equal(s.players.a.energy,65);assert.equal(s.attacks.f2.deadline,121000);
+A.resolve(s,'a','win',0,[],1001);assert.equal(s.nodes[2].owner,'A');assert.equal(s.nodes[2].npcDurability,120);
+A.regen(s.players.a,61000);assert.equal(s.players.a.energy,66);assert.equal(B.C.capacity,80);
+A.begin(s,'a','f3',61000);A.resolve(s,'a','win',0,[],61001);assert.equal(s.winner,'A');assert.throws(()=>A.nextCampaign(s,9));assert.equal(t.winner,null);
+for(const invalid of [{...a,edges:[]},{...a,rules:{attack:1000,capacity:10}},{...a,nodes:[...a.nodes,a.nodes[0]]},{...a,name:'<script>'}])assert.throws(()=>R.validate(invalid));
+assert.equal(R.C.capacity,100);assert.equal(R.fresh().nodes.length,28);assert.deepEqual(R.forState(t).C,B.C);
+assert.deepEqual(require('./fixtures.json'),[a,b]);
+console.log('campaign definitions: 2 maps, NPC levels, stamina, durability, victory, isolation, invalid configs PASS');
