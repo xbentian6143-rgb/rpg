@@ -27,7 +27,10 @@ const mime={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=u
  await page.getByRole('button',{name:'閉じる',exact:true}).click();
  for(const level of [45,50]){
   await page.evaluate(()=>window.GiftaleTerritoryNpcPractice.open());
-  await page.getByRole('button',{name:'Lv.'+level+' の守備隊',exact:true}).click();
+  const levelButton=page.locator('dialog[open] [data-practice-level=+level+]');
+  await levelButton.waitFor({timeout:7000});
+  assert.match(await levelButton.innerText(),new RegExp('^Lv\\.'+level+' の守備隊'));
+  await levelButton.click();
   const tiles=page.frameLocator('iframe[title="NPC守備隊との練習戦"]').locator('[data-action="tile"]');
   await tiles.first().waitFor({timeout:10000});
   assert.equal(await tiles.count(),49);
@@ -46,5 +49,5 @@ const mime={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=u
  const geometry=await page.locator('iframe[title="領地戦"]').boundingBox();assert(geometry&&geometry.width>350&&geometry.height>600,JSON.stringify(geometry));
  assert(!errors.some(m=>/GiftaleChapter6|GiftaleTerritory|undefined|not defined/i.test(m)),errors.join('\n'));
  console.log('PASS browser: 390x844, rules, Lv.45 and Lv.50 NPC practice without save changes, chapter entry and isolated encounter.');
- }finally{await browser.close()}
+ }catch(error){console.error('Chapter 6 fixture failed:',error.message);throw error}finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});

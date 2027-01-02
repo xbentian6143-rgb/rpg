@@ -58,6 +58,7 @@ jobs:
       - run: npm run test:ios
       - run: node tests/chapter6-browser.cjs
       - name: Rebuild and exercise native storefront with fully mocked APIs
+        if: ${{ !cancelled() }}
         env:
           GIFTALE_IOS_TESTFLIGHT: "1"
           GIFTALE_IOS_APPLE_SANDBOX: "YES"
