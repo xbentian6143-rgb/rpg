@@ -152,3 +152,10 @@ execFileSync(process.execPath,[resolve(here,'onboarding-finish-20270102/test.cjs
 
 // Verify the result screen against the final compiled territory assets.
 execFileSync(process.execPath,[resolve(here,'territory-beta-20270101/result.test.mjs'),out],{env,stdio:'inherit'});
+
+// Second territory campaign: apply only after all existing release checks pass.
+// The DB and Edge function must be independently approved and prepared first.
+const {applyCampaignRelease}=await import('./territory-campaign-v2/apply-release.mjs');
+applyCampaignRelease(out);
+for(const test of ['campaign.test.cjs','auto-guard.test.cjs','battle-history.test.cjs','handler.test.mjs','campaign-2-qa.test.mjs'])execFileSync(process.execPath,[resolve(here,'territory-campaign-v2',test)],{env,stdio:'inherit'});
+execFileSync(process.execPath,[resolve(here,'territory-campaign-v2/result.test.mjs'),out],{env,stdio:'inherit'});

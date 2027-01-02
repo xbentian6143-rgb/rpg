@@ -1,0 +1,41 @@
+/* Keep the feedback dialog and its intrinsic-width controls inside the viewport.
+   File inputs in particular must not set the grid's minimum column width. */
+body dialog.guide-dialog.tw-feedback-dialog{
+ box-sizing:border-box;width:min(90vw,34rem);max-width:calc(100vw - 24px);min-width:0;
+ max-height:min(90dvh,calc(100dvh - 24px));padding:clamp(14px,4vw,20px);
+ overflow-x:hidden!important;overflow-y:auto!important;overscroll-behavior-x:none;
+ -webkit-overflow-scrolling:touch;touch-action:pan-y;overflow-wrap:anywhere;
+}
+body dialog.tw-feedback-dialog form,body dialog.tw-feedback-dialog label{
+ display:grid;grid-template-columns:minmax(0,1fr);gap:.45rem;
+ box-sizing:border-box;min-width:0;max-width:100%;width:100%;
+}
+body dialog.tw-feedback-dialog form{gap:.75rem;margin:0}
+body dialog.tw-feedback-dialog form>*{min-width:0;max-width:100%;box-sizing:border-box}
+body dialog.tw-feedback-dialog :is(textarea,select,input,button){
+ display:block;box-sizing:border-box;width:100%!important;min-width:0!important;
+ max-width:100%!important;font-size:1rem;margin-inline:0;overflow:hidden;
+}
+body dialog.tw-feedback-dialog textarea{resize:vertical;overflow-y:auto;white-space:pre-wrap;overflow-wrap:anywhere}
+body dialog.tw-feedback-dialog input[type=file]{font-size:.85rem;text-overflow:ellipsis;white-space:nowrap}
+body dialog.tw-feedback-dialog input[type=file]::file-selector-button{max-width:100%;font-size:inherit;white-space:nowrap}
+body dialog.tw-feedback-dialog button[hidden]{display:none!important}
+.tw-feedback-preview{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.5rem;min-width:0}
+.tw-feedback-preview img{box-sizing:border-box;min-width:0;width:100%;max-width:100%;max-height:10rem;object-fit:contain;border:1px solid #778395;border-radius:.45rem}
+.tw-feedback-preview:empty{display:none}
+.tw-beta-tag{display:inline-block;font-size:.75em;color:#efd291;border:1px solid #ba9952;border-radius:.35rem;padding:.13em .4em;vertical-align:middle;white-space:nowrap}
+/* Feedback is a header action, not a second row/banner. */
+body dialog.tw-dialog .tw-title:has(.tw-feedback-action){gap:4px;min-width:0}
+body dialog.tw-dialog .tw-title:has(.tw-feedback-action)>strong{flex:1 1 auto;min-width:0;line-height:1.2}
+body dialog.tw-dialog .tw-title:has(.tw-feedback-action) .tw-title-actions{gap:4px;flex:0 0 auto;min-width:0}
+body dialog.tw-dialog .tw-title:has(.tw-feedback-action) .tw-title-actions button{
+ width:auto!important;min-width:0!important;min-height:34px;margin:0!important;
+ padding:5px 7px!important;font-size:12px;white-space:nowrap;
+}
+@media(max-width:420px){
+ body dialog.tw-dialog .tw-title:has(.tw-feedback-action)>strong{font-size:clamp(14px,4vw,17px)}
+ body dialog.tw-dialog .tw-title:has(.tw-feedback-action) .tw-title-actions button{font-size:11px;padding:4px 5px!important}
+}
+@media(max-width:355px){
+ body dialog.tw-dialog .tw-title:has(.tw-feedback-action)>strong small{display:block;font-size:10px}
+}
