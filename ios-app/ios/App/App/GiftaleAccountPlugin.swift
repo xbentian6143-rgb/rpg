@@ -31,6 +31,7 @@ public final class GiftaleAccountPlugin: CAPPlugin, CAPBridgedPlugin, ASAuthoriz
     private var gcCall: CAPPluginCall?
     private var gcInteractive = false
     private var gcFetching = false
+    private var gcRetried = false
     private var gcDeadline: DispatchWorkItem?
     private var gcGeneration: UUID?
 
@@ -127,8 +128,9 @@ public final class GiftaleAccountPlugin: CAPPlugin, CAPBridgedPlugin, ASAuthoriz
             let generation = UUID(); self.gcGeneration = generation
             self.gcInteractive = call.getBool("interactive") ?? false
             self.gcFetching = false
+            self.gcRetried = false
             let deadline = DispatchWorkItem { [weak self] in
-                guard let self = self, self.gcGeneration == generation else { return }; self.finishGameCenter(["status": "unavailable"])
+                guard let self = self, self.gcGeneration == generation else { return }; self.finishGameCenterFailure("timeout")
             }
             self.gcDeadline = deadline
             DispatchQueue.main.asyncAfter(deadline: .now() + (self.gcInteractive ? 120 : 8), execute: deadline)
@@ -140,14 +142,16 @@ public final class GiftaleAccountPlugin: CAPPlugin, CAPBridgedPlugin, ASAuthoriz
                     guard let self = self, self.gcCall != nil, self.gcGeneration == generation else { return }
                     if let controller = controller {
                         guard self.gcInteractive, let presenter = self.bridge?.viewController else {
-                            self.finishGameCenter(["status": "needsSignIn"]); return
+                            self.finishGameCenterFailure("not_authenticated", status: "needsSignIn"); return
                         }
                         if presenter.presentedViewController == nil { presenter.present(controller, animated: true) }
-                        else { self.finishGameCenter(["status": "unavailable"]) }
+                        else { self.finishGameCenterFailure("presentation_busy") }
                         return
                     }
-                    guard error == nil, GKLocalPlayer.local.isAuthenticated else {
-                        self.finishGameCenter(["status": "unavailable"]); return
+                    // Authentication callbacks can arrive while GameKit is finishing
+                    // system sign-in. An authenticated local player may still fetch proof.
+                    guard GKLocalPlayer.local.isAuthenticated else {
+                        self.finishGameCenterFailure(error == nil ? "not_authenticated" : "auth_error", error: error); return
                     }
                     self.fetchProof()
                 }
@@ -161,6 +165,17 @@ public final class GiftaleAccountPlugin: CAPPlugin, CAPBridgedPlugin, ASAuthoriz
         call?.resolve(result)
     }
 
+    // Return only a controlled reason and numeric GameKit code; never the
+    // underlying error description, player ID, credentials, or signature.
+    private func finishGameCenterFailure(_ reason: String, error: Error? = nil, status: String = "unavailable") {
+        var result: [String: Any] = ["status": status, "reason": reason,
+                                    "authenticated": GKLocalPlayer.local.isAuthenticated]
+        if let error = error as NSError?, error.domain == "GKErrorDomain" {
+            result["gameKitCode"] = error.code
+        }
+        finishGameCenter(result)
+    }
+
     private func fetchProof() {
         guard gcCall != nil, !gcFetching, let generation = gcGeneration else { return }
         gcFetching = true
@@ -168,10 +183,28 @@ public final class GiftaleAccountPlugin: CAPPlugin, CAPBridgedPlugin, ASAuthoriz
         player.fetchItems(forIdentityVerificationSignature: { [weak self] url, signature, salt, timestamp, error in
             DispatchQueue.main.async {
                 guard let self = self, self.gcCall != nil, self.gcGeneration == generation else { return }
-                guard error == nil, GKLocalPlayer.local.isAuthenticated,
-                      GKLocalPlayer.local.teamPlayerID == teamID, !teamID.isEmpty,
-                      let url = url, let signature = signature, let salt = salt else {
-                    self.finishGameCenter(["status": "unavailable"]); return
+                guard GKLocalPlayer.local.isAuthenticated, GKLocalPlayer.local.teamPlayerID == teamID else {
+                    self.finishGameCenterFailure("account_changed"); return
+                }
+                if error != nil {
+                    // Try once after a short delay for a just-completed system sign-in.
+                    if self.gcInteractive, !self.gcRetried {
+                        self.gcRetried = true
+                        DispatchQueue.main.asyncAfter(deadline: .now() + 0.8) { [weak self] in
+                            guard let self = self, self.gcGeneration == generation, self.gcCall != nil else { return }
+                            guard GKLocalPlayer.local.isAuthenticated, GKLocalPlayer.local.teamPlayerID == teamID else {
+                                self.finishGameCenterFailure("account_changed"); return
+                            }
+                            self.gcFetching = false
+                            self.fetchProof()
+                        }
+                        return
+                    }
+                    self.finishGameCenterFailure("proof_error", error: error); return
+                }
+                guard !teamID.isEmpty, let url = url, let signature = signature, !signature.isEmpty,
+                      let salt = salt, !salt.isEmpty, timestamp > 0 else {
+                    self.finishGameCenterFailure("empty_proof"); return
                 }
                 self.finishGameCenter(["status": "proof", "teamPlayerID": teamID,
                     "bundleID": Bundle.main.bundleIdentifier ?? "", "publicKeyURL": url.absoluteString,

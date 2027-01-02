@@ -223,7 +223,7 @@ try {
   for(const file of ['apple-purchases.mjs','apple-sandbox-shop.mjs','apple-sandbox-panel.mjs'])put(file,readFileSync(join(root,'billing',file),'utf8'));
   html=html.replace('</head>','<script type="module" src="apple-sandbox-panel.mjs"></script></head>');
  }
- if(nativeAccounts){put('native-accounts.js',readFileSync(join(root,'accounts/native-accounts.js'),'utf8'));html=html.replace('</head>','<script src="native-accounts.js"></script></head>')}
+ if(nativeAccounts){for(const file of ['native-accounts.js','native-accounts.css'])put(file,readFileSync(join(root,'accounts',file),'utf8'));html=html.replace('</head>','<link rel="stylesheet" href="native-accounts.css"><script src="native-accounts.js"></script></head>')}
  put('index.html',scrub(html).replace("connect-src https://invalid.invalid","connect-src "+(cloud?devUrl:"'none'")));
  put('privacy.html','<!doctype html><html lang="ja"><head><meta charset="utf-8">'+cspTag+'<meta name="viewport" content="width=device-width,initial-scale=1"><title>Giftale iPhone検証版</title><style>body{font:16px system-ui;padding:24px;color:#f4e6c9;background:#202936;line-height:1.7}</style></head><body><h1>iPhone検証版について</h1><p>'+(cloud?'開発環境専用の新規検証セーブをクラウドに同期します。本番・従来の端末セーブとは分離されます。'+(nativeAccounts?'この検証版はApple・Google・Game Centerの認証試験を含みます。':'Google連携は無効です。')+(appleSandbox?'Apple Sandbox決済のみ利用できます。':'決済は無効です。'):'このビルドは端末内保存のみで、オンライン認証、アクセス解析、決済は無効です。正式版のデータとは互換性を保証しません。')+'</p><a href="./">戻る</a></body></html>');
  cpSync(join(root,'scripts/ios-current-preview.js'),join(out,'ios-current-preview.js'));

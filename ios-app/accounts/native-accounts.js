@@ -27,13 +27,22 @@ function publicCertificateURL(proof){
  const raw=proof?.publicKeyURL;if(proof?.status!=='proof'||typeof raw!=='string'||raw.length>512)return null;
  try{const u=new URL(raw);return u.href===raw&&u.protocol==='https:'&&u.hostname==='static.gc.apple.com'&&!u.port&&!u.username&&!u.password&&!u.hash&&!u.search&&/^\/public-key\/gc-[A-Za-z0-9_-]+\.cer$/.test(u.pathname)?u.href:null}catch{return null}
 }
+function gameCenterDiagnostic(proof,available){
+ const url=publicCertificateURL(proof);
+ const state=proof?.authenticated===true?'サインイン済み':proof?.authenticated===false?'未サインイン':'確認できず';
+ const code=Number.isSafeInteger(proof?.gameKitCode)?'（GameKit '+proof.gameKitCode+'）':'';
+ if(url)return 'Game Centerの端末認証を確認しました。公開証明書URL（個人情報は含まれません）：\n'+url+'\nサーバー認証：'+(available?'検証可能':'準備中')+'。冒険データの連携はまだ行っていません。';
+ if(proof?.status==='proof')return 'Game Centerの署名付き認証情報は取得できましたが、公開証明書URLが検証条件と一致しません。\n診断：GC_CERT_FORMAT\n冒険データは変更していません。';
+ const reasons={timeout:'応答待ちがタイムアウトしました（GC_TIMEOUT）',auth_error:'端末認証に失敗しました（GC_AUTH）',not_authenticated:'端末認証が完了していません（GC_SIGN_IN）',presentation_busy:'認証画面を表示できませんでした（GC_PRESENT）',proof_error:'署名付き認証情報を取得できませんでした（GC_PROOF）',empty_proof:'認証情報が不足しています（GC_EMPTY）',account_changed:'認証中にアカウントが変更されました（GC_CHANGED）'};
+ return 'Game Center：'+state+'\n'+(reasons[proof?.reason]||'認証情報を確認できませんでした（GC_UNKNOWN）')+code+'\nサーバー認証：'+(available?'検証可能':'準備中')+'。冒険データは変更していません。';
+}
 async function inspectGameCenter(){
  if(busy)return;busy=true;
  try{
-  const proof=await plugin()?.gameCenterProof({interactive:true}),url=publicCertificateURL(proof);
+  const proof=await plugin()?.gameCenterProof({interactive:true});
   const available=await gameCenterAvailable();
-  void giftaleDialog.notice(url?'Game Centerの端末認証を確認しました。公開証明書URL（個人情報は含まれません）：\n'+url+'\nサーバー認証：'+(available?'検証可能':'準備中'):'Game Centerの端末認証を確認できませんでした。iPhoneのGame Center設定を確認してください。');
- }catch{void giftaleDialog.notice('Game Centerの端末認証を確認できませんでした。')}finally{busy=false}
+  void giftaleDialog.notice(gameCenterDiagnostic(proof,available));
+ }catch{void giftaleDialog.notice('Game Centerの端末認証を確認できませんでした（GC_BRIDGE）。冒険データは変更していません。')}finally{busy=false}
 }
 const fail=()=>{throw Error('認証を安全に確認できませんでした')};
 function checked(result){if(result?.error||!result?.data)fail();return result.data}
@@ -231,38 +240,70 @@ async function bindGameCenter(){
   void giftaleDialog.notice(r?.status==='linked'?'Game Center連携を確認しました。':r?.status==='conflict'?'このGame Centerアカウントは別の冒険に連携されています。今の冒険は変更しません。':'Game Center連携を確認できませんでした。');
  }catch{void giftaleDialog.notice('Game Center連携を確認できません。今の冒険は変更していません。')}finally{busy=false}
 }
+// A fixed row per provider, with status and action in the same row.
+const providers=['apple','google','gamecenter'];
+function accountRows(user,fresh,gcAvailable){
+ return providers.map(provider=>{
+  if(provider==='gamecenter'&&!gcAvailable)return {provider,state:'pending',status:'準備中',action:'接続テスト',mode:'test'};
+  if(fresh)return {provider,state:'neutral',status:'開始・引き継ぎ',action:'認証',mode:'switch'};
+  if(provider==='gamecenter')return {provider,state:'unknown',status:'要確認',action:'確認・連携',mode:'bind'};
+  if(!user)return {provider,state:'unknown',status:'確認できず',action:'再確認',mode:'refresh'};
+  if(user.identities?.some(x=>x.provider===provider))return {provider,state:'linked',status:'連携済み',action:null,mode:null};
+  return {provider,state:'unlinked',status:'未連携',action:'連携',mode:'link'};
+ });
+}
+function createAccountDialog(title){
+ const d=document.createElement('dialog');d.className='guide-dialog giftale-account-dialog giftale-native-account';
+ const add=(tag,value,parent=d,className='')=>{const node=document.createElement(tag);node.textContent=value;if(className)node.className=className;parent.append(node);return node};
+ const button=(label,handler,parent=d,className='')=>{
+  const b=add('button',label,parent,className);b.type='button';
+  b.onclick=()=>{if(busy)return;d.close();void handler()};return b;
+ };
+ add('h2',title);
+ d.addEventListener('close',()=>d.remove(),{once:true});document.body.append(d);d.showModal();
+ return {d,add,button};
+}
+function addProviderRow(ui,row,list,handler){
+ const {add,button}=ui;
+ const line=add('div','',list,'native-account-row');
+ line.dataset.provider=row.provider;line.dataset.state=row.state;
+ const symbol=add('span',{apple:'',google:'G',gamecenter:'🎮'}[row.provider],line,'native-account-icon native-account-icon-'+row.provider);
+ symbol.setAttribute('aria-hidden','true');
+ const name=add('span',labels[row.provider],line,'native-account-name');
+ const status=add('span',(row.state==='linked'?'✓ ':'')+row.status,line,'native-account-status');
+ if(row.action){const b=button(row.action,handler,line,'native-account-action');b.setAttribute('aria-label',labels[row.provider]+' '+row.action);}
+ else status.classList.add('native-account-confirmed');
+}
+function openRestorePicker(gcAvailable){
+ const ui=createAccountDialog('冒険の引き継ぎ'),{d,add,button}=ui;
+ add('p','別のアカウントに保存した冒険を確認します。今の冒険は上書きしません。');
+ const list=add('div','',d,'native-account-list');
+ for(const provider of providers){
+  const pending=provider==='gamecenter'&&!gcAvailable;
+  addProviderRow(ui,{provider,state:pending?'pending':'neutral',status:pending?'準備中':'',action:pending?'接続テスト':'引き継ぐ'},list,pending?inspectGameCenter:()=>begin(provider,'switch'));
+ }
+ button('戻る',open,d,'native-account-secondary');
+}
 async function open(){
  if(!platform()||!plugin())return v2SyncDialog();
- if(document.querySelector('.giftale-native-account'))return;
+ if(document.querySelector('.giftale-native-account[open]'))return;
+ const ui=createAccountDialog('アカウント連携'),{d,add,button}=ui;
+ add('p','連携して冒険を保護し、機種変更時も引き継げます。');
+ const loading=add('p','連携状況を確認中…',d,'native-account-loading');
+ const close=button('閉じる',()=>{},d,'native-account-close');
+ const fresh=freshAdventure();
  let user=null;
- try{const r=await giftaleAuthClient().auth.getUser();if(!r.error&&r.data.user?.id===giftaleCloudUser)user=r.data.user}catch{}
- const d=document.createElement('dialog');d.className='guide-dialog giftale-account-dialog giftale-native-account';
- const text=(tag,value)=>{const node=document.createElement(tag);node.textContent=value;d.append(node);return node};
- const option=(label,desc,handler)=>{
-  const b=document.createElement('button');b.type='button';b.textContent=label;
-  const s=document.createElement('small');s.textContent=desc;b.append(s);
-  b.onclick=()=>{if(busy)return;d.close();void handler()};d.append(b);
- };
- text('h2','アカウント連携');
- text('p','iPhone検証版（開発サーバー）。冒険を保護し、機種変更時に引き継げます。');
- if(freshAdventure()){
-  option('Game Centerで始める・引き継ぐ','Game Centerを利用できます。',()=>begin('gamecenter','switch'));
-  option('Appleで始める・引き継ぐ','Appleアカウントで認証',()=>begin('apple','switch'));
-  option('Googleで始める・引き継ぐ','以前の冒険を確認',()=>begin('google','switch'));
- }else{
-  for(const provider of ['apple','google']){
-   const linked=!!user?.identities?.some(x=>x.provider===provider);
-   if(linked)text('p',labels[provider]+'連携済み');
-   else option(labels[provider]+'と連携','今の冒険を維持して連携します。',()=>begin(provider,'link'));
-  }
-  if(user?.app_metadata?.giftale_gamecenter_v1===true)text('p','Game Centerで作成したアカウント');
-  option('Game Center連携を確認・追加','今のアカウントを確認します。',bindGameCenter);
-  for(const provider of ['gamecenter','apple','google'])option(labels[provider]+'の冒険を引き継ぐ','別の冒険を確認します。',()=>begin(provider,'switch'));
+ const getUser=async()=>{try{const r=await giftaleAuthClient().auth.getUser();if(!r.error&&r.data.user?.id===giftaleCloudUser&&giftaleOwnerMatches(accountSave,r.data.user.id,giftaleMarker()))user=r.data.user}catch{}};
+ const gcAvailable=await Promise.all([getUser(),gameCenterAvailable()]).then(r=>r[1]);
+ if(!d.open)return;loading.remove();
+ const list=add('div','',d,'native-account-list');
+ for(const row of accountRows(user,fresh,gcAvailable)){
+  addProviderRow(ui,row,list,()=>row.mode==='test'?inspectGameCenter():row.mode==='bind'?bindGameCenter():row.mode==='refresh'?open():begin(row.provider,row.mode));
  }
- option('Game Center接続テスト','端末認証と公開証明書を確認（内部検証用）',inspectGameCenter);
+ if(!fresh)button('別の冒険を引き継ぐ',()=>openRestorePicker(gcAvailable),d,'native-account-secondary');
  const recovery=giftaleRecoveryLink();d.append(recovery);
- const close=document.createElement('button');close.textContent='閉じる';close.onclick=()=>d.close();d.append(close);
- d.addEventListener('close',()=>d.remove(),{once:true});document.body.append(d);d.showModal();
+ add('small','iPhone検証版・開発サーバー',d,'native-account-environment');
+ d.append(close);
 }
 async function purchaseProtected(){
  if(!platform())return false;
@@ -270,6 +311,6 @@ async function purchaseProtected(){
  return durable(user)&&giftaleCloudReady&&!giftaleCloudConflict&&user.id===giftaleCloudUser&&giftaleOwnerMatches(accountSave,user.id,giftaleMarker())}
  catch{return false}
 }
-window.GiftaleNativeAccounts={open,begin,resume,autoGuestOrGC,bootstrap,beforeDraw,openRecovery,providerMatches,purchaseProtected,publicCertificateURL,gameCenterAvailable,
+window.GiftaleNativeAccounts={open,begin,resume,autoGuestOrGC,bootstrap,beforeDraw,openRecovery,providerMatches,purchaseProtected,publicCertificateURL,gameCenterAvailable,gameCenterDiagnostic,accountRows,
  autoRecovered:uid=>autoRecovered===uid,homeLabel:()=>giftaleCloudReady?'冒険データを保護・引き継ぎ':'同期・連携を確認'};
 })();

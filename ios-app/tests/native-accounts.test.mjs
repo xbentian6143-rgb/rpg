@@ -116,6 +116,26 @@ test('internal diagnostic exposes only the allowlisted public Apple certificate 
   assert.equal(f.api.publicCertificateURL({status:'proof',publicKeyURL:u}),null);
  assert.equal(f.api.publicCertificateURL({status:'unavailable',publicKeyURL:url}),null);
 });
+test('account rows retain the same three providers and expose only verified linkage',()=>{
+ const f=clientFixture();
+ const rows=(user,fresh=false,available=false)=>JSON.parse(JSON.stringify(f.api.accountRows(user,fresh,available)));
+ const current=rows(appleUser);
+ assert.deepEqual(current.map(x=>[x.provider,x.status,x.action]),[['apple','連携済み',null],['google','未連携','連携'],['gamecenter','準備中','接続テスト']]);
+ assert.deepEqual(rows(null).map(x=>x.status),['確認できず','確認できず','準備中']);
+ assert.deepEqual(rows(guest).map(x=>x.status),['未連携','未連携','準備中']);
+ assert.equal(rows(gcUser,false,true)[2].status,'要確認');
+ assert.deepEqual(rows(null,true).map(x=>x.action),['認証','認証','接続テスト']);
+ assert.deepEqual(f.events,[]);
+});
+test('Game Center diagnostics separate sign-in, proof, URL and server readiness without leaking private information',()=>{
+ const f=clientFixture(),diagnostic=f.api.gameCenterDiagnostic;
+ const failed=diagnostic({status:'unavailable',reason:'proof_error',authenticated:true,gameKitCode:3,signature:'private-signature',teamPlayerID:'private-id'},false);
+ assert.match(failed,/サインイン済み/);assert.match(failed,/GC_PROOF/);assert.match(failed,/GameKit 3/);assert.match(failed,/準備中/);assert.doesNotMatch(failed,/private-/);
+ assert.match(diagnostic({status:'proof',publicKeyURL:'https://untrusted.invalid/private-id'},false),/GC_CERT_FORMAT/);
+ assert.doesNotMatch(diagnostic({status:'proof',publicKeyURL:'https://untrusted.invalid/private-id'},false),/private-id/);
+ assert.match(diagnostic({status:'proof',publicKeyURL:'https://static.gc.apple.com/public-key/gc-test.cer'},false),/連携はまだ行っていません/);
+ assert.match(diagnostic({reason:'not_authenticated',authenticated:false},false),/GC_SIGN_IN/);
+});
 test('purchase protection accepts verified Apple/Google or Game Center, not anonymous or mismatched local saves',async()=>{
  const f=clientFixture();assert.equal(await f.api.purchaseProtected(),true);
  const guestFixture=clientFixture({durable:false});assert.equal(await guestFixture.api.purchaseProtected(),false);
@@ -127,11 +147,13 @@ test('opt-in package and native compile flags retain isolated saves and billing 
  const manifest=JSON.parse(read('www-ios/mobile-build.json')),enabled=process.env.GIFTALE_IOS_NATIVE_ACCOUNTS==='YES';
  assert.equal(manifest.nativeAccounts,enabled);
  assert.equal(existsSync(new URL('www-ios/native-accounts.js',root)),enabled);
+ assert.equal(existsSync(new URL('www-ios/native-accounts.css',root)),enabled);
  const storage=read('www-ios/storage/account.js');
  if(manifest.cloud)assert.ok(storage.includes(manifest.appleSandbox?'giftale-ios-apple-sandbox-v1:':'giftale-ios-dev-cloud-v1:'));
  if(enabled){
   const game=read('www-ios/'+manifest.sourceGame),page=read('www-ios/index.html');
   assert.ok(page.indexOf('native-accounts.js')<page.indexOf('id="giftale-game-script"'));
+  assert.match(page,/href="native-accounts.css"/);
   assert.match(game,/flowType:'pkce',detectSessionInUrl:false/);
   assert.match(game,/GiftaleNativeAccounts\?\.bootstrap/);
   assert.match(game,/GiftaleNativeAccounts\.beforeDraw/);
