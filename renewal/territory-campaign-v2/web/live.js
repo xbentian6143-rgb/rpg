@@ -1,6 +1,6 @@
 /* Authenticated live campaign: no test seats, local battle writes, or adventure save mutations. */
 (()=>{'use strict';
-const baseR=window.GiftaleTerritoryRules,NPC=window.GiftaleTerritoryNPC,clock=()=>Date.now(),clone=R.copy;
+const baseR=window.GiftaleTerritoryRules,NPC=window.GiftaleTerritoryNPC,clock=()=>Date.now(),clone=baseR.copy;
 let R=baseR,C=R.C;
 const COUNTRIES={A:'セレディア王国',B:'ヴァルグレア帝国'},mode='shared',campaignPresentation=true;
 const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
