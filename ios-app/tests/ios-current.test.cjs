@@ -232,3 +232,21 @@ test('TestFlight feedback: Japanese help, awakening copy and application locale'
  assert.match(plist,/<key>CFBundleLocalizations<\/key>\s*<array>\s*<string>ja<\/string>/);
  assert.match(awake,/新習得した魔法を確認する/);assert.match(awake,/discovery\.append\(name\+'属性に目覚めた'\)/);assert.doesNotMatch(awake,/魔法を確かめる/);
 });
+
+test('opt-in campaign v2 shares the configurable map and preserves native isolation',()=>{
+ assert.equal(build.campaignV2,process.env.GIFTALE_IOS_CAMPAIGN_V2==='YES');
+ if(!build.campaignV2)return;
+ assert.equal(build.cloud,true);
+ const live=read('territory/live.js'),story=read('territory/story-integration.js');
+ assert.match(live,/giftale-territory-campaign-dev-v2/);
+ assert.doesNotMatch(live,/giftale-territory-live-v1/);
+ assert.match(live,/campaign_id:requestedCampaign/);
+ assert.match(live,/R=baseR\.forState\(state\)/);
+ assert.match(live,/publicWarFeed/);
+ assert.match(story,/resultRanking/);
+ assert.match(story,/GiftaleTerritoryNpcPractice\?\.entry/);
+ assert.match(read('territory/rules.js'),/function validate\(d\)/);
+ assert.match(read('chapter6-battle/engine.js'),/timeRuleVersion/);
+ assert.match(read('storage/account.js'),new RegExp(build.appleSandbox?'giftale-ios-apple-sandbox-v1:':'giftale-ios-dev-cloud-v1:'));
+ assert.match(read(build.sourceStore),/function storeStripeDev\(\)\{return false\}/);
+});

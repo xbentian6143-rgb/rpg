@@ -288,3 +288,7 @@ use an unused build number such as 1.13.2 or higher for the new sandbox build.
 - Still required: real iPhone chapter 6 training, cloud save/reload, StoreKit
   sandbox purchase/restore, account transition/production billing configuration
   and App Review. No public release from this internal sandbox build.
+
+## 2027-01-02: opt-in territory campaign v2 development build
+
+Set `GIFTALE_IOS_TESTFLIGHT=1 GIFTALE_IOS_APPLE_SANDBOX=YES GIFTALE_IOS_CAMPAIGN_V2=YES` when running `npm run test:ios` inside ios-app. The opt-in packages the same configurable territory rules, map, live battle/time rule, public war feed, victory/merit ranking as the campaign-v2 development source, retaining the existing NPC practice entry. The normal TestFlight target and save namespaces are unchanged. The public-key, archived-source and pinned baseline guards remain; the old Shop Google Link overlay date is fixed to 2027-01-01 to reproduce the pinned baseline rather than depend on today's date. Apple Sandbox and Stripe restrictions remain. All 34 local tests in the opt-in sandbox development build passed. No signed build uploaded: physical-device and qualified-account live gameplay tests remain before TestFlight/public release.

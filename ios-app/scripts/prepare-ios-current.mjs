@@ -23,6 +23,8 @@ const sourceRelease='c11a0ecd0ef61a29';
 const canonical='https://giftale.games';
 const cloud=process.env.GIFTALE_IOS_TESTFLIGHT==='1';
 const appleSandbox=process.env.GIFTALE_IOS_APPLE_SANDBOX==='YES';
+const campaignV2=process.env.GIFTALE_IOS_CAMPAIGN_V2==='YES';
+if(campaignV2&&!cloud)throw Error('Campaign v2 requires development cloud');
 if(appleSandbox&&!cloud)throw Error('Apple Sandbox requires the isolated development cloud');
 const saveNamespace=appleSandbox?'giftale-ios-apple-sandbox-v1:':'giftale-ios-dev-cloud-v1:';
 const devUrl='https://nzwlwmeqlpbqkkadvuua.supabase.co';
@@ -67,7 +69,7 @@ try {
  ['home-onboarding-20261230/apply.mjs','applyHomeOnboarding'],
  ['combined-release-20261230/apply.mjs','finalizeCombinedEntry'],
  ['checkout-telemetry/apply.mjs','applyCheckoutTelemetry',{publishedAt:'2026-12-30'}],
- ['shop-google-link/apply.mjs','applyShopGoogleLink'],
+ ['shop-google-link/apply.mjs','applyShopGoogleLink',{publishedAt:'2027-01-01'}],
  ['territory-stage1/apply.mjs','applyTerritoryStage1',{publishedAt:'2026-12-31'}]
  ];
  for(const [file,fn,options] of overlays) (await import('../../renewal/'+file))[fn](web,options);
@@ -83,6 +85,19 @@ try {
  ];
  const cloudGameplay=['territory/live-chat.css','territory/feedback.css','territory/feedback.js','territory/live.js'];
  for(const file of [...commonGameplay,...(cloud?cloudGameplay:[])])cpSync(join(gameplay,file),join(web,file));
+ if(campaignV2){
+  const shared=join(repo,'renewal/territory-campaign-v2');
+  for(const file of ['rules.js','live.js','live-chat.css','rule-guide.js','story-integration.js','story-integration.css'])cpSync(join(shared,'web',file),join(web,'territory',file));
+  for(const file of ['engine.js','replay.js'])cpSync(join(shared,'frame',file),join(web,'chapter6-battle',file));
+  // Retain the iPhone NPC practice entry, which is independent of live campaign state.
+  const file=join(web,'territory/story-integration.js');
+  let story=readFileSync(file,'utf8');
+  story=one(story,'function waiting(owner=p){\n  const v=status(owner);','function waiting(owner=p){\n  const v=status(owner), practice=window.GiftaleTerritoryNpcPractice?.entry()||"";','territory practice entry');
+  story=one(story,'第6章をクリアすると解放されます。</p></section>',`第6章をクリアすると解放されます。</p>'+practice+'</section>`,'locked practice entry');
+  story=one(story,"+content+'</div></section>'","+content+practice+'</div></section>'",'qualified practice entry');
+  writeFileSync(file,story);
+ }
+
  let html=read('index.html');
  const assetTag=file=>file.endsWith('.css')?'<link rel="stylesheet" href="'+file+'">':'<script src="'+file+'"></script>';
  html=one(html,'</head>',assetTag('territory/rule-guide.css')+(cloud?cloudGameplay.filter(file=>file.endsWith('.css')).map(assetTag).join(''):'')+'</head>','territory styles');
@@ -224,7 +239,7 @@ try {
  cpSync(join(root,'scripts/ios-current-preview.js'),join(out,'ios-current-preview.js'));
  cpSync(join(root,'scripts/ios-layout.js'),join(out,'ios-layout.js'));
  cpSync(join(root,'scripts/ios-layout.css'),join(out,'ios-layout.css'));
- put('mobile-build.json',JSON.stringify({environment:cloud?'development-ios-cloud':'offline-ios-preview',sourceRelease,sourceGame:game,sourceStore:store,cloud,billing:false,appleSandbox,cloudProject:cloud?'nzwlwmeqlpbqkkadvuua':null,deviceLayout:'ios-v3'})+'\n');
+ put('mobile-build.json',JSON.stringify({environment:cloud?'development-ios-cloud':'offline-ios-preview',sourceRelease,sourceGame:game,sourceStore:store,cloud,billing:false,appleSandbox,campaignV2,cloudProject:cloud?'nzwlwmeqlpbqkkadvuua':null,deviceLayout:'ios-v3'})+'\n');
  // Apply the common presentation overlay only after the pinned Web baseline and native isolation transformations.
  const themeBaseline=join(stage,'theme-baseline');cpSync(out,themeBaseline,{recursive:true});
  const {applyThemeFeedback}=await import('../../renewal/theme-background-feedback/apply.mjs');
