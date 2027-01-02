@@ -1,0 +1,7 @@
+# Chapter 6 qualification save reconciliation — 2027-01-02
+Migration: `supabase/migrations/20270102133500_territory_qualification_save_sync.sql` (develop).
+Applied to development only. Production player's individual qualification was repaired separately; production schema is unchanged.
+ 
+Database QA (rollback-isolated fixtures): PASS for nine scenarios: valid completion, incorrect winner, wrong home side, incomplete training, missing world-tree clear, missing membership, already-qualified, reserve, and closed registration. Repeated saves preserve existing qualification; closed registration retry after reopen succeeds. The save payload and revision, previous-save backup, membership level/side/revision are preserved. No fixtures remain. Trigger function cannot be directly executed by anon/authenticated. No changes to payment or entitlement tables.
+ 
+Deployment gate: verify actual preview/client flow and coordinate migration promotion with the territory campaign release. Production migration not applied; deploy only following explicit production release authorization. Rollback of future trigger behavior: drop the trigger and the two private functions (the qualification timestamps of legitimate players should remain).
