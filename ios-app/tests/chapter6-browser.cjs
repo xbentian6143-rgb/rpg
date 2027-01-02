@@ -27,7 +27,7 @@ const mime={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=u
  await page.getByRole('button',{name:'閉じる',exact:true}).click();
  for(const level of [45,50]){
   await page.evaluate(()=>window.GiftaleTerritoryNpcPractice.open());
-  const levelButton=page.locator('dialog[open] [data-practice-level=+level+]');
+  const levelButton=page.getByRole('button',{name:new RegExp('^Lv\\.'+level+' の守備隊')});
   await levelButton.waitFor({timeout:7000});
   assert.match(await levelButton.innerText(),new RegExp('^Lv\\.'+level+' の守備隊'));
   await levelButton.click();
