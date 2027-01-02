@@ -375,3 +375,36 @@ Before enabling in development:
    deletion (including revocation of Apple credentials, Game Center binding and
    server records as applicable) and production entitlement reconciliation
    before real purchase activation.
+
+### 2027-01-02 JST: diagnostic-only deployment and device QA preparation
+
+- Confirmed the development project's public Auth settings: Google is enabled;
+  Apple is disabled. Manual linking and redirect allowlist are not exposed by the
+  public settings response. Do not change the production Auth configuration.
+- Deployed only the separate Game Center diagnostic Edge Function, v1, in
+  `nzwlwmeqlpbqkkadvuua`. It has a compile-time `PROOF_AUTH_RELEASED=false`
+  interlock in addition to the environment and secret checks. No migration,
+  secrets, token issuance or user data changes were made. Verified remotely:
+  GET returns 200 `{"available":false}`, unauthenticated POST returns
+  503 `gamecenter_disabled`, and a disallowed browser origin returns 403.
+- The app now checks that server readiness flag before trying GameKit on
+  first launch. It immediately falls back to anonymous sign-in when the endpoint
+  is disabled or inaccessible (2-second network deadline). The internal
+  account dialog has a Game Center connection test to request the native proof
+  and display ONLY the allowlisted public Apple certificate URL and current
+  server readiness, never the player identifier, signature, salt, or token.
+  A device tester can share that publicly retrievable URL for independent
+  certificate verification. No raw proof or credentials should be shared.
+- Switched native account CI to macos-26-intel to reduce hosted-runner wait,
+  and added an unsigned physical iPhone build with the real bundle ID and
+  native account entitlements. No upload or secret access is in this workflow.
+  Local regression: 41/41 standard and 41/41 native-account sandbox, plus 5/5
+  TestFlight config tests; physical compilation and device login remain pending.
+- Owner actions before a signed test build: verify Sign in with Apple and
+  enable Game Center for the existing App ID `games.giftale.app` in the Apple
+  Developer Identifiers page (profile regeneration may be required); enable Apple
+  in the dev Supabase Auth provider settings with Client IDs `games.giftale.app`
+  (native ID-token flow, not web OAuth), enable manual linking and append
+  `games.giftale.app://oauth/finish` to the existing redirect list. Don't remove
+  other entries, touch Google, or share secrets. The account deletion feature
+  and production billing/auth still require their own review.

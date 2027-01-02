@@ -12,6 +12,29 @@ function providerMatches(user,provider){
  return provider==='gamecenter'?true:!!user.identities?.some(x=>x.provider===provider);
 }
 let autoTask=null,autoRecovered=null,busy=false;
+const gcEndpoint=()=>giftaleSupabaseUrl+'/functions/v1/giftale-ios-gamecenter';
+async function gameCenterAvailable(){
+ if(!platform()||giftaleSupabaseUrl!=='https://nzwlwmeqlpbqkkadvuua.supabase.co')return false;
+ const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),2000);
+ try{
+  const r=await fetch(gcEndpoint(),{method:'GET',headers:{apikey:giftaleSupabaseKey},signal:controller.signal,cache:'no-store'});
+  return r.ok&&(await r.json())?.available===true;
+ }catch{return false}finally{clearTimeout(timer)}
+}
+// Internal QA only: expose the public Apple certificate URL, never the
+// player identifier, signature, salt, token or an account's email.
+function publicCertificateURL(proof){
+ const raw=proof?.publicKeyURL;if(proof?.status!=='proof'||typeof raw!=='string'||raw.length>512)return null;
+ try{const u=new URL(raw);return u.href===raw&&u.protocol==='https:'&&u.hostname==='static.gc.apple.com'&&!u.port&&!u.username&&!u.password&&!u.hash&&!u.search&&/^\/public-key\/gc-[A-Za-z0-9_-]+\.cer$/.test(u.pathname)?u.href:null}catch{return null}
+}
+async function inspectGameCenter(){
+ if(busy)return;busy=true;
+ try{
+  const proof=await plugin()?.gameCenterProof({interactive:true}),url=publicCertificateURL(proof);
+  const available=await gameCenterAvailable();
+  void giftaleDialog.notice(url?'Game Centerの端末認証を確認しました。公開証明書URL（個人情報は含まれません）：\n'+url+'\nサーバー認証：'+(available?'検証可能':'準備中'):'Game Centerの端末認証を確認できませんでした。iPhoneのGame Center設定を確認してください。');
+ }catch{void giftaleDialog.notice('Game Centerの端末認証を確認できませんでした。')}finally{busy=false}
+}
 const fail=()=>{throw Error('認証を安全に確認できませんでした')};
 function checked(result){if(result?.error||!result?.data)fail();return result.data}
 function freshAdventure(){
@@ -27,7 +50,7 @@ async function verifyGameCenter(client,proof,create,bind=false,timeout=8000){
  }
  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),timeout);
  try{
-  const r=await fetch(giftaleSupabaseUrl+'/functions/v1/giftale-ios-gamecenter',{
+  const r=await fetch(gcEndpoint(),{
    method:'POST',headers,signal:controller.signal,cache:'no-store',
    body:JSON.stringify(bind?{op:'bind',proof}:{op:'resume',proof,create})
   });
@@ -36,6 +59,7 @@ async function verifyGameCenter(client,proof,create,bind=false,timeout=8000){
  }finally{clearTimeout(timer)}
 }
 async function gcSession(client,interactive,create=false){
+ if(!await gameCenterAvailable())return null;
  const proof=await plugin()?.gameCenterProof({interactive});
  if(proof?.status!=='proof')return null;
  const result=await verifyGameCenter(client,proof,create,false,interactive?12000:5000);
@@ -199,6 +223,7 @@ async function bindGameCenter(){
  try{
   const source=await giftalePrepareAuthSource();
   if(!durable(source.user)){void giftaleDialog.notice('今のゲスト冒険を維持するには、先にAppleまたはGoogleを連携してください。新規プレイヤーはGame Centerから直接始められます。');return}
+  if(!await gameCenterAvailable()){void giftaleDialog.notice('Game Centerのサーバー認証は準備中です。今の冒険は変更していません。');return}
   const proof=await plugin()?.gameCenterProof({interactive:true});
   const r=await verifyGameCenter(source.client,proof,false,true,12000);
   const user=checked(await source.client.auth.getUser()).user;
@@ -234,6 +259,7 @@ async function open(){
   option('Game Center連携を確認・追加','今のアカウントを確認します。',bindGameCenter);
   for(const provider of ['gamecenter','apple','google'])option(labels[provider]+'の冒険を引き継ぐ','別の冒険を確認します。',()=>begin(provider,'switch'));
  }
+ option('Game Center接続テスト','端末認証と公開証明書を確認（内部検証用）',inspectGameCenter);
  const recovery=giftaleRecoveryLink();d.append(recovery);
  const close=document.createElement('button');close.textContent='閉じる';close.onclick=()=>d.close();d.append(close);
  d.addEventListener('close',()=>d.remove(),{once:true});document.body.append(d);d.showModal();
@@ -244,6 +270,6 @@ async function purchaseProtected(){
  return durable(user)&&giftaleCloudReady&&!giftaleCloudConflict&&user.id===giftaleCloudUser&&giftaleOwnerMatches(accountSave,user.id,giftaleMarker())}
  catch{return false}
 }
-window.GiftaleNativeAccounts={open,begin,resume,autoGuestOrGC,bootstrap,beforeDraw,openRecovery,providerMatches,purchaseProtected,
+window.GiftaleNativeAccounts={open,begin,resume,autoGuestOrGC,bootstrap,beforeDraw,openRecovery,providerMatches,purchaseProtected,publicCertificateURL,gameCenterAvailable,
  autoRecovered:uid=>autoRecovered===uid,homeLabel:()=>giftaleCloudReady?'冒険データを保護・引き継ぎ':'同期・連携を確認'};
 })();

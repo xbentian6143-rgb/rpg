@@ -17,7 +17,7 @@ bash scripts/prepare-mac.sh
 for manifest in www-ios/mobile-build.json ios/App/App/public/mobile-build.json; do
   node -e 'const b=require("./"+process.argv[1]); if(b.cloud!==true||b.cloudProject!=="nzwlwmeqlpbqkkadvuua"||b.environment!=="development-ios-cloud"||b.billing!==false||b.appleSandbox!==true||b.sourceRelease!=="c11a0ecd0ef61a29")throw Error("Unexpected sandbox build")' "$manifest"
 done
-node --test tests/ios-current.test.cjs tests/apple-purchases.test.mjs tests/apple-catalog.test.mjs tests/apple-sandbox.test.mjs tests/testflight-config.test.cjs
+node --test tests/ios-current.test.cjs tests/apple-purchases.test.mjs tests/apple-catalog.test.mjs tests/apple-sandbox.test.mjs tests/native-accounts.test.mjs tests/testflight-config.test.cjs
 /usr/bin/sed -i '' \
   -e 's/PRODUCT_BUNDLE_IDENTIFIER = games.giftale.ios.releasepreview;/PRODUCT_BUNDLE_IDENTIFIER = games.giftale.app;/' \
   -e 's/GIFTALE_DISPLAY_NAME = "Giftale Preview";/GIFTALE_DISPLAY_NAME = "Giftale Sandbox";/' \

@@ -11,7 +11,7 @@ concurrency:
 jobs:
   qa:
     if: github.ref == 'refs/heads/giftale-ios-account-20270102'
-    runs-on: macos-26
+    runs-on: macos-26-intel
     timeout-minutes: 25
     defaults:
       run:
@@ -39,3 +39,6 @@ jobs:
         run: cp ../renewal/brand-refresh-20261231/brand-pwa-1024.png ios/App/App/Assets.xcassets/AppIcon.appiconset/AppIcon-512@2x.png
       - name: Build native Apple, Google and Game Center bridges (simulator, unsigned only)
         run: xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Debug -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO 'SWIFT_ACTIVE_COMPILATION_CONDITIONS=DEBUG GIFTALE_ENABLE_NATIVE_ACCOUNTS GIFTALE_ENABLE_STOREKIT_SANDBOX' build
+      - name: Build unsigned physical iPhone with native account entitlements
+        run: |
+          xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Release -sdk iphoneos -destination 'generic/platform=iOS' CODE_SIGNING_ALLOWED=NO PRODUCT_BUNDLE_IDENTIFIER=games.giftale.app 'SWIFT_ACTIVE_COMPILATION_CONDITIONS=GIFTALE_ENABLE_NATIVE_ACCOUNTS GIFTALE_ENABLE_STOREKIT_SANDBOX' CODE_SIGN_ENTITLEMENTS=App/NativeAccounts.entitlements build

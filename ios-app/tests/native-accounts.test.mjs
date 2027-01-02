@@ -73,7 +73,7 @@ test('Game Center never rebinds another adventure, upgrades an anonymous email, 
  const alias=server({existing:id,owner:other});await assert.rejects(alias.call('resume','a'));assert.equal(alias.events.length,0);
  const wrong=server({existing:id,tokenID:other});await assert.rejects(wrong.call('resume','a'));
 });
-function clientFixture({nativeStatus='proof',serverStatus='credential',localOwner=null,existingSession=null,rawUser=id,serverUser=id,mappedUser=id,durable=true}={}){
+function clientFixture({nativeStatus='proof',serverStatus='credential',available=true,localOwner=null,existingSession=null,rawUser=id,serverUser=id,mappedUser=id,durable=true}={}){
  const events=[],session={access_token:'test-at',refresh_token:'test-rt',user:{id}};
  let active=existingSession,cloudReady=true;
  const fakeUser=durable?{...gcUser,id:mappedUser}:guest;
@@ -93,7 +93,7 @@ function clientFixture({nativeStatus='proof',serverStatus='credential',localOwne
   giftaleNewSave:true,accountSave:{},p:{giftaleIntro:'concept'},giftaleAccountOwner:()=>localOwner,giftaleMarker:()=>null,
   giftaleBetaAccepted:()=>true,giftaleV2Client:()=>temp,giftaleRestorePending:()=>false,giftaleResetting:false,giftaleCloudConflict:false,
   giftaleAuthClient:()=>client,giftaleCloudReady:cloudReady,giftaleCloudUser:id,giftaleOwnerMatches:()=>true,
-  AbortController,setTimeout,clearTimeout,fetch:async()=>({ok:true,json:async()=>({status:serverStatus,authUserId:serverUser,tokenHash:'test'})})
+  URL,AbortController,setTimeout,clearTimeout,fetch:async(_url,opts)=>({ok:true,json:async()=>opts.method==='GET'?{available}:{status:serverStatus,authUserId:serverUser,tokenHash:'test'}})
  };
  runInNewContext(read('accounts/native-accounts.js'),box);
  return {api:box.window.GiftaleNativeAccounts,client,events,box};
@@ -105,6 +105,16 @@ test('first-run only: no Game Center sign-in dialog, optional fallback, no overw
  f=clientFixture({rawUser:other});await f.api.autoGuestOrGC(f.client);assert.deepEqual(f.events,['silent','exchange','guest']);
  f=clientFixture({localOwner:id});await assert.rejects(f.api.autoGuestOrGC(f.client));assert.deepEqual(f.events,[]);
  f=clientFixture({existingSession:{user:guest}});await f.api.autoGuestOrGC(f.client);assert.deepEqual(f.events,[]);
+});
+test('disabled Game Center server falls back to guest without invoking GameKit',async()=>{
+ const f=clientFixture({available:false});await f.api.autoGuestOrGC(f.client);assert.deepEqual(f.events,['guest']);
+});
+test('internal diagnostic exposes only the allowlisted public Apple certificate URL',()=>{
+ const f=clientFixture(),url='https://static.gc.apple.com/public-key/gc-test.cer';
+ assert.equal(f.api.publicCertificateURL({status:'proof',publicKeyURL:url,teamPlayerID:'private-player',signature:'private-proof'}),url);
+ for(const u of ['https://evil.invalid/public-key/gc-test.cer',url+'?player=private-player',url+'#secret','https://static.gc.apple.com@evil.invalid/public-key/gc-test.cer'])
+  assert.equal(f.api.publicCertificateURL({status:'proof',publicKeyURL:u}),null);
+ assert.equal(f.api.publicCertificateURL({status:'unavailable',publicKeyURL:url}),null);
 });
 test('purchase protection accepts verified Apple/Google or Game Center, not anonymous or mismatched local saves',async()=>{
  const f=clientFixture();assert.equal(await f.api.purchaseProtected(),true);
@@ -138,4 +148,6 @@ test('opt-in package and native compile flags retain isolated saves and billing 
  assert.match(sql,/enable row level security/);assert.match(sql,/revoke all .*from public,anon,authenticated/);
  const server=read('../supabase/functions/giftale-ios-gamecenter/index.ts');
  assert.match(server,/GIFTALE_GAMECENTER_DEV_ENABLED.*"YES"/);assert.match(server,/redirect:"error"/);
+ assert.match(server,/req.method==="GET".*available:enabled/);
+ assert.match(server,/subjectSecret.length>=32&&fingerprints.length>0/);
 });

@@ -6,14 +6,22 @@ const DEV="https://nzwlwmeqlpbqkkadvuua.supabase.co";
 const ORIGIN="capacitor://localhost";
 const headers={"Content-Type":"application/json","Cache-Control":"no-store",
  "Access-Control-Allow-Origin":ORIGIN,"Access-Control-Allow-Headers":"authorization, apikey, content-type, x-client-info",
- "Access-Control-Allow-Methods":"POST, OPTIONS","Vary":"Origin"};
+ "Access-Control-Allow-Methods":"GET, POST, OPTIONS","Vary":"Origin"};
 const respond=(body:unknown,status=200)=>new Response(JSON.stringify(body),{status,headers});
 const serviceKey=Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")??"";
-const enabled=Deno.env.get("SUPABASE_URL")===DEV&&Deno.env.get("GIFTALE_GAMECENTER_DEV_ENABLED")==="YES"&&!!serviceKey;
+const subjectSecret=Deno.env.get("GIFTALE_GAMECENTER_SUBJECT_SECRET")??"";
+let fingerprints:string[]=[];
+try{const pins=JSON.parse(Deno.env.get("GIFTALE_GAMECENTER_CERT_SHA256")??"[]");if(Array.isArray(pins)&&pins.every(x=>typeof x==="string"&&/^[a-f0-9]{64}$/.test(x)))fingerprints=pins;}catch{/* Misconfigured pilot stays disabled. */}
+// Diagnostic deployment only. A reviewed subsequent revision must explicitly
+// enable the proof/broker path after real device and database QA.
+const PROOF_AUTH_RELEASED=false;
+const enabled=PROOF_AUTH_RELEASED&&Deno.env.get("SUPABASE_URL")===DEV&&Deno.env.get("GIFTALE_GAMECENTER_DEV_ENABLED")==="YES"&&!!serviceKey&&subjectSecret.length>=32&&fingerprints.length>0;
 let run:ReturnType<typeof createGameCenterHandler>|undefined;
 Deno.serve(async req=>{
  if(req.headers.get("origin")&&req.headers.get("origin")!==ORIGIN)return respond({error:"origin_denied"},403);
  if(req.method==="OPTIONS")return new Response(null,{status:204,headers});
+ // Readiness is intentionally public, contains no user or credential data.
+ if(req.method==="GET")return respond({available:enabled});
  if(!enabled)return respond({error:"gamecenter_disabled"},503);
  if(req.method!=="POST")return respond({error:"method_not_allowed"},405);
  try{
@@ -21,8 +29,8 @@ Deno.serve(async req=>{
    const admin=createClient(DEV,serviceKey,{auth:{persistSession:false,autoRefreshToken:false}});
    const check=(error:unknown)=>{if(error)throw Error("gamecenter_request_rejected")};
    const verifyProof=createProofVerifier({
-    trustedFingerprints:JSON.parse(Deno.env.get("GIFTALE_GAMECENTER_CERT_SHA256")??"[]"),
-    subjectSecret:Deno.env.get("GIFTALE_GAMECENTER_SUBJECT_SECRET")??"",
+    trustedFingerprints:fingerprints,
+    subjectSecret,
     loadCertificate:async (url:string)=>{
      const r=await fetch(url,{redirect:"error",signal:AbortSignal.timeout(4000)});
      if(!r.ok||!r.body)throw Error("invalid_certificate");
