@@ -44,6 +44,8 @@ for(const [side,name] of [['A','セレディア王国'],['B','ヴァルグレア
  assert.ok(html.includes("GiftaleTerritoryFeedback.open('waiting')"));
  assert.doesNotMatch(html,/領地戦へ|開戦中|累積武勲|<script>/);assert.match(html,/武勲ランキング/);assert.match(html,/&lt;script&gt;/);assert.match(html,/B one/);
 }
+campaign={opened:false,eligible:true,reason:'finished',winner:'A',previousCampaign:true,opens_at:'2027-01-03T03:00:00Z',rankings:{A:[{name:'Prior',merit:42}],B:[]}};
+await story.refreshWaiting();assert.match(story.waiting(),/前回の領地戦/);assert.match(story.waiting(),/12:00（日本時間）/);assert.match(story.waiting(),/Prior/);assert.doesNotMatch(story.waiting(),/領地戦へ/);
 campaign={opened:false,eligible:true,reason:'waiting',winner:null};
 await story.refreshWaiting();assert.match(story.waiting(),/出兵待ち/);assert.doesNotMatch(story.waiting(),/勝利！/);
 campaign={opened:true,eligible:true,reason:'open',winner:null};

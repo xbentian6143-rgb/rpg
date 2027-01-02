@@ -46,7 +46,7 @@ export function createLive({W:baseW,NPC,E,P,identity,context,snapshot,roster,rea
      for(const side of ['A','B'])rankings[side].sort((a,b)=>b.merit-a.merit||a.name.localeCompare(b.name,'ja'));
     }
    }catch{ /* Keep the confirmed victor visible if ranking read temporarily fails. */ }}
-   return response({opened:false,eligible:true,reason:'finished',winner,rankings,...(myHistory?{myHistory}:{})});
+   return response({opened:false,eligible:true,reason:'finished',winner,rankings,...(myHistory?{myHistory}:{}),...(!c.opened&&c.opens_at&&c.campaign_id!=null?{opens_at:c.opens_at,campaign_id:c.campaign_id,previousCampaign:true}:{})});
   }
   if(!c?.eligible)return response({opened:false,reason:c?.reason||'training'},b.op==='state'?200:403);
   if(!c.opened)return response({opened:false,opens_at:c.opens_at,reason:'waiting'},b.op==='state'?200:403);

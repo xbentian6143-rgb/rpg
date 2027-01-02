@@ -109,9 +109,9 @@
   const launch='<button type="button" class="tw-campaign-launch" onclick="window.GiftaleTerritoryLive.open()">領地戦へ</button>';
   // Date-limited announcement only; the server still controls campaign access.
   const startsAt=Date.parse('2027-01-01T18:00:00+09:00'), today=Date.parse('2027-01-01T00:00:00+09:00'), now=Date.now();
-  const startNotice=check?.campaign?.opens_at&&!opened?'<p class="tw-start-notice">'+new Date(check.campaign.opens_at).toLocaleString('ja-JP')+' 開戦予定</p>':'';
+  const startNotice=check?.campaign?.opens_at&&!opened?'<p class="tw-start-notice">'+new Date(check.campaign.opens_at).toLocaleString('ja-JP',{timeZone:'Asia/Tokyo',year:'numeric',month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'})+'（日本時間）'+' 開戦予定</p>':'';
   let content;
-  if(winner)content='<strong class="tw-campaign-winner tw-'+winner+'">'+T.countries[winner]+'勝利！</strong><p>次回出兵までしばしお待ちください。</p><p>フィードバックがあればぜひこちらへ。</p><button type="button" class="tw-campaign-launch" onclick="window.GiftaleTerritoryFeedback.open(\'waiting\')">フィードバック</button>';
+  if(winner)content=(check.campaign.previousCampaign?'<p class="muted">前回の領地戦</p>':'')+'<strong class="tw-campaign-winner tw-'+winner+'">'+T.countries[winner]+'勝利！</strong><p>次回出兵までしばしお待ちください。</p>'+startNotice+'<p>フィードバックがあればぜひこちらへ。</p><button type="button" class="tw-campaign-launch" onclick="window.GiftaleTerritoryFeedback.open(\'waiting\')">フィードバック</button>';
   else if(opened)content='<span class="tw-campaign-live">開戦中</span>'+launch+rules;
   else if(checking)content='<p role="status" aria-live="polite">所属・参加資格・開戦状況を確認中…</p>'+rules;
   else if(failed)content='<p role="status">開戦状況または所属を確認できませんでした。</p>'+retry+rules;
