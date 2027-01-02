@@ -60,13 +60,13 @@ AS $function$
 $function$;
 -- Return permanent theme ownership from all current paths. Active subscription
 -- access is separate from permanent ownership and remains unchanged.
-create function giftale_ios_launch_rehearsal.permanent_theme_candidate(who uuid,sku text)
+create function giftale_ios_launch_rehearsal.permanent_theme_candidate(who uuid,wanted_sku text)
 returns boolean language sql stable set search_path='' as $$
- select exists(select 1 from giftale_v2.checkout_orders o where o.owner=who and o.status='paid' and o.product_id=sku)
- or exists(select 1 from giftale_v2.notice_ticket t where t.owner=who and t.redeemed_series=sku)
- or exists(select 1 from giftale_v2.membership_period q join giftale_v2.membership_checkout a on a.id=q.checkout_id where a.owner=who and not q.revoked and q.redeemed_series=sku)
- or exists(select 1 from giftale_v2.newyear_redemption r join giftale_v2.checkout_orders o on o.id=r.order_id where o.owner=who and o.status='paid' and r.series=sku)
- or exists(select 1 from giftale_ios_launch_rehearsal.grants g join giftale_ios_launch_rehearsal.products p on p.sku=g.sku where g.owner=who and g.environment='Production' and not g.revoked and p.kind='nonConsumable' and g.sku=sku)
+ select exists(select 1 from giftale_v2.checkout_orders o where o.owner=who and o.status='paid' and o.product_id=wanted_sku)
+ or exists(select 1 from giftale_v2.notice_ticket t where t.owner=who and t.redeemed_series=wanted_sku)
+ or exists(select 1 from giftale_v2.membership_period q join giftale_v2.membership_checkout a on a.id=q.checkout_id where a.owner=who and not q.revoked and q.redeemed_series=wanted_sku)
+ or exists(select 1 from giftale_v2.newyear_redemption r join giftale_v2.checkout_orders o on o.id=r.order_id where o.owner=who and o.status='paid' and r.series=wanted_sku)
+ or exists(select 1 from giftale_ios_launch_rehearsal.grants g join giftale_ios_launch_rehearsal.products p on p.sku=g.sku where g.owner=who and g.environment='Production' and not g.revoked and p.kind='nonConsumable' and g.sku=wanted_sku)
 $$;
 revoke all on function giftale_ios_launch_rehearsal.web_counts_baseline(uuid),giftale_ios_launch_rehearsal.shared_counts_candidate(uuid),giftale_ios_launch_rehearsal.permanent_theme_candidate(uuid,text) from public,anon,authenticated;
 grant execute on function giftale_ios_launch_rehearsal.web_counts_baseline(uuid),giftale_ios_launch_rehearsal.shared_counts_candidate(uuid),giftale_ios_launch_rehearsal.permanent_theme_candidate(uuid,text) to service_role;

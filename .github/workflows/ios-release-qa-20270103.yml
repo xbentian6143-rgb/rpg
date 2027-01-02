@@ -53,8 +53,7 @@ jobs:
           cache: npm
           cache-dependency-path: ios-app/package-lock.json
       - run: npm ci --no-audit --no-fund
-      - run: npm install --no-save --package-lock=false playwright@1.57.0 @electric-sql/pglite@0.6.4
-      - run: node --test tests/apple-launch-boundary.test.mjs tests/apple-launch-ledger.local.mjs tests/apple-shared-projection.local.mjs
+      - run: npm install --no-save --package-lock=false playwright@1.57.0
       - run: npx playwright install --with-deps chromium
       - run: npm run test:ios
       - run: node tests/chapter6-browser.cjs
@@ -68,3 +67,18 @@ jobs:
           npm run prepareIOS
           node --test tests/ios-current.test.cjs tests/apple-purchases.test.mjs tests/apple-catalog.test.mjs tests/apple-sandbox.test.mjs tests/native-accounts.test.mjs tests/testflight-config.test.cjs tests/release-qa.test.mjs
           node tests/release-qa-browser.cjs
+  ledger:
+    if: github.ref == 'refs/heads/giftale-ios-release-20270103'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: ios-app
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci --no-audit --no-fund
+      - run: npm install --no-save --package-lock=false @electric-sql/pglite@0.6.4
+      - run: node --test tests/apple-launch-boundary.test.mjs tests/apple-launch-ledger.local.mjs tests/apple-shared-projection.local.mjs
